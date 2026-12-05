@@ -8,32 +8,44 @@ media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 collections:
-  - name: "writing"
-    label: "Writing"
-    folder: "content/writing"
+  - name: "booknotes"
+    label: "Book Notes"
+    label_singular: "Book Note"
+    folder: "content/booknotes"
     create: true
-    slug: "{{slug}}"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Date", name: "date", widget: "datetime" }
-      - { label: "Content", name: "body", widget: "markdown" }
+      - { label: "Book Title", name: "book_title", widget: "string", required: false }
+      - { label: "Author", name: "author", widget: "string", required: false }
+      - { label: "Cover Image", name: "image", widget: "image", required: false }
+      - { label: "PDF File (optional)", name: "pdf", widget: "file", required: false }
+      - { label: "My Notes", name: "body", widget: "markdown" }
+
+  - name: "vlogs"
+    label: "Video Journal"
+    label_singular: "Video Entry"
+    folder: "content/vlogs"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Date", name: "date", widget: "datetime" }
+      - { label: "Thumbnail Image", name: "image", widget: "image" }
+      - { label: "YouTube or Vimeo Link (recommended)", name: "video_url", widget: "string", required: false, hint: "Paste the full video URL here" }
+      - { label: "Video File (small clips only, under 50 MB)", name: "video_file", widget: "file", required: false }
+      - { label: "Description", name: "body", widget: "markdown", required: false }
 
   - name: "photos"
     label: "Travel Photos"
+    label_singular: "Travel Photo"
     folder: "content/photos"
     create: true
-    slug: "{{slug}}"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
       - { label: "Photo Title", name: "title", widget: "string" }
+      - { label: "Date", name: "date", widget: "datetime" }
       - { label: "Upload Image", name: "image", widget: "image" }
-      - { label: "Description", name: "description", widget: "text" }
-
-  - name: "books"
-    label: "Book Notes"
-    folder: "content/books"
-    create: true
-    slug: "{{slug}}"
-    fields:
-      - { label: "Book Title", name: "title", widget: "string" }
-      - { label: "Author", name: "author", widget: "string" }
-      - { label: "My Notes/Review", name: "body", widget: "markdown" }
+      - { label: "Location", name: "location", widget: "string", required: false }
+      - { label: "Description", name: "description", widget: "text", required: false }
