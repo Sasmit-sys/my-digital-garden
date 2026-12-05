@@ -39,10 +39,21 @@
         const repoName = 'my-digital-garden';
         
         function extractYouTubeId(url) {
-            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-            const match = url.match(regExp);
-            return (match && match[2].length === 11) ? match[2] : null;
+    if (!url) return null;
+    // Handle various YouTube URL formats
+    const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+        /youtube\.com\/watch\?.*v=([^&\n?#]+)/
+    ];
+    
+    for (const pattern of patterns) {
+        const match = url.match(pattern);
+        if (match && match[1]) {
+            return match[1];
         }
+    }
+    return null;
+}
         
         async function loadVideos() {
             const container = document.getElementById('videos-container');
@@ -76,14 +87,21 @@
                     const desc = descMatch ? descMatch[1] : '';
                     
                     let videoHtml = '';
-                    if (videoUrl && videoUrl.includes('youtube')) {
-                        const ytId = extractYouTubeId(videoUrl);
-                        if (ytId) videoHtml = `<iframe src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen></iframe>`;
-                    } else if (videoFile) {
-                        videoHtml = `<video controls><source src="${videoFile}" type="video/mp4">Your browser does not support video.</video>`;
-                    } else if (image) {
-                        videoHtml = `<img src="${image}" alt="${title}">`;
-                    }
+if (videoUrl && (videoUrl.includes('youtube') || videoUrl.includes('youtu.be'))) {
+    const ytId = extractYouTubeId(videoUrl);
+    if (ytId) {
+        videoHtml = `<iframe src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen style="width:100%;height:250px;"></iframe>`;
+    } else {
+        // Fallback: show the link if we can't extract the ID
+        videoHtml = `<div style="padding:1rem;background:#f0f0f0;text-align:center;"><a href="${videoUrl}" target="_blank" style="color:#D46A6A;">Watch on YouTube</a></div>`;
+    }
+} else if (videoFile) {
+    videoHtml = `<video controls style="width:100%;height:250px;"><source src="${videoFile}" type="video/mp4">Your browser does not support video.</video>`;
+} else if (image) {
+    videoHtml = `<img src="${image}" alt="${title}">`;
+} else {
+    videoHtml = `<div style="padding:2rem;background:#f0f0f0;text-align:center;color:#888;">No video available</div>`;
+}
                     
                     html += `
                         <div class="video-card">
