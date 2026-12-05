@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sasmit Adhikari | Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #F9F7F2;
+            --text-color: #2D2D2D;
+            --accent-color: #D46A6A;
+            --card-bg: #FFFFFF;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: inherit; }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: rgba(249, 247, 242, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .logo-container { display: flex; flex-direction: column; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--accent-color); }
+        .tagline { font-size: 0.75rem; color: #666; font-style: italic; margin-top: -0.2rem; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { font-weight: 500; font-size: 0.95rem; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--accent-color); }
+
+        /* Hero */
+        .hero { text-align: center; padding: 6rem 5% 4rem; max-width: 800px; margin: 0 auto; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; line-height: 1.2; }
+        .hero p { font-size: 1.2rem; color: #555; max-width: 600px; margin: 0 auto; }
+
+        /* Grid & Cards */
+        .section-title { text-align: center; font-size: 2rem; margin: 3rem 0 2rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; padding: 0 5% 4rem; max-width: 1200px; margin: 0 auto; }
+        .card { background: var(--card-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        /* THIS IS THE MAGIC THAT FIXES ANY IMAGE SIZE */
+        .card img { 
+            width: 100%; 
+            height: 220px; 
+            object-fit: cover; 
+            object-position: center; 
+            background-color: #eee; 
+        }
+        
+        .card-content { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-tag { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--accent-color); letter-spacing: 1px; }
+        .card-content h3 { margin: 0.5rem 0; font-size: 1.4rem; }
+        .card-content p { color: #666; font-size: 0.95rem; flex-grow: 1; }
+
+        /* Contact Section */
+        .contact-section {
+            text-align: center;
+            padding: 4rem 5%;
+            background: #FFFFFF;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+        .contact-section h2 { font-size: 2rem; margin-bottom: 1rem; }
+        .contact-section p { color: #555; margin-bottom: 1.5rem; }
+        .contact-email {
+            display: inline-block;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 2px;
+            transition: opacity 0.3s;
+        }
+        .contact-email:hover { opacity: 0.7; }
+
+        /* Compact, Attractive Footer */
+        .compact-footer {
+            text-align: center;
+            padding: 1.5rem 5%;
+            background: #2D2D2D;
+            color: #888;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .footer-links { display: flex; gap: 1rem; align-items: center; }
+        .footer-links a { color: #CCC; transition: color 0.3s; }
+        .footer-links a:hover { color: #FFF; }
+        .footer-divider { color: #555; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links { gap: 1rem; font-size: 0.85rem; }
+            .compact-footer { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-container">
+            <a href="index.html" class="logo">Sasmit Adhikari</a>
+            <span class="tagline">All that is, or ever was, or ever will be</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="writing.html">Book Notes</a></li>
+            <li><a href="vlogs.html">Video Journal</a></li>
+            <li><a href="photos.html">Travel Photos</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <h1>Exploring Words, Worlds, and Wisdom</h1>
+        <p>A collection of my travel videos, photography, and the books that shape my journey through life.</p>
+    </section>
+
+    <h2 class="section-title">Notes from a Wandering Mind</h2>
+    
+    <!-- YOUR BEAUTIFUL CUSTOM CARDS, NOW WITH IDs FOR AUTO-UPDATING IMAGES -->
+    <div class="grid">
+        <a href="writing.html" class="card">
+            <img id="book-img" src="images/your-book-photo.jpg" alt="Book Notes">
+            <div class="card-content">
+                <span class="card-tag">Book Notes</span>
+                <h3>Echoes in the Margins</h3>
+                <p>Not just what the author wrote, but what it made me think. A growing library of lingering thoughts.</p>
+            </div>
+        </a>
+
+        <a href="photos.html" class="card">
+            <img id="photo-img" src="images/your-travel-photo.jpg" alt="Travel Photography">
+            <div class="card-content">
+                <span class="card-tag">Travel Photos</span>
+                <h3>Wandering Frames</h3>
+                <p>Where I stood, and what I saw. Every place leaves a mark.</p>
+            </div>
+        </a>
+
+        <a href="vlogs.html" class="card">
+            <img id="video-img" src="images/your-video-thumbnail.jpg" alt="Video Journal">
+            <div class="card-content">
+                <span class="card-tag">Video Journal</span>
+                <h3>Moments in Motions</h3>
+                <p>Where memory moves and time stands still.</p>
+            </div>
+        </a>
+    </div>
+
+    <!-- CONTACT SECTION -->
+    <section class="contact-section">
+        <h2>Let's Connect</h2>
+        <p>Have a question, or just want to say hello? I'd love to hear from you.</p>
+        <a href="mailto:contact@sasmitadhikari.com.np" class="contact-email">contact@sasmitadhikari.com.np</a>
+    </section>
+
+    <!-- COMPACT FOOTER -->
+    <footer class="compact-footer">
+        <span>&copy; 2026 Sasmit Adhikari. All rights reserved.</span>
+        <div class="footer-links">
+            <a href="privacy.html">Privacy Policy</a>
+            <span class="footer-divider">·</span>
+            <a href="terms.html">Terms of Use</a>
+        </div>
+    </footer>
+
+    <!-- LIGHTWEIGHT IMAGE UPDATER SCRIPT -->
+    <script>
+        // ⚠️ IMPORTANT: REPLACE 'YOUR_GITHUB_USERNAME' WITH YOUR ACTUAL GITHUB USERNAME
+        const githubUsername = 'Sasmit-sys'; 
+        const repoName = 'my-digital-garden';
+        const branch = 'main';
+
+        // This function only updates the IMAGE, leaving your beautiful text perfectly intact
+        async function updateImage(folderName, imgElementId, fallbackSrc) {
+            try {
+                const res = await fetch(`https://api.github.com/repos/${githubUsername}/${repoName}/contents/content/${folderName}?ref=${branch}`);
+                const files = await res.json();
+                if (!Array.isArray(files)) return;
+                
+                // Get the newest file (last in the alphabetically sorted list)
+                const latestFile = files.filter(f => f.name.endsWith('.md')).pop();
+                if (!latestFile) return;
+
+                // Read the file to find the image URL you uploaded
+                const rawRes = await fetch(latestFile.download_url);
+                const text = await rawRes.text();
+                
+                const imageMatch = text.match(/image:\s*["']?(.*?)["']?\r?\n/);
+                if (imageMatch && imageMatch[1]) {
+                    // Update ONLY the picture, keeping your custom text
+                    document.getElementById(imgElementId).src = imageMatch[1];
+                }
+            } catch (e) {
+                // If it can't fetch, it quietly keeps your default fallback image
+                console.log("Using fallback image for " + folderName);
+            }
+        }
+
+        // Run the updates when the page loads
+        updateImage('writing', 'book-img', 'images/your-book-photo.jpg');
+        updateImage('photos', 'photo-img', 'images/your-travel-photo.jpg');
+        updateImage('books', 'video-img', 'images/your-video-thumbnail.jpg'); // Optional: if you upload vlog thumbnails via CMS
+    </script>
+
+</body>
+</html>
