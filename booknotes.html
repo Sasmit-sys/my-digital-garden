@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Notes | Sasmit Adhikari</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F9F7F2; color: #2D2D2D; margin: 0; padding: 0; line-height: 1.6; }
+        h1, h2 { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: #D46A6A; }
+        nav { padding: 1.5rem 5%; background: rgba(249, 247, 242, 0.95); border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: #D46A6A; }
+        .container { max-width: 900px; margin: 3rem auto; padding: 0 5%; }
+        .note-card { background: #fff; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .note-card h2 { margin: 0 0 0.5rem; }
+        .note-meta { color: #888; font-size: 0.9rem; margin-bottom: 1rem; }
+        .note-body { line-height: 1.8; }
+        .pdf-link { display: inline-block; margin-top: 1rem; padding: 0.5rem 1rem; background: #D46A6A; color: #fff; border-radius: 6px; }
+        footer { text-align: center; padding: 2rem; background: #2D2D2D; color: #F9F7F2; margin-top: 4rem; }
+    </style>
+</head>
+<body>
+    <nav><a href="index.html" class="logo">Sasmit Adhikari</a></nav>
+    <div class="container">
+        <h1>Book Notes</h1>
+        <p>Not just what the author wrote, but what it made me think. A growing library of lingering thoughts.</p>
+        <div id="notes-container">
+            <p>Loading notes...</p>
+        </div>
+    </div>
+    <footer><p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p></footer>
+
+    <script>
+        const githubUsername = 'Sasmit-sys';
+        const repoName = 'my-digital-garden';
+        
+        async function loadNotes() {
+            const container = document.getElementById('notes-container');
+            try {
+                const res = await fetch(`https://api.github.com/repos/${githubUsername}/${repoName}/contents/content/booknotes`);
+                const files = await res.json();
+                const mdFiles = files.filter(f => f.name.endsWith('.md')).reverse();
+                
+                if (mdFiles.length === 0) {
+                    container.innerHTML = '<p>No book notes yet.</p>';
+                    return;
+                }
+                
+                let html = '';
+                for (const file of mdFiles) {
+                    const rawRes = await fetch(file.download_url);
+                    const text = await rawRes.text();
+                    
+                    const titleMatch = text.match(/title:\s*["']?(.*?)["']?\r?\n/);
+                    const bookMatch = text.match(/book_title:\s*["']?(.*?)["']?\r?\n/);
+                    const authorMatch = text.match(/author:\s*["']?(.*?)["']?\r?\n/);
+                    const dateMatch = text.match(/date:\s*["']?(.*?)["']?\r?\n/);
+                    const pdfMatch = text.match(/pdf:\s*["']?(.*?)["']?\r?\n/);
+                    const bodyMatch = text.match(/---\r?\n([\s\S]*)/);
+                    
+                    const title = titleMatch ? titleMatch[1] : 'Untitled';
+                    const book = bookMatch ? bookMatch[1] : '';
+                    const author = authorMatch ? authorMatch[1] : '';
+                    const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
+                    const pdf = pdfMatch ? pdfMatch[1] : '';
+                    const body = bodyMatch ? bodyMatch[1].trim() : '';
+                    
+                    html += `
+                        <div class="note-card">
+                            <h2>${title}</h2>
+                            <div class="note-meta">
+                                ${book ? `<strong>Book:</strong> ${book}` : ''}
+                                ${author ? ` · <strong>Author:</strong> ${author}` : ''}
+                                ${date ? ` · ${date}` : ''}
+                            </div>
+                            <div class="note-body">${body}</div>
+                            ${pdf ? `<a href="${pdf}" class="pdf-link" target="_blank">Download PDF</a>` : ''}
+                        </div>`;
+                }
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = '<p>Error loading notes.</p>';
+            }
+        }
+        loadNotes();
+    </script>
+</body>
+</html>
