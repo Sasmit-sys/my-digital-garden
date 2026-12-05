@@ -40,9 +40,9 @@
         
         function extractYouTubeId(url) {
     if (!url) return null;
-    // Handle various YouTube URL formats
+    // Handle regular videos, Shorts, embeds, and short links
     const patterns = [
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+        /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([^&\n?#]+)/,
         /youtube\.com\/watch\?.*v=([^&\n?#]+)/
     ];
     
