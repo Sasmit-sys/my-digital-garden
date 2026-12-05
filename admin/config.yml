@@ -2,7 +2,7 @@ backend:
   name: github
   repo: Sasmit-sys/my-digital-garden
   branch: main
-  app_id: Ov23liB1RhqxERi9unlU
+  base_url: https://sveltia-cms-auth.floral-tree-b219.workers.dev
 
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
