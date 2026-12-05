@@ -56,68 +56,71 @@
 }
         
         async function loadVideos() {
-            const container = document.getElementById('videos-container');
-            try {
-                const res = await fetch(`https://api.github.com/repos/${githubUsername}/${repoName}/contents/content/vlogs`);
-                const files = await res.json();
-                const mdFiles = files.filter(f => f.name.endsWith('.md')).reverse();
-                
-                if (mdFiles.length === 0) {
-                    container.innerHTML = '<p>No videos uploaded yet.</p>';
-                    return;
-                }
-                
-                let html = '';
-                for (const file of mdFiles) {
-                    const rawRes = await fetch(file.download_url);
-                    const text = await rawRes.text();
-                    
-                    const titleMatch = text.match(/title:\s*["']?(.*?)["']?\r?\n/);
-                    const imageMatch = text.match(/image:\s*["']?(.*?)["']?\r?\n/);
-                    const urlMatch = text.match(/video_url:\s*["']?(.*?)["']?\r?\n/);
-                    const fileMatch = text.match(/video_file:\s*["']?(.*?)["']?\r?\n/);
-                    const dateMatch = text.match(/date:\s*["']?(.*?)["']?\r?\n/);
-                    const descMatch = text.match(/body:\s*["']?(.*?)["']?\r?\n/);
-                    
-                    const title = titleMatch ? titleMatch[1] : 'Untitled';
-                    const image = imageMatch ? imageMatch[1] : '';
-                    const videoUrl = urlMatch ? urlMatch[1] : '';
-                    const videoFile = fileMatch ? fileMatch[1] : '';
-                    const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
-                    const desc = descMatch ? descMatch[1] : '';
-                    
-                    let videoHtml = '';
-if (videoUrl && (videoUrl.includes('youtube') || videoUrl.includes('youtu.be'))) {
-    const ytId = extractYouTubeId(videoUrl);
-    if (ytId) {
-        videoHtml = `<iframe src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen style="width:100%;height:250px;"></iframe>`;
-    } else {
-        // Fallback: show the link if we can't extract the ID
-        videoHtml = `<div style="padding:1rem;background:#f0f0f0;text-align:center;"><a href="${videoUrl}" target="_blank" style="color:#D46A6A;">Watch on YouTube</a></div>`;
-    }
-} else if (videoFile) {
-    videoHtml = `<video controls style="width:100%;height:250px;"><source src="${videoFile}" type="video/mp4">Your browser does not support video.</video>`;
-} else if (image) {
-    videoHtml = `<img src="${image}" alt="${title}">`;
-} else {
-    videoHtml = `<div style="padding:2rem;background:#f0f0f0;text-align:center;color:#888;">No video available</div>`;
-}
-                    
-                    html += `
-                        <div class="video-card">
-                            ${videoHtml}
-                            <div class="video-content">
-                                ${date ? `<div class="date">${date}</div>` : ''}
-                                <h3>${title}</h3>
-                                ${desc ? `<p>${desc}</p>` : ''}
-                            </div>
-                        </div>`;
-                }
-                container.innerHTML = html;
-            } catch (e) {
-                container.innerHTML = '<p>Error loading videos.</p>';
-            }
+    const container = document.getElementById('videos-container');
+    try {
+        const res = await fetch(`https://api.github.com/repos/Sasmit-sys/my-digital-garden/contents/content/vlogs`);
+        const files = await res.json();
+        const mdFiles = files.filter(f => f.name.endsWith('.md')).reverse();
+        
+        if (mdFiles.length === 0) {
+            container.innerHTML = '<p>No videos uploaded yet.</p>';
+            return;
         }
+        
+        let html = '';
+        for (const file of mdFiles) {
+            const rawRes = await fetch(file.download_url);
+            const text = await rawRes.text();
+            
+            // DEBUG: Print the raw text to the console so we can see it
+            console.log("--- RAW FILE CONTENT ---");
+            console.log(text.substring(0, 300)); // Prints first 300 chars
+            
+            const titleMatch = text.match(/title:\s*["']?(.*?)["']?\r?\n/);
+            const imageMatch = text.match(/image:\s*["']?(.*?)["']?\r?\n/);
+            const urlMatch = text.match(/video_url:\s*["']?(.*?)["']?\r?\n/);
+            const dateMatch = text.match(/date:\s*["']?(.*?)["']?\r?\n/);
+            
+            const title = titleMatch ? titleMatch[1] : 'Untitled';
+            const image = imageMatch ? imageMatch[1] : '';
+            const videoUrl = urlMatch ? urlMatch[1].trim() : ''; // .trim() removes accidental spaces
+            const date = dateMatch ? new Date(dateMatch[1]).toLocaleDateString() : '';
+            
+            // DEBUG: Print what we extracted
+            console.log("Extracted Title:", title);
+            console.log("Extracted URL:", videoUrl);
+
+            let videoHtml = '';
+            if (videoUrl && (videoUrl.includes('youtube') || videoUrl.includes('youtu.be'))) {
+                const ytId = extractYouTubeId(videoUrl);
+                console.log("Extracted YouTube ID:", ytId); // DEBUG
+                
+                if (ytId) {
+                    videoHtml = `<iframe src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen style="width:100%;height:250px;"></iframe>`;
+                } else {
+                    videoHtml = `<div style="padding:1rem;background:#f0f0f0;text-align:center;"><a href="${videoUrl}" target="_blank" style="color:#D46A6A;">Watch on YouTube</a><br><small>(Could not extract video ID)</small></div>`;
+                }
+            } else if (image) {
+                videoHtml = `<img src="${image}" alt="${title}" style="width:100%;height:250px;object-fit:cover;">`;
+            } else {
+                videoHtml = `<div style="padding:2rem;background:#f0f0f0;text-align:center;color:#888;">No video or image available</div>`;
+            }
+            
+            html += `
+                <div class="video-card">
+                    ${videoHtml}
+                    <div class="video-content">
+                        ${date ? `<div class="date">${date}</div>` : ''}
+                        <h3>${title}</h3>
+                    </div>
+                </div>`;
+        }
+        container.innerHTML = html;
+    } catch (e) {
+        console.error("Error loading videos:", e);
+        container.innerHTML = '<p>Error loading videos. Check console for details.</p>';
+    }
+}
         loadVideos();
     </script>
 </body>
