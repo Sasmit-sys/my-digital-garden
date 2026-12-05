@@ -2,7 +2,6 @@ backend:
   name: github
   repo: Sasmit-sys/my-digital-garden
   branch: main
-  auth_type: pkce
   app_id: Ov23liB1RhqxERi9unlU
 
 media_folder: "images/uploads"
