@@ -3,222 +3,345 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sasmit Adhikari | Home</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <title>Sasmit Adhikari | Digital Garden</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
     <style>
+        /* --- 1. PREMIUM VARIABLES --- */
         :root {
-            --bg-color: #F9F7F2;
-            --text-color: #2D2D2D;
-            --accent-color: #D46A6A;
-            --card-bg: #FFFFFF;
+            --bg-primary: #0a0a0c;
+            --bg-secondary: #121216;
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1aa;
+            --accent: #d4af37; /* Premium Gold */
+            --accent-hover: #b5952f;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
+
+        /* --- 2. RESET & BASE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
         }
-        h1, h2, h3 { font-family: 'Playfair Display', serif; }
-        a { text-decoration: none; color: inherit; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; font-weight: 600; line-height: 1.2; }
+        a { text-decoration: none; color: inherit; transition: var(--transition); }
+        img, video, iframe { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-        /* Navigation */
+        /* --- 3. ANIMATIONS (Buttery Smooth) --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- 4. NAVIGATION (Glassmorphism) --- */
         nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.2rem 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1.5rem 5%;
-            background: rgba(249, 247, 242, 0.95);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(0,0,0,0.05);
+            background: rgba(10, 10, 12, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
         }
-        .logo-container { display: flex; flex-direction: column; }
-        .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--accent-color); }
-        .tagline { font-size: 0.75rem; color: #666; font-style: italic; margin-top: -0.2rem; }
-        .nav-links { display: flex; gap: 2rem; list-style: none; }
-        .nav-links a { font-weight: 500; font-size: 0.95rem; transition: color 0.3s; }
-        .nav-links a:hover { color: var(--accent-color); }
-
-        /* Hero */
-        .hero { text-align: center; padding: 6rem 5% 4rem; max-width: 800px; margin: 0 auto; }
-        .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; line-height: 1.2; }
-        .hero p { font-size: 1.2rem; color: #555; max-width: 600px; margin: 0 auto; }
-
-        /* Grid & Cards */
-        .section-title { text-align: center; font-size: 2rem; margin: 3rem 0 2rem; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; padding: 0 5% 4rem; max-width: 1200px; margin: 0 auto; }
-        .card { background: var(--card-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-        
-        /* THIS IS THE MAGIC THAT FIXES ANY IMAGE SIZE */
-        .card img { 
-            width: 100%; 
-            height: 220px; 
-            object-fit: cover; 
-            object-position: center; 
-            background-color: #eee; 
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px; }
+        .logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); position: relative; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-primary); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+            background: var(--accent); transition: var(--transition);
         }
-        
-        .card-content { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
-        .card-tag { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--accent-color); letter-spacing: 1px; }
-        .card-content h3 { margin: 0.5rem 0; font-size: 1.4rem; }
-        .card-content p { color: #666; font-size: 0.95rem; flex-grow: 1; }
+        .nav-links a:hover::after { width: 100%; }
 
-        /* Contact Section */
-        .contact-section {
-            text-align: center;
-            padding: 4rem 5%;
-            background: #FFFFFF;
-            border-top: 1px solid rgba(0,0,0,0.05);
-        }
-        .contact-section h2 { font-size: 2rem; margin-bottom: 1rem; }
-        .contact-section p { color: #555; margin-bottom: 1.5rem; }
-        .contact-email {
-            display: inline-block;
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: var(--accent-color);
-            border-bottom: 2px solid var(--accent-color);
-            padding-bottom: 2px;
-            transition: opacity 0.3s;
-        }
-        .contact-email:hover { opacity: 0.7; }
+        /* --- 5. SECTIONS GENERAL --- */
+        section { padding: 6rem 5%; max-width: 1200px; margin: 0 auto; }
+        .section-header { margin-bottom: 4rem; text-align: center; }
+        .section-header h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .section-header p { color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+        .divider { width: 60px; height: 2px; background: var(--accent); margin: 1.5rem auto 0; }
 
-        /* Compact, Attractive Footer */
-        .compact-footer {
-            text-align: center;
-            padding: 1.5rem 5%;
-            background: #2D2D2D;
-            color: #888;
-            font-size: 0.8rem;
+        /* --- 6. HOME / HERO --- */
+        #home {
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
+            justify-content: center;
             align-items: center;
-            gap: 0.5rem;
+            text-align: center;
+            position: relative;
         }
-        .footer-links { display: flex; gap: 1rem; align-items: center; }
-        .footer-links a { color: #CCC; transition: color 0.3s; }
-        .footer-links a:hover { color: #FFF; }
-        .footer-divider { color: #555; }
+        #home::before {
+            content: ''; position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+            width: 600px; height: 600px; background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+            pointer-events: none; z-index: -1;
+        }
+        .hero-subtitle { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); margin-bottom: 1.5rem; }
+        .hero-title { font-size: clamp(2.5rem, 6vw, 4.5rem); margin-bottom: 1.5rem; }
+        .hero-desc { font-size: 1.1rem; color: var(--text-secondary); max-width: 600px; margin-bottom: 2.5rem; }
+        .btn {
+            display: inline-block; padding: 1rem 2.5rem; background: var(--accent); color: var(--bg-primary);
+            font-weight: 600; border-radius: 50px; transition: var(--transition);
+        }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.2); }
 
+        /* --- 7. WRITINGS --- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .card {
+            background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px;
+            padding: 2rem; transition: var(--transition); position: relative; overflow: hidden;
+        }
+        .card:hover { transform: translateY(-5px); border-color: rgba(212, 175, 55, 0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .card-date { font-size: 0.8rem; color: var(--accent); margin-bottom: 0.5rem; display: block; }
+        .card h3 { font-size: 1.4rem; margin-bottom: 1rem; }
+        .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem; }
+        .read-more { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
+        .read-more::after { content: '→'; transition: var(--transition); }
+        .card:hover .read-more::after { transform: translateX(5px); }
+
+        /* --- 8. GALLERY (Photos & Videos Unified) --- */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; }
+        .gallery-item {
+            position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 16/10;
+            border: 1px solid var(--glass-border); transition: var(--transition);
+        }
+        .gallery-item:hover { transform: scale(1.02); border-color: var(--accent); }
+        .gallery-item img, .gallery-item iframe { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem 1.5rem 1.5rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            opacity: 0; transition: var(--transition);
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay h4 { font-size: 1.2rem; margin-bottom: 0.3rem; }
+        .gallery-overlay p { font-size: 0.85rem; color: var(--text-secondary); }
+        .media-badge {
+            position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px); padding: 0.3rem 0.8rem; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        /* --- 9. TOOLS --- */
+        .tool-card {
+            display: flex; align-items: flex-start; gap: 1.5rem; background: var(--glass);
+            border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem;
+            transition: var(--transition);
+        }
+        .tool-card:hover { background: rgba(255,255,255,0.06); border-color: var(--accent); }
+        .tool-icon { font-size: 2rem; min-width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: rgba(212, 175, 55, 0.1); border-radius: 12px; color: var(--accent); }
+        .tool-info h3 { font-size: 1.2rem; margin-bottom: 0.5rem; font-family: 'Inter', sans-serif; font-weight: 600; }
+        .tool-info p { color: var(--text-secondary); font-size: 0.9rem; }
+
+        /* --- 10. FOOTER --- */
+        footer { text-align: center; padding: 4rem 5%; border-top: 1px solid var(--glass-border); color: var(--text-secondary); font-size: 0.9rem; }
+        footer span { color: var(--accent); }
+
+        /* --- 11. RESPONSIVE --- */
         @media (max-width: 768px) {
-            .hero h1 { font-size: 2.5rem; }
-            .nav-links { gap: 1rem; font-size: 0.85rem; }
-            .compact-footer { font-size: 0.75rem; }
+            .nav-links { display: none; } /* Simplified for mobile, can be expanded to hamburger later */
+            .hero-title { font-size: 2.5rem; }
+            section { padding: 4rem 5%; }
         }
     </style>
 </head>
 <body>
 
+    <!-- NAVIGATION -->
     <nav>
-        <div class="logo-container">
-            <a href="index.html" class="logo">Sasmit Adhikari</a>
-            <span class="tagline">All that is, or ever was, or ever will be</span>
-        </div>
+        <a href="#home" class="logo">Sasmit<span>.</span></a>
         <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="writing.html">Book Notes</a></li>
-            <li><a href="vlogs.html">Video Journal</a></li>
-            <li><a href="photos.html">Travel Photos</a></li>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#writings">Writings</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#tools">Tools</a></li>
         </ul>
     </nav>
 
-    <section class="hero">
-        <h1>Exploring Words, Worlds, and Wisdom</h1>
-        <p>A collection of my travel videos, photography, and the books that shape my journey through life.</p>
+    <!-- HOME / HERO -->
+    <section id="home">
+        <span class="hero-subtitle reveal">Digital Garden</span>
+        <h1 class="hero-title reveal">Thoughts, Frames, <br>and <i style="color: var(--accent);">Tools</i> of the Trade.</h1>
+        <p class="hero-desc reveal">A curated space for my writings, visual journeys, and the digital tools that shape my workflow.</p>
+        <a href="#gallery" class="btn reveal">Explore the Garden</a>
     </section>
 
-    <h2 class="section-title">Notes from a Wandering Mind</h2>
-    
-    <!-- YOUR BEAUTIFUL CUSTOM CARDS, NOW WITH IDs FOR AUTO-UPDATING IMAGES -->
-    <div class="grid">
-        <a href="booknotes.html" class="card">
-            <img id="book-img" src="images/your-book-photo.jpg" alt="Book Notes">
-            <div class="card-content">
-                <span class="card-tag">Book Notes</span>
-                <h3>Echoes in the Margins</h3>
-                <p>Not just what the author wrote, but what it made me think. A growing library of lingering thoughts.</p>
-            </div>
-        </a>
-
-        <a href="photos.html" class="card">
-            <img id="photo-img" src="images/your-travel-photo.jpg" alt="Travel Photography">
-            <div class="card-content">
-                <span class="card-tag">Travel Photos</span>
-                <h3>Wandering Frames</h3>
-                <p>Where I stood, and what I saw. Every place leaves a mark.</p>
-            </div>
-        </a>
-
-        <a href="vlogs.html" class="card">
-            <img id="video-img" src="images/your-video-thumbnail.jpg" alt="Video Journal">
-            <div class="card-content">
-                <span class="card-tag">Video Journal</span>
-                <h3>Moments in Motions</h3>
-                <p>Where memory moves and time stands still.</p>
-            </div>
-        </a>
-    </div>
-
-    <!-- CONTACT SECTION -->
-    <section class="contact-section">
-        <h2>Let's Connect</h2>
-        <p>Have a question, or just want to say hello? I'd love to hear from you.</p>
-        <a href="mailto:contact@sasmitadhikari.com.np" class="contact-email">contact@sasmitadhikari.com.np</a>
-    </section>
-
-    <!-- COMPACT FOOTER -->
-    <footer class="compact-footer">
-        <span>&copy; 2026 Sasmit Adhikari. All rights reserved.</span>
-        <div class="footer-links">
-            <a href="privacy.html">Privacy Policy</a>
-            <span class="footer-divider">·</span>
-            <a href="terms.html">Terms of Use</a>
+    <!-- WRITINGS -->
+    <section id="writings">
+        <div class="section-header reveal">
+            <h2>Writings</h2>
+            <p>Reflections, essays, and notes on technology, life, and continuous learning.</p>
+            <div class="divider"></div>
         </div>
+        <div class="grid">
+            <!-- Writing 1 -->
+            <article class="card reveal">
+                <span class="card-date">Dec 10, 2026</span>
+                <h3>The Art of Digital Minimalism</h3>
+                <p>How stripping away the non-essential in our digital lives creates space for what truly matters.</p>
+                <a href="#" class="read-more">Read Article</a>
+            </article>
+            <!-- Writing 2 -->
+            <article class="card reveal">
+                <span class="card-date">Nov 28, 2026</span>
+                <h3>Building in Public</h3>
+                <p>Why sharing your process, failures, and small wins is the ultimate catalyst for growth.</p>
+                <a href="#" class="read-more">Read Article</a>
+            </article>
+            <!-- Writing 3 -->
+            <article class="card reveal">
+                <span class="card-date">Oct 15, 2026</span>
+                <h3>Notes on a Wandering Mind</h3>
+                <p>Observations from a recent trip, blending photography with philosophical musings.</p>
+                <a href="#" class="read-more">Read Article</a>
+            </article>
+        </div
+    </section>
+
+    <!-- GALLERY (Photos & Videos) -->
+    <section id="gallery">
+        <div class="section-header reveal">
+            <h2>Gallery</h2>
+            <p>A unified collection of visual moments and moving stories.</p>
+            <div class="divider"></div>
+        </div>
+        <div class="gallery-grid">
+            
+            <!-- Photo Item -->
+            <div class="gallery-item reveal">
+                <span class="media-badge">Photo</span>
+                <!-- Replace src with your actual image URL -->
+                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80" alt="Nature">
+                <div class="gallery-overlay">
+                    <h4>Misty Mountains</h4>
+                    <p>A quiet morning in the highlands.</p>
+                </div>
+            </div>
+
+            <!-- Video Item (YouTube Embed) -->
+            <div class="gallery-item reveal">
+                <span class="media-badge">Video</span>
+                <!-- Replace the src URL with your YouTube Embed URL (e.g., https://www.youtube.com/embed/YOUR_VIDEO_ID) -->
+                <iframe src="https://www.youtube.com/embed/6rt9oQ8qMdI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe >
+                <div class="gallery-overlay">
+                    <h4>Waterfall Journey</h4>
+                    <p>A short visual diary from the trip.</p>
+                </div>
+            </div>
+
+            <!-- Photo Item 2 -->
+            <div class="gallery-item reveal">
+                <span class="media-badge">Photo</span>
+                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80" alt="Mountains">
+                <div class="gallery-overlay">
+                    <h4>Alpine Glow</h4>
+                    <p>Chasing the last light of the day.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section id="tools">
+        <div class="section-header reveal">
+            <h2>Tools & Stack</h2>
+            <p>The software, hardware, and systems I use to build and create.</p>
+            <div class="divider"></div>
+        </div>
+        <div class="grid">
+            <div class="tool-card reveal">
+                <div class="tool-icon">⚡</div>
+                <div class="tool-info">
+                    <h3>VS Code</h3>
+                    <p>My primary code editor, customized with a dark theme and minimal extensions for maximum focus.</p>
+                </div>
+            </div>
+            <div class="tool-card reveal">
+                <div class="tool-icon">🎨</div>
+                <div class="tool-info">
+                    <h3>Figma</h3>
+                    <p>Where all the UI/UX prototyping and design system architecture happens before a single line of code.</p>
+                </div>
+            </div>
+            <div class="tool-card reveal">
+                <div class="tool-icon">🚀</div>
+                <div class="tool-info">
+                    <h3>GitHub Pages</h3>
+                    <p>Free, reliable, and fast static hosting directly from the repository. No complex build pipelines needed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Sasmit Adhikari. Crafted with <span>♥</span> and clean code.</p>
     </footer>
 
-    <!-- LIGHTWEIGHT IMAGE UPDATER SCRIPT -->
+    <!-- BUTTERY SMOOTH SCROLL ANIMATION SCRIPT -->
     <script>
-        // ⚠️ IMPORTANT: REPLACE 'YOUR_GITHUB_USERNAME' WITH YOUR ACTUAL GITHUB USERNAME
-        const githubUsername = 'Sasmit-sys'; 
-        const repoName = 'my-digital-garden';
-        const branch = 'main';
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
 
-        // This function only updates the IMAGE, leaving your beautiful text perfectly intact
-        async function updateImage(folderName, imgElementId, fallbackSrc) {
-            try {
-                const res = await fetch(`https://api.github.com/repos/${githubUsername}/${repoName}/contents/content/${folderName}?ref=${branch}`);
-                const files = await res.json();
-                if (!Array.isArray(files)) return;
-                
-                // Get the newest file (last in the alphabetically sorted list)
-                const latestFile = files.filter(f => f.name.endsWith('.md')).pop();
-                if (!latestFile) return;
-
-                // Read the file to find the image URL you uploaded
-                const rawRes = await fetch(latestFile.download_url);
-                const text = await rawRes.text();
-                
-                const imageMatch = text.match(/image:\s*["']?(.*?)["']?\r?\n/);
-                if (imageMatch && imageMatch[1]) {
-                    // Update ONLY the picture, keeping your custom text
-                    document.getElementById(imgElementId).src = imageMatch[1];
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // Optional: stop observing once revealed
+                    // observer.unobserve(entry.target); 
                 }
-            } catch (e) {
-                // If it can't fetch, it quietly keeps your default fallback image
-                console.log("Using fallback image for " + folderName);
-            }
-        }
+            });
+        }, observerOptions);
 
-        // Run the updates when the page loads
-                updateImage('booknotes', 'book-img', 'images/your-book-photo.jpg');
-        updateImage('photos', 'photo-img', 'images/your-travel-photo.jpg');
-        updateImage('vlogs', 'video-img', 'images/your-video-thumbnail.jpg'); // Optional: if you upload vlog thumbnails via CMS
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Active Nav Link Highlighter
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
     </script>
-
 </body>
 </html>
