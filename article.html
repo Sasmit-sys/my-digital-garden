@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading | Sasmit Adhikari</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">Sasmit<span>.</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="writings.html" class="active">Writings</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="tools.html">Tools</a></li>
+        </ul>
+    </nav>
+
+    <div class="article-container reveal">
+        <a href="writings.html" class="back-link">← Back to all writings</a>
+        <div class="article-meta" id="art-date"></div>
+        <h1 class="article-title" id="art-title"></h1>
+        <div class="divider" style="margin: 2rem 0;"></div>
+        <div class="article-content" id="art-content"></div>
+    </div>
+
+    <footer><p>&copy; 2026 Sasmit Adhikari. Crafted with <span>♥</span> and clean code.</p></footer>
+
+    <script src="data.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = parseInt(params.get('id'));
+        const article = siteData.writings.find(w => w.id === id);
+
+        if (article) {
+            document.getElementById('art-date').innerText = article.date;
+            document.title = article.title + " | Sasmit Adhikari";
+            document.getElementById('art-title').innerText = article.title;
+            document.getElementById('art-content').innerHTML = article.content;
+        } else {
+            document.querySelector('.article-container').innerHTML = "<h2>Article not found.</h2><a href='writings.html' class='back-link'>← Go back</a>";
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
