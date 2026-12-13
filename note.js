@@ -26,12 +26,77 @@ async function loadNote(filename) {
         const decoder = new TextDecoder('utf-8');
         const text = decoder.decode(buffer);
         
-        // Parse frontmatter
-        const frontmatterMatch = text.match(/---\n([\s\S]*?)\n---/);
-        if (!frontmatterMatch) {
-            document.getElementById('noteTitle').textContent = 'Invalid note format';
-            return;
+        // Parse markdown frontmatter (handles multi-line YAML like |-)
+function parseFrontmatter(text) {
+    const match = text.match(/---\n([\s\S]*?)\n---/);
+    if (!match) return {};
+    
+    const frontmatter = match[1];
+    const data = {};
+    const lines = frontmatter.split('\n');
+    
+    let currentKey = null;
+    let currentValue = [];
+    let isMultiLine = false;
+    
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const colonIndex = line.indexOf(':');
+        
+        // Check if this is a new key-value pair (not indented)
+        if (colonIndex > 0 && !line.startsWith(' ') && !line.startsWith('\t')) {
+            // Save previous key-value pair before starting a new one
+            if (currentKey) {
+                if (isMultiLine) {
+                    data[currentKey] = currentValue.join('\n').trim();
+                } else {
+                    let value = currentValue.join(' ').trim();
+                    if (value.startsWith('"') && value.endsWith('"')) {
+                        value = value.slice(1, -1);
+                    }
+                    data[currentKey] = value;
+                }
+            }
+            
+            // Start new key-value pair
+            currentKey = line.substring(0, colonIndex).trim();
+            const valuePart = line.substring(colonIndex + 1).trim();
+            
+            // Check if it's a multi-line indicator (like |-)
+            if (valuePart === '|-' || valuePart === '|' || valuePart === '>') {
+                isMultiLine = true;
+                currentValue = [];
+            } else if (valuePart === '[]') {
+                // Handle empty arrays like comments: []
+                data[currentKey] = [];
+                currentKey = null;
+                currentValue = [];
+                isMultiLine = false;
+            } else {
+                isMultiLine = false;
+                currentValue = [valuePart];
+            }
+        } else if (currentKey && isMultiLine) {
+            // This is a continuation line for a multi-line value
+            currentValue.push(line);
         }
+    }
+    
+    // Save the very last key-value pair
+    if (currentKey) {
+        if (isMultiLine) {
+            data[currentKey] = currentValue.join('\n').trim();
+        } else {
+            let value = currentValue.join(' ').trim();
+            if (value.startsWith('"') && value.endsWith('"')) {
+                value = value.slice(1, -1);
+            }
+            data[currentKey] = value;
+        }
+    }
+    
+    return data;
+}
         
         const frontmatter = frontmatterMatch[1];
         const data = {};
