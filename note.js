@@ -13,20 +13,54 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadNote(filename);
     } else {
         document.getElementById('noteTitle').textContent = 'Note not found';
+        document.getElementById('noteContent').textContent = 'No note file specified.';
     }
 });
 
 // Load and display the note
 async function loadNote(filename) {
     try {
+        console.log('Attempting to load note:', filename);
+        
         const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/notes/${filename}`);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
         
         // Handle UTF-8 encoding for Nepali text
         const buffer = await response.arrayBuffer();
         const decoder = new TextDecoder('utf-8');
         const text = decoder.decode(buffer);
         
-        // Parse markdown frontmatter (handles multi-line YAML like |-)
+        // Use the robust parser (handles multi-line YAML)
+        const data = parseFrontmatter(text);
+        
+        // Extract the content (everything after the frontmatter)
+        // Split by '---' on its own line to be safe
+        const parts = text.split(/^---\s*$/m);
+        const content = parts.length >= 3 ? parts.slice(2).join('---').trim() : '';
+        
+        // Update the page
+        document.getElementById('noteTitle').textContent = data.title || 'Untitled';
+        document.getElementById('noteDate').textContent = formatDate(data.date);
+        document.getElementById('noteCategory').textContent = data.category || 'Uncategorized';
+        
+        // Convert markdown to HTML
+        const htmlContent = markdownToHtml(content);
+        document.getElementById('noteContent').innerHTML = htmlContent;
+        
+        // Update page title
+        document.title = `${data.title || 'Note'} | Sasmit Adhikari`;
+        
+    } catch (error) {
+        console.error('Error loading note:', error);
+        document.getElementById('noteTitle').textContent = 'Error loading note';
+        document.getElementById('noteContent').innerHTML = `<p>Could not load the note.</p><p><strong>Filename:</strong> ${filename}</p><p>Check browser console (F12) for details.</p>`;
+    }
+}
+
+// Robust frontmatter parser (handles multi-line YAML like |-)
 function parseFrontmatter(text) {
     const match = text.match(/---\n([\s\S]*?)\n---/);
     if (!match) return {};
@@ -43,9 +77,7 @@ function parseFrontmatter(text) {
         const line = lines[i];
         const colonIndex = line.indexOf(':');
         
-        // Check if this is a new key-value pair (not indented)
         if (colonIndex > 0 && !line.startsWith(' ') && !line.startsWith('\t')) {
-            // Save previous key-value pair before starting a new one
             if (currentKey) {
                 if (isMultiLine) {
                     data[currentKey] = currentValue.join('\n').trim();
@@ -58,16 +90,13 @@ function parseFrontmatter(text) {
                 }
             }
             
-            // Start new key-value pair
             currentKey = line.substring(0, colonIndex).trim();
             const valuePart = line.substring(colonIndex + 1).trim();
             
-            // Check if it's a multi-line indicator (like |-)
             if (valuePart === '|-' || valuePart === '|' || valuePart === '>') {
                 isMultiLine = true;
                 currentValue = [];
             } else if (valuePart === '[]') {
-                // Handle empty arrays like comments: []
                 data[currentKey] = [];
                 currentKey = null;
                 currentValue = [];
@@ -77,12 +106,10 @@ function parseFrontmatter(text) {
                 currentValue = [valuePart];
             }
         } else if (currentKey && isMultiLine) {
-            // This is a continuation line for a multi-line value
             currentValue.push(line);
         }
     }
     
-    // Save the very last key-value pair
     if (currentKey) {
         if (isMultiLine) {
             data[currentKey] = currentValue.join('\n').trim();
@@ -96,45 +123,6 @@ function parseFrontmatter(text) {
     }
     
     return data;
-}
-        
-        const frontmatter = frontmatterMatch[1];
-        const data = {};
-        
-        frontmatter.split('\n').forEach(line => {
-            const colonIndex = line.indexOf(':');
-            if (colonIndex > 0) {
-                const key = line.substring(0, colonIndex).trim();
-                let value = line.substring(colonIndex + 1).trim();
-                
-                // Remove quotes if present
-                if (value.startsWith('"') && value.endsWith('"')) {
-                    value = value.slice(1, -1);
-                }
-                
-                data[key] = value;
-            }
-        });
-        
-        // Extract the content (everything after the second ---)
-        const content = text.split('---\n').slice(2).join('---\n').trim();
-        
-        // Update the page
-        document.getElementById('noteTitle').textContent = data.title || 'Untitled';
-        document.getElementById('noteDate').textContent = formatDate(data.date);
-        document.getElementById('noteCategory').textContent = data.category || 'Uncategorized';
-        
-        // Convert markdown to HTML (simple conversion)
-        const htmlContent = markdownToHtml(content);
-        document.getElementById('noteContent').innerHTML = htmlContent;
-        
-        // Update page title
-        document.title = `${data.title || 'Note'} | Sasmit Adhikari`;
-        
-    } catch (error) {
-        console.error('Error loading note:', error);
-        document.getElementById('noteTitle').textContent = 'Error loading note';
-    }
 }
 
 // Simple markdown to HTML converter
@@ -154,10 +142,12 @@ function markdownToHtml(markdown) {
     
     // Convert line breaks to paragraphs
     html = html.split('\n\n').map(paragraph => {
-        if (!paragraph.startsWith('<h')) {
-            return `<p>${paragraph}</p>`;
+        paragraph = paragraph.trim();
+        if (!paragraph) return '';
+        if (paragraph.startsWith('<h')) {
+            return paragraph;
         }
-        return paragraph;
+        return `<p>${paragraph}</p>`;
     }).join('\n');
     
     return html;
