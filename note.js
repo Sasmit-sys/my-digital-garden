@@ -33,19 +33,26 @@ async function loadNote(filename) {
         const decoder = new TextDecoder('utf-8');
         const text = decoder.decode(buffer);
         
-        // Use the robust parser (handles multi-line YAML)
+        // 1. Parse frontmatter
         const data = parseFrontmatter(text);
         
-        // Extract the content (everything after the frontmatter)
-        const parts = text.split(/^---\s*$/m);
-        const content = parts.length >= 3 ? parts.slice(2).join('---').trim() : '';
+        // 2. Extract content (Everything after the SECOND '---')
+        const firstDash = text.indexOf('---');
+        const secondDash = text.indexOf('---', firstDash + 3);
+        
+        let content = '';
+        if (secondDash !== -1) {
+            content = text.substring(secondDash + 3).trim();
+        } else {
+            content = text; // Fallback if no frontmatter exists
+        }
         
         // Update the page
         document.getElementById('noteTitle').textContent = data.title || 'Untitled';
         document.getElementById('noteDate').textContent = formatDate(data.date);
         document.getElementById('noteCategory').textContent = data.category || 'Uncategorized';
         
-        // Convert markdown to HTML
+        // 3. Convert markdown to HTML
         const htmlContent = markdownToHtml(content);
         document.getElementById('noteContent').innerHTML = htmlContent;
         
@@ -55,13 +62,13 @@ async function loadNote(filename) {
     } catch (error) {
         console.error('Error loading note:', error);
         document.getElementById('noteTitle').textContent = 'Error loading note';
-        document.getElementById('noteContent').innerHTML = `<p>Could not load the note.</p><p><strong>Filename:</strong> ${filename}</p><p>Check browser console (F12) for details.</p>`;
+        document.getElementById('noteContent').innerHTML = `<p>Could not load the note.</p><p><strong>Filename:</strong> ${filename}</p>`;
     }
 }
 
-// Robust frontmatter parser (handles multi-line YAML like |-)
+// Robust frontmatter parser
 function parseFrontmatter(text) {
-    const match = text.match(/---\n([\s\S]*?)\n---/);
+    const match = text.match(/^---\s*([\s\S]*?)\s*^---\s*/m);
     if (!match) return {};
     
     const frontmatter = match[1];
@@ -124,8 +131,10 @@ function parseFrontmatter(text) {
     return data;
 }
 
-// Simple markdown to HTML converter
+// Improved markdown to HTML converter (handles single line breaks)
 function markdownToHtml(markdown) {
+    if (!markdown) return '<p>No content found.</p>';
+    
     let html = markdown;
     
     // Convert headers
@@ -133,20 +142,26 @@ function markdownToHtml(markdown) {
     html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
     html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
     
-    // Convert bold
+    // Convert bold and italic
     html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
-    
-    // Convert italic
     html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
     
-    // Convert line breaks to paragraphs
-    html = html.split('\n\n').map(paragraph => {
-        paragraph = paragraph.trim();
-        if (!paragraph) return '';
-        if (paragraph.startsWith('<h')) {
-            return paragraph;
+    // Split by double newline for paragraphs
+    const paragraphs = html.split(/\n\n+/);
+    
+    html = paragraphs.map(p => {
+        p = p.trim();
+        if (!p) return '';
+        
+        // Don't wrap headers in <p> tags
+        if (p.startsWith('<h1>') || p.startsWith('<h2>') || p.startsWith('<h3>')) {
+            return p;
         }
-        return `<p>${paragraph}</p>`;
+        
+        // Replace single newlines with <br> inside paragraphs (great for Nepali poetry/lyrics)
+        p = p.replace(/\n/g, '<br>');
+        
+        return `<p>${p}</p>`;
     }).join('\n');
     
     return html;
