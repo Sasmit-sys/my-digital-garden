@@ -37,7 +37,6 @@ async function loadNote(filename) {
         const data = parseFrontmatter(text);
         
         // Extract the content (everything after the frontmatter)
-        // Split by '---' on its own line to be safe
         const parts = text.split(/^---\s*$/m);
         const content = parts.length >= 3 ? parts.slice(2).join('---').trim() : '';
         
