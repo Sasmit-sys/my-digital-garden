@@ -188,11 +188,15 @@ body {
 .photo-placeholder {
     width: 100%;
     aspect-ratio: 3/4;
-    background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary));
+    /* Force dark background to prevent white flashes */
+    background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
     border-radius: 20px;
     position: relative;
     overflow: hidden;
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+    /* Soften the edges to blend into the background */
+    mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
 }
 
 .photo-placeholder::before {
@@ -200,13 +204,27 @@ body {
     position: absolute;
     inset: 0;
     background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 70%);
-    opacity: 0.3;
+    opacity: 0.2;
     animation: pulse 4s ease-in-out infinite;
 }
-
+/* Ensure the image itself has a dark fallback */
+.photo-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 20px;
+    background-color: var(--bg-secondary); /* Prevents white box while loading */
+    display: block;
+    /* Soft fade-in animation when the image loads */
+    animation: fadeIn 1s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 @keyframes pulse {
-    0%, 100% { opacity: 0.3; }
-    50% { opacity: 0.5; }
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.4; }
 }
 
 .about-text-container {
