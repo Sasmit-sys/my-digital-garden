@@ -51,5 +51,68 @@
         <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
+        <!-- 6. JAVASCRIPT: Load Content from home.md -->
+    <script>
+        // Function to parse markdown frontmatter
+        async function loadHomeContent() {
+            try {
+                const response = await fetch('content/home.md');
+                const text = await response.text();
+                
+                // Extract frontmatter (between --- markers)
+                const frontmatterMatch = text.match(/---\n([\s\S]*?)\n---/);
+                if (!frontmatterMatch) return;
+                
+                const frontmatter = frontmatterMatch[1];
+                
+                // Parse each field
+                const getField = (fieldName) => {
+                    const match = frontmatter.match(new RegExp(`${fieldName}:\\s*["']?(.*?)["']?\\n`));
+                    return match ? match[1].trim() : '';
+                };
+                
+                // Update the page with dynamic content
+                const thoughtText = getField('thought_of_the_day');
+                const heroTitle = getField('hero_title');
+                const heroIntro = getField('hero_intro');
+                const aboutHeading = getField('about_heading');
+                const aboutText = getField('about_text');
+                const profilePhoto = getField('profile_photo');
+                
+                // Update Thought of the Day
+                if (thoughtText) {
+                    document.querySelector('.thought-text').textContent = `"${thoughtText}"`;
+                }
+                
+                // Update Hero Section
+                if (heroTitle) {
+                    document.querySelector('.hero-title').textContent = heroTitle;
+                }
+                if (heroIntro) {
+                    document.querySelector('.hero-intro').textContent = heroIntro;
+                }
+                
+                // Update About Section
+                if (aboutHeading) {
+                    document.querySelector('.about-heading').textContent = aboutHeading;
+                }
+                if (aboutText) {
+                    document.querySelector('.about-content').textContent = aboutText;
+                }
+                
+                // Update Profile Photo
+                if (profilePhoto) {
+                    const photoContainer = document.querySelector('.photo-placeholder');
+                    photoContainer.innerHTML = `<img src="${profilePhoto}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:20px;">`;
+                }
+                
+            } catch (error) {
+                console.log('Using default content');
+            }
+        }
+        
+        // Load content when page loads
+        loadHomeContent();
+    </script>
 </body>
 </html>
