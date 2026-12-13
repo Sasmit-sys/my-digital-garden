@@ -53,67 +53,96 @@
 
         <!-- 6. JAVASCRIPT: Load Content from home.md -->
 <script>
+    // Smart Frontmatter Parser (Handles YAML block scalars like |-)
+    function parseFrontmatter(text) {
+        const match = text.match(/^---\n([\s\S]*?)\n---/);
+        if (!match) return {};
+        
+        const frontmatter = match[1];
+        const result = {};
+        const lines = frontmatter.split('\n');
+        let currentKey = null;
+        let currentValue = [];
+        
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            // Check if it's a new key (e.g., "about_text: |-")
+            const keyMatch = line.match(/^([\w_]+):\s*(.*)$/);
+            
+            if (keyMatch) {
+                // Save previous key if it exists
+                if (currentKey) {
+                    result[currentKey] = currentValue.join('\n').trim();
+                }
+                
+                currentKey = keyMatch[1];
+                let val = keyMatch[2].trim();
+                
+                // Handle YAML block scalars (|, |-, >, >-)
+                if (val === '|' || val === '|-' || val === '>' || val === '>-') {
+                    currentValue = [];
+                } 
+                // Handle quoted strings
+                else if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                    result[currentKey] = val.slice(1, -1);
+                    currentKey = null;
+                    currentValue = [];
+                } 
+                // Handle simple single-line values
+                else {
+                    result[currentKey] = val;
+                    currentKey = null;
+                    currentValue = [];
+                }
+            } else if (currentKey) {
+                // It's a continuation of a block scalar (indented line)
+                // Remove the standard 2-space YAML indentation
+                const cleanLine = line.startsWith('  ') ? line.substring(2) : line;
+                currentValue.push(cleanLine);
+            }
+        }
+        
+        // Save the very last key
+        if (currentKey) {
+            result[currentKey] = currentValue.join('\n').trim();
+        }
+        
+        return result;
+    }
+
     async function loadHomeContent() {
         try {
             const response = await fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/home.md');
             const text = await response.text();
+            const data = parseFrontmatter(text);
             
-            // Extract frontmatter (between --- markers)
-            const frontmatterMatch = text.match(/---\n([\s\S]*?)\n---/);
-            if (!frontmatterMatch) {
-                console.log('No frontmatter found');
-                return;
-            }
-            
-            const frontmatter = frontmatterMatch[1];
-            
-            // Improved parser that handles multi-line text and Unicode
-            const getField = (fieldName) => {
-                // Match field name, then capture everything until the next field or end
-                const regex = new RegExp(`${fieldName}:\\s*["']?([\\s\\S]*?)["']?(?=\\n\\w+:|\\n---|$)`, 'm');
-                const match = frontmatter.match(regex);
-                if (match) {
-                    // Clean up: remove quotes, trim whitespace
-                    return match[1].trim().replace(/^["']|["']$/g, '');
-                }
-                return '';
-            };
-            
-            // Get all fields
-            const thoughtText = getField('thought_of_the_day');
-            const heroTitle = getField('hero_title');
-            const heroIntro = getField('hero_intro');
-            const aboutHeading = getField('about_heading');
-            const aboutText = getField('about_text');
-            const profilePhoto = getField('profile_photo');
-            
-            console.log('Loaded content:', { aboutHeading, aboutText });
+            console.log('Successfully parsed content:', data);
             
             // Update Thought of the Day
-            if (thoughtText) {
-                document.querySelector('.thought-text').textContent = `"${thoughtText}"`;
+            if (data.thought_of_the_day) {
+                document.querySelector('.thought-text').textContent = `"${data.thought_of_the_day}"`;
             }
             
             // Update Hero Section
-            if (heroTitle) {
-                document.querySelector('.hero-title').textContent = heroTitle;
+            if (data.hero_title) {
+                document.querySelector('.hero-title').textContent = data.hero_title;
             }
-            if (heroIntro) {
-                document.querySelector('.hero-intro').textContent = heroIntro;
+            if (data.hero_intro) {
+                document.querySelector('.hero-intro').textContent = data.hero_intro;
             }
             
             // Update About Section
-            if (aboutHeading) {
-                document.querySelector('.about-heading').textContent = aboutHeading;
+            if (data.about_heading) {
+                document.querySelector('.about-heading').textContent = data.about_heading;
             }
-            if (aboutText) {
-                document.querySelector('.about-content').textContent = aboutText;
+            if (data.about_text) {
+                document.querySelector('.about-content').textContent = data.about_text;
             }
             
             // Update Profile Photo
-            if (profilePhoto) {
+            if (data.profile_photo) {
                 const photoContainer = document.querySelector('.photo-placeholder');
-                photoContainer.innerHTML = `<img src="${profilePhoto}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:20px;">`;
+                photoContainer.innerHTML = `<img src="${data.profile_photo}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:20px;">`;
             }
             
         } catch (error) {
