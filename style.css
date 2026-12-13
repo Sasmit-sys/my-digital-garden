@@ -459,3 +459,67 @@ body {
         min-width: 100%;
     }
 }
+
+/* ========================================
+   NOTE ARTICLE PAGE
+   ======================================== */
+.note-article {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 4rem 5%;
+}
+
+.note-header {
+    margin-bottom: 3rem;
+}
+
+.back-button {
+    display: inline-block;
+    color: var(--accent);
+    text-decoration: none;
+    margin-bottom: 2rem;
+    transition: var(--transition);
+}
+
+.back-button:hover {
+    color: var(--accent-hover);
+}
+
+.note-article-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.note-article-meta {
+    display: flex;
+    gap: 2rem;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.note-article-content {
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: var(--text-secondary);
+}
+
+.note-article-content h1,
+.note-article-content h2,
+.note-article-content h3 {
+    color: var(--text-primary);
+    margin: 2rem 0 1rem;
+}
+
+.note-article-content p {
+    margin-bottom: 1.5rem;
+}
+
+.note-article-content strong {
+    color: var(--text-primary);
+}
+
+.note-article-content em {
+    color: var(--accent);
+}
