@@ -465,7 +465,7 @@ body {
    ======================================== */
 .note-article-content {
     font-size: 1.15rem;
-    line-height: 1.8;
+    line-height: 1.7; /* Tighter, more natural line height for Nepali */
     color: var(--text-secondary);
 }
 
@@ -478,8 +478,8 @@ body {
 }
 
 .note-article-content p {
-    margin-bottom: 1.2rem;
-    line-height: 1.8;
+    margin-bottom: 1.2rem; /* Reduced gap between paragraphs */
+    line-height: 1.7;
 }
 
 .note-article-content strong {
@@ -490,59 +490,9 @@ body {
     color: var(--accent);
 }
 
-.note-header {
-    margin-bottom: 3rem;
-}
-
-.back-button {
-    display: inline-block;
-    color: var(--accent);
-    text-decoration: none;
-    margin-bottom: 2rem;
-    transition: var(--transition);
-}
-
-.back-button:hover {
-    color: var(--accent-hover);
-}
-
-.note-article-title {
-    font-size: clamp(2rem, 4vw, 3rem);
-    margin-bottom: 1rem;
-    color: var(--text-primary);
-    line-height: 1.2;
-}
-
-.note-article-meta {
-    display: flex;
-    gap: 2rem;
-    color: var(--text-secondary);
-    font-size: 0.95rem;
-}
-
-.note-article-content {
-    font-size: 1.15rem;
-    line-height: 1.9;
-    color: var(--text-secondary);
-}
-
-.note-article-content h1,
-.note-article-content h2,
-.note-article-content h3 {
-    color: var(--text-primary);
-    margin: 2rem 0 1rem;
-}
-
-.note-article-content p {
-    margin-bottom: 1.5rem;
-}
-
-.note-article-content strong {
-    color: var(--text-primary);
-}
-
-.note-article-content em {
-    color: var(--accent);
+/* Ensure line breaks inside paragraphs don't add extra weird space */
+.note-article-content br {
+    line-height: 1.7;
 }
 
 /* ========================================
