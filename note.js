@@ -7,20 +7,24 @@ const BRANCH = 'main';
 const urlParams = new URLSearchParams(window.location.search);
 const filename = urlParams.get('file');
 
-// Load the note when page loads
+// Wait for DOM to be ready
 document.addEventListener('DOMContentLoaded', async () => {
+    // Load the note
     if (filename) {
         await loadNote(filename);
     } else {
         document.getElementById('noteTitle').textContent = 'Note not found';
         document.getElementById('noteContent').textContent = 'No note file specified.';
     }
+    
+    // Initialize controls AFTER the note is loaded
+    initializeControls();
 });
 
 // Load and display the note
 async function loadNote(filename) {
     try {
-        console.log('Attempting to load note:', filename);
+        console.log('Loading note:', filename);
         
         const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/notes/${filename}`);
         
@@ -33,26 +37,27 @@ async function loadNote(filename) {
         const decoder = new TextDecoder('utf-8');
         const text = decoder.decode(buffer);
         
-        // 1. Parse frontmatter
+        // Parse frontmatter
         const data = parseFrontmatter(text);
         
-        // 2. Extract content (Everything after the SECOND '---')
+        // Extract content (everything after the second ---)
         const firstDash = text.indexOf('---');
         const secondDash = text.indexOf('---', firstDash + 3);
         
         let content = '';
         if (secondDash !== -1) {
             content = text.substring(secondDash + 3).trim();
-        } else {
-            content = text; // Fallback if no frontmatter exists
         }
+        
+        console.log('Note data:', data);
+        console.log('Note content length:', content.length);
         
         // Update the page
         document.getElementById('noteTitle').textContent = data.title || 'Untitled';
         document.getElementById('noteDate').textContent = formatDate(data.date);
         document.getElementById('noteCategory').textContent = data.category || 'Uncategorized';
         
-        // 3. Convert markdown to HTML
+        // Convert markdown to HTML
         const htmlContent = markdownToHtml(content);
         document.getElementById('noteContent').innerHTML = htmlContent;
         
@@ -62,7 +67,7 @@ async function loadNote(filename) {
     } catch (error) {
         console.error('Error loading note:', error);
         document.getElementById('noteTitle').textContent = 'Error loading note';
-        document.getElementById('noteContent').innerHTML = `<p>Could not load the note.</p><p><strong>Filename:</strong> ${filename}</p>`;
+        document.getElementById('noteContent').innerHTML = `<p>Could not load the note.</p><p><strong>Error:</strong> ${error.message}</p>`;
     }
 }
 
@@ -131,7 +136,7 @@ function parseFrontmatter(text) {
     return data;
 }
 
-// Improved markdown to HTML converter (handles single line breaks)
+// Markdown to HTML converter
 function markdownToHtml(markdown) {
     if (!markdown) return '<p>No content found.</p>';
     
@@ -153,12 +158,11 @@ function markdownToHtml(markdown) {
         p = p.trim();
         if (!p) return '';
         
-        // Don't wrap headers in <p> tags
         if (p.startsWith('<h1>') || p.startsWith('<h2>') || p.startsWith('<h3>')) {
             return p;
         }
         
-        // Replace single newlines with <br> inside paragraphs (great for Nepali poetry/lyrics)
+        // Replace single newlines with <br>
         p = p.replace(/\n/g, '<br>');
         
         return `<p>${p}</p>`;
@@ -175,67 +179,75 @@ function formatDate(dateString) {
 }
 
 // ========================================
-// NOTE OPTIMIZATION LOGIC
+// NOTE OPTIMIZATION CONTROLS
 // ========================================
 
-// 1. Font Size Control
-let currentFontSize = 1.15; // Matches default CSS
-const contentElement = document.getElementById('noteContent');
-
-document.getElementById('fontDecrease').addEventListener('click', () => {
-    if (currentFontSize > 0.9) {
-        currentFontSize -= 0.1;
-        contentElement.style.fontSize = `${currentFontSize}rem`;
+function initializeControls() {
+    const contentElement = document.getElementById('noteContent');
+    if (!contentElement) return;
+    
+    // Font Size Control
+    let currentFontSize = 1.15;
+    
+    const fontDecreaseBtn = document.getElementById('fontDecrease');
+    const fontIncreaseBtn = document.getElementById('fontIncrease');
+    
+    if (fontDecreaseBtn) {
+        fontDecreaseBtn.addEventListener('click', () => {
+            if (currentFontSize > 0.9) {
+                currentFontSize -= 0.1;
+                contentElement.style.fontSize = `${currentFontSize}rem`;
+            }
+        });
     }
-});
-
-document.getElementById('fontIncrease').addEventListener('click', () => {
-    if (currentFontSize < 1.8) {
-        currentFontSize += 0.1;
-        contentElement.style.fontSize = `${currentFontSize}rem`;
+    
+    if (fontIncreaseBtn) {
+        fontIncreaseBtn.addEventListener('click', () => {
+            if (currentFontSize < 1.8) {
+                currentFontSize += 0.1;
+                contentElement.style.fontSize = `${currentFontSize}rem`;
+            }
+        });
     }
-});
-
-// 2. Reading Mode Toggle
-const readingModeBtn = document.getElementById('readingModeToggle');
-let isReadingMode = false;
-
-function toggleReadingMode() {
-    isReadingMode = !isReadingMode;
-    if (isReadingMode) {
-        document.body.classList.add('reading-mode-active');
-        readingModeBtn.textContent = '✕ Exit Reading Mode';
-    } else {
-        document.body.classList.remove('reading-mode-active');
-        readingModeBtn.textContent = '📖 Reading Mode';
+    
+    // Reading Mode Toggle
+    const readingModeBtn = document.getElementById('readingModeToggle');
+    let isReadingMode = false;
+    
+    if (readingModeBtn) {
+        readingModeBtn.addEventListener('click', () => {
+            isReadingMode = !isReadingMode;
+            if (isReadingMode) {
+                document.body.classList.add('reading-mode-active');
+                readingModeBtn.textContent = '✕ Exit Reading Mode';
+            } else {
+                document.body.classList.remove('reading-mode-active');
+                readingModeBtn.textContent = '📖 Reading Mode';
+            }
+        });
     }
+    
+    // Exit reading mode on ESC
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isReadingMode) {
+            isReadingMode = false;
+            document.body.classList.remove('reading-mode-active');
+            if (readingModeBtn) {
+                readingModeBtn.textContent = '📖 Reading Mode';
+            }
+        }
+    });
+    
+    // Copy Protection
+    document.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.note-article-content')) {
+            e.preventDefault();
+        }
+    });
+    
+    document.addEventListener('copy', (e) => {
+        if (e.target.closest('.note-article-content')) {
+            e.preventDefault();
+        }
+    });
 }
-
-readingModeBtn.addEventListener('click', toggleReadingMode);
-
-// Exit reading mode on ESC key
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isReadingMode) {
-        toggleReadingMode();
-    }
-});
-
-// Exit reading mode when clicking outside the article content
-document.addEventListener('click', (e) => {
-    if (isReadingMode && !e.target.closest('.note-article')) {
-        toggleReadingMode();
-    }
-});
-
-// 3. Copy Protection (Prevent Right-Click and Copy shortcut)
-document.addEventListener('contextmenu', (e) => {
-    if (e.target.closest('.note-article-content')) {
-        e.preventDefault(); // Blocks right-click menu
-    }
-});
-
-document.addEventListener('copy', (e) => {
-    if (e.target.closest('.note-article-content')) {
-        e.preventDefault(); // Blocks Ctrl+C / Cmd+C
-    }
-});
