@@ -463,10 +463,31 @@ body {
 /* ========================================
    NOTE ARTICLE PAGE
    ======================================== */
-.note-article {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 4rem 5%;
+.note-article-content {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+}
+
+.note-article-content h1,
+.note-article-content h2,
+.note-article-content h3 {
+    color: var(--text-primary);
+    margin: 2.5rem 0 1rem;
+    line-height: 1.3;
+}
+
+.note-article-content p {
+    margin-bottom: 1.2rem;
+    line-height: 1.8;
+}
+
+.note-article-content strong {
+    color: var(--text-primary);
+}
+
+.note-article-content em {
+    color: var(--accent);
 }
 
 .note-header {
