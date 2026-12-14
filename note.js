@@ -173,3 +173,69 @@ function formatDate(dateString) {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
+
+// ========================================
+// NOTE OPTIMIZATION LOGIC
+// ========================================
+
+// 1. Font Size Control
+let currentFontSize = 1.15; // Matches default CSS
+const contentElement = document.getElementById('noteContent');
+
+document.getElementById('fontDecrease').addEventListener('click', () => {
+    if (currentFontSize > 0.9) {
+        currentFontSize -= 0.1;
+        contentElement.style.fontSize = `${currentFontSize}rem`;
+    }
+});
+
+document.getElementById('fontIncrease').addEventListener('click', () => {
+    if (currentFontSize < 1.8) {
+        currentFontSize += 0.1;
+        contentElement.style.fontSize = `${currentFontSize}rem`;
+    }
+});
+
+// 2. Reading Mode Toggle
+const readingModeBtn = document.getElementById('readingModeToggle');
+let isReadingMode = false;
+
+function toggleReadingMode() {
+    isReadingMode = !isReadingMode;
+    if (isReadingMode) {
+        document.body.classList.add('reading-mode-active');
+        readingModeBtn.textContent = '✕ Exit Reading Mode';
+    } else {
+        document.body.classList.remove('reading-mode-active');
+        readingModeBtn.textContent = '📖 Reading Mode';
+    }
+}
+
+readingModeBtn.addEventListener('click', toggleReadingMode);
+
+// Exit reading mode on ESC key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isReadingMode) {
+        toggleReadingMode();
+    }
+});
+
+// Exit reading mode when clicking outside the article content
+document.addEventListener('click', (e) => {
+    if (isReadingMode && !e.target.closest('.note-article')) {
+        toggleReadingMode();
+    }
+});
+
+// 3. Copy Protection (Prevent Right-Click and Copy shortcut)
+document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.note-article-content')) {
+        e.preventDefault(); // Blocks right-click menu
+    }
+});
+
+document.addEventListener('copy', (e) => {
+    if (e.target.closest('.note-article-content')) {
+        e.preventDefault(); // Blocks Ctrl+C / Cmd+C
+    }
+});
