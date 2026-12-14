@@ -128,40 +128,42 @@ function markdownToHtml(markdown) {
     
     var html = markdown;
     
+    // 1. Convert headers
     html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
     html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
     html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
     
+    // 2. Convert bold and italic
     html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
     html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
     
-    var blocks = html.split(/\n\n+/);
-    var result = [];
+    // 3. Handle paragraphs and line breaks perfectly
+    // Split by double newline (or newline + spaces + newline) to get paragraphs
+    var paragraphs = html.split(/\n\s*\n/);
     
-    for (var i = 0; i < blocks.length; i++) {
-        var block = blocks[i].trim();
-        if (!block) continue;
+    var result = [];
+    for (var i = 0; i < paragraphs.length; i++) {
+        var p = paragraphs[i].trim();
+        if (!p) continue;
         
-        if (block.match(/^<h[1-3]>/)) {
-            result.push(block);
+        // If it's already a header, don't wrap in <p>
+        if (p.match(/^<h[1-3]>/)) {
+            result.push(p);
         } else {
-            var lines = block.split('\n');
-            if (lines.length > 1) {
-                var joinedLines = [];
-                for (var j = 0; j < lines.length; j++) {
-                    var line = lines[j].trim();
-                    if (line) {
-                        joinedLines.push(line);
-                    }
+            // Split paragraph into lines, trim them, and join with <br>
+            var lines = p.split('\n');
+            var formattedLines = [];
+            for (var j = 0; j < lines.length; j++) {
+                var line = lines[j].trim();
+                if (line) {
+                    formattedLines.push(line);
                 }
-                result.push('<p>' + joinedLines.join('<br>') + '</p>');
-            } else {
-                result.push('<p>' + block + '</p>');
             }
+            result.push('<p>' + formattedLines.join('<br>') + '</p>');
         }
     }
     
-    return result.join('\n\n');
+    return result.join('');
 }
 
 function formatDate(dateString) {
