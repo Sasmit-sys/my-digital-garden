@@ -1,6 +1,6 @@
 ---
 motto: All that is, ever was, or ever will be.
-thought_of_the_day: The journey of a thousand miles begins with a single step.
+thought_of_the_day: यानँ चित्तौ तत्र गतश्च देहो देहोपि चान्यः पुरुषो निविष्ठः। ममत्वमुरोया न यथ तथास्मिन्दे, हेति मात्रँ बत मूढरौष।
 hero_title: Welcome to my digital garden
 hero_intro: A quiet corner of the internet where I tend to my thoughts, capture moments, and build tools that matter. Take your time, look around.
 about_heading: About me
