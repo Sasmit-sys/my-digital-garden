@@ -12,32 +12,37 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadGallery() {
     try {
-        const response = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/content/gallery?ref=${BRANCH}`);
-        const files = await response.json();
+        // TEMPORARY WORKAROUND: Load specific file to bypass GitHub API rate limit (403)
+        // CHANGE 'first-photo.md' BELOW to the EXACT name of your file in the gallery folder
+        const filename = 'first-photo.md'; 
         
-        for (const file of files) {
-            if (file.name.endsWith('.md')) {
-                const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/gallery/${file.name}`);
-                const buffer = await contentResponse.arrayBuffer();
-                const decoder = new TextDecoder('utf-8');
-                const text = decoder.decode(buffer);
-                
-                const data = parseFrontmatter(text);
-                data.filename = file.name;
-                
-                if (data.title) {
-                    allGalleryItems.push(data);
-                }
-            }
+        console.log('Loading specific gallery file:', filename);
+        
+        const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/gallery/${filename}`);
+        
+        if (!contentResponse.ok) {
+            throw new Error(`Could not fetch ${filename}. Status: ${contentResponse.status}`);
+        }
+        
+        const buffer = await contentResponse.arrayBuffer();
+        const decoder = new TextDecoder('utf-8');
+        const text = decoder.decode(buffer);
+        
+        const data = parseFrontmatter(text);
+        data.filename = filename;
+        
+        if (data.title) {
+            allGalleryItems.push(data);
         }
         
         // Sort by date (newest first)
         allGalleryItems.sort((a, b) => new Date(b.date) - new Date(a.date));
         
         renderGallery(allGalleryItems);
+        
     } catch (error) {
         console.error('Error loading gallery:', error);
-        document.getElementById('galleryGrid').innerHTML = '<p class="no-results">Could not load gallery.</p>';
+        document.getElementById('galleryGrid').innerHTML = `<p class="no-results">Could not load gallery. <br><small>Check console for details. Make sure the filename in gallery.js matches your file exactly.</small></p>`;
     }
 }
 
