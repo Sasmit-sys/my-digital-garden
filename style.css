@@ -566,3 +566,24 @@ body.reading-mode-active .note-article-content p,
 body.reading-mode-active .note-article-content strong {
     color: #1a1a1a !important;
 }
+
+/* ========================================
+   GLOBAL COPY PROTECTION
+   ======================================== */
+
+/* Prevent text selection on the entire website */
+body {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Allow selection only in form inputs (so users can still type) */
+input, textarea, select {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
