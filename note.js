@@ -136,7 +136,7 @@ function parseFrontmatter(text) {
     return data;
 }
 
-// Markdown to HTML converter
+// Better markdown to HTML converter
 function markdownToHtml(markdown) {
     if (!markdown) return '<p>No content found.</p>';
     
@@ -151,16 +151,33 @@ function markdownToHtml(markdown) {
     html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
     html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
     
-    // Split by double newline for paragraphs
-    const paragraphs = html.split(/\n\n+/);
+    // Split into blocks by double newlines (paragraph breaks)
+    const blocks = html.split(/\n\n+/);
     
-    html = paragraphs.map(p => {
-        p = p.trim();
-        if (!p) return '';
+    html = blocks.map(block => {
+        block = block.trim();
+        if (!block) return '';
         
-        if (p.startsWith('<h1>') || p.startsWith('<h2>') || p.startsWith('<h3>')) {
-            return p;
+        // Don't wrap headers in <p> tags
+        if (block.match(/^<h[1-3]>/)) {
+            return block;
         }
+        
+        // Check if this block has single line breaks (like poetry/lyrics)
+        const lines = block.split('\n');
+        
+        if (lines.length > 1) {
+            // Multiple lines - join with <br> for line breaks
+            const joinedLines = lines.map(line => line.trim()).filter(line => line).join('<br>');
+            return `<p>${joinedLines}</p>`;
+        } else {
+            // Single line - just wrap in <p>
+            return `<p>${block}</p>`;
+        }
+    }).join('\n\n');
+    
+    return html;
+}
         
         // Replace single newlines with <br>
         p = p.replace(/\n/g, '<br>');
