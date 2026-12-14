@@ -523,3 +523,75 @@ body {
 .note-article-content em {
     color: var(--accent);
 }
+
+/* ========================================
+   NOTE OPTIMIZATION: CONTROLS, READING MODE, COPY PROTECTION
+   ======================================== */
+
+/* Copy Protection: Prevent text selection */
+.note-article-content {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Control Buttons */
+.note-controls {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.control-btn {
+    background: var(--bg-secondary);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.control-btn:hover {
+    background: var(--accent);
+    color: var(--bg-primary);
+    border-color: var(--accent);
+    box-shadow: 0 0 15px var(--accent-glow);
+}
+
+/* Reading Mode: Distraction-free, light theme */
+body.reading-mode-active {
+    background-color: #fdfbf7 !important; /* Soft cream background */
+    color: #1a1a1a !important;
+}
+
+/* Hide unnecessary elements in reading mode */
+body.reading-mode-active .site-header,
+body.reading-mode-active .site-footer,
+body.reading-mode-active .note-controls {
+    display: none !important;
+}
+
+/* Center and optimize content in reading mode */
+body.reading-mode-active .note-article {
+    max-width: 700px;
+    margin: 4rem auto;
+    padding: 0 2rem;
+}
+
+/* Ensure text is readable in reading mode */
+body.reading-mode-active .note-article-title,
+body.reading-mode-active .note-article-meta,
+body.reading-mode-active .note-article-content,
+body.reading-mode-active .note-article-content h1,
+body.reading-mode-active .note-article-content h2,
+body.reading-mode-active .note-article-content h3,
+body.reading-mode-active .note-article-content p,
+body.reading-mode-active .note-article-content strong {
+    color: #1a1a1a !important;
+}
