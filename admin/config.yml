@@ -63,6 +63,8 @@ collections:
     slug: "{{slug}}"
     fields:
       - {label: "Tool Name", name: "title", widget: "string"}
-      - {label: "Icon", name: "icon", widget: "string"}
+      - {label: "Icon (Emoji)", name: "icon", widget: "string", hint: "Use an emoji like 🎨 or 🔧"}
       - {label: "Description", name: "description", widget: "text"}
-      - {label: "Tool Type", name: "tool_type", widget: "select", options: ["color-picker", "age-calculator", "ad-bs-converter", "color-blender", "custom"]}
+      - {label: "HTML Content", name: "body", widget: "markdown", hint: "Write the HTML for your tool's interface"}
+      - {label: "JavaScript Code", name: "js_content", widget: "text", required: false, hint: "JavaScript logic for your tool (optional)"}
+      - {label: "Custom CSS", name: "css_content", widget: "text", required: false, hint: "Custom styling for your tool (optional)"}
