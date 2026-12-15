@@ -2,6 +2,15 @@ const REPO_OWNER = 'Sasmit-sys';
 const REPO_NAME = 'my-digital-garden';
 const BRANCH = 'main';
 
+// Hardcoded list of tools to avoid GitHub API rate limits
+// Add new tool filenames here when you create them in the Admin Panel
+const TOOLS_LIST = [
+    'color-picker.md',
+    'age-calculator.md',
+    'ad-bs-converter.md',
+    'color-blender.md'
+];
+
 let allTools = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -10,22 +19,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadTools() {
     try {
-        const response = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/content/tools?ref=${BRANCH}`);
-        const files = await response.json();
-        
-        for (const file of files) {
-            if (file.name.endsWith('.md')) {
-                const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/tools/${file.name}`);
-                const buffer = await contentResponse.arrayBuffer();
-                const decoder = new TextDecoder('utf-8');
-                const text = decoder.decode(buffer);
-                
-                const data = parseFrontmatter(text);
-                data.filename = file.name;
-                
-                if (data.title) {
-                    allTools.push(data);
-                }
+        for (const filename of TOOLS_LIST) {
+            const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/tools/${filename}`);
+            
+            if (!contentResponse.ok) continue;
+            
+            const buffer = await contentResponse.arrayBuffer();
+            const decoder = new TextDecoder('utf-8');
+            const text = decoder.decode(buffer);
+            
+            const data = parseFrontmatter(text);
+            data.filename = filename;
+            data.slug = filename.replace('.md', '');
+            
+            if (data.title) {
+                allTools.push(data);
             }
         }
         
@@ -71,11 +79,6 @@ function parseFrontmatter(text) {
             if (valuePart === '|-' || valuePart === '|' || valuePart === '>') {
                 isMultiLine = true;
                 currentValue = [];
-            } else if (valuePart === '[]') {
-                data[currentKey] = [];
-                currentKey = null;
-                currentValue = [];
-                isMultiLine = false;
             } else {
                 isMultiLine = false;
                 currentValue = [valuePart];
@@ -112,7 +115,7 @@ function renderTools(tools) {
     tools.forEach(tool => {
         const card = document.createElement('a');
         card.className = 'tool-card';
-        card.href = `tool.html?type=${tool.tool_type}`;
+        card.href = `tool.html?slug=${tool.slug}`;
         
         card.innerHTML = `
             <div class="tool-icon">${tool.icon || '🔧'}</div>
