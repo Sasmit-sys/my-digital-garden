@@ -12,15 +12,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadGallery() {
     try {
-        // Fetch the JSON gallery file
         const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/gallery.json`);
         
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         
-        const data = await response.json();
-        allGalleryItems = data.items || [];
+        // The JSON is now a direct array, not an object with items
+        allGalleryItems = await response.json();
         
         // Sort by date (newest first)
         allGalleryItems.sort((a, b) => new Date(b.date) - new Date(a.date));
