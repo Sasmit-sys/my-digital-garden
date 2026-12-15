@@ -8,7 +8,6 @@ media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 collections:
-  # HOMEPAGE CONTENT
   - name: "home"
     label: "Homepage"
     files:
@@ -16,45 +15,87 @@ collections:
         label: "Homepage Content"
         file: "content/home.md"
         fields:
-          - { label: "Motto", name: "motto", widget: "string", hint: "Appears below your name in the header" }
-          - { label: "Thought of the Day", name: "thought_of_the_day", widget: "string", hint: "Appears in the banner below navigation" }
-          - { label: "Hero Title", name: "hero_title", widget: "string", hint: "Main welcome heading" }
-          - { label: "Hero Introduction", name: "hero_intro", widget: "text", hint: "Text below the hero title" }
-          - { label: "About Heading", name: "about_heading", widget: "string" }
-          - { label: "About Text", name: "about_text", widget: "text" }
-          - { label: "Profile Photo", name: "profile_photo", widget: "image", required: false, hint: "Upload your profile photo" }
+          - label: "Motto"
+            name: "motto"
+            widget: "string"
+          - label: "Thought of the Day"
+            name: "thought_of_the_day"
+            widget: "string"
+          - label: "Hero Title"
+            name: "hero_title"
+            widget: "string"
+          - label: "Hero Introduction"
+            name: "hero_intro"
+            widget: "text"
+          - label: "About Heading"
+            name: "about_heading"
+            widget: "string"
+          - label: "About Text"
+            name: "about_text"
+            widget: "text"
+          - label: "Profile Photo"
+            name: "profile_photo"
+            widget: "image"
+            required: false
 
-  # NOTES (with categories and comments)
   - name: "notes"
     label: "Notes"
     folder: "content/notes"
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
-      - { label: "Title", name: "title", widget: "string" }
-      - { label: "Date", name: "date", widget: "datetime" }
-      - { label: "Category", name: "category", widget: "relation", collection: "categories", value_field: "title", search_fields: ["title"], display_fields: ["title"] }
-      - { label: "Excerpt", name: "excerpt", widget: "text", hint: "Short preview text shown on the notes list" }
-      - { label: "Featured Image", name: "image", widget: "image", required: false }
-      - { label: "Content", name: "body", widget: "markdown", hint: "Full note content" }
-      - { label: "Comments", name: "comments", widget: "list", required: false, fields: [
-          { label: "Author Name", name: "author", widget: "string" },
-          { label: "Author Email", name: "email", widget: "string", required: false },
-          { label: "Comment", name: "comment", widget: "text" },
-          { label: "Date", name: "date", widget: "datetime" }
-        ], hint: "Comments are only visible to you in the admin panel" }
+      - label: "Title"
+        name: "title"
+        widget: "string"
+      - label: "Date"
+        name: "date"
+        widget: "datetime"
+      - label: "Category"
+        name: "category"
+        widget: "string"
+      - label: "Excerpt"
+        name: "excerpt"
+        widget: "text"
+      - label: "Featured Image"
+        name: "image"
+        widget: "image"
+        required: false
+      - label: "Content"
+        name: "body"
+        widget: "markdown"
+      - label: "Comments"
+        name: "comments"
+        widget: "list"
+        required: false
+        fields:
+          - label: "Author Name"
+            name: "author"
+            widget: "string"
+          - label: "Author Email"
+            name: "email"
+            widget: "string"
+            required: false
+          - label: "Comment"
+            name: "comment"
+            widget: "text"
+          - label: "Date"
+            name: "date"
+            widget: "datetime"
 
-  # CATEGORIES (for organizing notes)
   - name: "categories"
     label: "Categories"
     folder: "content/categories"
     create: true
     slug: "{{slug}}"
     fields:
-      - { label: "Category Name", name: "title", widget: "string" }
-      - { label: "Description", name: "description", widget: "text", required: false }
+      - label: "Category Name"
+        name: "title"
+        widget: "string"
+      - label: "Description"
+        name: "description"
+        widget: "text"
+        required: false
 
-  # GALLERY (JSON file to avoid API rate limits)
   - name: "gallery"
     label: "Gallery"
     file: "content/gallery.json"
@@ -62,23 +103,53 @@ collections:
       - label: "Gallery Items"
         name: "items"
         widget: "list"
-        summary: "{{fields.title}} ({{fields.type}})"
         fields:
-          - { label: "Title", name: "title", widget: "string" }
-          - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
-          - { label: "Description", name: "description", widget: "text" }
-          - { label: "Image", name: "image", widget: "image", required: false, hint: "Upload photo or video thumbnail" }
-          - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "For videos: paste YouTube link here" }
-          - { label: "Date", name: "date", widget: "datetime" }
+          - label: "Title"
+            name: "title"
+            widget: "string"
+          - label: "Type"
+            name: "type"
+            widget: "select"
+            options:
+              - photo
+              - video
+          - label: "Description"
+            name: "description"
+            widget: "text"
+          - label: "Image"
+            name: "image"
+            widget: "image"
+            required: false
+          - label: "YouTube URL"
+            name: "video_url"
+            widget: "string"
+            required: false
+          - label: "Date"
+            name: "date"
+            widget: "datetime"
 
-  # TOOLS
   - name: "tools"
     label: "Tools"
     folder: "content/tools"
     create: true
     slug: "{{slug}}"
     fields:
-      - { label: "Tool Name", name: "title", widget: "string" }
-      - { label: "Icon", name: "icon", widget: "string", hint: "Emoji or icon code" }
-      - { label: "Description", name: "description", widget: "text" }
-      - { label: "Tool Type", name: "tool_type", widget: "select", options: ["color-picker", "age-calculator", "date-converter", "word-counter", "tip-calculator", "custom"] }
+      - label: "Tool Name"
+        name: "title"
+        widget: "string"
+      - label: "Icon"
+        name: "icon"
+        widget: "string"
+      - label: "Description"
+        name: "description"
+        widget: "text"
+      - label: "Tool Type"
+        name: "tool_type"
+        widget: "select"
+        options:
+          - color-picker
+          - age-calculator
+          - date-converter
+          - word-counter
+          - tip-calculator
+          - custom
