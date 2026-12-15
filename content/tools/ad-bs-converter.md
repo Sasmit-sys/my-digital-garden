@@ -3,15 +3,14 @@ title: "AD to BS Date Converter"
 icon: "📅"
 description: "Convert dates between AD (English) and BS (Nepali) calendars with accurate data."
 js_content: |
-  // Wait for DOM
   if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initConverter);
+      document.addEventListener('DOMContentLoaded', initDateConverter);
   } else {
-      initConverter();
+      initDateConverter();
   }
   
-  function initConverter() {
-      console.log('Date converter initializing...');
+  function initDateConverter() {
+      console.log('Initializing date converter...');
       
       // BS Calendar Data (2000-2090 BS)
       const BS_DATA = {
@@ -68,15 +67,16 @@ js_content: |
       const DAYS_NP = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
       const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       
-      // Reference: 2000/1/1 BS = 1943/4/14 AD
       const REF_DATE = new Date(1943, 3, 14);
       
       // Set today's date
       const today = new Date();
       const todayStr = today.toISOString().split('T')[0];
       const adDateInput = document.getElementById('adDate');
+      
       if (adDateInput) {
           adDateInput.value = todayStr;
+          console.log('Set today date:', todayStr);
       }
       
       // Display today
@@ -91,34 +91,54 @@ js_content: |
           todayDisplay.textContent = formatted;
       }
       
-      // Event listeners
+      // Setup event listeners
       const convertAdBtn = document.getElementById('convertAdBtn');
       const convertBsBtn = document.getElementById('convertBsBtn');
       const setTodayBtn = document.getElementById('setTodayBtn');
       
-      if (convertAdBtn) convertAdBtn.addEventListener('click', convertAdToBs);
-      if (convertBsBtn) convertBsBtn.addEventListener('click', convertBsToAd);
-      if (setTodayBtn) setTodayBtn.addEventListener('click', () => {
-          adDateInput.value = new Date().toISOString().split('T')[0];
-          convertAdToBs();
-      });
+      if (convertAdBtn) {
+          convertAdBtn.addEventListener('click', () => {
+              console.log('Convert AD to BS clicked');
+              convertAdToBs();
+          });
+      }
+      
+      if (convertBsBtn) {
+          convertBsBtn.addEventListener('click', () => {
+              console.log('Convert BS to AD clicked');
+              convertBsToAd();
+          });
+      }
+      
+      if (setTodayBtn) {
+          setTodayBtn.addEventListener('click', () => {
+              adDateInput.value = new Date().toISOString().split('T')[0];
+              convertAdToBs();
+          });
+      }
       
       if (adDateInput) {
           adDateInput.addEventListener('change', convertAdToBs);
       }
       
-      // Auto-convert today
-      convertAdToBs();
+      // Auto-convert today's date on load
+      setTimeout(() => {
+          convertAdToBs();
+      }, 100);
       
-      console.log('Date converter initialized');
+      console.log('Date converter initialized successfully');
   }
   
   function convertAdToBs() {
       const adInput = document.getElementById('adDate');
       const resultBox = document.getElementById('bsResult');
       
+      console.log('Converting AD to BS, input value:', adInput ? adInput.value : 'null');
+      
       if (!adInput || !adInput.value) {
-          if (resultBox) resultBox.innerHTML = '<p style="color: #ef4444;">Please select a date</p>';
+          if (resultBox) {
+              resultBox.innerHTML = '<p style="color: #ef4444; text-align: center;">Please select a date</p>';
+          }
           return;
       }
       
@@ -126,7 +146,9 @@ js_content: |
       const bsDate = adToBs(adDate);
       
       if (!bsDate) {
-          if (resultBox) resultBox.innerHTML = '<p style="color: #ef4444;">Date out of range (1944-2033 AD)</p>';
+          if (resultBox) {
+              resultBox.innerHTML = '<p style="color: #ef4444; text-align: center;">Date out of range (1944-2033 AD)</p>';
+          }
           return;
       }
       
@@ -136,43 +158,75 @@ js_content: |
       if (resultBox) {
           resultBox.innerHTML = `
               <div class="result-main">
-                  <div class="result-nepali">${bsDate.year} ${MONTHS_NP[bsDate.month - 1]} ${bsDate.day}, ${dayOfWeek}</div>
-                  <div class="result-english">${bsDate.year} ${MONTHS_EN[bsDate.month - 1]} ${bsDate.day}, ${dayOfWeekEn}</div>
+                  <div class="result-nepali">${bsDate.year} ${MONTHS_NP[bsDate.month - 1]} ${bsDate.day}</div>
+                  <div class="result-english">${dayOfWeek} / ${dayOfWeekEn}</div>
               </div>
               <div class="result-details">
-                  <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">${bsDate.year}</span></div>
-                  <div class="detail-item"><span class="detail-label">Month</span><span class="detail-value">${MONTHS_NP[bsDate.month - 1]} (${bsDate.month})</span></div>
-                  <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${bsDate.day}</span></div>
-                  <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayOfWeek}</span></div>
+                  <div class="detail-item">
+                      <span class="detail-label">Year</span>
+                      <span class="detail-value">${bsDate.year}</span>
+                  </div>
+                  <div class="detail-item">
+                      <span class="detail-label">Month</span>
+                      <span class="detail-value">${MONTHS_NP[bsDate.month - 1]} (${bsDate.month})</span>
+                  </div>
+                  <div class="detail-item">
+                      <span class="detail-label">Day</span>
+                      <span class="detail-value">${bsDate.day}</span>
+                  </div>
+                  <div class="detail-item">
+                      <span class="detail-label">Day of Week</span>
+                      <span class="detail-value">${dayOfWeek}</span>
+                  </div>
               </div>
               <button class="copy-result-btn" onclick="copyText('${bsDate.year} ${MONTHS_NP[bsDate.month - 1]} ${bsDate.day}')">📋 Copy Result</button>
           `;
       }
       
-      // Update BS inputs
+      // Update BS input fields
       const bsYear = document.getElementById('bsYear');
       const bsMonth = document.getElementById('bsMonth');
       const bsDay = document.getElementById('bsDay');
+      
       if (bsYear) bsYear.value = bsDate.year;
       if (bsMonth) bsMonth.value = bsDate.month;
       if (bsDay) bsDay.value = bsDate.day;
+      
+      console.log('Updated BS fields:', bsDate);
   }
   
   function convertBsToAd() {
-      const year = parseInt(document.getElementById('bsYear').value);
-      const month = parseInt(document.getElementById('bsMonth').value);
-      const day = parseInt(document.getElementById('bsDay').value);
+      const bsYearInput = document.getElementById('bsYear');
+      const bsMonthInput = document.getElementById('bsMonth');
+      const bsDayInput = document.getElementById('bsDay');
       const resultBox = document.getElementById('adResult');
       
+      console.log('Converting BS to AD');
+      
+      if (!bsYearInput || !bsMonthInput || !bsDayInput) {
+          console.error('BS input fields not found');
+          return;
+      }
+      
+      const year = parseInt(bsYearInput.value);
+      const month = parseInt(bsMonthInput.value);
+      const day = parseInt(bsDayInput.value);
+      
+      console.log('BS values:', { year, month, day });
+      
       if (!year || !month || !day) {
-          if (resultBox) resultBox.innerHTML = '<p style="color: #ef4444;">Please enter complete BS date</p>';
+          if (resultBox) {
+              resultBox.innerHTML = '<p style="color: #ef4444; text-align: center;">Please enter complete BS date (Year, Month, Day)</p>';
+          }
           return;
       }
       
       const adDate = bsToAd(year, month, day);
       
       if (!adDate) {
-          if (resultBox) resultBox.innerHTML = '<p style="color: #ef4444;">Invalid BS date</p>';
+          if (resultBox) {
+              resultBox.innerHTML = '<p style="color: #ef4444; text-align: center;">Invalid BS date</p>';
+          }
           return;
       }
       
@@ -187,10 +241,22 @@ js_content: |
                   <div class="result-english">${dayOfWeek} / ${dayOfWeekNp}</div>
               </div>
               <div class="result-details">
-                  <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">${adDate.getFullYear()}</span></div>
-                  <div class="detail-item"><span class="detail-label">Month</span><span class="detail-value">${adDate.toLocaleString('en', {month: 'long'})}</span></div>
-                  <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${adDate.getDate()}</span></div>
-                  <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayOfWeek}</span></div>
+                  <div class="detail-item">
+                      <span class="detail-label">Year</span>
+                      <span class="detail-value">${adDate.getFullYear()}</span>
+                  </div>
+                  <div class="detail-item">
+                      <span class="detail-label">Month</span>
+                      <span class="detail-value">${adDate.toLocaleString('en', {month: 'long'})}</span>
+                  </div>
+                  <div class="detail-item">
+                      <span class="detail-label">Day</span>
+                      <span class="detail-value">${adDate.getDate()}</span>
+                  </div>
+                  <div class="detail-item">
+                      <span class="detail-label">Day of Week</span>
+                      <span class="detail-value">${dayOfWeek}</span>
+                  </div>
               </div>
               <button class="copy-result-btn" onclick="copyText('${formatted}')">📋 Copy Result</button>
           `;
@@ -201,6 +267,8 @@ js_content: |
       if (adDateInput) {
           adDateInput.value = adDate.toISOString().split('T')[0];
       }
+      
+      console.log('Conversion successful');
   }
   
   function adToBs(adDate) {
@@ -275,6 +343,26 @@ css_content: |
       gap: 2rem;
   }
   
+  .today-info {
+      background: var(--bg-primary);
+      padding: 1.5rem;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px dashed rgba(245, 158, 11, 0.3);
+  }
+  
+  .today-info .label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+  }
+  
+  .today-info .date {
+      font-size: 1.3rem;
+      color: var(--accent);
+      font-weight: 600;
+  }
+  
   .converter-card {
       background: var(--bg-primary);
       padding: 2rem;
@@ -289,19 +377,16 @@ css_content: |
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(245, 158, 11, 0.1);
   }
   
-  .input-row {
-      display: flex;
-      gap: 1rem;
-      align-items: center;
-      flex-wrap: wrap;
+  .input-section {
       margin-bottom: 1.5rem;
   }
   
   .input-group {
-      flex: 1;
-      min-width: 150px;
+      margin-bottom: 1rem;
   }
   
   .input-group label {
@@ -309,26 +394,43 @@ css_content: |
       color: var(--text-secondary);
       font-size: 0.9rem;
       margin-bottom: 0.5rem;
+      font-weight: 500;
   }
   
-  .input-group input, .input-group select {
+  .input-group input,
+  .input-group select {
       width: 100%;
-      padding: 0.7rem 1rem;
+      padding: 0.8rem 1rem;
       background: var(--bg-secondary);
       border: 1px solid rgba(245, 158, 11, 0.3);
       border-radius: 8px;
       color: var(--text-primary);
       font-size: 1rem;
+      transition: all 0.3s;
+  }
+  
+  .input-group input:focus,
+  .input-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
   }
   
   .bs-inputs {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+  }
+  
+  .action-buttons {
+      display: flex;
       gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
   }
   
   .btn {
-      padding: 0.7rem 1.5rem;
+      padding: 0.8rem 1.8rem;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
@@ -358,12 +460,6 @@ css_content: |
       border-color: var(--accent);
   }
   
-  .action-buttons {
-      display: flex;
-      gap: 0.8rem;
-      flex-wrap: wrap;
-  }
-  
   .result-box {
       margin-top: 1.5rem;
       padding: 1.5rem;
@@ -380,7 +476,7 @@ css_content: |
   }
   
   .result-nepali {
-      font-size: 1.6rem;
+      font-size: 1.8rem;
       font-weight: 700;
       color: var(--accent);
       margin-bottom: 0.5rem;
@@ -396,6 +492,7 @@ css_content: |
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 0.8rem;
+      margin-bottom: 1rem;
   }
   
   .detail-item {
@@ -403,6 +500,7 @@ css_content: |
       padding: 1rem;
       border-radius: 8px;
       text-align: center;
+      border-left: 3px solid var(--accent);
   }
   
   .detail-label {
@@ -422,9 +520,8 @@ css_content: |
   }
   
   .copy-result-btn {
-      margin-top: 1rem;
       width: 100%;
-      padding: 0.7rem;
+      padding: 0.8rem;
       background: transparent;
       border: 1px solid var(--accent);
       color: var(--accent);
@@ -432,32 +529,12 @@ css_content: |
       cursor: pointer;
       font-weight: 600;
       transition: all 0.3s;
+      font-size: 0.95rem;
   }
   
   .copy-result-btn:hover {
       background: var(--accent);
       color: var(--bg-primary);
-  }
-  
-  .today-info {
-      background: var(--bg-primary);
-      padding: 1.5rem;
-      border-radius: 12px;
-      text-align: center;
-      border: 1px dashed rgba(245, 158, 11, 0.3);
-      margin-bottom: 1rem;
-  }
-  
-  .today-info .label {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-      margin-bottom: 0.5rem;
-  }
-  
-  .today-info .date {
-      font-size: 1.3rem;
-      color: var(--accent);
-      font-weight: 600;
   }
   
   .toast {
@@ -472,6 +549,18 @@ css_content: |
       font-weight: 600;
       z-index: 10000;
       box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+      animation: slideUp 0.3s ease;
+  }
+  
+  @keyframes slideUp {
+      from {
+          transform: translate(-50%, 20px);
+          opacity: 0;
+      }
+      to {
+          transform: translate(-50%, 0);
+          opacity: 1;
+      }
   }
   
   @media (max-width: 600px) {
@@ -479,7 +568,10 @@ css_content: |
           grid-template-columns: 1fr;
       }
       .result-nepali {
-          font-size: 1.2rem;
+          font-size: 1.4rem;
+      }
+      .converter-card {
+          padding: 1.5rem;
       }
   }
 ---
@@ -487,59 +579,68 @@ css_content: |
 
   <!-- Today's Date Info -->
   <div class="today-info">
-    <div class="label">Today's Date</div>
+    <div class="label">📅 Today's Date</div>
     <div class="date" id="todayDisplay">Loading...</div>
   </div>
 
-  <!-- AD to BS -->
+  <!-- AD to BS Converter -->
   <div class="converter-card">
-    <h3 class="card-title">📅 AD (English) to BS (Nepali)</h3>
-    <div class="input-row">
-      <div class="input-group" style="flex: 2;">
-        <label>Enter AD Date</label>
+    <h3 class="card-title">🔄 AD (English) → BS (Nepali)</h3>
+    
+    <div class="input-section">
+      <div class="input-group">
+        <label for="adDate">Select AD Date</label>
         <input type="date" id="adDate">
       </div>
     </div>
+    
     <div class="action-buttons">
       <button id="convertAdBtn" class="btn btn-primary">Convert to BS</button>
       <button id="setTodayBtn" class="btn btn-secondary">Use Today</button>
     </div>
+    
     <div id="bsResult" class="result-box"></div>
   </div>
 
-  <!-- BS to AD -->
+  <!-- BS to AD Converter -->
   <div class="converter-card">
-    <h3 class="card-title">📅 BS (Nepali) to AD (English)</h3>
-    <div class="bs-inputs">
-      <div class="input-group">
-        <label>Year (BS)</label>
-        <input type="number" id="bsYear" placeholder="2081" min="2000" max="2090">
-      </div>
-      <div class="input-group">
-        <label>Month</label>
-        <select id="bsMonth">
-          <option value="1">1 - बैशाख</option>
-          <option value="2">2 - जेठ</option>
-          <option value="3">3 - असार</option>
-          <option value="4">4 - साउन</option>
-          <option value="5">5 - भदौ</option>
-          <option value="6">6 - असोज</option>
-          <option value="7">7 - कार्तिक</option>
-          <option value="8">8 - मंसिर</option>
-          <option value="9">9 - पुष</option>
-          <option value="10">10 - माघ</option>
-          <option value="11">11 - फागुन</option>
-          <option value="12">12 - चैत</option>
-        </select>
-      </div>
-      <div class="input-group">
-        <label>Day</label>
-        <input type="number" id="bsDay" placeholder="1" min="1" max="32">
+    <h3 class="card-title">🔄 BS (Nepali) → AD (English)</h3>
+    
+    <div class="input-section">
+      <div class="bs-inputs">
+        <div class="input-group">
+          <label for="bsYear">Year (BS)</label>
+          <input type="number" id="bsYear" placeholder="2081" min="2000" max="2090">
+        </div>
+        <div class="input-group">
+          <label for="bsMonth">Month</label>
+          <select id="bsMonth">
+            <option value="">Select</option>
+            <option value="1">1 - बैशाख</option>
+            <option value="2">2 - जेठ</option>
+            <option value="3">3 - असार</option>
+            <option value="4">4 - साउन</option>
+            <option value="5">5 - भदौ</option>
+            <option value="6">6 - असोज</option>
+            <option value="7">7 - कार्तिक</option>
+            <option value="8">8 - मंसिर</option>
+            <option value="9">9 - पुष</option>
+            <option value="10">10 - माघ</option>
+            <option value="11">11 - फागुन</option>
+            <option value="12">12 - चैत</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="bsDay">Day</label>
+          <input type="number" id="bsDay" placeholder="1" min="1" max="32">
+        </div>
       </div>
     </div>
-    <div class="action-buttons" style="margin-top: 1rem;">
+    
+    <div class="action-buttons">
       <button id="convertBsBtn" class="btn btn-primary">Convert to AD</button>
     </div>
+    
     <div id="adResult" class="result-box"></div>
   </div>
 
