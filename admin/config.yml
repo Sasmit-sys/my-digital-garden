@@ -65,4 +65,4 @@ collections:
       - {label: "Tool Name", name: "title", widget: "string"}
       - {label: "Icon", name: "icon", widget: "string"}
       - {label: "Description", name: "description", widget: "text"}
-      - {label: "Tool Type", name: "tool_type", widget: "select", options: ["color-picker", "age-calculator", "word-counter", "tip-calculator", "custom"]}
+        - {label: "Tool Type", name: "tool_type", widget: "select", options: ["color-picker", "age-calculator", "ad-bs-converter", "color-blender", "custom"]}
