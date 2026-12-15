@@ -1,9 +1,9 @@
 ---
 items:
-  - title: "First Photo"
+  - title: "My Uploaded Photo"
     type: "photo"
-    description: "My first image in the gallery."
-    image: ""
+    description: "This is the photo I just uploaded."
+    image: "/images/uploads/Ganesh_Shivaling_by_PINKI.jpg"
     video_url: ""
-    date: "2026-12-13T00:00:00.000Z"
+    date: "2026-12-15T10:00:00.000Z"
 ---
