@@ -3,139 +3,176 @@ title: "AD to BS Date Converter"
 icon: "📅"
 description: "Convert dates between AD (English) and BS (Nepali) calendars with accurate data."
 js_content: |
+  // Wait for DOM
   if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initDateConverter);
+      document.addEventListener('DOMContentLoaded', initConverter);
   } else {
-      initDateConverter();
+      initConverter();
   }
   
-  // Accurate BS calendar data (2000-2090 BS)
-  const BS_CALENDAR = {
-      2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],
-      2020:[31,31,31,32,31,31,30,29,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],
-      2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],
-      2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],
-      2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],
-      2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],
-      2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],
-      2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],
-      2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],
-      2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],
-      2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],
-      2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],
-      2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],
-      2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],
-      2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],
-      2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],
-      2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2062:[30,32,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],
-      2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],
-      2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],
-      2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,31,32,32,31,30,30,30,29,30,30,30],
-      2082:[30,32,31,32,31,30,30,30,29,30,30,30],2083:[31,31,32,31,31,30,30,30,29,30,30,30],
-      2084:[31,31,32,31,31,30,30,30,29,30,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],
-      2086:[30,32,31,32,31,30,30,30,29,30,30,30],2087:[31,31,32,31,31,31,30,30,29,30,30,30],
-      2088:[30,31,32,32,30,31,30,30,29,30,30,30],2089:[30,32,31,32,31,30,30,30,29,30,30,30],
-      2090:[30,32,31,32,31,30,30,30,29,30,30,30]
-  };
-  
-  const BS_MONTHS_NP = ['बैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कार्तिक', 'मंसिर', 'पुष', 'माघ', 'फागुन', 'चैत'];
-  const BS_MONTHS_EN = ['Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
-  const DAYS_NP = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
-  const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  
-  // Reference: 2000/1/1 BS = 1943/4/14 AD
-  const BS_REF_DATE = new Date(1943, 3, 14);
-  
-  function initDateConverter() {
-      // Set today's date in AD input
+  function initConverter() {
+      console.log('Date converter initializing...');
+      
+      // BS Calendar Data (2000-2090 BS)
+      const BS_DATA = {
+          2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],
+          2020:[31,31,31,32,31,31,30,29,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],
+          2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],
+          2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],
+          2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],
+          2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],
+          2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],
+          2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],
+          2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],
+          2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],
+          2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],
+          2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],
+          2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],
+          2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],
+          2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],
+          2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],
+          2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2062:[30,32,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],
+          2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],
+          2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],
+          2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,31,32,32,31,30,30,30,29,30,30,30],
+          2082:[30,32,31,32,31,30,30,30,29,30,30,30],2083:[31,31,32,31,31,30,30,30,29,30,30,30],
+          2084:[31,31,32,31,31,30,30,30,29,30,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],
+          2086:[30,32,31,32,31,30,30,30,29,30,30,30],2087:[31,31,32,31,31,31,30,30,29,30,30,30],
+          2088:[30,31,32,32,30,31,30,30,29,30,30,30],2089:[30,32,31,32,31,30,30,30,29,30,30,30],
+          2090:[30,32,31,32,31,30,30,30,29,30,30,30]
+      };
+      
+      const MONTHS_NP = ['बैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कार्तिक', 'मंसिर', 'पुष', 'माघ', 'फागुन', 'चैत'];
+      const MONTHS_EN = ['Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
+      const DAYS_NP = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
+      const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      
+      // Reference: 2000/1/1 BS = 1943/4/14 AD
+      const REF_DATE = new Date(1943, 3, 14);
+      
+      // Set today's date
       const today = new Date();
       const todayStr = today.toISOString().split('T')[0];
-      document.getElementById('adDate').value = todayStr;
+      const adDateInput = document.getElementById('adDate');
+      if (adDateInput) {
+          adDateInput.value = todayStr;
+      }
       
-      // Auto-convert today's date
-      convertAdToBs();
+      // Display today
+      const todayDisplay = document.getElementById('todayDisplay');
+      if (todayDisplay) {
+          const formatted = today.toLocaleDateString('en-US', { 
+              weekday: 'long', 
+              year: 'numeric', 
+              month: 'long', 
+              day: 'numeric' 
+          });
+          todayDisplay.textContent = formatted;
+      }
       
       // Event listeners
-      document.getElementById('adDate').addEventListener('change', convertAdToBs);
-      document.getElementById('convertAdBtn').addEventListener('click', convertAdToBs);
-      document.getElementById('convertBsBtn').addEventListener('click', convertBsToAd);
-      document.getElementById('setTodayBtn').addEventListener('click', () => {
-          document.getElementById('adDate').value = new Date().toISOString().split('T')[0];
+      const convertAdBtn = document.getElementById('convertAdBtn');
+      const convertBsBtn = document.getElementById('convertBsBtn');
+      const setTodayBtn = document.getElementById('setTodayBtn');
+      
+      if (convertAdBtn) convertAdBtn.addEventListener('click', convertAdToBs);
+      if (convertBsBtn) convertBsBtn.addEventListener('click', convertBsToAd);
+      if (setTodayBtn) setTodayBtn.addEventListener('click', () => {
+          adDateInput.value = new Date().toISOString().split('T')[0];
           convertAdToBs();
       });
-      document.getElementById('swapBtn').addEventListener('click', swapDates);
+      
+      if (adDateInput) {
+          adDateInput.addEventListener('change', convertAdToBs);
+      }
+      
+      // Auto-convert today
+      convertAdToBs();
+      
+      console.log('Date converter initialized');
   }
   
   function convertAdToBs() {
-      const adInput = document.getElementById('adDate').value;
-      if (!adInput) return;
+      const adInput = document.getElementById('adDate');
+      const resultBox = document.getElementById('bsResult');
       
-      const adDate = new Date(adInput + 'T00:00:00');
+      if (!adInput || !adInput.value) {
+          if (resultBox) resultBox.innerHTML = '<p style="color: #ef4444;">Please select a date</p>';
+          return;
+      }
+      
+      const adDate = new Date(adInput.value + 'T00:00:00');
       const bsDate = adToBs(adDate);
       
       if (!bsDate) {
-          document.getElementById('bsResult').innerHTML = '<p style="color: #ef4444;">Date out of range (1944-2033 AD)</p>';
+          if (resultBox) resultBox.innerHTML = '<p style="color: #ef4444;">Date out of range (1944-2033 AD)</p>';
           return;
       }
       
       const dayOfWeek = DAYS_NP[adDate.getDay()];
       const dayOfWeekEn = DAYS_EN[adDate.getDay()];
       
-      document.getElementById('bsResult').innerHTML = `
-          <div class="result-main">
-              <div class="result-nepali">${bsDate.year} ${BS_MONTHS_NP[bsDate.month - 1]} ${bsDate.day}, ${dayOfWeek}</div>
-              <div class="result-english">${bsDate.year} ${BS_MONTHS_EN[bsDate.month - 1]} ${bsDate.day}, ${dayOfWeekEn}</div>
-          </div>
-          <div class="result-details">
-              <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">${bsDate.year}</span></div>
-              <div class="detail-item"><span class="detail-label">Month</span><span class="detail-value">${BS_MONTHS_NP[bsDate.month - 1]} (${bsDate.month})</span></div>
-              <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${bsDate.day}</span></div>
-              <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayOfWeek}</span></div>
-          </div>
-          <button class="copy-result-btn" onclick="copyText('${bsDate.year} ${BS_MONTHS_NP[bsDate.month - 1]} ${bsDate.day}')">📋 Copy Result</button>
-      `;
+      if (resultBox) {
+          resultBox.innerHTML = `
+              <div class="result-main">
+                  <div class="result-nepali">${bsDate.year} ${MONTHS_NP[bsDate.month - 1]} ${bsDate.day}, ${dayOfWeek}</div>
+                  <div class="result-english">${bsDate.year} ${MONTHS_EN[bsDate.month - 1]} ${bsDate.day}, ${dayOfWeekEn}</div>
+              </div>
+              <div class="result-details">
+                  <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">${bsDate.year}</span></div>
+                  <div class="detail-item"><span class="detail-label">Month</span><span class="detail-value">${MONTHS_NP[bsDate.month - 1]} (${bsDate.month})</span></div>
+                  <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${bsDate.day}</span></div>
+                  <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayOfWeek}</span></div>
+              </div>
+              <button class="copy-result-btn" onclick="copyText('${bsDate.year} ${MONTHS_NP[bsDate.month - 1]} ${bsDate.day}')">📋 Copy Result</button>
+          `;
+      }
       
-      // Update BS inputs for swap functionality
-      document.getElementById('bsYear').value = bsDate.year;
-      document.getElementById('bsMonth').value = bsDate.month;
-      document.getElementById('bsDay').value = bsDate.day;
+      // Update BS inputs
+      const bsYear = document.getElementById('bsYear');
+      const bsMonth = document.getElementById('bsMonth');
+      const bsDay = document.getElementById('bsDay');
+      if (bsYear) bsYear.value = bsDate.year;
+      if (bsMonth) bsMonth.value = bsDate.month;
+      if (bsDay) bsDay.value = bsDate.day;
   }
   
   function convertBsToAd() {
       const year = parseInt(document.getElementById('bsYear').value);
       const month = parseInt(document.getElementById('bsMonth').value);
       const day = parseInt(document.getElementById('bsDay').value);
+      const resultBox = document.getElementById('adResult');
       
       if (!year || !month || !day) {
-          alert('Please enter complete BS date');
+          if (resultBox) resultBox.innerHTML = '<p style="color: #ef4444;">Please enter complete BS date</p>';
           return;
       }
       
       const adDate = bsToAd(year, month, day);
       
       if (!adDate) {
-          document.getElementById('adResult').innerHTML = '<p style="color: #ef4444;">Invalid BS date</p>';
+          if (resultBox) resultBox.innerHTML = '<p style="color: #ef4444;">Invalid BS date</p>';
           return;
       }
       
@@ -143,47 +180,41 @@ js_content: |
       const dayOfWeekNp = DAYS_NP[adDate.getDay()];
       const formatted = adDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
       
-      document.getElementById('adResult').innerHTML = `
-          <div class="result-main">
-              <div class="result-nepali">${formatted}</div>
-              <div class="result-english">${dayOfWeek} / ${dayOfWeekNp}</div>
-          </div>
-          <div class="result-details">
-              <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">${adDate.getFullYear()}</span></div>
-              <div class="detail-item"><span class="detail-label">Month</span><span class="detail-value">${adDate.toLocaleString('en', {month: 'long'})}</span></div>
-              <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${adDate.getDate()}</span></div>
-              <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayOfWeek}</span></div>
-          </div>
-          <button class="copy-result-btn" onclick="copyText('${formatted}')">📋 Copy Result</button>
-      `;
+      if (resultBox) {
+          resultBox.innerHTML = `
+              <div class="result-main">
+                  <div class="result-nepali">${formatted}</div>
+                  <div class="result-english">${dayOfWeek} / ${dayOfWeekNp}</div>
+              </div>
+              <div class="result-details">
+                  <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">${adDate.getFullYear()}</span></div>
+                  <div class="detail-item"><span class="detail-label">Month</span><span class="detail-value">${adDate.toLocaleString('en', {month: 'long'})}</span></div>
+                  <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${adDate.getDate()}</span></div>
+                  <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayOfWeek}</span></div>
+              </div>
+              <button class="copy-result-btn" onclick="copyText('${formatted}')">📋 Copy Result</button>
+          `;
+      }
       
       // Update AD input
-      document.getElementById('adDate').value = adDate.toISOString().split('T')[0];
-  }
-  
-  function swapDates() {
-      const year = document.getElementById('bsYear').value;
-      const month = document.getElementById('bsMonth').value;
-      const day = document.getElementById('bsDay').value;
-      if (year && month && day) {
-          convertBsToAd();
-      } else {
-          convertAdToBs();
+      const adDateInput = document.getElementById('adDate');
+      if (adDateInput) {
+          adDateInput.value = adDate.toISOString().split('T')[0];
       }
   }
   
   function adToBs(adDate) {
-      if (adDate < BS_REF_DATE) return null;
+      if (adDate < REF_DATE) return null;
       
-      let totalDays = Math.floor((adDate - BS_REF_DATE) / (1000 * 60 * 60 * 24));
+      let totalDays = Math.floor((adDate - REF_DATE) / (1000 * 60 * 60 * 24));
       let bsYear = 2000;
       let bsMonth = 1;
       let bsDay = 1;
       
       while (totalDays > 0) {
-          if (bsYear > 2090 || !BS_CALENDAR[bsYear]) return null;
+          if (bsYear > 2090 || !BS_DATA[bsYear]) return null;
           
-          const daysInMonth = BS_CALENDAR[bsYear][bsMonth - 1];
+          const daysInMonth = BS_DATA[bsYear][bsMonth - 1];
           
           if (totalDays >= daysInMonth) {
               totalDays -= daysInMonth;
@@ -204,26 +235,26 @@ js_content: |
   function bsToAd(bsYear, bsMonth, bsDay) {
       if (bsYear < 2000 || bsYear > 2090) return null;
       if (bsMonth < 1 || bsMonth > 12) return null;
-      if (!BS_CALENDAR[bsYear]) return null;
+      if (!BS_DATA[bsYear]) return null;
       
-      const daysInMonth = BS_CALENDAR[bsYear][bsMonth - 1];
+      const daysInMonth = BS_DATA[bsYear][bsMonth - 1];
       if (bsDay < 1 || bsDay > daysInMonth) return null;
       
       let totalDays = 0;
       
       for (let y = 2000; y < bsYear; y++) {
           for (let m = 0; m < 12; m++) {
-              totalDays += BS_CALENDAR[y][m];
+              totalDays += BS_DATA[y][m];
           }
       }
       
       for (let m = 0; m < bsMonth - 1; m++) {
-          totalDays += BS_CALENDAR[bsYear][m];
+          totalDays += BS_DATA[bsYear][m];
       }
       
       totalDays += bsDay - 1;
       
-      const adDate = new Date(BS_REF_DATE);
+      const adDate = new Date(REF_DATE);
       adDate.setDate(adDate.getDate() + totalDays);
       
       return adDate;
@@ -508,18 +539,8 @@ css_content: |
     </div>
     <div class="action-buttons" style="margin-top: 1rem;">
       <button id="convertBsBtn" class="btn btn-primary">Convert to AD</button>
-      <button id="swapBtn" class="btn btn-secondary">↕ Swap</button>
     </div>
     <div id="adResult" class="result-box"></div>
   </div>
 
 </div>
-
-<script>
-  // Display today's date
-  (function() {
-      const today = new Date();
-      const adFormatted = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-      document.getElementById('todayDisplay').textContent = adFormatted;
-  })();
-</script>
