@@ -54,19 +54,22 @@ collections:
       - { label: "Category Name", name: "title", widget: "string" }
       - { label: "Description", name: "description", widget: "text", required: false }
 
-  # GALLERY (photos and videos)
+   # GALLERY (Single file with a list of items - prevents API rate limits)
   - name: "gallery"
     label: "Gallery"
-    folder: "content/gallery"
-    create: true
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    file: "content/gallery.md"
     fields:
-      - { label: "Title", name: "title", widget: "string" }
-      - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
-      - { label: "Description", name: "description", widget: "text" }
-      - { label: "Image", name: "image", widget: "image", required: false, hint: "For photos: upload image. For videos: upload thumbnail" }
-      - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "Paste YouTube URL for videos" }
-      - { label: "Date", name: "date", widget: "datetime" }
+      - label: "Gallery Items"
+        name: "items"
+        widget: "list"
+        summary: "{{fields.title}} ({{fields.type}})"
+        fields:
+          - { label: "Title", name: "title", widget: "string" }
+          - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
+          - { label: "Description", name: "description", widget: "text" }
+          - { label: "Image", name: "image", widget: "image", required: false, hint: "Upload photo or video thumbnail" }
+          - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "For videos: paste YouTube link here" }
+          - { label: "Date", name: "date", widget: "datetime" }
 
   # TOOLS
   - name: "tools"
