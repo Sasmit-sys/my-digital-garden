@@ -1,11 +1,12 @@
 // ========================================
-// PRIVACY-FRIENDLY ANALYTICS
+// PRIVACY-FRIENDLY ANALYTICS (Counter.dev)
 // ========================================
-// Using GoatCounter - no cookies, no tracking, GDPR compliant
+// Free, no cookies, GDPR compliant, no complex signup
 (function() {
     var script = document.createElement('script');
-    script.src = 'https://gc.zgo.at/count.js';
+    // REPLACE 'your-email@example.com' WITH YOUR ACTUAL EMAIL
+    script.setAttribute('data-id', 'contact@sasmitadhikari.com.np'); 
+    script.src = 'https://cdn.counter.dev/script.js';
     script.async = true;
-    script.setAttribute('data-goatcounter', 'https://sasmit.goatcounter.com/count');
     document.head.appendChild(script);
 })();
