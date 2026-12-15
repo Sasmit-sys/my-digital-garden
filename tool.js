@@ -1,4 +1,3 @@
-// Get tool type from URL
 const urlParams = new URLSearchParams(window.location.search);
 const toolType = urlParams.get('type');
 
@@ -8,7 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     
-    // Load the appropriate tool
     switch(toolType) {
         case 'color-picker':
             loadColorPicker();
@@ -16,11 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
         case 'age-calculator':
             loadAgeCalculator();
             break;
-        case 'word-counter':
-            loadWordCounter();
+        case 'ad-bs-converter':
+            loadAdBsConverter();
             break;
-        case 'tip-calculator':
-            loadTipCalculator();
+        case 'color-blender':
+            loadColorBlender();
             break;
         default:
             document.getElementById('toolTitle').textContent = 'Tool not available';
@@ -144,98 +142,296 @@ function loadAgeCalculator() {
 }
 
 // ========================================
-// 3. WORD COUNTER
+// 3. AD TO BS DATE CONVERTER
 // ========================================
-function loadWordCounter() {
-    document.getElementById('toolTitle').textContent = '📝 Word Counter';
+function loadAdBsConverter() {
+    document.getElementById('toolTitle').textContent = '📅 AD to BS Date Converter';
     document.getElementById('toolContainer').innerHTML = `
         <div class="tool-card-internal">
-            <p class="tool-description">Paste or type your text to analyze it.</p>
-            <textarea id="wordText" class="tool-textarea" placeholder="Start typing or paste your text here..." rows="10"></textarea>
-            <div class="word-stats">
-                <div class="stat-box"><span class="stat-number" id="wordCount">0</span><span class="stat-label">Words</span></div>
-                <div class="stat-box"><span class="stat-number" id="charCount">0</span><span class="stat-label">Characters</span></div>
-                <div class="stat-box"><span class="stat-number" id="sentenceCount">0</span><span class="stat-label">Sentences</span></div>
-                <div class="stat-box"><span class="stat-number" id="readTime">0</span><span class="stat-label">Min Read</span></div>
+            <p class="tool-description">Convert dates between AD (Gregorian) and BS (Nepali) calendars.</p>
+            
+            <div class="converter-section">
+                <h3 class="converter-title">AD to BS</h3>
+                <div class="form-group">
+                    <label for="adDate">Enter AD Date:</label>
+                    <input type="date" id="adDate" class="tool-input" value="2024-01-01">
+                </div>
+                <button id="convertAdToBs" class="tool-button">Convert to BS</button>
+                <div id="bsResult" class="result-box" style="display:none;"></div>
+            </div>
+            
+            <div class="converter-section">
+                <h3 class="converter-title">BS to AD</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bsYear">BS Year:</label>
+                        <input type="number" id="bsYear" class="tool-input" placeholder="2080" min="2000" max="2100">
+                    </div>
+                    <div class="form-group">
+                        <label for="bsMonth">Month:</label>
+                        <input type="number" id="bsMonth" class="tool-input" placeholder="1" min="1" max="12">
+                    </div>
+                    <div class="form-group">
+                        <label for="bsDay">Day:</label>
+                        <input type="number" id="bsDay" class="tool-input" placeholder="1" min="1" max="32">
+                    </div>
+                </div>
+                <button id="convertBsToAd" class="tool-button">Convert to AD</button>
+                <div id="adResult" class="result-box" style="display:none;"></div>
             </div>
         </div>
     `;
     
-    const textarea = document.getElementById('wordText');
-    textarea.addEventListener('input', () => {
-        const text = textarea.value;
+    document.getElementById('convertAdToBs').addEventListener('click', () => {
+        const adDate = document.getElementById('adDate').value;
+        if (!adDate) {
+            alert('Please enter an AD date');
+            return;
+        }
         
-        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-        const chars = text.length;
-        const sentences = text.trim() ? (text.match(/[.!?।]+/g) || []).length || (text.trim() ? 1 : 0) : 0;
-        const readTime = Math.max(1, Math.ceil(words / 200));
+        const date = new Date(adDate);
+        const bsDate = adToBs(date);
         
-        document.getElementById('wordCount').textContent = words;
-        document.getElementById('charCount').textContent = chars;
-        document.getElementById('sentenceCount').textContent = sentences;
-        document.getElementById('readTime').textContent = words === 0 ? 0 : readTime;
+        const bsMonths = ['बैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कार्तिक', 'मंसिर', 'पुष', 'माघ', 'फागुन', 'चैत'];
+        
+        const resultBox = document.getElementById('bsResult');
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `
+            <div class="age-main">${bsDate.year} ${bsMonths[bsDate.month - 1]} ${bsDate.day}</div>
+            <div class="age-details">
+                <div class="age-stat"><strong>${bsDate.year}</strong> वर्ष</div>
+                <div class="age-stat"><strong>${bsDate.month}</strong> महिना</div>
+                <div class="age-stat"><strong>${bsDate.day}</strong> गते</div>
+            </div>
+        `;
+    });
+    
+    document.getElementById('convertBsToAd').addEventListener('click', () => {
+        const year = parseInt(document.getElementById('bsYear').value);
+        const month = parseInt(document.getElementById('bsMonth').value);
+        const day = parseInt(document.getElementById('bsDay').value);
+        
+        if (!year || !month || !day) {
+            alert('Please enter complete BS date');
+            return;
+        }
+        
+        const adDate = bsToAd(year, month, day);
+        
+        const resultBox = document.getElementById('adResult');
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `
+            <div class="age-main">${adDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+            <div class="age-details">
+                <div class="age-stat"><strong>${adDate.getFullYear()}</strong> Year</div>
+                <div class="age-stat"><strong>${adDate.getMonth() + 1}</strong> Month</div>
+                <div class="age-stat"><strong>${adDate.getDate()}</strong> Day</div>
+            </div>
+        `;
     });
 }
 
+// AD to BS conversion (simplified algorithm)
+function adToBs(adDate) {
+    const bsMonths = [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31];
+    const bsYearStart = 2000;
+    const adYearStart = 1943;
+    
+    let totalDays = Math.floor((adDate - new Date(adYearStart, 0, 1)) / (1000 * 60 * 60 * 24));
+    
+    let bsYear = bsYearStart;
+    let bsMonth = 1;
+    let bsDay = 1;
+    
+    while (totalDays > 0) {
+        let daysInMonth = bsMonths[bsMonth - 1];
+        
+        if (totalDays >= daysInMonth) {
+            totalDays -= daysInMonth;
+            bsMonth++;
+            
+            if (bsMonth > 12) {
+                bsMonth = 1;
+                bsYear++;
+            }
+        } else {
+            bsDay = totalDays + 1;
+            totalDays = 0;
+        }
+    }
+    
+    return { year: bsYear, month: bsMonth, day: bsDay };
+}
+
+// BS to AD conversion (simplified algorithm)
+function bsToAd(bsYear, bsMonth, bsDay) {
+    const bsMonths = [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31];
+    const bsYearStart = 2000;
+    const adYearStart = 1943;
+    
+    let totalDays = 0;
+    
+    for (let y = bsYearStart; y < bsYear; y++) {
+        for (let m = 1; m <= 12; m++) {
+            totalDays += bsMonths[m - 1];
+        }
+    }
+    
+    for (let m = 1; m < bsMonth; m++) {
+        totalDays += bsMonths[m - 1];
+    }
+    
+    totalDays += bsDay - 1;
+    
+    const adDate = new Date(adYearStart, 0, 1);
+    adDate.setDate(adDate.getDate() + totalDays);
+    
+    return adDate;
+}
+
 // ========================================
-// 4. TIP CALCULATOR
+// 4. COLOR BLENDER
 // ========================================
-function loadTipCalculator() {
-    document.getElementById('toolTitle').textContent = '💰 Tip Calculator';
+function loadColorBlender() {
+    document.getElementById('toolTitle').textContent = '🎨 Color Blender';
     document.getElementById('toolContainer').innerHTML = `
         <div class="tool-card-internal">
-            <p class="tool-description">Calculate tip and split the bill easily.</p>
-            <div class="form-group">
-                <label for="billAmount">Bill Amount (Rs):</label>
-                <input type="number" id="billAmount" class="tool-input" placeholder="0.00" step="0.01">
-            </div>
-            <div class="form-group">
-                <label for="tipPercent">Tip Percentage:</label>
-                <input type="range" id="tipPercent" min="0" max="30" value="10" class="tool-range">
-                <span id="tipPercentDisplay" class="range-value">10%</span>
-            </div>
-            <div class="form-group">
-                <label for="numPeople">Number of People:</label>
-                <input type="number" id="numPeople" class="tool-input" value="1" min="1">
-            </div>
-            <div class="tip-results">
-                <div class="tip-result-box">
-                    <span class="tip-label">Tip Amount</span>
-                    <span id="tipAmount" class="tip-value">Rs 0.00</span>
+            <p class="tool-description">Blend two colors together to create beautiful gradients and mixed colors.</p>
+            
+            <div class="blender-colors">
+                <div class="blender-color-box">
+                    <label>Color 1:</label>
+                    <input type="color" id="color1" value="#f59e0b" class="color-input">
+                    <span id="color1Hex" class="hex-display">#f59e0b</span>
                 </div>
-                <div class="tip-result-box">
-                    <span class="tip-label">Total Bill</span>
-                    <span id="totalBill" class="tip-value">Rs 0.00</span>
+                
+                <div class="blender-color-box">
+                    <label>Color 2:</label>
+                    <input type="color" id="color2" value="#3b82f6" class="color-input">
+                    <span id="color2Hex" class="hex-display">#3b82f6</span>
                 </div>
-                <div class="tip-result-box highlight">
-                    <span class="tip-label">Per Person</span>
-                    <span id="perPerson" class="tip-value">Rs 0.00</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="blendRatio">Blend Ratio:</label>
+                <input type="range" id="blendRatio" min="0" max="100" value="50" class="tool-range">
+                <span id="blendRatioDisplay" class="range-value">50% / 50%</span>
+            </div>
+            
+            <div class="blend-result">
+                <div class="blend-preview" id="blendPreview"></div>
+                <div class="blend-codes">
+                    <div class="code-box">
+                        <span class="code-label">HEX:</span>
+                        <span id="blendHex">#9569b0</span>
+                        <button class="copy-btn" data-copy="blendHex">Copy</button>
+                    </div>
+                    <div class="code-box">
+                        <span class="code-label">RGB:</span>
+                        <span id="blendRgb">rgb(149, 105, 176)</span>
+                        <button class="copy-btn" data-copy="blendRgb">Copy</button>
+                    </div>
                 </div>
+            </div>
+            
+            <div class="blend-steps">
+                <h3 class="blend-title">Blend Steps:</h3>
+                <div id="blendStepsContainer" class="blend-steps-grid"></div>
             </div>
         </div>
     `;
     
-    const billInput = document.getElementById('billAmount');
-    const tipInput = document.getElementById('tipPercent');
-    const peopleInput = document.getElementById('numPeople');
-    const tipDisplay = document.getElementById('tipPercentDisplay');
+    const color1Input = document.getElementById('color1');
+    const color2Input = document.getElementById('color2');
+    const blendRatio = document.getElementById('blendRatio');
+    const blendPreview = document.getElementById('blendPreview');
+    const blendHex = document.getElementById('blendHex');
+    const blendRgb = document.getElementById('blendRgb');
+    const blendRatioDisplay = document.getElementById('blendRatioDisplay');
     
-    function calculate() {
-        const bill = parseFloat(billInput.value) || 0;
-        const tip = parseFloat(tipInput.value) || 0;
-        const people = parseInt(peopleInput.value) || 1;
+    function blendColors() {
+        const color1 = color1Input.value;
+        const color2 = color2Input.value;
+        const ratio = blendRatio.value / 100;
         
-        const tipAmount = bill * (tip / 100);
-        const total = bill + tipAmount;
-        const perPerson = total / people;
+        const rgb1 = hexToRgbArray(color1);
+        const rgb2 = hexToRgbArray(color2);
         
-        tipDisplay.textContent = tip + '%';
-        document.getElementById('tipAmount').textContent = 'Rs ' + tipAmount.toFixed(2);
-        document.getElementById('totalBill').textContent = 'Rs ' + total.toFixed(2);
-        document.getElementById('perPerson').textContent = 'Rs ' + perPerson.toFixed(2);
+        const blended = [
+            Math.round(rgb1[0] * (1 - ratio) + rgb2[0] * ratio),
+            Math.round(rgb1[1] * (1 - ratio) + rgb2[1] * ratio),
+            Math.round(rgb1[2] * (1 - ratio) + rgb2[2] * ratio)
+        ];
+        
+        const blendedHex = rgbArrayToHex(blended);
+        const blendedRgb = `rgb(${blended[0]}, ${blended[1]}, ${blended[2]})`;
+        
+        blendPreview.style.background = blendedHex;
+        blendHex.textContent = blendedHex;
+        blendRgb.textContent = blendedRgb;
+        
+        document.getElementById('color1Hex').textContent = color1;
+        document.getElementById('color2Hex').textContent = color2;
+        blendRatioDisplay.textContent = `${100 - blendRatio.value}% / ${blendRatio.value}%`;
+        
+        generateBlendSteps(color1, color2);
     }
     
-    billInput.addEventListener('input', calculate);
-    tipInput.addEventListener('input', calculate);
-    peopleInput.addEventListener('input', calculate);
+    function generateBlendSteps(color1, color2) {
+        const container = document.getElementById('blendStepsContainer');
+        container.innerHTML = '';
+        
+        const rgb1 = hexToRgbArray(color1);
+        const rgb2 = hexToRgbArray(color2);
+        
+        for (let i = 0; i <= 10; i++) {
+            const ratio = i / 10;
+            const blended = [
+                Math.round(rgb1[0] * (1 - ratio) + rgb2[0] * ratio),
+                Math.round(rgb1[1] * (1 - ratio) + rgb2[1] * ratio),
+                Math.round(rgb1[2] * (1 - ratio) + rgb2[2] * ratio)
+            ];
+            
+            const hex = rgbArrayToHex(blended);
+            const step = document.createElement('div');
+            step.className = 'blend-step';
+            step.style.background = hex;
+            step.title = hex;
+            step.addEventListener('click', () => {
+                navigator.clipboard.writeText(hex).then(() => {
+                    step.textContent = '✓';
+                    setTimeout(() => step.textContent = '', 1000);
+                });
+            });
+            container.appendChild(step);
+        }
+    }
+    
+    color1Input.addEventListener('input', blendColors);
+    color2Input.addEventListener('input', blendColors);
+    blendRatio.addEventListener('input', blendColors);
+    
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const text = document.getElementById(btn.dataset.copy).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 1500);
+            });
+        });
+    });
+    
+    blendColors();
+}
+
+function hexToRgbArray(hex) {
+    return [
+        parseInt(hex.slice(1, 3), 16),
+        parseInt(hex.slice(3, 5), 16),
+        parseInt(hex.slice(5, 7), 16)
+    ];
+}
+
+function rgbArrayToHex(rgb) {
+    return '#' + rgb.map(x => x.toString(16).padStart(2, '0')).join('');
 }
