@@ -6,15 +6,36 @@
 /* ========================================
    CSS VARIABLES (Your Design System)
    ======================================== */
+/* Dark Theme (Default) */
 :root {
-    --bg-primary: #050508;
-    --bg-secondary: #0a0a0f;
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #15151f;
     --text-primary: #f5f5f7;
     --text-secondary: #a1a1aa;
     --accent: #f59e0b;
-    --accent-glow: rgba(245, 158, 11, 0.3);
     --accent-hover: #d97706;
-    --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --accent-glow: rgba(245, 158, 11, 0.4);
+    --border: rgba(245, 158, 11, 0.15);
+    --shadow: rgba(0, 0, 0, 0.5);
+}
+
+/* Light Theme */
+[data-theme="light"] {
+    --bg-primary: #fafafa;
+    --bg-secondary: #ffffff;
+    --text-primary: #18181b;
+    --text-secondary: #52525b;
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --accent-glow: rgba(217, 119, 6, 0.3);
+    --border: rgba(217, 119, 6, 0.2);
+    --shadow: rgba(0, 0, 0, 0.1);
+}
+
+body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* ========================================
