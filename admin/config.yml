@@ -55,3 +55,14 @@ collections:
       - {label: "Image", name: "image", widget: "image", required: false}
       - {label: "YouTube URL", name: "video_url", widget: "string", required: false}
       - {label: "Date", name: "date", widget: "datetime"}
+
+  - name: "tools"
+    label: "Tools"
+    folder: "content/tools"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - {label: "Tool Name", name: "title", widget: "string"}
+      - {label: "Icon", name: "icon", widget: "string"}
+      - {label: "Description", name: "description", widget: "text"}
+      - {label: "Tool Type", name: "tool_type", widget: "select", options: ["color-picker", "age-calculator", "word-counter", "tip-calculator", "custom"]}
