@@ -57,7 +57,7 @@ collections:
    # GALLERY (Single file with a list of items - prevents API rate limits)
   - name: "gallery"
     label: "Gallery"
-    file: "content/gallery.md"
+       file: "content/gallery.json"
     fields:
       - label: "Gallery Items"
         name: "items"
