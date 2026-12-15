@@ -12,102 +12,71 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadGallery() {
     try {
-        // TEMPORARY WORKAROUND: Load specific file to bypass GitHub API rate limit (403)
-        // CHANGE 'first-photo.md' BELOW to the EXACT name of your file in the gallery folder
-        const filename = 'first-photo.md'; 
-        
-        console.log('Loading specific gallery file:', filename);
-        
-        const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/gallery/${filename}`);
-        
-        if (!contentResponse.ok) {
-            throw new Error(`Could not fetch ${filename}. Status: ${contentResponse.status}`);
-        }
-        
-        const buffer = await contentResponse.arrayBuffer();
+        // Fetch the single gallery file (No API rate limits!)
+        const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/gallery.md`);
+        const buffer = await response.arrayBuffer();
         const decoder = new TextDecoder('utf-8');
         const text = decoder.decode(buffer);
         
-        const data = parseFrontmatter(text);
-        data.filename = filename;
-        
-        if (data.title) {
-            allGalleryItems.push(data);
-        }
+        // Parse the list of items
+        allGalleryItems = parseGalleryList(text);
         
         // Sort by date (newest first)
         allGalleryItems.sort((a, b) => new Date(b.date) - new Date(a.date));
         
         renderGallery(allGalleryItems);
-        
     } catch (error) {
         console.error('Error loading gallery:', error);
-        document.getElementById('galleryGrid').innerHTML = `<p class="no-results">Could not load gallery. <br><small>Check console for details. Make sure the filename in gallery.js matches your file exactly.</small></p>`;
+        document.getElementById('galleryGrid').innerHTML = '<p class="no-results">Could not load gallery.</p>';
     }
 }
 
-function parseFrontmatter(text) {
+// Specialized parser for the gallery list format
+function parseGalleryList(text) {
     const match = text.match(/^---\s*([\s\S]*?)\s*^---\s*/m);
-    if (!match) return {};
+    if (!match) return [];
     
     const frontmatter = match[1];
-    const data = {};
+    const items = [];
+    let currentItem = null;
+    
     const lines = frontmatter.split('\n');
-    
-    let currentKey = null;
-    let currentValue = [];
-    let isMultiLine = false;
-    
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        const colonIndex = line.indexOf(':');
         
-        if (colonIndex > 0 && line.charAt(0) !== ' ' && line.charAt(0) !== '\t') {
-            if (currentKey) {
-                if (isMultiLine) {
-                    data[currentKey] = currentValue.join('\n').trim();
-                } else {
-                    let value = currentValue.join(' ').trim();
-                    if (value.charAt(0) === '"' && value.charAt(value.length - 1) === '"') {
-                        value = value.slice(1, -1);
-                    }
-                    data[currentKey] = value;
-                }
-            }
+        // Check for new list item (starts with "- ")
+        if (line.trim().startsWith('- ')) {
+            if (currentItem) items.push(currentItem);
+            currentItem = {};
             
-            currentKey = line.substring(0, colonIndex).trim();
-            const valuePart = line.substring(colonIndex + 1).trim();
-            
-            if (valuePart === '|-' || valuePart === '|' || valuePart === '>') {
-                isMultiLine = true;
-                currentValue = [];
-            } else if (valuePart === '[]') {
-                data[currentKey] = [];
-                currentKey = null;
-                currentValue = [];
-                isMultiLine = false;
-            } else {
-                isMultiLine = false;
-                currentValue = [valuePart];
+            // Parse first property on the same line, e.g., "- title: My Photo"
+            const firstProp = line.trim().substring(2).trim();
+            const colonIdx = firstProp.indexOf(':');
+            if (colonIdx > 0) {
+                const key = firstProp.substring(0, colonIdx).trim();
+                let val = firstProp.substring(colonIdx + 1).trim();
+                currentItem[key] = cleanYamlValue(val);
             }
-        } else if (currentKey && isMultiLine) {
-            currentValue.push(line);
+        } else if (currentItem && line.trim().length > 0 && !line.trim().startsWith('#')) {
+            // Parse subsequent indented properties
+            const trimmed = line.trim();
+            const colonIdx = trimmed.indexOf(':');
+            if (colonIdx > 0) {
+                const key = trimmed.substring(0, colonIdx).trim();
+                let val = trimmed.substring(colonIdx + 1).trim();
+                currentItem[key] = cleanYamlValue(val);
+            }
         }
     }
-    
-    if (currentKey) {
-        if (isMultiLine) {
-            data[currentKey] = currentValue.join('\n').trim();
-        } else {
-            let value = currentValue.join(' ').trim();
-            if (value.charAt(0) === '"' && value.charAt(value.length - 1) === '"') {
-                value = value.slice(1, -1);
-            }
-            data[currentKey] = value;
-        }
+    if (currentItem) items.push(currentItem);
+    return items;
+}
+
+function cleanYamlValue(val) {
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        return val.slice(1, -1);
     }
-    
-    return data;
+    return val;
 }
 
 function renderGallery(items) {
@@ -115,7 +84,7 @@ function renderGallery(items) {
     grid.innerHTML = '';
     
     if (items.length === 0) {
-        grid.innerHTML = '<p class="no-results">No items found.</p>';
+        grid.innerHTML = '<p class="no-results">No items found. Add some in the Admin Panel!</p>';
         return;
     }
     
@@ -144,11 +113,9 @@ function setupFilters() {
     const buttons = document.querySelectorAll('.filter-btn');
     buttons.forEach(btn => {
         btn.addEventListener('click', () => {
-            // Update active button
             buttons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             
-            // Filter items
             const filter = btn.getAttribute('data-filter');
             const filtered = filter === 'all' 
                 ? allGalleryItems 
@@ -188,7 +155,6 @@ function openLightbox(item) {
     caption.textContent = item.title + (item.description ? ' - ' + item.description : '');
     
     if (item.type === 'video' && item.video_url) {
-        // Simple YouTube embed conversion
         let videoId = item.video_url.split('v=')[1];
         const ampersandPosition = videoId ? videoId.indexOf('&') : -1;
         if (ampersandPosition !== -1) {
