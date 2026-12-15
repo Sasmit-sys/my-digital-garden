@@ -12,14 +12,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadGallery() {
     try {
-        // Fetch the single gallery file (No API rate limits!)
-        const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/gallery.md`);
-        const buffer = await response.arrayBuffer();
-        const decoder = new TextDecoder('utf-8');
-        const text = decoder.decode(buffer);
+        // Fetch the JSON gallery file
+        const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/gallery.json`);
         
-        // Parse the list of items
-        allGalleryItems = parseGalleryList(text);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        allGalleryItems = data.items || [];
         
         // Sort by date (newest first)
         allGalleryItems.sort((a, b) => new Date(b.date) - new Date(a.date));
