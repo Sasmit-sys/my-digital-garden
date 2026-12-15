@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Navigation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0f;
+            color: #f5f5f7;
+            padding: 2rem;
+            margin: 0;
+        }
+        
+        .admin-nav {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #f59e0b;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .nav-link {
+            display: block;
+            padding: 1.5rem;
+            background: #15151f;
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #f5f5f7;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            transform: translateX(5px);
+        }
+        
+        .nav-link-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            color: #f59e0b;
+        }
+        
+        .nav-link-desc {
+            font-size: 0.9rem;
+            color: #a1a1aa;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-nav">
+        <h1>🛠️ Admin Panel</h1>
+        
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">
+                <div class="nav-link-title">📝 Content Manager</div>
+                <div class="nav-link-desc">Edit homepage, notes, gallery, and tools</div>
+            </a>
+            
+            <a href="../analytics.html" class="nav-link">
+                <div class="nav-link-title">📊 Analytics Dashboard</div>
+                <div class="nav-link-desc">View visitor statistics and page views</div>
+            </a>
+            
+            <a href="../index.html" class="nav-link">
+                <div class="nav-link-title">🌐 View Website</div>
+                <div class="nav-link-desc">See your live website</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
