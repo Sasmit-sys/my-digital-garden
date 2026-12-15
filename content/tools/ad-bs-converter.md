@@ -58,10 +58,6 @@ js_content: |
   const DAYS_NP = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
   const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   
-  // Reference: 2000/1/1 BS = 1943/4/14 AD (April 14, 1943)
-  const REF_AD = { year: 1943, month: 4, day: 14 };
-  const REF_BS = { year: 2000, month: 1, day: 1 };
-  
   function init() {
       const today = new Date();
       
@@ -172,34 +168,41 @@ js_content: |
       document.getElementById('adYear').value = adDate.year;
   }
   
+  // FIXED: Corrected AD to BS conversion algorithm
   function adToBs(adDay, adMonth, adYear) {
-      // Calculate total days from reference date
-      const refDate = new Date(REF_AD.year, REF_AD.month - 1, REF_AD.day);
+      // Reference: 2000/1/1 BS = 1943/4/14 AD
+      const refDate = new Date(1943, 3, 14); // Month is 0-indexed, so 3 = April
       const targetDate = new Date(adYear, adMonth - 1, adDay);
       
       if (targetDate < refDate) return null;
       
-      let totalDays = Math.floor((targetDate - refDate) / (1000 * 60 * 60 * 24));
+      // Calculate total days from reference
+      const totalDays = Math.round((targetDate - refDate) / (1000 * 60 * 60 * 24));
       
-      let bsYear = REF_BS.year;
-      let bsMonth = REF_BS.month;
-      let bsDay = REF_BS.day;
+      let bsYear = 2000;
+      let bsMonth = 1;
+      let bsDay = 1;
+      let remainingDays = totalDays;
       
-      while (totalDays > 0) {
+      // Iterate through BS calendar
+      while (remainingDays > 0) {
           if (bsYear > 2090 || !BS_DATA[bsYear]) return null;
           
-          const daysInMonth = BS_DATA[bsYear][bsMonth - 1];
+          const daysInCurrentMonth = BS_DATA[bsYear][bsMonth - 1];
           
-          if (totalDays >= daysInMonth) {
-              totalDays -= daysInMonth;
+          if (remainingDays >= daysInCurrentMonth) {
+              // Move to next month
+              remainingDays -= daysInCurrentMonth;
               bsMonth++;
               if (bsMonth > 12) {
                   bsMonth = 1;
                   bsYear++;
               }
+              bsDay = 1; // Reset to day 1 of new month
           } else {
-              bsDay += totalDays;
-              totalDays = 0;
+              // We're in the correct month
+              bsDay = remainingDays + 1; // +1 because we start counting from day 1
+              remainingDays = 0;
           }
       }
       
@@ -215,7 +218,7 @@ js_content: |
       let totalDays = 0;
       
       // Add days for complete years
-      for (let y = REF_BS.year; y < bsYear; y++) {
+      for (let y = 2000; y < bsYear; y++) {
           for (let m = 0; m < 12; m++) {
               totalDays += BS_DATA[y][m];
           }
@@ -226,11 +229,12 @@ js_content: |
           totalDays += BS_DATA[bsYear][m];
       }
       
-      // Add remaining days (subtract 1 because we start from day 1)
+      // Add remaining days (subtract 1 because day 1 is the starting point)
       totalDays += bsDay - 1;
       
-      // Calculate AD date
-      const adDate = new Date(REF_AD.year, REF_AD.month - 1, REF_AD.day);
+      // Calculate AD date from reference
+      const refDate = new Date(1943, 3, 14);
+      const adDate = new Date(refDate);
       adDate.setDate(adDate.getDate() + totalDays);
       
       return {
