@@ -3,182 +3,184 @@ title: "Advanced Color Blender"
 icon: "🌈"
 description: "Blend multiple colors with different modes and generate beautiful gradients."
 js_content: |
-  // Wait for everything to load
-  window.addEventListener('load', function() {
-      console.log('Color blender starting...');
-      startBlender();
-  });
+  // Run immediately - HTML is already injected
+  console.log('Color blender script running...');
   
-  function startBlender() {
-      // Check if elements exist
-      const container = document.getElementById('colorInputsContainer');
+  // Initialize state
+  var blenderColors = ['#f59e0b', '#3b82f6'];
+  var blendMode = 'rgb';
+  var blendSteps = 10;
+  
+  // Wait a tiny bit for DOM to be ready
+  setTimeout(function() {
+      console.log('Initializing blender...');
+      initBlender();
+  }, 50);
+  
+  function initBlender() {
+      var container = document.getElementById('colorInputsContainer');
       if (!container) {
           console.error('Container not found!');
-          setTimeout(startBlender, 100);
           return;
       }
       
-      console.log('Container found, initializing...');
+      console.log('Container found, setting up...');
       
-      // Global state
-      window.blenderColors = ['#f59e0b', '#3b82f6'];
-      window.blendMode = 'rgb';
-      window.blendSteps = 10;
-      
-      // Setup buttons
-      const addBtn = document.getElementById('addColorBtn');
-      const modeSelect = document.getElementById('blendMode');
-      const stepsSlider = document.getElementById('stepsSlider');
-      const copyPaletteBtn = document.getElementById('copyPaletteBtn');
-      const copyCSSBtn = document.getElementById('copyCSSBtn');
-      
+      // Setup Add Color button
+      var addBtn = document.getElementById('addColorBtn');
       if (addBtn) {
-          addBtn.onclick = function() {
-              if (window.blenderColors.length < 8) {
-                  const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
-                  window.blenderColors.push(randomColor);
-                  renderInputs();
+          addBtn.addEventListener('click', function() {
+              console.log('Add color clicked');
+              if (blenderColors.length < 8) {
+                  var randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+                  blenderColors.push(randomColor);
+                  renderColorInputs();
                   updateBlend();
               }
-          };
+          });
       }
       
+      // Setup blend mode
+      var modeSelect = document.getElementById('blendMode');
       if (modeSelect) {
-          modeSelect.onchange = function(e) {
-              window.blendMode = e.target.value;
+          modeSelect.addEventListener('change', function(e) {
+              blendMode = e.target.value;
               updateBlend();
-          };
+          });
       }
       
+      // Setup steps slider
+      var stepsSlider = document.getElementById('stepsSlider');
       if (stepsSlider) {
-          stepsSlider.oninput = function(e) {
-              window.blendSteps = parseInt(e.target.value);
-              document.getElementById('stepsValue').textContent = window.blendSteps;
+          stepsSlider.addEventListener('input', function(e) {
+              blendSteps = parseInt(e.target.value);
+              document.getElementById('stepsValue').textContent = blendSteps;
               updateBlend();
-          };
+          });
       }
       
+      // Setup copy buttons
+      var copyPaletteBtn = document.getElementById('copyPaletteBtn');
       if (copyPaletteBtn) {
-          copyPaletteBtn.onclick = function() {
-              const text = window.blenderColors.map(c => c.toUpperCase()).join(', ');
+          copyPaletteBtn.addEventListener('click', function() {
+              var text = blenderColors.map(function(c) { return c.toUpperCase(); }).join(', ');
               navigator.clipboard.writeText(text);
               alert('Colors copied: ' + text);
-          };
+          });
       }
       
+      var copyCSSBtn = document.getElementById('copyCSSBtn');
       if (copyCSSBtn) {
-          copyCSSBtn.onclick = function() {
-              const css = document.getElementById('cssCode').textContent;
+          copyCSSBtn.addEventListener('click', function() {
+              var css = document.getElementById('cssCode').textContent;
               navigator.clipboard.writeText(css);
               alert('CSS copied!');
-          };
+          });
       }
       
       // Initial render
-      renderInputs();
+      renderColorInputs();
       updateBlend();
       
-      console.log('Color blender initialized successfully!');
+      console.log('Blender initialized!');
   }
   
-  function renderInputs() {
-      const container = document.getElementById('colorInputsContainer');
+  function renderColorInputs() {
+      var container = document.getElementById('colorInputsContainer');
       if (!container) return;
       
       container.innerHTML = '';
       
-      window.blenderColors.forEach(function(color, index) {
-          const box = document.createElement('div');
-          box.className = 'color-input-box';
-          
-          const colorInput = document.createElement('input');
-          colorInput.type = 'color';
-          colorInput.value = color;
-          colorInput.className = 'color-picker-input';
-          colorInput.oninput = function(e) {
-              window.blenderColors[index] = e.target.value;
-              const hexInput = box.querySelector('.hex-text-input');
-              if (hexInput) hexInput.value = e.target.value.toUpperCase();
-              updateBlend();
-          };
-          
-          const hexInput = document.createElement('input');
-          hexInput.type = 'text';
-          hexInput.value = color.toUpperCase();
-          hexInput.className = 'hex-text-input';
-          hexInput.maxLength = 7;
-          hexInput.oninput = function(e) {
-              let hex = e.target.value;
-              if (/^#[0-9A-F]{6}$/i.test(hex)) {
-                  window.blenderColors[index] = hex;
-                  colorInput.value = hex;
+      for (var i = 0; i < blenderColors.length; i++) {
+          (function(index) {
+              var color = blenderColors[index];
+              
+              var box = document.createElement('div');
+              box.className = 'color-input-box';
+              
+              var colorInput = document.createElement('input');
+              colorInput.type = 'color';
+              colorInput.value = color;
+              colorInput.className = 'color-picker-input';
+              colorInput.addEventListener('input', function(e) {
+                  blenderColors[index] = e.target.value;
+                  var hexInput = box.querySelector('.hex-text-input');
+                  if (hexInput) hexInput.value = e.target.value.toUpperCase();
                   updateBlend();
+              });
+              
+              var hexInput = document.createElement('input');
+              hexInput.type = 'text';
+              hexInput.value = color.toUpperCase();
+              hexInput.className = 'hex-text-input';
+              hexInput.maxLength = 7;
+              hexInput.addEventListener('input', function(e) {
+                  var hex = e.target.value;
+                  if (/^#[0-9A-F]{6}$/i.test(hex)) {
+                      blenderColors[index] = hex;
+                      colorInput.value = hex;
+                      updateBlend();
+                  }
+              });
+              
+              box.appendChild(colorInput);
+              box.appendChild(hexInput);
+              
+              if (blenderColors.length > 2) {
+                  var removeBtn = document.createElement('button');
+                  removeBtn.className = 'remove-color';
+                  removeBtn.textContent = '×';
+                  removeBtn.addEventListener('click', function() {
+                      blenderColors.splice(index, 1);
+                      renderColorInputs();
+                      updateBlend();
+                  });
+                  box.appendChild(removeBtn);
               }
-          };
-          
-          box.appendChild(colorInput);
-          box.appendChild(hexInput);
-          
-          if (window.blenderColors.length > 2) {
-              const removeBtn = document.createElement('button');
-              removeBtn.className = 'remove-color';
-              removeBtn.textContent = '×';
-              removeBtn.onclick = function() {
-                  window.blenderColors.splice(index, 1);
-                  renderInputs();
-                  updateBlend();
-              };
-              box.appendChild(removeBtn);
-          }
-          
-          container.appendChild(box);
-      });
+              
+              container.appendChild(box);
+          })(i);
+      }
   }
   
   function updateBlend() {
-      const blended = generateBlend(window.blenderColors, window.blendSteps, window.blendMode);
+      var blended = generateBlend(blenderColors, blendSteps, blendMode);
       renderPalette(blended);
       renderGradient(blended);
   }
   
   function generateBlend(colors, steps, mode) {
-      const result = [];
-      const segments = colors.length - 1;
-      const stepsPerSegment = Math.max(1, Math.floor(steps / segments));
+      var result = [];
+      var segments = colors.length - 1;
+      var stepsPerSegment = Math.max(1, Math.floor(steps / segments));
       
-      for (let i = 0; i < segments; i++) {
-          const c1 = hexToRgb(colors[i]);
-          const c2 = hexToRgb(colors[i + 1]);
-          const isLast = i === segments - 1;
-          const segmentSteps = isLast ? stepsPerSegment + 1 : stepsPerSegment;
+      for (var i = 0; i < segments; i++) {
+          var c1 = hexToRgb(colors[i]);
+          var c2 = hexToRgb(colors[i + 1]);
+          var isLast = i === segments - 1;
+          var segmentSteps = isLast ? stepsPerSegment + 1 : stepsPerSegment;
           
-          for (let j = 0; j < segmentSteps; j++) {
-              const t = j / (segmentSteps - 1 || 1);
-              let blended;
+          for (var j = 0; j < segmentSteps; j++) {
+              var t = j / (segmentSteps - 1 || 1);
+              var blended;
               
-              if (mode === 'rgb') {
+              if (mode === 'rgb' || mode === 'lab') {
                   blended = {
                       r: Math.round(c1.r + (c2.r - c1.r) * t),
                       g: Math.round(c1.g + (c2.g - c1.g) * t),
                       b: Math.round(c1.b + (c2.b - c1.b) * t)
                   };
-              } else if (mode === 'hsl') {
-                  const hsl1 = hexToHsl(colors[i]);
-                  const hsl2 = hexToHsl(colors[i + 1]);
-                  let h1 = hsl1.h, h2 = hsl2.h;
+              } else {
+                  var hsl1 = hexToHsl(colors[i]);
+                  var hsl2 = hexToHsl(colors[i + 1]);
+                  var h1 = hsl1.h, h2 = hsl2.h;
                   if (Math.abs(h2 - h1) > 180) {
                       if (h1 < h2) h1 += 360; else h2 += 360;
                   }
-                  const h = ((h1 + (h2 - h1) * t) % 360 + 360) % 360;
-                  const s = hsl1.s + (hsl2.s - hsl1.s) * t;
-                  const l = hsl1.l + (hsl2.l - hsl1.l) * t;
+                  var h = ((h1 + (h2 - h1) * t) % 360 + 360) % 360;
+                  var s = hsl1.s + (hsl2.s - hsl1.s) * t;
+                  var l = hsl1.l + (hsl2.l - hsl1.l) * t;
                   blended = hslToRgb(h, s, l);
-              } else {
-                  blended = {
-                      r: Math.round(c1.r + (c2.r - c1.r) * t),
-                      g: Math.round(c1.g + (c2.g - c1.g) * t),
-                      b: Math.round(c1.b + (c2.b - c1.b) * t)
-                  };
               }
               
               result.push(rgbToHex(blended));
@@ -189,32 +191,35 @@ js_content: |
   }
   
   function renderPalette(blended) {
-      const container = document.getElementById('paletteResult');
+      var container = document.getElementById('paletteResult');
       if (!container) return;
       
       container.innerHTML = '';
       
-      blended.forEach(function(hex) {
-          const swatch = document.createElement('div');
+      for (var i = 0; i < blended.length; i++) {
+          var hex = blended[i];
+          var swatch = document.createElement('div');
           swatch.className = 'palette-swatch-item';
           swatch.style.background = hex;
           swatch.title = hex.toUpperCase() + ' (click to copy)';
           swatch.textContent = hex.toUpperCase().substring(1);
-          swatch.onclick = function() {
+          swatch.addEventListener('click', function() {
+              var hexValue = this.style.background;
               navigator.clipboard.writeText(hex.toUpperCase());
-              swatch.textContent = '✓';
+              this.textContent = '✓';
+              var self = this;
               setTimeout(function() {
-                  swatch.textContent = hex.toUpperCase().substring(1);
+                  self.textContent = hex.toUpperCase().substring(1);
               }, 1000);
-          };
+          });
           container.appendChild(swatch);
-      });
+      }
   }
   
   function renderGradient(blended) {
-      const gradient = 'linear-gradient(90deg, ' + blended.join(', ') + ')';
-      const preview = document.getElementById('gradientResult');
-      const output = document.getElementById('cssCode');
+      var gradient = 'linear-gradient(90deg, ' + blended.join(', ') + ')';
+      var preview = document.getElementById('gradientResult');
+      var output = document.getElementById('cssCode');
       
       if (preview) preview.style.background = gradient;
       if (output) output.textContent = 'background: ' + gradient + ';';
@@ -230,21 +235,21 @@ js_content: |
   
   function rgbToHex(rgb) {
       return '#' + [rgb.r, rgb.g, rgb.b].map(function(x) {
-          const hex = Math.max(0, Math.min(255, Math.round(x))).toString(16);
+          var hex = Math.max(0, Math.min(255, Math.round(x))).toString(16);
           return hex.length === 1 ? '0' + hex : hex;
       }).join('');
   }
   
   function hexToHsl(hex) {
-      const rgb = hexToRgb(hex);
-      const r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
-      const max = Math.max(r, g, b), min = Math.min(r, g, b);
-      let h, s, l = (max + min) / 2;
+      var rgb = hexToRgb(hex);
+      var r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
+      var max = Math.max(r, g, b), min = Math.min(r, g, b);
+      var h, s, l = (max + min) / 2;
       
       if (max === min) {
           h = s = 0;
       } else {
-          const d = max - min;
+          var d = max - min;
           s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
           switch (max) {
               case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
@@ -257,11 +262,11 @@ js_content: |
   
   function hslToRgb(h, s, l) {
       h /= 360; s /= 100; l /= 100;
-      let r, g, b;
+      var r, g, b;
       if (s === 0) {
           r = g = b = l;
       } else {
-          const hue2rgb = function(p, q, t) {
+          var hue2rgb = function(p, q, t) {
               if (t < 0) t += 1;
               if (t > 1) t -= 1;
               if (t < 1/6) return p + (q - p) * 6 * t;
@@ -269,8 +274,8 @@ js_content: |
               if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
               return p;
           };
-          const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-          const p = 2 * l - q;
+          var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+          var p = 2 * l - q;
           r = hue2rgb(p, q, h + 1/3);
           g = hue2rgb(p, q, h);
           b = hue2rgb(p, q, h - 1/3);
