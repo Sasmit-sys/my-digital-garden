@@ -6,7 +6,7 @@
     'use strict';
     
     // IMPORTANT: Replace with your actual email
-    var EMAIL = 'your-email@example.com'; // <-- CHANGE THIS
+    var EMAIL = 'contact@sasmitadhikari.com.np'; // <-- CHANGE THIS
     
     var script = document.createElement('script');
     script.setAttribute('data-id', EMAIL);
