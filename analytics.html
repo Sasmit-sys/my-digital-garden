@@ -31,11 +31,19 @@
         a { color: #f59e0b; text-decoration: none; font-weight: bold; margin-top: 1rem; }
     </style>
     <script>
-        // ⚠️ IMPORTANT: THIS MUST BE THE EXACT SAME EMAIL AS IN analytics.js
+           <script>
+        // Your real email
         var myEmail = "contact@sasmitadhikari.com.np";
         
+        // This automatically converts the @ to %40 so it never gets blocked
+        var encodedEmail = encodeURIComponent(myEmail);
+        
         // Redirect to Counter.dev dashboard
-        window.location.href = "https://counter.dev/dashboard?email=" + encodeURIComponent(myEmail);
+        window.location.href = "https://counter.dev/dashboard?email=" + encodedEmail;
+        
+        // Also update the manual link just in case
+        document.getElementById('manualLink').href = "https://counter.dev/dashboard?email=" + encodedEmail;
+    </script>
     </script>
 </head>
 <body>
