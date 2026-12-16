@@ -3,63 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics Dashboard | Admin Only</title>
+    <title>Analytics Dashboard | Admin</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="theme.js"></script>
-    <style>
-        .admin-notice {
-            background: rgba(245, 158, 11, 0.1);
-            border: 2px solid var(--accent);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-        
-        .admin-notice h3 {
-            color: var(--accent);
-            margin-bottom: 0.5rem;
-        }
-        
-        .analytics-iframe {
-            width: 100%;
-            height: 800px;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            background: var(--bg-secondary);
-        }
-        
-        .back-link {
-            display: inline-block;
-            margin-bottom: 2rem;
-            color: var(--accent);
-            text-decoration: none;
-            font-weight: 600;
-        }
-        
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        
-        .access-denied {
-            text-align: center;
-            padding: 4rem 2rem;
-        }
-        
-        .access-denied h2 {
-            color: var(--accent);
-            font-size: 2rem;
-            margin-bottom: 1rem;
-        }
-        
-        .access-denied p {
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-        }
-    </style>
 </head>
 <body>
+
+    <div id="accessDenied" style="display:none;" class="access-denied">
+        <h2>🔒 Access Denied</h2>
+        <p>You must be logged in to access analytics.</p>
+        <a href="admin/" class="btn btn-primary">Login to Admin Panel</a>
+    </div>
 
     <div id="analyticsContent" style="display:none;">
         <header class="site-header">
@@ -82,23 +37,38 @@
         <section class="analytics-section">
             <a href="admin/" class="back-link">← Back to Admin Panel</a>
             
-            <div class="admin-notice">
-                <h3>🔒 Admin-Only Analytics Dashboard</h3>
-                <p>This page shows analytics for ALL visitors to your website. Data is stored securely by Counter.dev.</p>
+            <h2 class="page-title">📊 Site Analytics</h2>
+            <p class="analytics-intro">Privacy-friendly statistics stored locally in your browser.</p>
+            
+            <div class="analytics-overview">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalViews">0</div>
+                    <div class="stat-label">Total Page Views</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="todayViews">0</div>
+                    <div class="stat-label">Today's Views</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="uniquePages">0</div>
+                    <div class="stat-label">Unique Pages</div>
+                </div>
             </div>
 
-            <h2 class="page-title">📊 Site Analytics</h2>
-            
-            <iframe 
-                id="analyticsFrame"
-                class="analytics-iframe"
-                src=""
-                frameborder="0">
-            </iframe>
+            <div class="analytics-card">
+                <h3 class="card-title">📄 Most Visited Pages</h3>
+                <div id="pagesChart" class="chart-container"></div>
+            </div>
+
+            <div class="analytics-card">
+                <h3 class="card-title">📅 Recent Activity (Last 7 Days)</h3>
+                <div id="datesChart" class="chart-container"></div>
+            </div>
 
             <div class="analytics-actions">
+                <button id="refreshData" class="btn btn-primary">🔄 Refresh Data</button>
+                <button id="clearData" class="btn btn-secondary">🗑️ Clear All Data</button>
                 <a href="admin/" class="btn btn-secondary">← Back to Admin</a>
-                <a href="index.html" class="btn btn-secondary">View Website</a>
             </div>
         </section>
 
@@ -107,45 +77,8 @@
         </footer>
     </div>
 
-    <div id="accessDenied" class="access-denied" style="display:none;">
-        <h2>🔒 Access Denied</h2>
-        <p>You must be logged in to access the analytics dashboard.</p>
-        <a href="admin/" class="btn btn-primary">Login to Admin Panel</a>
-    </div>
-
-    <script>
-        // Check if user is authenticated via Sveltia CMS
-        (function() {
-            var isAuthenticated = false;
-            
-            // Check for Sveltia/Netlify CMS authentication in localStorage
-            try {
-                // Sveltia CMS stores auth in localStorage
-                var cmsUser = localStorage.getItem('sveltia-cms-user') || 
-                             localStorage.getItem('netlify-cms-user');
-                
-                if (cmsUser) {
-                    var userData = JSON.parse(cmsUser);
-                    if (userData && userData.email) {
-                        isAuthenticated = true;
-                    }
-                }
-                
-                // Also check for GitHub token (backup check)
-                var ghToken = localStorage.getItem('github-token') || 
-                             localStorage.getItem('gh-token');
-                if (ghToken) {
-                    isAuthenticated = true;
-                }
-            } catch (e) {
-                console.log('Auth check error:', e);
-            }
-            
-            if (isAuthenticated) {
-                // Show analytics
-                document.getElementById('analyticsContent').style.display = 'block';
-                
-                // Set iframe source
-                var email = 'contact@sasmitadhikari.com.np'; // REPLACE WITH YOUR EMAIL
-                var dashboardUrl = 'https://counter.dev/dashboard.html?email=' + encodeURIComponent(email);
-                document
+    <script src="analytics.js"></script>
+    <script src="analytics-dashboard.js"></script>
+    <script src="protection.js"></script>
+</body>
+</html>
