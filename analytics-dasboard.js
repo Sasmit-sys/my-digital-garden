@@ -2,22 +2,55 @@
 // ANALYTICS DASHBOARD
 // ========================================
 document.addEventListener('DOMContentLoaded', function() {
-    loadDashboard();
+    checkAuth();
+});
+
+function checkAuth() {
+    var isAuthenticated = false;
     
+    try {
+        var cmsUser = localStorage.getItem('sveltia-cms-user') || 
+                     localStorage.getItem('netlify-cms-user');
+        
+        if (cmsUser) {
+            var userData = JSON.parse(cmsUser);
+            if (userData && userData.email) {
+                isAuthenticated = true;
+            }
+        }
+        
+        var ghToken = localStorage.getItem('github-token') || 
+                     localStorage.getItem('gh-token');
+        if (ghToken) {
+            isAuthenticated = true;
+        }
+    } catch (e) {
+        console.log('Auth check error:', e);
+    }
+    
+    if (isAuthenticated) {
+        document.getElementById('analyticsContent').style.display = 'block';
+        loadDashboard();
+        setupEventListeners();
+    } else {
+        document.getElementById('accessDenied').style.display = 'block';
+    }
+}
+
+function setupEventListeners() {
     document.getElementById('refreshData').addEventListener('click', loadDashboard);
     document.getElementById('clearData').addEventListener('click', function() {
-        if (confirm('Are you sure you want to clear all analytics data? This cannot be undone.')) {
+        if (confirm('Are you sure you want to clear all analytics data?')) {
             localStorage.removeItem('siteAnalytics');
             loadDashboard();
             alert('Analytics data cleared!');
         }
     });
-});
+}
 
 function loadDashboard() {
     var data = window.getSiteAnalytics ? window.getSiteAnalytics() : { pages: {}, dates: {}, total: 0 };
     
-    // Update overview cards
     document.getElementById('totalViews').textContent = data.total || 0;
     
     var today = new Date().toISOString().split('T')[0];
@@ -26,10 +59,7 @@ function loadDashboard() {
     var uniquePages = Object.keys(data.pages || {}).length;
     document.getElementById('uniquePages').textContent = uniquePages;
     
-    // Render pages chart
     renderPagesChart(data.pages || {});
-    
-    // Render dates chart
     renderDatesChart(data.dates || {});
 }
 
@@ -37,10 +67,9 @@ function renderPagesChart(pages) {
     var container = document.getElementById('pagesChart');
     container.innerHTML = '';
     
-    // Sort pages by views (descending)
     var sortedPages = Object.entries(pages).sort(function(a, b) {
         return b[1] - a[1];
-    }).slice(0, 10); // Top 10
+    }).slice(0, 10);
     
     if (sortedPages.length === 0) {
         container.innerHTML = '<p class="no-data">No page view data yet. Start browsing the site!</p>';
@@ -56,13 +85,11 @@ function renderPagesChart(pages) {
         
         var bar = document.createElement('div');
         bar.className = 'chart-bar';
-        bar.innerHTML = `
-            <div class="bar-label">${path}</div>
-            <div class="bar-track">
-                <div class="bar-fill" style="width: ${percentage}%"></div>
-            </div>
-            <div class="bar-value">${views} views</div>
-        `;
+        bar.innerHTML = '<div class="bar-label">' + path + '</div>' +
+                       '<div class="bar-track">' +
+                       '<div class="bar-fill" style="width: ' + percentage + '%"></div>' +
+                       '</div>' +
+                       '<div class="bar-value">' + views + ' views</div>';
         container.appendChild(bar);
     });
 }
@@ -71,7 +98,6 @@ function renderDatesChart(dates) {
     var container = document.getElementById('datesChart');
     container.innerHTML = '';
     
-    // Get last 7 days
     var last7Days = [];
     for (var i = 6; i >= 0; i--) {
         var date = new Date();
@@ -99,13 +125,11 @@ function renderDatesChart(dates) {
         
         var bar = document.createElement('div');
         bar.className = 'chart-bar';
-        bar.innerHTML = `
-            <div class="bar-label">${dayName}<br><small>${dateStr}</small></div>
-            <div class="bar-track">
-                <div class="bar-fill" style="width: ${percentage}%"></div>
-            </div>
-            <div class="bar-value">${views} views</div>
-        `;
+        bar.innerHTML = '<div class="bar-label">' + dayName + '<br><small>' + dateStr + '</small></div>' +
+                       '<div class="bar-track">' +
+                       '<div class="bar-fill" style="width: ' + percentage + '%"></div>' +
+                       '</div>' +
+                       '<div class="bar-value">' + views + ' views</div>';
         container.appendChild(bar);
     });
 }
