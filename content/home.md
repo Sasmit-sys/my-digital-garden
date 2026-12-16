@@ -2,7 +2,7 @@
 motto: All that is, ever was, or ever will be.
 thought_of_the_day: यानँ चित्तौ तत्र गतश्च देहो देहोपि चान्यः पुरुषो निविष्ठः। ममत्वमुरोया न यथ तथास्मिन्दे, हेति मात्रँ बत मूढरौष।
 hero_title: Welcome to my digital garden
-hero_intro: A quiet corner of the internet where I tend to my thoughts, capture moments, and build tools that matter. Take your time, look around.
+hero_intro: Think of this as a sunlit desk by an open window—a place where I tend to fragments found in books, moments are kept safe from the scroll, and curiosity sets the pace. No algorithms, no hurry. Just look around.
 about_heading: About me
 about_text: |-
   न ऋतु कसैलाई सोधेर फेरिन्छ,
@@ -18,5 +18,5 @@ about_text: |-
   समयसँगै सबथोक बद्लिँदै जान्छ,
   सबथोक रहिरहन्छ,
   जीवन यस्तै गरी चलिरहन्छ।
-profile_photo: /images/uploads/IMG_20260716_132726.jpg
+profile_photo: /images/uploads/IMG_20210622_184450~2.jpg
 ---
