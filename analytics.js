@@ -1,11 +1,12 @@
 // ========================================
-// SIMPLE PRIVACY-FRIENDLY ANALYTICS
+// SIMPLE PAGE VIEW TRACKER
 // ========================================
 (function() {
-    'use strict';
-    
     var currentPath = window.location.pathname;
     var currentDate = new Date().toISOString().split('T')[0];
+    
+    // Don't track the analytics page itself
+    if (currentPath === '/analytics.html') return;
     
     function getAnalytics() {
         var data = localStorage.getItem('siteAnalytics');
@@ -16,27 +17,15 @@
         localStorage.setItem('siteAnalytics', JSON.stringify(data));
     }
     
-    function trackPageView() {
-        var data = getAnalytics();
-        
-        if (!data.pages[currentPath]) {
-            data.pages[currentPath] = 0;
-        }
-        data.pages[currentPath]++;
-        
-        if (!data.dates[currentDate]) {
-            data.dates[currentDate] = 0;
-        }
-        data.dates[currentDate]++;
-        
-        data.total++;
-        
-        saveAnalytics(data);
-    }
+    var data = getAnalytics();
     
-    if (currentPath !== '/analytics.html') {
-        trackPageView();
-    }
+    if (!data.pages[currentPath]) data.pages[currentPath] = 0;
+    data.pages[currentPath]++;
     
-    window.getSiteAnalytics = getAnalytics;
+    if (!data.dates[currentDate]) data.dates[currentDate] = 0;
+    data.dates[currentDate]++;
+    
+    data.total++;
+    
+    saveAnalytics(data);
 })();
