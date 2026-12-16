@@ -4,45 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tools | Sasmit Adhikari</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
-    <script src="protection.js"></script>
+    <script src="theme.js"></script>
 </head>
 <body>
 
-    <!-- HEADER -->
-   <header class="site-header">
-    <div class="brand">
-        <h1 class="logo">Sasmit Adhikari</h1>
-        <p class="motto">All that is, ever was, or ever will be.</p>
-    </div>
-    <div class="header-actions">
-        <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-        <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
-    </div>
-    <nav class="main-nav">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="notes.html" class="nav-link">Notes</a>
-        <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="tools.html" class="nav-link active">Tools</a>
-    </nav>
-</header>
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+        </nav>
+    </header>
 
-    <!-- TOOLS SECTION -->
     <section class="tools-section">
         <h2 class="page-title">Useful Tools</h2>
         <p class="tools-intro">Handy utilities to make your life easier.</p>
         
-        <!-- TOOLS GRID -->
-        <div id="toolsGrid" class="tools-grid">
-            <!-- Tools will be loaded here dynamically -->
-        </div>
+        <div id="toolsGrid" class="tools-grid"></div>
     </section>
 
-    <!-- FOOTER -->
     <footer class="site-footer">
         <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
     <script src="tools.js"></script>
+    <script src="protection.js"></script>
 </body>
 </html>
