@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics Dashboard | Admin</title>
+    <title>Analytics Dashboard | Admin Only</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="theme.js"></script>
@@ -121,6 +121,49 @@
         .back-link:hover {
             text-decoration: underline;
         }
+        
+        /* ACCESS DENIED STYLES */
+        .access-denied-container {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+        .access-denied-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+        .access-denied-title {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        .access-denied-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+        .login-button {
+            background: var(--accent);
+            color: var(--bg-primary);
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        .login-button:hover {
+            box-shadow: 0 0 25px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+        
         @media (max-width: 768px) {
             .chart-bar {
                 grid-template-columns: 1fr;
@@ -151,43 +194,57 @@
         </nav>
     </header>
 
-    <section class="analytics-section">
-        <a href="admin/" class="back-link">← Back to Admin Panel</a>
-        
-        <h2 class="page-title">📊 Site Analytics</h2>
-        <p class="analytics-intro">Privacy-friendly statistics from your browser. Data is stored locally.</p>
-        
-        <div class="analytics-overview">
-            <div class="stat-card">
-                <div class="stat-number" id="totalViews">0</div>
-                <div class="stat-label">Total Page Views</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="todayViews">0</div>
-                <div class="stat-label">Today's Views</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="uniquePages">0</div>
-                <div class="stat-label">Unique Pages</div>
-            </div>
-        </div>
+    <!-- ACCESS DENIED (shown when not logged in) -->
+    <div id="accessDenied" class="access-denied-container">
+        <div class="access-denied-icon">🔒</div>
+        <h2 class="access-denied-title">Admin Access Required</h2>
+        <p class="access-denied-text">
+            This analytics dashboard is private and only accessible to the site administrator. 
+            Please log in to your admin panel to view the statistics.
+        </p>
+        <a href="admin/" class="login-button">🔑 Login to Admin Panel</a>
+    </div>
 
-        <div class="analytics-card">
-            <h3 class="card-title">📄 Most Visited Pages</h3>
-            <div id="pagesChart" class="chart-container"></div>
-        </div>
+    <!-- ANALYTICS CONTENT (shown when logged in) -->
+    <div id="analyticsContent" style="display:none;">
+        <section class="analytics-section">
+            <a href="admin/" class="back-link">← Back to Admin Panel</a>
+            
+            <h2 class="page-title">📊 Site Analytics</h2>
+            <p class="analytics-intro">Privacy-friendly statistics from your browser. Data is stored locally.</p>
+            
+            <div class="analytics-overview">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalViews">0</div>
+                    <div class="stat-label">Total Page Views</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="todayViews">0</div>
+                    <div class="stat-label">Today's Views</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="uniquePages">0</div>
+                    <div class="stat-label">Unique Pages</div>
+                </div>
+            </div>
 
-        <div class="analytics-card">
-            <h3 class="card-title">📅 Recent Activity (Last 7 Days)</h3>
-            <div id="datesChart" class="chart-container"></div>
-        </div>
+            <div class="analytics-card">
+                <h3 class="card-title">📄 Most Visited Pages</h3>
+                <div id="pagesChart" class="chart-container"></div>
+            </div>
 
-        <div class="analytics-actions">
-            <button id="refreshData" class="btn btn-primary">🔄 Refresh Data</button>
-            <button id="clearData" class="btn btn-secondary">🗑️ Clear All Data</button>
-            <a href="index.html" class="btn btn-secondary">← Back to Home</a>
-        </div>
-    </section>
+            <div class="analytics-card">
+                <h3 class="card-title">📅 Recent Activity (Last 7 Days)</h3>
+                <div id="datesChart" class="chart-container"></div>
+            </div>
+
+            <div class="analytics-actions">
+                <button id="refreshData" class="btn btn-primary">🔄 Refresh Data</button>
+                <button id="clearData" class="btn btn-secondary">🗑️ Clear All Data</button>
+                <a href="index.html" class="btn btn-secondary">← Back to Home</a>
+            </div>
+        </section>
+    </div>
 
     <footer class="site-footer">
         <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
@@ -195,9 +252,79 @@
 
     <script>
     // ========================================
-    // ANALYTICS DASHBOARD - ALL IN ONE FILE
+    // ADMIN AUTHENTICATION CHECK
     // ========================================
+    (function() {
+        var isLoggedIn = false;
+        
+        try {
+            // Check all possible Sveltia CMS auth keys
+            var authKeys = [
+                'sveltia-cms-user',
+                'netlify-cms-user', 
+                'sveltia-cms-session',
+                'netlify-cms-session',
+                'sveltia-cms-auth',
+                'netlify-cms-auth'
+            ];
+            
+            for (var i = 0; i < authKeys.length; i++) {
+                var value = localStorage.getItem(authKeys[i]);
+                if (value) {
+                    try {
+                        var parsed = JSON.parse(value);
+                        // Check if it has user info
+                        if (parsed && (parsed.email || parsed.login || parsed.name || parsed.token)) {
+                            isLoggedIn = true;
+                            console.log('Auth found in:', authKeys[i]);
+                            break;
+                        }
+                    } catch (e) {
+                        // Not JSON, but if it has content, might be a token
+                        if (value.length > 10) {
+                            isLoggedIn = true;
+                            console.log('Token found in:', authKeys[i]);
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // Also check for any GitHub-related keys
+            var allKeys = Object.keys(localStorage);
+            for (var j = 0; j < allKeys.length; j++) {
+                var key = allKeys[j].toLowerCase();
+                if (key.indexOf('github') !== -1 || 
+                    key.indexOf('sveltia') !== -1 || 
+                    key.indexOf('netlify') !== -1 ||
+                    key.indexOf('cms') !== -1) {
+                    var val = localStorage.getItem(allKeys[j]);
+                    if (val && val.length > 10) {
+                        isLoggedIn = true;
+                        console.log('Auth found in:', allKeys[j]);
+                        break;
+                    }
+                }
+            }
+        } catch (e) {
+            console.log('Auth check error:', e);
+        }
+        
+        if (isLoggedIn) {
+            // Show analytics
+            document.getElementById('accessDenied').style.display = 'none';
+            document.getElementById('analyticsContent').style.display = 'block';
+            loadDashboard();
+        } else {
+            // Show access denied
+            document.getElementById('accessDenied').style.display = 'flex';
+            document.getElementById('analyticsContent').style.display = 'none';
+        }
+    })();
     
+    // ========================================
+    // ANALYTICS DASHBOARD FUNCTIONS
+    // ========================================
     function getAnalytics() {
         var data = localStorage.getItem('siteAnalytics');
         return data ? JSON.parse(data) : { pages: {}, dates: {}, total: 0 };
@@ -216,6 +343,15 @@
         
         renderPagesChart(data.pages || {});
         renderDatesChart(data.dates || {});
+        
+        document.getElementById('refreshData').addEventListener('click', loadDashboard);
+        document.getElementById('clearData').addEventListener('click', function() {
+            if (confirm('Clear all analytics data? This cannot be undone.')) {
+                localStorage.removeItem('siteAnalytics');
+                loadDashboard();
+                alert('Data cleared!');
+            }
+        });
     }
     
     function renderPagesChart(pages) {
@@ -288,19 +424,6 @@
             container.appendChild(bar);
         });
     }
-    
-    document.addEventListener('DOMContentLoaded', function() {
-        loadDashboard();
-        
-        document.getElementById('refreshData').addEventListener('click', loadDashboard);
-        document.getElementById('clearData').addEventListener('click', function() {
-            if (confirm('Clear all analytics data? This cannot be undone.')) {
-                localStorage.removeItem('siteAnalytics');
-                loadDashboard();
-                alert('Data cleared!');
-            }
-        });
-    });
     </script>
 
     <script src="protection.js"></script>
