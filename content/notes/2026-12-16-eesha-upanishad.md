@@ -6,7 +6,6 @@ excerpt: That is perfect. This is perfect. Perfect comes from perfect. Take perf
 image: /images/uploads/1000009367.jpg
 ---
 
-
 That is perfect. This is perfect. Perfect comes from perfect. Take perfect, the remainder is perfect.
 
 May peace and peace and peace be everywhere.
@@ -15,7 +14,7 @@ Whatever lives is full of lord. Claim nothing; enjoy, do not covert His property
 
 Then hope for hundred years of life doing your duty. No other way can prevent deeds from clinging, proud as you are of your human life.
 
-They that deny the Sely, return after death to a godless birth, blind, enveloped in darkness.
+They that deny the Self, return after death to a godless birth, blind, enveloped in darkness.
 
 The Self is one. Unmoving, it moves faster than the mind. The senses lag, but self runs ahead. Unmoving, it outruns pursuit. Out of self comes the breath that is the life of all things.
 
