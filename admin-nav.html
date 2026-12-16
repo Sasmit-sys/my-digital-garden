@@ -3,82 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Navigation</title>
+    <title>Admin Navigation | Sasmit Adhikari</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #0a0a0f;
-            color: #f5f5f7;
-            padding: 2rem;
-            margin: 0;
-        }
-        
-        .admin-nav {
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        
-        h1 {
-            color: #f59e0b;
-            margin-bottom: 2rem;
-        }
-        
-        .nav-links {
+        .admin-nav-container {
+            min-height: 80vh;
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
         }
-        
-        .nav-link {
-            display: block;
+        .admin-nav-title {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .admin-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 500px;
+        }
+        .admin-link-card {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
             padding: 1.5rem;
-            background: #15151f;
-            border: 1px solid rgba(245, 158, 11, 0.15);
-            border-radius: 12px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 16px;
             text-decoration: none;
-            color: #f5f5f7;
-            transition: all 0.3s;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
         }
-        
-        .nav-link:hover {
-            background: rgba(245, 158, 11, 0.1);
-            border-color: #f59e0b;
-            transform: translateX(5px);
+        .admin-link-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.15);
         }
-        
-        .nav-link-title {
+        .admin-link-icon {
+            font-size: 2.5rem;
+        }
+        .admin-link-text h3 {
+            margin: 0 0 0.3rem 0;
             font-size: 1.2rem;
-            font-weight: 700;
-            margin-bottom: 0.3rem;
-            color: #f59e0b;
+            color: var(--accent);
         }
-        
-        .nav-link-desc {
+        .admin-link-text p {
+            margin: 0;
             font-size: 0.9rem;
-            color: #a1a1aa;
+            color: var(--text-secondary);
+        }
+        .back-home {
+            margin-top: 3rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        .back-home:hover {
+            color: var(--accent);
         }
     </style>
 </head>
 <body>
-    <div class="admin-nav">
-        <h1>🛠️ Admin Panel</h1>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+        </div>
+    </header>
+
+    <main class="admin-nav-container">
+        <h2 class="admin-nav-title">🛠️ Site Administration</h2>
         
-        <div class="nav-links">
-            <a href="index.html" class="nav-link">
-                <div class="nav-link-title">📝 Content Manager</div>
-                <div class="nav-link-desc">Edit homepage, notes, gallery, and tools</div>
+        <div class="admin-links">
+            <!-- Link 1: Content Manager -->
+            <a href="/admin/" class="admin-link-card">
+                <div class="admin-link-icon">📝</div>
+                <div class="admin-link-text">
+                    <h3>Content Manager</h3>
+                    <p>Edit homepage, notes, gallery, and tools via Sveltia CMS</p>
+                </div>
             </a>
-            
-            <a href="../analytics.html" class="nav-link">
-                <div class="nav-link-title">📊 Analytics Dashboard</div>
-                <div class="nav-link-desc">View visitor statistics and page views</div>
+
+            <!-- Link 2: Analytics -->
+            <a href="/analytics.html" class="admin-link-card">
+                <div class="admin-link-icon">📊</div>
+                <div class="admin-link-text">
+                    <h3>Analytics Dashboard</h3>
+                    <p>View visitor statistics and page views (Login Required)</p>
+                </div>
             </a>
-            
-            <a href="../index.html" class="nav-link">
-                <div class="nav-link-title">🌐 View Website</div>
-                <div class="nav-link-desc">See your live website</div>
+
+            <!-- Link 3: View Website -->
+            <a href="/index.html" class="admin-link-card">
+                <div class="admin-link-icon">🌐</div>
+                <div class="admin-link-text">
+                    <h3>View Live Website</h3>
+                    <p>See your digital garden exactly as visitors see it</p>
+                </div>
             </a>
         </div>
-    </div>
+
+        <a href="/index.html" class="back-home">← Back to Public Website</a>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script src="protection.js"></script>
 </body>
 </html>
