@@ -4,41 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Note | Sasmit Adhikari</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
 </head>
 <body>
 
-    <!-- HEADER -->
     <header class="site-header">
-    <div class="brand">
-        <h1 class="logo">Sasmit Adhikari</h1>
-        <p class="motto">All that is, ever was, or ever will be.</p>
-    </div>
-    <div class="header-actions">
-        <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-        <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
-    </div>
-    <nav class="main-nav">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="notes.html" class="nav-link">Notes</a>
-        <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="tools.html" class="nav-link">Tools</a>
-    </nav>
-</header>
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
 
-    <!-- NOTE CONTENT -->
     <article class="note-article">
         <div class="note-header">
             <a href="notes.html" class="back-button">← Back to Notes</a>
             
-            <!-- Controls for Font Size and Reading Mode -->
             <div class="note-controls">
                 <button id="fontDecrease" class="control-btn" title="Decrease font size">A-</button>
                 <button id="fontIncrease" class="control-btn" title="Increase font size">A+</button>
                 <button id="readingModeToggle" class="control-btn" title="Toggle Reading Mode">📖 Reading Mode</button>
             </div>
 
-            <!-- These IDs MUST match the JavaScript exactly -->
             <h1 id="noteTitle" class="note-article-title">Loading...</h1>
             <div class="note-article-meta">
                 <span id="noteDate"></span>
@@ -51,13 +49,11 @@
         </div>
     </article>
 
-    <!-- FOOTER -->
     <footer class="site-footer">
         <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- The ?v=2 forces the browser to download the newest version -->
-         <script src="protection.js"></script>
     <script src="note.js?v=2"></script>
+    <script src="protection.js"></script>
 </body>
 </html>
