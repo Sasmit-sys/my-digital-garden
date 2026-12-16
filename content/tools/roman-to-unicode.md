@@ -1,8 +1,7 @@
-
 ---
 title: "Nepali Roman to Unicode Converter"
 icon: "🇳🇵"
-description: "Accurately convert Romanized Nepali text to Unicode using proper phonetic rules."
+description: "Accurately convert Romanized Nepali text to Unicode. Preserves English capitals and handles short/long vowels correctly."
 tool_type: "roman-to-unicode"
 js_content: |
   if (document.readyState === 'loading') {
@@ -21,13 +20,13 @@ js_content: |
       function romanToUnicode(text) {
           if (!text) return '';
           
-          // Consonant mappings (sorted by length for greedy matching)
+          // Consonant mappings (lowercase only - capitals will be preserved)
           const consonants = {
               'ksh': 'क्ष', 'gya': 'ज्ञ',
               'chh': 'छ', 'kh': 'ख', 'gh': 'घ', 'ng': 'ङ',
               'ch': 'च', 'jh': 'झ', 'ny': 'ञ',
-              'Th': 'ठ', 'Dh': 'ढ', 'th': 'थ', 'dh': 'ध',
-              'ph': 'फ', 'bh': 'भ', 'sh': 'श', 'Sh': 'ष',
+              'th': 'थ', 'dh': 'ध', 'ph': 'फ', 'bh': 'भ',
+              'sh': 'श', 'Sh': 'ष',
               'k': 'क', 'g': 'ग', 'j': 'ज',
               'T': 'ट', 'D': 'ड', 'N': 'ण',
               't': 'त', 'd': 'द', 'n': 'न',
@@ -36,26 +35,26 @@ js_content: |
               's': 'स', 'h': 'ह'
           };
           
-          // Vowel mappings (independent and matra forms)
+          // Vowel mappings with short (rashwa) and long (dirgha) distinction
           const vowels = {
-              'aa': { indep: 'आ', matra: 'ा' },
-              'ee': { indep: 'ई', matra: 'ी' },
-              'oo': { indep: 'ऊ', matra: 'ू' },
-              'ai': { indep: 'ऐ', matra: 'ै' },
-              'au': { indep: 'औ', matra: 'ौ' },
-              'a': { indep: 'अ', matra: '' },
-              'i': { indep: 'इ', matra: 'ि' },
-              'u': { indep: 'उ', matra: 'ु' },
-              'e': { indep: 'ए', matra: 'े' },
-              'o': { indep: 'ओ', matra: 'ो' }
+              'aa': { indep: 'आ', matra: 'ा' },  // Long A
+              'ee': { indep: 'ई', matra: 'ी' },  // Long I
+              'oo': { indep: 'ऊ', matra: 'ू' },  // Long U
+              'ai': { indep: 'ऐ', matra: 'ै' },  // Diphthong
+              'au': { indep: 'औ', matra: 'ौ' },  // Diphthong
+              'a': { indep: 'अ', matra: '' },     // Short A (implicit)
+              'i': { indep: 'इ', matra: 'ि' },   // Short I (rashwa)
+              'u': { indep: 'उ', matra: 'ु' },   // Short U (rashwa)
+              'e': { indep: 'ए', matra: 'े' },   // E
+              'o': { indep: 'ओ', matra: 'ो' }    // O
           };
           
           // Special markers
           const special = {
-              'M': 'ं',  // anusvara
-              'am': 'ं', // anusvara
-              'ah': 'ः', // visarga
-              'H': 'ः'   // visarga
+              'M': 'ं',
+              'am': 'ं',
+              'ah': 'ः',
+              'H': 'ः'
           };
           
           // Sort keys by length (longest first) for greedy matching
@@ -68,6 +67,16 @@ js_content: |
           let i = 0;
           
           while (i < text.length) {
+              let char = text[i];
+              
+              // PRESERVE CAPITAL ENGLISH LETTERS (A-Z except special cases)
+              if (char >= 'A' && char <= 'Z' && char !== 'T' && char !== 'D' && char !== 'N' && char !== 'M' && char !== 'H' && char !== 'S') {
+                  result += char;
+                  i++;
+                  lastWasConsonant = false;
+                  continue;
+              }
+              
               let matched = false;
               
               // Try special markers first
@@ -83,7 +92,7 @@ js_content: |
               
               if (matched) continue;
               
-              // Try consonants
+              // Try consonants (only lowercase)
               for (let key of consKeys) {
                   if (text.substr(i, key.length) === key) {
                       if (lastWasConsonant) {
@@ -99,13 +108,13 @@ js_content: |
               
               if (matched) continue;
               
-              // Try vowels
+              // Try vowels (short and long)
               for (let key of vowKeys) {
                   if (text.substr(i, key.length) === key) {
                       if (lastWasConsonant) {
-                          result += vowels[key].matra; // Use matra form
+                          result += vowels[key].matra; // Use matra form after consonant
                       } else {
-                          result += vowels[key].indep; // Use independent form
+                          result += vowels[key].indep; // Use independent form at start
                       }
                       i += key.length;
                       lastWasConsonant = false;
@@ -116,8 +125,8 @@ js_content: |
               
               if (matched) continue;
               
-              // No match - keep character as-is (spaces, punctuation, numbers)
-              result += text[i];
+              // No match - keep character as-is (spaces, punctuation, numbers, capitals)
+              result += char;
               i++;
               lastWasConsonant = false;
           }
@@ -195,14 +204,14 @@ css_content: |
           <span>Type in Roman Nepali</span>
           <button id="pasteBtn" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">📋 Paste</button>
         </div>
-        <textarea id="romanInput" class="text-area" placeholder="e.g., namaste, adhikari, nepal"></textarea>
+        <textarea id="romanInput" class="text-area" placeholder="e.g., sasmit adhikari, namaste"></textarea>
       </div>
       
       <div class="text-area-group">
         <div class="text-area-label">
           <span>Unicode Nepali Output</span>
         </div>
-        <textarea id="unicodeOutput" class="text-area" readonly placeholder="नमस्ते, अधिकारी, नेपाल"></textarea>
+        <textarea id="unicodeOutput" class="text-area" readonly placeholder="सस्मित अधिकारी, नमस्ते"></textarea>
       </div>
     </div>
     
@@ -215,14 +224,14 @@ css_content: |
   <div class="guide-section">
     <h4 class="guide-title">💡 Typing Guide</h4>
     <div class="guide-grid">
-      <div class="guide-item"><div class="guide-roman">namaste</div><div class="guide-unicode">नमस्ते</div></div>
+      <div class="guide-item"><div class="guide-roman">sasmit</div><div class="guide-unicode">सस्मित</div></div>
       <div class="guide-item"><div class="guide-roman">adhikari</div><div class="guide-unicode">अधिकारी</div></div>
-      <div class="guide-item"><div class="guide-roman">nepal</div><div class="guide-unicode">नेपाल</div></div>
-      <div class="guide-item"><div class="guide-roman">chha</div><div class="guide-unicode">छ</div></div>
-      <div class="guide-item"><div class="guide-roman">ksh</div><div class="guide-unicode">क्ष</div></div>
-      <div class="guide-item"><div class="guide-roman">gya</div><div class="guide-unicode">ज्ञ</div></div>
-      <div class="guide-item"><div class="guide-roman">shree</div><div class="guide-unicode">श्री</div></div>
-      <div class="guide-item"><div class="guide-roman">aa/ee/oo</div><div class="guide-unicode">ा/ी/ू</div></div>
+      <div class="guide-item"><div class="guide-roman">namaste</div><div class="guide-unicode">नमस्ते</div></div>
+      <div class="guide-item"><div class="guide-roman">i (short)</div><div class="guide-unicode">इ / ि</div></div>
+      <div class="guide-item"><div class="guide-roman">ee (long)</div><div class="guide-unicode">ई / ी</div></div>
+      <div class="guide-item"><div class="guide-roman">u (short)</div><div class="guide-unicode">उ / ु</div></div>
+      <div class="guide-item"><div class="guide-roman">oo (long)</div><div class="guide-unicode">ऊ / ू</div></div>
+      <div class="guide-item"><div class="guide-roman">Capital letters</div><div class="guide-unicode">Preserved</div></div>
     </div>
   </div>
 
