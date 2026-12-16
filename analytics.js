@@ -4,7 +4,7 @@
 (function() {
     // ⚠️ IMPORTANT: REPLACE THE TEXT BELOW WITH YOUR ACTUAL EMAIL ADDRESS
     // Keep the quotation marks! Example: "sasmit@gmail.com"
-    var myEmail = "YOUR_REAL_EMAIL@EXAMPLE.COM"; 
+    var myEmail = "contact@sasmitadhikari.com.np"; 
     
     var script = document.createElement("script");
     script.setAttribute("data-id", myEmail);
