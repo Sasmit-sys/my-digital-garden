@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /analytics.html
+
+Sitemap: https://sasmitadhikari.com.np/sitemap.xml
