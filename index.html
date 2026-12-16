@@ -4,45 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sasmit Adhikari | Digital Garden</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
-    <!-- Global Copy Protection (Loads first) -->
-    <script src="protection.js"></script>
+    <script src="theme.js"></script>
 </head>
 <body>
 
-    <!-- 1. HEADER: Name, Motto, and Navigation -->
-   <header class="site-header">
-    <div class="brand">
-        <h1 class="logo">Sasmit Adhikari</h1>
-        <p class="motto">All that is, ever was, or ever will be.</p>
-    </div>
-    <div class="header-actions">
-        <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-        <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
-    </div>
-    <nav class="main-nav">
-        <a href="index.html" class="nav-link active">Home</a>
-        <a href="notes.html" class="nav-link">Notes</a>
-        <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="tools.html" class="nav-link">Tools</a>
-    </nav>
-</header>
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link active">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
 
-    <!-- 2. THOUGHT OF THE DAY BANNER -->
     <div class="thought-banner">
         <p class="thought-text">"The journey of a thousand miles begins with a single step."</p>
     </div>
 
-    <!-- 3. HERO SECTION: Welcome Message -->
     <section class="hero-section">
         <h2 class="hero-title">Welcome to my digital garden</h2>
         <p class="hero-intro">A quiet corner of the internet where I tend to my thoughts, and capture moments. Take your time, look around.</p>
     </section>
 
-    <!-- 4. ABOUT SECTION: Photo and Text -->
     <section class="about-section">
         <div class="about-photo-container">
-            <!-- The photo will be loaded here dynamically -->
             <div class="photo-placeholder"></div>
         </div>
         <div class="about-text-container">
@@ -51,14 +46,41 @@
         </div>
     </section>
 
-    <!-- 5. FOOTER -->
     <footer class="site-footer">
         <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- 6. JAVASCRIPT: Load Content from home.md -->
     <script>
-        // Smart Frontmatter Parser (Handles YAML block scalars like |-)
+        async function loadHomeContent() {
+            try {
+                const response = await fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/home.md');
+                const text = await response.text();
+                const data = parseFrontmatter(text);
+                
+                if (data.thought_of_the_day) {
+                    document.querySelector('.thought-text').textContent = `"${data.thought_of_the_day}"`;
+                }
+                if (data.hero_title) {
+                    document.querySelector('.hero-title').textContent = data.hero_title;
+                }
+                if (data.hero_intro) {
+                    document.querySelector('.hero-intro').textContent = data.hero_intro;
+                }
+                if (data.about_heading) {
+                    document.querySelector('.about-heading').textContent = data.about_heading;
+                }
+                if (data.about_text) {
+                    document.querySelector('.about-content').textContent = data.about_text;
+                }
+                if (data.profile_photo && data.profile_photo.trim() !== "") {
+                    const photoContainer = document.querySelector('.photo-placeholder');
+                    photoContainer.innerHTML = `<img src="${data.profile_photo}" alt="Profile" class="profile-img">`;
+                }
+            } catch (error) {
+                console.error('Error loading content:', error);
+            }
+        }
+        
         function parseFrontmatter(text) {
             const match = text.match(/^---\n([\s\S]*?)\n---/);
             if (!match) return {};
@@ -104,42 +126,10 @@
             
             return result;
         }
-
-        async function loadHomeContent() {
-            try {
-                const response = await fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/home.md');
-                const text = await response.text();
-                const data = parseFrontmatter(text);
-                
-                console.log('Successfully parsed content:', data);
-                
-                if (data.thought_of_the_day) {
-                    document.querySelector('.thought-text').textContent = `"${data.thought_of_the_day}"`;
-                }
-                if (data.hero_title) {
-                    document.querySelector('.hero-title').textContent = data.hero_title;
-                }
-                if (data.hero_intro) {
-                    document.querySelector('.hero-intro').textContent = data.hero_intro;
-                }
-                if (data.about_heading) {
-                    document.querySelector('.about-heading').textContent = data.about_heading;
-                }
-                if (data.about_text) {
-                    document.querySelector('.about-content').textContent = data.about_text;
-                }
-                if (data.profile_photo && data.profile_photo.trim() !== "") {
-                    const photoContainer = document.querySelector('.photo-placeholder');
-                    photoContainer.innerHTML = `<img src="${data.profile_photo}" alt="Profile" class="profile-img">`;
-                }
-                
-            } catch (error) {
-                console.error('Error loading content:', error);
-            }
-        }
         
         loadHomeContent();
     </script>
 
+    <script src="protection.js"></script>
 </body>
 </html>
