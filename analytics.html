@@ -3,429 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics Dashboard | Admin Only</title>
+    <title>Redirecting to Analytics...</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    <script src="theme.js"></script>
     <style>
-        .analytics-section {
-            padding: 4rem 5%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .analytics-intro {
-            text-align: center;
-            color: var(--text-secondary);
-            margin-bottom: 3rem;
-            font-size: 1.1rem;
-        }
-        .analytics-overview {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
-        }
-        .stat-card {
-            background: var(--bg-secondary);
-            padding: 2rem;
-            border-radius: 16px;
-            text-align: center;
-            border: 1px solid var(--border);
-        }
-        .stat-number {
-            font-size: 3rem;
-            font-weight: 700;
-            color: var(--accent);
-            margin-bottom: 0.5rem;
-        }
-        .stat-label {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .analytics-card {
-            background: var(--bg-secondary);
-            padding: 2rem;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            margin-bottom: 2rem;
-        }
-        .card-title {
-            font-size: 1.3rem;
-            color: var(--accent);
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--border);
-        }
-        .chart-container {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .chart-bar {
-            display: grid;
-            grid-template-columns: 180px 1fr 100px;
-            gap: 1rem;
-            align-items: center;
-        }
-        .bar-label {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            text-align: right;
-            word-break: break-word;
-        }
-        .bar-label small {
-            font-size: 0.75rem;
-            opacity: 0.7;
-        }
-        .bar-track {
-            height: 30px;
-            background: var(--bg-primary);
-            border-radius: 6px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-        }
-        .bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent), var(--accent-hover));
-            border-radius: 6px;
-            transition: width 0.5s ease;
-            min-width: 2px;
-        }
-        .bar-value {
-            font-size: 0.9rem;
-            color: var(--text-primary);
-            font-weight: 600;
-        }
-        .analytics-actions {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 3rem;
-            flex-wrap: wrap;
-        }
-        .no-data {
-            text-align: center;
-            color: var(--text-secondary);
-            padding: 2rem;
-            font-style: italic;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 2rem;
-            color: var(--accent);
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        
-        /* ACCESS DENIED STYLES */
-        .access-denied-container {
-            min-height: 70vh;
+        body {
+            background: #0a0a0f;
+            color: #f5f5f7;
+            font-family: sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            height: 100vh;
+            margin: 0;
             text-align: center;
-            padding: 2rem;
         }
-        .access-denied-icon {
-            font-size: 5rem;
+        .loader {
+            border: 4px solid rgba(245, 158, 11, 0.2);
+            border-top: 4px solid #f59e0b;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
             margin-bottom: 1rem;
         }
-        .access-denied-title {
-            font-size: 2rem;
-            color: var(--accent);
-            margin-bottom: 1rem;
-        }
-        .access-denied-text {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            margin-bottom: 2rem;
-            max-width: 500px;
-            line-height: 1.6;
-        }
-        .login-button {
-            background: var(--accent);
-            color: var(--bg-primary);
-            padding: 1rem 2.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 1.1rem;
-            transition: all 0.3s;
-            display: inline-block;
-        }
-        .login-button:hover {
-            box-shadow: 0 0 25px var(--accent-glow);
-            transform: translateY(-2px);
-        }
-        
-        @media (max-width: 768px) {
-            .chart-bar {
-                grid-template-columns: 1fr;
-                gap: 0.5rem;
-            }
-            .bar-label {
-                text-align: left;
-            }
-        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        a { color: #f59e0b; text-decoration: none; font-weight: bold; margin-top: 1rem; }
     </style>
+    <script>
+        // REPLACE THIS WITH YOUR ACTUAL EMAIL ADDRESS (Must match analytics.js)
+        var myEmail = "your-email@example.com";
+        
+        // Redirect to Counter.dev dashboard
+        window.location.href = "https://counter.dev/dashboard?email=" + encodeURIComponent(myEmail);
+    </script>
 </head>
 <body>
-
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link">Tools</a>
-        </nav>
-    </header>
-
-    <!-- ACCESS DENIED (shown when not logged in) -->
-    <div id="accessDenied" class="access-denied-container">
-        <div class="access-denied-icon">🔒</div>
-        <h2 class="access-denied-title">Admin Access Required</h2>
-        <p class="access-denied-text">
-            This analytics dashboard is private and only accessible to the site administrator. 
-            Please log in to your admin panel to view the statistics.
-        </p>
-        <a href="admin/" class="login-button">🔑 Login to Admin Panel</a>
-    </div>
-
-    <!-- ANALYTICS CONTENT (shown when logged in) -->
-    <div id="analyticsContent" style="display:none;">
-        <section class="analytics-section">
-            <a href="admin/" class="back-link">← Back to Admin Panel</a>
-            
-            <h2 class="page-title">📊 Site Analytics</h2>
-            <p class="analytics-intro">Privacy-friendly statistics from your browser. Data is stored locally.</p>
-            
-            <div class="analytics-overview">
-                <div class="stat-card">
-                    <div class="stat-number" id="totalViews">0</div>
-                    <div class="stat-label">Total Page Views</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="todayViews">0</div>
-                    <div class="stat-label">Today's Views</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="uniquePages">0</div>
-                    <div class="stat-label">Unique Pages</div>
-                </div>
-            </div>
-
-            <div class="analytics-card">
-                <h3 class="card-title">📄 Most Visited Pages</h3>
-                <div id="pagesChart" class="chart-container"></div>
-            </div>
-
-            <div class="analytics-card">
-                <h3 class="card-title">📅 Recent Activity (Last 7 Days)</h3>
-                <div id="datesChart" class="chart-container"></div>
-            </div>
-
-            <div class="analytics-actions">
-                <button id="refreshData" class="btn btn-primary">🔄 Refresh Data</button>
-                <button id="clearData" class="btn btn-secondary">🗑️ Clear All Data</button>
-                <a href="index.html" class="btn btn-secondary">← Back to Home</a>
-            </div>
-        </section>
-    </div>
-
-    <footer class="site-footer">
-        <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
-    </footer>
-
+    <div class="loader"></div>
+    <h2>Redirecting to your secure analytics dashboard...</h2>
+    <p>If you are not redirected automatically, <a id="manualLink">click here</a>.</p>
+    
     <script>
-    // ========================================
-    // ADMIN AUTHENTICATION CHECK
-    // ========================================
-    (function() {
-        var isLoggedIn = false;
-        
-        try {
-            // Check all possible Sveltia CMS auth keys
-            var authKeys = [
-                'sveltia-cms-user',
-                'netlify-cms-user', 
-                'sveltia-cms-session',
-                'netlify-cms-session',
-                'sveltia-cms-auth',
-                'netlify-cms-auth'
-            ];
-            
-            for (var i = 0; i < authKeys.length; i++) {
-                var value = localStorage.getItem(authKeys[i]);
-                if (value) {
-                    try {
-                        var parsed = JSON.parse(value);
-                        // Check if it has user info
-                        if (parsed && (parsed.email || parsed.login || parsed.name || parsed.token)) {
-                            isLoggedIn = true;
-                            console.log('Auth found in:', authKeys[i]);
-                            break;
-                        }
-                    } catch (e) {
-                        // Not JSON, but if it has content, might be a token
-                        if (value.length > 10) {
-                            isLoggedIn = true;
-                            console.log('Token found in:', authKeys[i]);
-                            break;
-                        }
-                    }
-                }
-            }
-            
-            // Also check for any GitHub-related keys
-            var allKeys = Object.keys(localStorage);
-            for (var j = 0; j < allKeys.length; j++) {
-                var key = allKeys[j].toLowerCase();
-                if (key.indexOf('github') !== -1 || 
-                    key.indexOf('sveltia') !== -1 || 
-                    key.indexOf('netlify') !== -1 ||
-                    key.indexOf('cms') !== -1) {
-                    var val = localStorage.getItem(allKeys[j]);
-                    if (val && val.length > 10) {
-                        isLoggedIn = true;
-                        console.log('Auth found in:', allKeys[j]);
-                        break;
-                    }
-                }
-            }
-        } catch (e) {
-            console.log('Auth check error:', e);
-        }
-        
-        if (isLoggedIn) {
-            // Show analytics
-            document.getElementById('accessDenied').style.display = 'none';
-            document.getElementById('analyticsContent').style.display = 'block';
-            loadDashboard();
-        } else {
-            // Show access denied
-            document.getElementById('accessDenied').style.display = 'flex';
-            document.getElementById('analyticsContent').style.display = 'none';
-        }
-    })();
-    
-    // ========================================
-    // ANALYTICS DASHBOARD FUNCTIONS
-    // ========================================
-    function getAnalytics() {
-        var data = localStorage.getItem('siteAnalytics');
-        return data ? JSON.parse(data) : { pages: {}, dates: {}, total: 0 };
-    }
-    
-    function loadDashboard() {
-        var data = getAnalytics();
-        
-        document.getElementById('totalViews').textContent = data.total || 0;
-        
-        var today = new Date().toISOString().split('T')[0];
-        document.getElementById('todayViews').textContent = data.dates[today] || 0;
-        
-        var uniquePages = Object.keys(data.pages || {}).length;
-        document.getElementById('uniquePages').textContent = uniquePages;
-        
-        renderPagesChart(data.pages || {});
-        renderDatesChart(data.dates || {});
-        
-        document.getElementById('refreshData').addEventListener('click', loadDashboard);
-        document.getElementById('clearData').addEventListener('click', function() {
-            if (confirm('Clear all analytics data? This cannot be undone.')) {
-                localStorage.removeItem('siteAnalytics');
-                loadDashboard();
-                alert('Data cleared!');
-            }
-        });
-    }
-    
-    function renderPagesChart(pages) {
-        var container = document.getElementById('pagesChart');
-        container.innerHTML = '';
-        
-        var sortedPages = Object.entries(pages).sort(function(a, b) {
-            return b[1] - a[1];
-        }).slice(0, 10);
-        
-        if (sortedPages.length === 0) {
-            container.innerHTML = '<p class="no-data">No page view data yet. Browse the site to generate data!</p>';
-            return;
-        }
-        
-        var maxViews = sortedPages[0][1];
-        
-        sortedPages.forEach(function(item) {
-            var path = item[0];
-            var views = item[1];
-            var percentage = (views / maxViews) * 100;
-            
-            var bar = document.createElement('div');
-            bar.className = 'chart-bar';
-            bar.innerHTML = '<div class="bar-label">' + path + '</div>' +
-                           '<div class="bar-track">' +
-                           '<div class="bar-fill" style="width: ' + percentage + '%"></div>' +
-                           '</div>' +
-                           '<div class="bar-value">' + views + ' views</div>';
-            container.appendChild(bar);
-        });
-    }
-    
-    function renderDatesChart(dates) {
-        var container = document.getElementById('datesChart');
-        container.innerHTML = '';
-        
-        var last7Days = [];
-        for (var i = 6; i >= 0; i--) {
-            var date = new Date();
-            date.setDate(date.getDate() - i);
-            last7Days.push(date.toISOString().split('T')[0]);
-        }
-        
-        var maxViews = 0;
-        last7Days.forEach(function(date) {
-            var views = dates[date] || 0;
-            if (views > maxViews) maxViews = views;
-        });
-        
-        if (maxViews === 0) {
-            container.innerHTML = '<p class="no-data">No activity in the last 7 days.</p>';
-            return;
-        }
-        
-        last7Days.forEach(function(date) {
-            var views = dates[date] || 0;
-            var percentage = (views / maxViews) * 100;
-            var dateObj = new Date(date);
-            var dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
-            var dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-            
-            var bar = document.createElement('div');
-            bar.className = 'chart-bar';
-            bar.innerHTML = '<div class="bar-label">' + dayName + '<br><small>' + dateStr + '</small></div>' +
-                           '<div class="bar-track">' +
-                           '<div class="bar-fill" style="width: ' + percentage + '%"></div>' +
-                           '</div>' +
-                           '<div class="bar-value">' + views + ' views</div>';
-            container.appendChild(bar);
-        });
-    }
+        document.getElementById('manualLink').href = "https://counter.dev/dashboard?email=" + encodeURIComponent(myEmail);
     </script>
-
-    <script src="protection.js"></script>
 </body>
 </html>
