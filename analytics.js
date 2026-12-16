@@ -1,31 +1,14 @@
 // ========================================
-// SIMPLE PAGE VIEW TRACKER
+// COUNTER.DEV ANALYTICS (100% Accurate)
 // ========================================
 (function() {
-    var currentPath = window.location.pathname;
-    var currentDate = new Date().toISOString().split('T')[0];
+    // ⚠️ IMPORTANT: REPLACE THE TEXT BELOW WITH YOUR ACTUAL EMAIL ADDRESS
+    // Keep the quotation marks! Example: "sasmit@gmail.com"
+    var myEmail = "YOUR_REAL_EMAIL@EXAMPLE.COM"; 
     
-    // Don't track the analytics page itself
-    if (currentPath === '/analytics.html') return;
-    
-    function getAnalytics() {
-        var data = localStorage.getItem('siteAnalytics');
-        return data ? JSON.parse(data) : { pages: {}, dates: {}, total: 0 };
-    }
-    
-    function saveAnalytics(data) {
-        localStorage.setItem('siteAnalytics', JSON.stringify(data));
-    }
-    
-    var data = getAnalytics();
-    
-    if (!data.pages[currentPath]) data.pages[currentPath] = 0;
-    data.pages[currentPath]++;
-    
-    if (!data.dates[currentDate]) data.dates[currentDate] = 0;
-    data.dates[currentDate]++;
-    
-    data.total++;
-    
-    saveAnalytics(data);
+    var script = document.createElement("script");
+    script.setAttribute("data-id", myEmail);
+    script.src = "https://cdn.counter.dev/script.js";
+    script.async = true;
+    document.head.appendChild(script);
 })();
