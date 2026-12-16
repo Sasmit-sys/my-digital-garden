@@ -20,63 +20,75 @@ js_content: |
       function romanToUnicode(text) {
           if (!text) return '';
           
-          // Step 1: Replace complex multi-character strings first (case-sensitive for Th, Dh, Sh)
-          const complexMap = {
-              'chha': 'छ', 'ksh': 'क्ष', 'gya': 'ज्ञ', 'tra': 'त्र', 'shree': 'श्री',
-              'chh': 'छ', 'kh': 'ख', 'gh': 'घ', 'ch': 'च', 'jh': 'झ', 'ny': 'ञ',
-              'Th': 'ठ', 'Dh': 'ढ', 'ph': 'फ', 'bh': 'भ', 'sh': 'श', 'Sh': 'ष',
-              'ee': 'ी', 'oo': 'ू', 'ai': 'ै', 'au': 'ौ', 'aa': 'ा',
-              'am': 'ं', 'ah': 'ः', 'rri': 'ृ', 'M': 'ँ'
-          };
+          // PASS 1: Replace complex multi-character strings first (order matters!)
+          const replacements = [
+              { r: 'chha', u: 'छ' }, { r: 'ksh', u: 'क्ष' }, { r: 'gya', u: 'ज्ञ' },
+              { r: 'tra', u: 'त्र' }, { r: 'shree', u: 'श्री' }, { r: 'chh', u: 'छ' },
+              { r: 'kh', u: 'ख' }, { r: 'gh', u: 'घ' }, { r: 'ch', u: 'च' },
+              { r: 'jh', u: 'झ' }, { r: 'ny', u: 'ञ' }, { r: 'Th', u: 'ठ' },
+              { r: 'th', u: 'थ' }, { r: 'Dh', u: 'ढ' }, { r: 'dh', u: 'ध' },
+              { r: 'ph', u: 'फ' }, { r: 'bh', u: 'भ' }, { r: 'sh', u: 'श' },
+              { r: 'Sh', u: 'ष' }, { r: 'ng', u: 'ङ' }, { r: 'aa', u: 'ा' },
+              { r: 'ee', u: 'ी' }, { r: 'oo', u: 'ू' }, { r: 'ai', u: 'ै' },
+              { r: 'au', u: 'ौ' }, { r: 'M', u: 'ं' }, { r: 'H', u: 'ः' }, { r: 'rri', u: 'ृ' }
+          ];
           
-          for (let key in complexMap) {
-              let regex = new RegExp(key, 'g');
-              text = text.replace(regex, complexMap[key]);
+          for (let item of replacements) {
+              let regex = new RegExp(item.r, 'g');
+              text = text.replace(regex, item.u);
           }
           
-          // Step 2: Smart character-by-character mapping with Halant/Matra logic
-          const cons = { 
-              'k':'क', 'g':'ग', 'ng':'ङ', 'j':'ज', 
-              'T':'ट', 'D':'ड', 'N':'ण', 't':'त', 'd':'द', 'n':'न', 
-              'p':'प', 'f':'फ', 'b':'ब', 'm':'म', 
-              'y':'य', 'r':'र', 'l':'ल', 'w':'व', 's':'स', 'h':'ह' 
+          // PASS 2: Smart character-by-character mapping with Halant/Matra logic
+          const cons = {
+              'k': 'क', 'g': 'ग', 'j': 'ज', 'T': 'ट', 'D': 'ड', 'N': 'ण',
+              't': 'त', 'd': 'द', 'n': 'न', 'p': 'प', 'f': 'फ', 'b': 'ब', 'm': 'म',
+              'y': 'य', 'r': 'र', 'l': 'ल', 'w': 'व', 's': 'स', 'h': 'ह'
           };
-          const matras = { 'i':'ि', 'u':'ु', 'e':'े', 'o':'ो' };
-          const indep = { 'a':'अ', 'i':'इ', 'u':'उ', 'e':'ए', 'o':'ओ' };
+          
+          const matras = {
+              'a': '', 'i': 'ि', 'u': 'ु', 'e': 'े', 'o': 'ो',
+              'ा': 'ा', 'ि': 'ि', 'ु': 'ु', 'े': 'े', 'ो': 'ो', 'ै': 'ै', 'ौ': 'ौ', 'ं': 'ं', 'ः': 'ः', 'ृ': 'ृ'
+          };
+          
+          const independent = {
+              'a': 'अ', 'i': 'इ', 'u': 'उ', 'e': 'ए', 'o': 'ओ',
+              'A': 'आ', 'I': 'ई', 'U': 'ऊ', 'E': 'ऐ', 'O': 'औ'
+          };
           
           let result = '';
           let i = 0;
+          
           while (i < text.length) {
               let c = text[i];
               let next = text[i+1] || '';
               
               if (cons[c]) {
                   if (cons[next]) {
-                      // Consonant + Consonant = Consonant + Halant
+                      // Consonant + Consonant = Consonant + Halant (्)
                       result += cons[c] + '्';
-                  } else if (matras[next]) {
-                      // Consonant + Matra Vowel
-                      result += cons[c] + matras[next];
-                      i++; // Skip the vowel in next iteration
                   } else if (next === 'a') {
-                      // Consonant + explicit 'a' (just the consonant, skip 'a')
+                      // Consonant + explicit 'a' = Just Consonant (skip 'a')
                       result += cons[c];
                       i++; 
+                  } else if (matras[next] !== undefined) {
+                      // Consonant + Matra Vowel = Consonant + Matra
+                      result += cons[c] + matras[next];
+                      i++; // Skip the vowel in next iteration
                   } else {
                       // Consonant + implicit 'a'
                       result += cons[c];
                   }
-              } else if (indep[c]) {
-                  result += indep[c];
+              } else if (independent[c]) {
+                  result += independent[c];
               } else {
-                  result += c; // Keep spaces, punctuation, numbers, etc.
+                  result += c; // Keep spaces, punctuation, numbers, or already-converted Unicode
               }
               i++;
           }
           
-          // Step 3: Post-processing fixes for common rendering issues
-          result = result.replace(/र्‍य/g, 'र्य'); 
-          result = result.replace(/र्‍र/g, 'र्र');
+          // PASS 3: Post-processing fixes for Nepali typography rules
+          // Fix 'र' + halant + consonant -> consonant + halant + 'र' (e.g., र्क -> क्र)
+          result = result.replace(/र्‍([कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह])/g, '$1्र');
           
           return result;
       }
@@ -151,7 +163,7 @@ css_content: |
           <span>Type in Roman Nepali</span>
           <button id="pasteBtn" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">📋 Paste</button>
         </div>
-        <textarea id="romanInput" class="text-area" placeholder="e.g., namaste, nepal, kathmandau"></textarea>
+        <textarea id="romanInput" class="text-area" placeholder="e.g., namaste, nepal, kaathmandau"></textarea>
       </div>
       
       <div class="text-area-group">
@@ -173,14 +185,13 @@ css_content: |
     <div class="guide-grid">
       <div class="guide-item"><div class="guide-roman">namaste</div><div class="guide-unicode">नमस्ते</div></div>
       <div class="guide-item"><div class="guide-roman">nepal</div><div class="guide-unicode">नेपाल</div></div>
+      <div class="guide-item"><div class="guide-roman">kaathmandau</div><div class="guide-unicode">काठमाडौं</div></div>
       <div class="guide-item"><div class="guide-roman">chha</div><div class="guide-unicode">छ</div></div>
       <div class="guide-item"><div class="guide-roman">ksh</div><div class="guide-unicode">क्ष</div></div>
       <div class="guide-item"><div class="guide-roman">gya</div><div class="guide-unicode">ज्ञ</div></div>
       <div class="guide-item"><div class="guide-roman">shree</div><div class="guide-unicode">श्री</div></div>
-      <div class="guide-item"><div class="guide-roman">Th / Dh</div><div class="guide-unicode">ठ / ढ</div></div>
       <div class="guide-item"><div class="guide-roman">aa / ee / oo</div><div class="guide-unicode">ा / ी / ू</div></div>
-   9</div>
-    </div>
+   </div>
   </div>
 
 </div>
