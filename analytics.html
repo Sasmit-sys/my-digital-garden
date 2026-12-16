@@ -7,78 +7,302 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="theme.js"></script>
+    <style>
+        .analytics-section {
+            padding: 4rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .analytics-intro {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+        .analytics-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .analytics-card {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chart-bar {
+            display: grid;
+            grid-template-columns: 180px 1fr 100px;
+            gap: 1rem;
+            align-items: center;
+        }
+        .bar-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-align: right;
+            word-break: break-word;
+        }
+        .bar-label small {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+        .bar-track {
+            height: 30px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            min-width: 2px;
+        }
+        .bar-value {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .analytics-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+        .no-data {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 2rem;
+            font-style: italic;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 768px) {
+            .chart-bar {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+            .bar-label {
+                text-align: left;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <div id="accessDenied" style="display:none;" class="access-denied">
-        <h2>🔒 Access Denied</h2>
-        <p>You must be logged in to access analytics.</p>
-        <a href="admin/" class="btn btn-primary">Login to Admin Panel</a>
-    </div>
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
 
-    <div id="analyticsContent" style="display:none;">
-        <header class="site-header">
-            <div class="brand">
-                <h1 class="logo">Sasmit Adhikari</h1>
-                <p class="motto">All that is, ever was, or ever will be.</p>
+    <section class="analytics-section">
+        <a href="admin/" class="back-link">← Back to Admin Panel</a>
+        
+        <h2 class="page-title">📊 Site Analytics</h2>
+        <p class="analytics-intro">Privacy-friendly statistics from your browser. Data is stored locally.</p>
+        
+        <div class="analytics-overview">
+            <div class="stat-card">
+                <div class="stat-number" id="totalViews">0</div>
+                <div class="stat-label">Total Page Views</div>
             </div>
-            <div class="header-actions">
-                <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-                <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <div class="stat-card">
+                <div class="stat-number" id="todayViews">0</div>
+                <div class="stat-label">Today's Views</div>
             </div>
-            <nav class="main-nav">
-                <a href="index.html" class="nav-link">Home</a>
-                <a href="notes.html" class="nav-link">Notes</a>
-                <a href="gallery.html" class="nav-link">Gallery</a>
-                <a href="tools.html" class="nav-link">Tools</a>
-            </nav>
-        </header>
+            <div class="stat-card">
+                <div class="stat-number" id="uniquePages">0</div>
+                <div class="stat-label">Unique Pages</div>
+            </div>
+        </div>
 
-        <section class="analytics-section">
-            <a href="admin/" class="back-link">← Back to Admin Panel</a>
+        <div class="analytics-card">
+            <h3 class="card-title">📄 Most Visited Pages</h3>
+            <div id="pagesChart" class="chart-container"></div>
+        </div>
+
+        <div class="analytics-card">
+            <h3 class="card-title">📅 Recent Activity (Last 7 Days)</h3>
+            <div id="datesChart" class="chart-container"></div>
+        </div>
+
+        <div class="analytics-actions">
+            <button id="refreshData" class="btn btn-primary">🔄 Refresh Data</button>
+            <button id="clearData" class="btn btn-secondary">🗑️ Clear All Data</button>
+            <a href="index.html" class="btn btn-secondary">← Back to Home</a>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script>
+    // ========================================
+    // ANALYTICS DASHBOARD - ALL IN ONE FILE
+    // ========================================
+    
+    function getAnalytics() {
+        var data = localStorage.getItem('siteAnalytics');
+        return data ? JSON.parse(data) : { pages: {}, dates: {}, total: 0 };
+    }
+    
+    function loadDashboard() {
+        var data = getAnalytics();
+        
+        document.getElementById('totalViews').textContent = data.total || 0;
+        
+        var today = new Date().toISOString().split('T')[0];
+        document.getElementById('todayViews').textContent = data.dates[today] || 0;
+        
+        var uniquePages = Object.keys(data.pages || {}).length;
+        document.getElementById('uniquePages').textContent = uniquePages;
+        
+        renderPagesChart(data.pages || {});
+        renderDatesChart(data.dates || {});
+    }
+    
+    function renderPagesChart(pages) {
+        var container = document.getElementById('pagesChart');
+        container.innerHTML = '';
+        
+        var sortedPages = Object.entries(pages).sort(function(a, b) {
+            return b[1] - a[1];
+        }).slice(0, 10);
+        
+        if (sortedPages.length === 0) {
+            container.innerHTML = '<p class="no-data">No page view data yet. Browse the site to generate data!</p>';
+            return;
+        }
+        
+        var maxViews = sortedPages[0][1];
+        
+        sortedPages.forEach(function(item) {
+            var path = item[0];
+            var views = item[1];
+            var percentage = (views / maxViews) * 100;
             
-            <h2 class="page-title">📊 Site Analytics</h2>
-            <p class="analytics-intro">Privacy-friendly statistics stored locally in your browser.</p>
+            var bar = document.createElement('div');
+            bar.className = 'chart-bar';
+            bar.innerHTML = '<div class="bar-label">' + path + '</div>' +
+                           '<div class="bar-track">' +
+                           '<div class="bar-fill" style="width: ' + percentage + '%"></div>' +
+                           '</div>' +
+                           '<div class="bar-value">' + views + ' views</div>';
+            container.appendChild(bar);
+        });
+    }
+    
+    function renderDatesChart(dates) {
+        var container = document.getElementById('datesChart');
+        container.innerHTML = '';
+        
+        var last7Days = [];
+        for (var i = 6; i >= 0; i--) {
+            var date = new Date();
+            date.setDate(date.getDate() - i);
+            last7Days.push(date.toISOString().split('T')[0]);
+        }
+        
+        var maxViews = 0;
+        last7Days.forEach(function(date) {
+            var views = dates[date] || 0;
+            if (views > maxViews) maxViews = views;
+        });
+        
+        if (maxViews === 0) {
+            container.innerHTML = '<p class="no-data">No activity in the last 7 days.</p>';
+            return;
+        }
+        
+        last7Days.forEach(function(date) {
+            var views = dates[date] || 0;
+            var percentage = (views / maxViews) * 100;
+            var dateObj = new Date(date);
+            var dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+            var dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
             
-            <div class="analytics-overview">
-                <div class="stat-card">
-                    <div class="stat-number" id="totalViews">0</div>
-                    <div class="stat-label">Total Page Views</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="todayViews">0</div>
-                    <div class="stat-label">Today's Views</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="uniquePages">0</div>
-                    <div class="stat-label">Unique Pages</div>
-                </div>
-            </div>
+            var bar = document.createElement('div');
+            bar.className = 'chart-bar';
+            bar.innerHTML = '<div class="bar-label">' + dayName + '<br><small>' + dateStr + '</small></div>' +
+                           '<div class="bar-track">' +
+                           '<div class="bar-fill" style="width: ' + percentage + '%"></div>' +
+                           '</div>' +
+                           '<div class="bar-value">' + views + ' views</div>';
+            container.appendChild(bar);
+        });
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        loadDashboard();
+        
+        document.getElementById('refreshData').addEventListener('click', loadDashboard);
+        document.getElementById('clearData').addEventListener('click', function() {
+            if (confirm('Clear all analytics data? This cannot be undone.')) {
+                localStorage.removeItem('siteAnalytics');
+                loadDashboard();
+                alert('Data cleared!');
+            }
+        });
+    });
+    </script>
 
-            <div class="analytics-card">
-                <h3 class="card-title">📄 Most Visited Pages</h3>
-                <div id="pagesChart" class="chart-container"></div>
-            </div>
-
-            <div class="analytics-card">
-                <h3 class="card-title">📅 Recent Activity (Last 7 Days)</h3>
-                <div id="datesChart" class="chart-container"></div>
-            </div>
-
-            <div class="analytics-actions">
-                <button id="refreshData" class="btn btn-primary">🔄 Refresh Data</button>
-                <button id="clearData" class="btn btn-secondary">🗑️ Clear All Data</button>
-                <a href="admin/" class="btn btn-secondary">← Back to Admin</a>
-            </div>
-        </section>
-
-        <footer class="site-footer">
-            <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
-        </footer>
-    </div>
-
-    <script src="analytics.js"></script>
-    <script src="analytics-dashboard.js"></script>
     <script src="protection.js"></script>
 </body>
 </html>
