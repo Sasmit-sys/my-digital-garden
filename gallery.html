@@ -4,47 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gallery | Sasmit Adhikari</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
-   
+    <script src="theme.js"></script>
 </head>
 <body>
 
-    <!-- HEADER -->
-   <header class="site-header">
-    <div class="brand">
-        <h1 class="logo">Sasmit Adhikari</h1>
-        <p class="motto">All that is, ever was, or ever will be.</p>
-    </div>
-    <div class="header-actions">
-        <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-        <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
-    </div>
-    <nav class="main-nav">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="notes.html" class="nav-link">Notes</a>
-        <a href="gallery.html" class="nav-link active">Gallery</a>
-        <a href="tools.html" class="nav-link">Tools</a>
-    </nav>
-</header>
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link active">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
 
-    <!-- GALLERY SECTION -->
     <section class="gallery-section">
         <h2 class="page-title">Visual Stories</h2>
         
-        <!-- FILTERS -->
         <div class="gallery-controls">
             <button class="filter-btn active" data-filter="all">All</button>
             <button class="filter-btn" data-filter="photo">Photos</button>
             <button class="filter-btn" data-filter="video">Videos</button>
         </div>
 
-        <!-- GALLERY GRID -->
-        <div id="galleryGrid" class="gallery-grid">
-            <!-- Gallery items will be loaded here dynamically -->
-        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
     </section>
 
-    <!-- LIGHTBOX MODAL (For viewing images/videos) -->
     <div id="lightbox" class="lightbox">
         <span class="lightbox-close">&times;</span>
         <img id="lightbox-img" class="lightbox-content" src="" alt="Gallery Image">
@@ -52,11 +46,11 @@
         <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
 
-    <!-- FOOTER -->
     <footer class="site-footer">
         <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
     <script src="gallery.js"></script>
+    <script src="protection.js"></script>
 </body>
 </html>
