@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics Dashboard | Admin</title>
+    <title>Analytics Dashboard | Admin Only</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="theme.js"></script>
@@ -41,63 +41,111 @@
         .back-link:hover {
             text-decoration: underline;
         }
+        
+        .access-denied {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .access-denied h2 {
+            color: var(--accent);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .access-denied p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
     </style>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link">Tools</a>
-        </nav>
-    </header>
+    <div id="analyticsContent" style="display:none;">
+        <header class="site-header">
+            <div class="brand">
+                <h1 class="logo">Sasmit Adhikari</h1>
+                <p class="motto">All that is, ever was, or ever will be.</p>
+            </div>
+            <div class="header-actions">
+                <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+                <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="notes.html" class="nav-link">Notes</a>
+                <a href="gallery.html" class="nav-link">Gallery</a>
+                <a href="tools.html" class="nav-link">Tools</a>
+            </nav>
+        </header>
 
-    <section class="analytics-section">
-        <a href="admin/" class="back-link">← Back to Admin Panel</a>
-        
-        <div class="admin-notice">
-            <h3>🔒 Admin-Only Analytics Dashboard</h3>
-            <p>This page shows analytics for ALL visitors to your website. Data is stored securely by Counter.dev.</p>
-        </div>
+        <section class="analytics-section">
+            <a href="admin/" class="back-link">← Back to Admin Panel</a>
+            
+            <div class="admin-notice">
+                <h3>🔒 Admin-Only Analytics Dashboard</h3>
+                <p>This page shows analytics for ALL visitors to your website. Data is stored securely by Counter.dev.</p>
+            </div>
 
-        <h2 class="page-title">📊 Site Analytics</h2>
-        
-        <!-- Embedded Counter.dev Dashboard -->
-        <iframe 
-            id="analyticsFrame"
-            class="analytics-iframe"
-            src=""
-            frameborder="0">
-        </iframe>
+            <h2 class="page-title">📊 Site Analytics</h2>
+            
+            <iframe 
+                id="analyticsFrame"
+                class="analytics-iframe"
+                src=""
+                frameborder="0">
+            </iframe>
 
-        <div class="analytics-actions">
-            <a href="admin/" class="btn btn-secondary">← Back to Admin</a>
-            <a href="index.html" class="btn btn-secondary">View Website</a>
-        </div>
-    </section>
+            <div class="analytics-actions">
+                <a href="admin/" class="btn btn-secondary">← Back to Admin</a>
+                <a href="index.html" class="btn btn-secondary">View Website</a>
+            </div>
+        </section>
 
-    <footer class="site-footer">
-        <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+        <footer class="site-footer">
+            <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <div id="accessDenied" class="access-denied" style="display:none;">
+        <h2>🔒 Access Denied</h2>
+        <p>You must be logged in to access the analytics dashboard.</p>
+        <a href="admin/" class="btn btn-primary">Login to Admin Panel</a>
+    </div>
 
     <script>
-        // Set the iframe source to Counter.dev dashboard
-        // IMPORTANT: Replace 'contact@sasmitadhikari.com.np' with your actual email
-        var email = 'your-email@example.com'; // <-- CHANGE THIS
-        var dashboardUrl = 'https://counter.dev/dashboard.html?email=' + encodeURIComponent(email);
-        document.getElementById('analyticsFrame').src = dashboardUrl;
-    </script>
-
-    <script src="protection.js"></script>
-</body>
-</html>
+        // Check if user is authenticated via Sveltia CMS
+        (function() {
+            var isAuthenticated = false;
+            
+            // Check for Sveltia/Netlify CMS authentication in localStorage
+            try {
+                // Sveltia CMS stores auth in localStorage
+                var cmsUser = localStorage.getItem('sveltia-cms-user') || 
+                             localStorage.getItem('netlify-cms-user');
+                
+                if (cmsUser) {
+                    var userData = JSON.parse(cmsUser);
+                    if (userData && userData.email) {
+                        isAuthenticated = true;
+                    }
+                }
+                
+                // Also check for GitHub token (backup check)
+                var ghToken = localStorage.getItem('github-token') || 
+                             localStorage.getItem('gh-token');
+                if (ghToken) {
+                    isAuthenticated = true;
+                }
+            } catch (e) {
+                console.log('Auth check error:', e);
+            }
+            
+            if (isAuthenticated) {
+                // Show analytics
+                document.getElementById('analyticsContent').style.display = 'block';
+                
+                // Set iframe source
+                var email = 'your-email@example.com'; // REPLACE WITH YOUR EMAIL
+                var dashboardUrl = 'https://counter.dev/dashboard.html?email=' + encodeURIComponent(email);
+                document
