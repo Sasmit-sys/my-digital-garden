@@ -1,9 +1,9 @@
 // ========================================
 // COUNTER.DEV ANALYTICS (100% Accurate)
 // ========================================
+// Free, privacy-friendly, tracks ALL visitors server-side
 (function() {
-    // ⚠️ IMPORTANT: REPLACE THE TEXT BELOW WITH YOUR ACTUAL EMAIL ADDRESS
-    // Keep the quotation marks! Example: "sasmit@gmail.com"
+    // REPLACE THIS WITH YOUR ACTUAL EMAIL ADDRESS
     var myEmail = "contact@sasmitadhikari.com.np"; 
     
     var script = document.createElement("script");
