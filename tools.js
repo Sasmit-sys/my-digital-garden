@@ -8,7 +8,8 @@ const TOOLS_LIST = [
     'color-picker.md',
     'age-calculator.md',
     'ad-bs-converter.md',
-    'color-blender.md'
+    'color-blender.md',
+    'roman-to-unicode.md' 
 ];
 
 let allTools = [];
