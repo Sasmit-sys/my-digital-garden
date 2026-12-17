@@ -2,16 +2,14 @@ const REPO_OWNER = 'Sasmit-sys';
 const REPO_NAME = 'my-digital-garden';
 const BRANCH = 'main';
 
-// Hardcoded list of tools to avoid GitHub API rate limits
 const TOOLS_LIST = [
     'color-picker.md',
     'age-calculator.md',
     'ad-bs-converter.md',
     'color-blender.md',
-    'nepali-converter.html'  // Direct link to standalone HTML
+    'nepali-converter.html'
 ];
 
-// Metadata for standalone HTML tools (since they don't have frontmatter)
 const HTML_TOOLS_META = {
     'nepali-converter.html': {
         title: 'Nepali Roman to Unicode',
