@@ -6,7 +6,7 @@
     <title>Legal | Sasmit Adhikari</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
-    <script src="theme.js"></script>
+    <script src="theme.js?v=3"></script>
 </head>
 <body>
 
@@ -59,7 +59,6 @@
     .legal-meta { color: var(--text-secondary); font-size: 0.9rem; font-style: italic; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
     .legal-not-found { text-align: center; padding: 4rem 2rem; }
     .legal-not-found h2 { color: var(--accent); margin-bottom: 1rem; }
-    .debug-info { font-size: 0.8rem; color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem; word-break: break-all; }
     @media (max-width: 768px) {
         .legal-container { padding: 2rem 1.5rem; }
         .legal-content h1 { font-size: 2rem; }
@@ -72,10 +71,10 @@
         const pageType = urlParams.get('page') || 'privacy';
         const contentEl = document.getElementById('legalContent');
         
-           const pageMap = {
-       'privacy': 'https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/legal/privacy.md',
-       'terms': 'https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/legal/terms.md'
-   };
+        const pageMap = {
+            'privacy': 'https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/legal/privacy.md',
+            'terms': 'https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/legal/terms.md'
+        };
         
         const filePath = pageMap[pageType];
         
@@ -85,23 +84,25 @@
         }
         
         try {
-            // Add cache-busting timestamp to force fresh fetch
             const response = await fetch(filePath + '?t=' + new Date().getTime());
-            
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: File not found at ${filePath}`);
-            }
+            if (!response.ok) throw new Error(`HTTP ${response.status}: File not found`);
             
             const text = await response.text();
             const { metadata, html } = parseMarkdown(text);
             
+            // Set browser tab title
             if (metadata.title) {
                 document.title = `${metadata.title} | Sasmit Adhikari`;
             }
             
             let htmlContent = '';
-            if (metadata.title) htmlContent += `<h1>${metadata.title}</h1>`;
-            if (metadata.last_updated) htmlContent += `<div class="legal-meta">Last updated: ${metadata.last_updated}</div>`;
+            
+            // Add "Last Updated" meta if it exists
+            if (metadata.last_updated) {
+                htmlContent += `<div class="legal-meta">Last updated: ${metadata.last_updated}</div>`;
+            }
+            
+            // Append the parsed markdown (which already contains the single <h1> from your # heading)
             htmlContent += html;
             
             contentEl.innerHTML = htmlContent;
@@ -113,11 +114,6 @@
                 <div class="legal-not-found">
                     <h2>Unable to Load Document</h2>
                     <p>Sorry, we couldn't load this document.</p>
-                    <div class="debug-info">
-                        <strong>Debug Info:</strong><br>
-                        Tried to load: ${filePath}<br>
-                        Error: ${error.message}
-                    </div>
                     <a href="index.html" style="color: var(--accent); display: inline-block; margin-top: 1.5rem;">← Return Home</a>
                 </div>
             `;
@@ -128,9 +124,7 @@
         const metadata = {};
         let content = text;
         
-        // Robust regex that handles both \n and \r\n line endings
         const frontmatterMatch = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
-        
         if (frontmatterMatch) {
             const frontmatter = frontmatterMatch[1];
             frontmatter.split('\n').forEach(line => {
@@ -149,7 +143,7 @@
         let html = content
             .replace(/^### (.*$)/gim, '<h3>$1</h3>')
             .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-            .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+            .replace(/^# (.*$)/gim, '<h1>$1</h1>') // This creates the ONE heading from your markdown file
             .replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>')
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
             .replace(/\*(.*?)\*/g, '<em>$1</em>')
