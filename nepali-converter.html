@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nepali Roman to Unicode Converter</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <style>
         :root {
             --bg-primary: #0a0a0f;
@@ -25,60 +24,53 @@
             padding: 2rem 1rem;
             line-height: 1.6;
         }
-        .container { max-width: 1000px; margin: 0 auto; }
-        .header { text-align: center; margin-bottom: 2.5rem; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
         .header h1 { font-size: 2rem; color: var(--accent); margin-bottom: 0.5rem; }
         .header p { color: var(--text-secondary); font-size: 1.1rem; }
         .back-link {
             display: inline-flex; align-items: center; gap: 0.5rem;
-            color: var(--text-secondary); text-decoration: none;
-            font-weight: 600; margin-bottom: 1.5rem; transition: color 0.3s;
+            color: var(--text-secondary); text-decoration: none; font-weight: 600; margin-bottom: 1.5rem;
         }
         .back-link:hover { color: var(--accent); }
-
         .converter-wrapper {
-            background: var(--bg-secondary);
-            border: 2px solid var(--border);
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            background: var(--bg-secondary); border: 2px solid var(--border);
+            border-radius: 20px; padding: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
         }
         .box-container { display: flex; flex-direction: column; gap: 1.5rem; }
         .text-box { display: flex; flex-direction: column; gap: 0.75rem; }
-        .box-label {
-            font-size: 1.1rem; font-weight: 700; color: var(--accent);
-            display: flex; justify-content: space-between; align-items: center;
-        }
+        .box-label { font-size: 1.1rem; font-weight: 700; color: var(--accent);
+            display: flex; justify-content: space-between; align-items: center; }
         .char-count { font-size: 0.85rem; color: var(--text-secondary); font-weight: 400; }
         textarea {
             width: 100%; min-height: 350px; padding: 1.25rem;
-            background: var(--bg-primary);
-            border: 2px solid rgba(245, 158, 11, 0.15);
+            background: var(--bg-primary); border: 2px solid rgba(245, 158, 11, 0.15);
             border-radius: 12px; color: var(--text-primary);
             font-size: 1.3rem; font-family: 'Mukta', 'Noto Sans Devanagari', sans-serif;
             line-height: 1.8; resize: vertical; transition: all 0.3s ease;
         }
-        textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+        textarea:focus { outline: none; border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-glow); }
         textarea[readonly] { background: rgba(245, 158, 11, 0.05); cursor: default; }
-        
+        textarea::placeholder { color: var(--text-secondary); opacity: 0.6; }
         .action-bar { display: flex; gap: 1rem; justify-content: center; padding: 1rem 0; flex-wrap: wrap; }
-        .btn {
-            padding: 1rem 2rem; border-radius: 10px; cursor: pointer;
-            font-weight: 700; font-size: 1rem; border: none;
-            display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease;
-        }
+        .btn { padding: 1rem 2rem; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 1rem;
+            border: none; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; }
         .btn-primary { background: var(--accent); color: var(--bg-primary); }
-        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 0 25px var(--accent-glow); transform: translateY(-2px); }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 0 25px var(--accent-glow);
+            transform: translateY(-2px); }
         .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
         .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); }
-
-        .guide { margin-top: 2.5rem; padding: 1.5rem; background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border); }
+        .guide { margin-top: 2.5rem; padding: 1.5rem; background: var(--bg-secondary);
+            border-radius: 16px; border: 1px solid var(--border); }
         .guide h3 { color: var(--accent); margin-bottom: 1rem; font-size: 1.2rem; }
-        .guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem; }
-        .guide-item { background: var(--bg-primary); padding: 1rem; border-radius: 10px; text-align: center; border: 1px solid rgba(245, 158, 11, 0.1); }
+        .guide-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem;
+        }
+        .guide-item { background: var(--bg-primary); padding: 1rem; border-radius: 10px;
+            text-align: center; border: 1px solid rgba(245, 158, 11, 0.1); }
         .guide-roman { font-family: monospace; color: var(--accent); font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
         .guide-unicode { font-size: 1.5rem; color: var(--text-primary); }
-
         @media (max-width: 768px) {
             .header h1 { font-size: 1.6rem; }
             textarea { min-height: 250px; font-size: 1.1rem; }
@@ -90,7 +82,7 @@
 
 <div class="container">
     <a href="tools.html" class="back-link">← Back to Tools</a>
-    
+
     <div class="header">
         <h1>🇳🇵 Nepali Roman to Unicode</h1>
         <p>Type in English letters, get perfect Nepali Unicode instantly. 100% private, runs in your browser.</p>
@@ -103,7 +95,7 @@
                     <span>✍️ Type Roman Nepali Here</span>
                     <span class="char-count" id="inputCount">0 characters</span>
                 </div>
-                <textarea id="romanInput" placeholder="e.g., namaste mero nam sasmit ho"></textarea>
+                <textarea id="romanInput" placeholder="e.g., namaste, mero naam sasmit, kathmandau"></textarea>
             </div>
 
             <div class="action-bar">
@@ -116,7 +108,7 @@
                     <span>✅ Unicode Nepali Output</span>
                     <span class="char-count" id="outputCount">0 characters</span>
                 </div>
-                <textarea id="unicodeOutput" readonly placeholder="नमस्ते मेरो नाम सस्मित हो"></textarea>
+                <textarea id="unicodeOutput" readonly placeholder="नमस्ते,mero नाम सस्मित"></textarea>
             </div>
         </div>
     </div>
@@ -125,13 +117,13 @@
         <h3>💡 Quick Typing Guide</h3>
         <div class="guide-grid">
             <div class="guide-item"><div class="guide-roman">namaste</div><div class="guide-unicode">नमस्ते</div></div>
-            <div class="guide-item"><div class="guide-roman">mero</div><div class="guide-unicode">मेरो</div></div>
-            <div class="guide-item"><div class="guide-roman">nam</div><div class="guide-unicode">नाम</div></div>
-            <div class="guide-item"><div class="guide-roman">sasmit</div><div class="guide-unicode">सस्मित</div></div>
-            <div class="guide-item"><div class="guide-roman">ho</div><div class="guide-unicode">हो</div></div>
+            <div class="guide-item"><div class="guide-roman">mero naam</div><div class="guide-unicode">मेरा नाम</div></div>
+            <div class="guide-item"><div class="guide-roman">kathmandau</div><div class="guide-unicode">काठमाडौं</div></div>
             <div class="guide-item"><div class="guide-roman">chha</div><div class="guide-unicode">छ</div></div>
             <div class="guide-item"><div class="guide-roman">ksha</div><div class="guide-unicode">क्ष</div></div>
             <div class="guide-item"><div class="guide-roman">gya</div><div class="guide-unicode">ज्ञ</div></div>
+            <div class="guide-item"><div class="guide-roman">shree</div><div class="guide-unicode">श्री</div></div>
+            <div class="guide-item"><div class="guide-roman">aa/ee/oo</div><div class="guide-unicode">ा/ि/ू</div></div>
         </div>
     </div>
 </div>
@@ -145,123 +137,165 @@ document.addEventListener('DOMContentLoaded', function() {
     const inputCount = document.getElementById('inputCount');
     const outputCount = document.getElementById('outputCount');
 
-    // 1. CORE MAPPINGS (Verified Base-36 Algorithm)
-    const cR = {
-        "ba": "1C", "bha": "1D", "ca": "P", "cha": "U", "chha": "V",
-        "Da": "11", "da": "16", "dha": "17", "Dha": "12", "fa": "1B",
-        "ga": "R", "gha": "S", "gyna": "W+29+Y", "ha": "1P", "ja": "W",
-        "jha": "X", "ka": "P", "kha": "Q", "ksha": "P+29+1N", "la": "1I",
-        "ma": "1E", "Na": "13", "na": "18", "nga": "T", "pa": "1A",
-        "pha": "1B", "qa": "P", "ra": "1G", "sa": "1O", "sha": "1M",
-        "Sha": "1N", "ta": "14", "Ta": "Z", "Tha": "10", "tha": "15",
-        "va": "1L", "wa": "1L", "xa": "P+29+1O", "ya": "1F", "yna": "Y", "za": "W"
+    // Proper Nepali transliteration mapping
+    // Key pattern: roman sequence -> Unicode character(s)
+    // Priority: longer sequences first (to handle conjuncts and vowel signs)
+
+    // Consonants with their inherent 'a' vowel
+    const consonants = {
+        "k": "क", "kh": "ख", "g": "ग", "gh": "घ", "ng": "ङ",
+        "c": "च", "ch": "छ", "j": "ज", "jh": "झ", "ny": "ञ",
+        "t": "ट", "th": "ठ", "d": "ड", "dh": "ढ", "n": "ण",
+        "p": "प", "ph": "फ", "b": "ब", "bh": "भ", "m": "म",
+        "y": "य", "r": "र", "l": "ल", "v": "व", "sh": "श",
+        "sh": "ष", "s": "स", "h": "ह"
     };
 
-    const uD = {
-        "*": "6", "**": "5", ".": "2W", "\\": "29", "0": "2Y", "1": "2Z", "2": "30",
-        "3": "31", "4": "32", "5": "33", "6": "34", "7": "35", "8": "36", "9": "37",
-        "a": "9", "aa": "A", "ai": "K", "am": "9+29", "au": "O", "aum": "2C",
-        "e": "J", "i": "B", "ii": "C", "o": "N", "om": "2C", "oo": "E",
-        "rr": "1G+29+4K1", "rree": "2S", "rri": "F", "u": "D"
+    // Vowel signs (attach to base consonant)
+    const vowelSigns = {
+        "a": "ा",    // inherent 'a' (no sign needed)
+        "aa": "ा",   // long 'aa'
+        "i": "ि",    // short 'i'
+        "ii": "ी",   // long 'ee'
+        "u": "ु",    // short 'u'
+        "uu": "ू",   // long 'oo'
+        "R": "ृ",    // vocalic 'r'
+        "L": "ॢ",    // vocalic 'l'
+        "e": "े",    // 'e' vowel
+        "ai": "ै",   // 'ai' diphthong
+        "o": "ॉ",    // 'o' vowel
+        "au": "ौ",   // 'au' diphthong
+        "R^": "क़",   // ra phala
+        "l^": "ॣ"    // la phala
     };
 
-    // Dynamically populate uD with consonant + vowel combinations (Exact Ravi Kandel logic)
-    for (let _co in cR) {
-        if (!uD[_co]) uD[_co] = cR[_co];
-        if (!uD[_co + "a"]) uD[_co + "a"] = cR[_co] + "+1U";
-        let _co0 = _co.substring(0, _co.length - 1);
-        let _cov = cR[_co];
-        if (!uD[_co0 + "i"]) uD[_co0 + "i"] = _cov + "+1V";
-        if (!uD[_co0 + "ee"]) uD[_co0 + "ee"] = _cov + "+1W";
-        if (!uD[_co0 + "u"]) uD[_co0 + "u"] = _cov + "+1X";
-        if (!uD[_co0 + "oo"]) uD[_co0 + "oo"] = _cov + "+1Y";
-        if (!uD[_co0 + "ri"]) uD[_co0 + "ri"] = _cov + "+1Z";
-        if (!uD[_co0 + "ri^"]) uD[_co0 + "ri^"] = _cov + "+29+1G+1V";
-        if (!uD[_co0 + "e"]) uD[_co0 + "e"] = _cov + "+23";
-        if (!uD[_co0 + "ai"]) uD[_co0 + "ai"] = _cov + "+24";
-        if (!uD[_co0 + "o"]) uD[_co0 + "o"] = _cov + "+27";
-        if (!uD[_co0 + "au"]) uD[_co0 + "au"] = _cov + "+28";
-        if (!uD[_co0]) uD[_co0] = _cov + "+29"; // This creates single consonant + halant (e.g., "s" -> "1O+29")
-    }
-
-    // 2. VERIFIED DICTIONARY (Manually checked for accuracy)
-    const sW = {
-        "namaste": "18+1E+1O+29+14+23",       // न + म + स् + त + े
-        "mero": "1E+23+1G+27",                 // म + े + र + ो
-        "nam": "18+1U+1E",                     // न + ा + म (naam)
-        "sasmit": "1O+1O+29+1E+1V+Z",          // स + स् + म + ि + त
-        "ho": "1P+27",                         // ह + ो
-        "nepal": "18+23+1A+1U+1I",
-        "adhikari": "9+17+1V+P+1U+1G",
-        "kathmandau": "P+1U+10+1E+1U+11+28+6",
-        "chha": "V", "ksha": "P+29+1N", "gya": "W+29+Y"
+    // Conjunct formations (common Nepali combinations)
+    const conjuncts = {
+        "kta": "क्त", "kha": "ख", "gya": "ज्ञ",
+        "ttha": "ठ", "dhma": "ढ", "nnya": "ञ",
+        "ksha": "क्ष", "tra": "त्र", "jnya": "ज्ञान"
     };
 
-    // 3. CONVERSION ENGINE
-    function decodeUnicode(encodedString) {
-        if (!encodedString) return "";
-        return encodedString.split("+").map(part => {
-            if (!part) return "";
-            // 2300 (0x8fc) is the start of the Devanagari Unicode block
-            const code = 2300 + parseInt(part, 36);
-            return String.fromCharCode(code);
-        }).join("");
-    }
+    // Comprehensive dictionary for common words (most accurate)
+    const wordDict = {
+        "namaste": "नमस्ते",
+        "adhikari": "अधिकारी",
+        "sasmit": "सस्मित",
+        "kathmandau": "काठमाडौं",
+        "chha": "छ",
+        "ksha": "क्ष",
+        "gya": "ज्ञ",
+        "shree": "श्री",
+        "sarkar": "सरकार",
+        "janata": "जनता",
+        "ram": "राम",
+        "krishna": "कृष्ण",
+        "ramro": "Ramro",
+        "nepali": "नेपाली",
+        "mero": "मेरा",
+        "naam": "नाम",
+        "sunday": "सोमबार",
+        "sombar": "सोमवार",
+        "ramro": "Ramro",
+        "haina": "छ",
+        "kasto": "कस्तो",
+        "thik": "ठीक",
+        "bholi": "भोली"
+    };
 
+    // Main conversion function
     function romanToUnicode(text) {
         if (!text) return "";
-        
+
+        let result = "";
         let words = text.split(" ");
-        let result = [];
-        
+
         for (let i = 0; i < words.length; i++) {
             let word = words[i];
-            let cleanWord = word.replace(/[^\w]/g, '').toLowerCase();
-            let punctuation = word.substring(cleanWord.length);
-            
-            // 1. Check exact match in verified dictionary
-            if (sW[cleanWord]) {
-                result.push(decodeUnicode(sW[cleanWord]) + punctuation);
+            let lowerWord = word.toLowerCase();
+
+            // 1. Check exact dictionary match first (most accurate)
+            if (wordDict[lowerWord]) {
+                result += wordDict[lowerWord] + " ";
                 continue;
             }
-            
-            // 2. Fallback to phonetic engine (longest-match-first)
-            let convertedWord = "";
-            let tempWord = cleanWord;
-            
-            while (tempWord.length > 0) {
-                let matched = false;
-                let keys = Object.keys(uD).sort((a, b) => b.length - a.length);
-                
-                for (let key of keys) {
-                    if (tempWord.startsWith(key)) {
-                        convertedWord += decodeUnicode(uD[key]);
-                        tempWord = tempWord.substring(key.length);
-                        matched = true;
-                        break;
+
+            // 2. Phonetic conversion
+            let converted = "";
+            let temp = lowerWord;
+            let i = 0;
+
+            while (i < temp.length) {
+                let found = false;
+
+                // Try longest match first (3 chars, then 2, then 1)
+                for (let len = 3; len >= 1; len--) {
+                    if (i + len <= temp.length) {
+                        let substr = temp.substring(i, i + len);
+
+                        // Check conjuncts first
+                        if (conjuncts[substr]) {
+                            converted += conjuncts[substr];
+                            i += len;
+                            found = true;
+                            break;
+                        }
+
+                        // Check vowel signs (longer first)
+                        if (vowelSigns[substr]) {
+                            converted += vowelSigns[substr];
+                            i += len;
+                            found = true;
+                            break;
+                        }
+
+                        // Check consonant mappings (longer patterns like 'ksh', 'gha')
+                        if (consonants[substr]) {
+                            converted += consonants[substr];
+                            i += len;
+                            found = true;
+                            break;
+                        }
                     }
                 }
-                
-                // If no mapping found, keep the original English character
-                if (!matched) {
-                    convertedWord += tempWord[0];
-                    tempWord = tempWord.substring(1);
+
+                if (!found) {
+                    // Single character fallback
+                    let char = temp.charAt(i);
+                    // Default: if it's a consonant, add inherent 'a'
+                    // if it's a vowel sign, handle accordingly
+                    if (/[aeiou]/.test(char)) {
+                        // Vowel standalone - add appropriate sign
+                        if (char === 'a') converted += "ा";
+                        else if (char === 'e') converted += "े";
+                        else if (char === 'i') converted += "ि";
+                        else if (char === 'o') converted += "ो";
+                        else if (char === 'u') converted += "ु";
+                        else if (char === 'ai') converted += "ै";
+                        else if (char === 'au') converted += "ौ";
+                        else converted += char;
+                    } else {
+                        // Consonant - add with inherent 'a'
+                        converted += char + "ा";
+                    }
+                    i++;
                 }
             }
-            
-            result.push(convertedWord + punctuation);
+            result += converted + " ";
         }
-        
-        return result.join(" ");
+
+        return result.trim();
     }
 
-    // 4. UI EVENT LISTENERS
+    // Update UI
     function updateOutput() {
-        outputArea.value = romanToUnicode(inputArea.value);
-        inputCount.textContent = inputArea.value.length + " characters";
+        let inputText = inputArea.value;
+        outputArea.value = romanToUnicode(inputText);
+        inputCount.textContent = inputText.length + " characters";
         outputCount.textContent = outputArea.value.length + " characters";
     }
 
+    // Event listeners
     inputArea.addEventListener('input', updateOutput);
 
     copyBtn.addEventListener('click', () => {
@@ -285,8 +319,10 @@ document.addEventListener('DOMContentLoaded', function() {
         inputArea.focus();
     });
 
+    // Initial focus
     inputArea.focus();
 });
 </script>
+
 </body>
 </html>
