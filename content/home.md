@@ -1,6 +1,6 @@
 ---
 motto: All that is, ever was, or ever will be.
-thought_of_the_day: यानँ चित्तौ तत्र गतश्च देहो देहोपि चान्यः पुरुषो निविष्ठः। ममत्वमुरोया न यथ तथास्मिन्दे हेति मात्रँ बत मूढरौष।
+thought_of_the_day: मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः। आगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत ॥
 hero_title: Welcome to my digital garden
 hero_intro: |-
   Roses are red,
