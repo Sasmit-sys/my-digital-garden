@@ -1,50 +1,30 @@
 /* ==========================================================================
-   GLOBAL VARIABLES & THEME 
+   SASMIT ADHIKARI - GLOBAL STYLESHEET
    ========================================================================== */
+
 :root {
-    --primary: #f59e0b;          /* Amber 500 - Your original brand color */
-    --primary-hover: #d97706;    /* Amber 600 */
-    --primary-light: rgba(245, 158, 11, 0.1);
-    
+    --primary: #f59e0b;
+    --primary-hover: #d97706;
     --bg: #f8fafc;
     --surface: #ffffff;
     --text-main: #0f172a;
     --text-muted: #64748b;
     --border: #e2e8f0;
-    
-    --success: #10b981;
     --radius: 12px;
-    
-    /* Clean, subtle shadows (NO glowing text shadows) */
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
 }
 
-/* Dark Mode Support (add data-theme="dark" to <html> to activate) */
 [data-theme="dark"] {
     --bg: #0a0a0f;
     --surface: #161920;
     --text-main: #f0f2f5;
     --text-muted: #9ca3af;
     --border: rgba(245, 158, 11, 0.15);
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
 }
 
-/* ==========================================================================
-   GLOBAL RESET & TYPOGRAPHY
-   ========================================================================== */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-html {
-    scroll-behavior: smooth;
 }
 
 body {
@@ -53,325 +33,197 @@ body {
     color: var(--text-main);
     line-height: 1.6;
     min-height: 100vh;
-    /* Prevent unwanted text selection on UI elements, allow on text */
-    -webkit-user-select: none;
-    user-select: none;
-}
-
-/* Allow text selection specifically where users need to read/copy */
-p, h1, h2, h3, h4, h5, h6, li, a, textarea, input, blockquote {
-    -webkit-user-select: text;
-    user-select: text;
+    transition: background-color 0.3s, color 0.3s;
 }
 
 a {
     color: var(--primary);
     text-decoration: none;
-    transition: color 0.2s ease;
 }
 
-a:hover {
-    color: var(--primary-hover);
-}
-
-/* ==========================================================================
-   TYPOGRAPHY FIXES (Impeccable Style Compliance)
-   ========================================================================== */
-
-/* FIX 1: Removed glowing text-shadow from logo/headings */
-h1.logo, h1, h2, h3, h4, h5, h6 {
-    color: var(--text-main);
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: -0.025em; /* Professional tight tracking ONLY on headings */
-    text-shadow: none !important; /* Explicitly remove AI glow */
-}
-
-h1 { font-size: 2.5rem; }
-h2 { font-size: 2rem; }
-h3 { font-size: 1.5rem; }
-
-/* FIX 2: Removed glowing text-shadow from thought text */
-p.thought-text {
-    font-size: 1.1rem;
-    font-weight: 500;
-    color: var(--primary);
-    text-shadow: none !important; /* Explicitly remove AI glow */
-}
-
-/* FIX 3: Fixed wide letter spacing on body/motto text */
-p, p.motto {
-    font-size: 1.1rem;
-    color: var(--text-muted);
-    letter-spacing: normal !important; /* Changed from 0.07em to normal for readability */
-    line-height: 1.7;
-    max-width: 65ch; /* Optimal reading width for heat map focus */
-}
-
-p.motto {
-    margin: 0 auto;
-}
-
-/* ==========================================================================
-   LAYOUT & CONTAINERS
-   ========================================================================== */
-.container {
-    width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-}
-
-section {
-    padding: 4rem 0;
-}
-
-/* ==========================================================================
-   NAVIGATION
-   ========================================================================== */
-.navbar {
+/* Header */
+.site-header {
     background-color: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 1rem 0;
+    padding: 1.5rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: var(--shadow-sm);
 }
 
-.navbar .container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.nav-brand {
-    font-size: 1.25rem;
+.brand .logo {
+    font-size: 1.75rem;
     font-weight: 800;
     color: var(--primary);
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    text-shadow: none !important; /* FIX: No glowing shadow */
 }
 
-.nav-links {
-    display: flex;
-    gap: 2rem;
-    list-style: none;
-}
-
-.nav-links a {
+.brand .motto {
+    font-size: 1rem;
     color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.95rem;
+    letter-spacing: normal !important; /* FIX: Normal spacing */
+    margin-top: 0.25rem;
 }
 
-.nav-links a:hover {
-    color: var(--primary);
+.header-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
 }
 
-/* ==========================================================================
-   COMPONENTS: BUTTONS
-   ========================================================================== */
-.btn {
-    display: inline-flex;
+.theme-toggle, .mobile-menu-toggle {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    font-size: 0.95rem;
+}
+
+.main-nav {
+    width: 100%;
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.nav-link {
+    color: var(--text-muted);
     font-weight: 600;
-    border-radius: var(--radius);
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    font-size: 0.95rem;
 }
 
-.btn-primary {
-    background-color: var(--primary);
-    color: #0a0a0f; /* Dark text on amber for best contrast */
-}
-
-.btn-primary:hover {
-    background-color: var(--primary-hover);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow);
-}
-
-.btn-secondary {
-    background-color: var(--surface);
-    color: var(--text-main);
-    border: 1px solid var(--border);
-}
-
-.btn-secondary:hover {
-    background-color: var(--bg);
-    border-color: var(--primary);
+.nav-link:hover, .nav-link.active {
     color: var(--primary);
 }
 
-/* ==========================================================================
-   COMPONENTS: CARDS & TOOLS (Alignment Check)
-   ========================================================================== */
-.card, .tool-card {
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 2rem;
-    box-shadow: var(--shadow);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start; /* Perfect left alignment */
-    text-align: left;
-    height: 100%; /* Ensures all cards in a grid row are the same height */
+/* Thought Banner */
+.thought-banner {
+    background-color: var(--primary);
+    color: #0a0a0f;
+    text-align: center;
+    padding: 1rem 2rem;
+    font-weight: 600;
 }
 
-.card:hover, .tool-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--primary);
+.thought-text {
+    text-shadow: none !important; /* FIX: No glowing shadow */
 }
 
-.tool-card .tool-icon {
-    font-size: 2rem;
+/* Hero Section */
+.hero-section {
+    text-align: center;
+    padding: 4rem 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-main);
     margin-bottom: 1rem;
+    letter-spacing: -0.025em;
 }
 
-.tool-card .tool-title {
-    font-size: 1.25rem;
+.hero-intro {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    letter-spacing: normal !important; /* FIX: Normal spacing */
+}
+
+/* About Section */
+.about-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    max-width: 900px;
+    margin: 0 auto 4rem auto;
+    padding: 0 2rem;
+    align-items: center;
+}
+
+.about-photo-container {
+    flex: 1;
+    min-width: 250px;
+}
+
+.photo-placeholder {
+    width: 100%;
+    aspect-ratio: 1;
+    background-color: var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    overflow: hidden;
+}
+
+.photo-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.about-text-container {
+    flex: 2;
+    min-width: 300px;
+}
+
+.about-heading {
+    font-size: 1.75rem;
     font-weight: 700;
     color: var(--text-main);
-    margin-bottom: 0.5rem;
-}
-
-.tool-card .tool-desc {
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    line-height: 1.6;
-    max-width: 100%; /* Override global max-width for card descriptions */
-}
-
-/* ==========================================================================
-   HERO SECTION
-   ========================================================================== */
-.hero {
-    text-align: center;
-    padding: 5rem 0;
-}
-
-.hero h1 {
     margin-bottom: 1rem;
-    color: var(--primary);
 }
 
-.hero p {
-    margin-bottom: 2rem;
-}
-
-/* ==========================================================================
-   FORMS & INPUTS
-   ========================================================================== */
-input, textarea, select {
-    width: 100%;
-    padding: 0.85rem 1rem;
-    font-family: inherit;
-    font-size: 1rem;
-    color: var(--text-main);
-    background-color: var(--bg);
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* Nepali textareas need specific font fallback */
-textarea {
-    font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
-    resize: vertical;
-    min-height: 120px;
+.about-content {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    letter-spacing: normal !important; /* FIX: Normal spacing */
     line-height: 1.7;
 }
 
-textarea[readonly] {
-    background-color: var(--primary-light);
-    cursor: default;
-}
-
-/* ==========================================================================
-   ACCESSIBILITY: FOCUS CHECK
-   ========================================================================== */
-/* Visible, accessible focus states for keyboard navigation */
-a:focus-visible, 
-button:focus-visible, 
-input:focus-visible, 
-textarea:focus-visible, 
-select:focus-visible {
-    outline: 2px solid var(--primary) !important;
-    outline-offset: 3px !important;
-    box-shadow: 0 0 0 4px var(--primary-light) !important;
-}
-
-/* Remove default ugly browser outline when we have our custom one */
-a:focus, button:focus, input:focus, textarea:focus, select:focus {
-    outline: none;
-}
-
-input:focus, textarea:focus, select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px var(--primary-light);
-}
-
-/* ==========================================================================
-   FOOTER
-   ========================================================================== */
-.footer {
+/* Footer */
+.site-footer {
     background-color: var(--surface);
     border-top: 1px solid var(--border);
-    padding: 3rem 0;
-    margin-top: 4rem;
+    padding: 2rem;
     text-align: center;
     color: var(--text-muted);
     font-size: 0.9rem;
+    margin-top: auto;
 }
 
-.footer a {
-    color: var(--text-muted);
-    margin: 0 0.5rem;
-}
-
-.footer a:hover {
-    color: var(--primary);
-}
-
-/* ==========================================================================
-   RESPONSIVE DESIGN
-   ========================================================================== */
+/* Mobile Responsive */
 @media (max-width: 768px) {
-    h1 { font-size: 2rem; }
-    h2 { font-size: 1.75rem; }
-    h3 { font-size: 1.25rem; }
-    
-    .navbar .container {
+    .site-header {
         flex-direction: column;
+        align-items: flex-start;
         gap: 1rem;
     }
-    
-    .nav-links {
-        gap: 1rem;
-        flex-wrap: wrap;
-        justify-content: center;
+    .header-actions {
+        position: absolute;
+        top: 1.5rem;
+        right: 2rem;
     }
-    
-    .hero {
-        padding: 3rem 0;
+    .main-nav {
+        flex-direction: column;
+        gap: 0.75rem;
     }
-    
-    .btn {
-        width: 100%;
-    }
-    
-    .card, .tool-card {
-        padding: 1.5rem;
+    .hero-title {
+        font-size: 2rem;
     }
 }
