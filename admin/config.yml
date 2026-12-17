@@ -40,7 +40,7 @@ collections:
       - label: "All Notes"
         name: "notes"
         widget: "list"
-           summary: "{{fields.title}}"
+              summary: "{{slug}}"
         fields:
           - {label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., eesha-upanishad"}
           - {label: "Title", name: "title", widget: "string"}
