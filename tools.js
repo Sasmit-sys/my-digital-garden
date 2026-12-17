@@ -3,7 +3,6 @@ const REPO_NAME = 'my-digital-garden';
 const BRANCH = 'main';
 
 // Hardcoded list of tools to avoid GitHub API rate limits
-// Add new tool filenames here when you create them in the Admin Panel
 const TOOLS_LIST = [
     'color-picker.md',
     'age-calculator.md',
@@ -11,6 +10,15 @@ const TOOLS_LIST = [
     'color-blender.md',
     'nepali-converter.html'  // Direct link to standalone HTML
 ];
+
+// Metadata for standalone HTML tools (since they don't have frontmatter)
+const HTML_TOOLS_META = {
+    'nepali-converter.html': {
+        title: 'Nepali Roman to Unicode',
+        icon: '🇳🇵',
+        description: 'Type in English, get perfect Nepali Unicode instantly. Features large text boxes for easy writing and copying.'
+    }
+};
 
 let allTools = [];
 
@@ -21,6 +29,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function loadTools() {
     try {
         for (const filename of TOOLS_LIST) {
+            // 1. Special handling for standalone HTML tools
+            if (filename.endsWith('.html')) {
+                const meta = HTML_TOOLS_META[filename] || {};
+                allTools.push({
+                    filename: filename,
+                    slug: filename.replace('.html', ''),
+                    title: meta.title || filename,
+                    icon: meta.icon || '🔧',
+                    description: meta.description || '',
+                    isHtml: true
+                });
+                continue;
+            }
+
+            // 2. Normal handling for Markdown (.md) tools
             const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/tools/${filename}`);
             
             if (!contentResponse.ok) continue;
@@ -32,6 +55,7 @@ async function loadTools() {
             const data = parseFrontmatter(text);
             data.filename = filename;
             data.slug = filename.replace('.md', '');
+            data.isHtml = false;
             
             if (data.title) {
                 allTools.push(data);
@@ -116,7 +140,9 @@ function renderTools(tools) {
     tools.forEach(tool => {
         const card = document.createElement('a');
         card.className = 'tool-card';
-        card.href = `tool.html?slug=${tool.slug}`;
+        
+        // If it's an HTML file, link directly to it. Otherwise, use the slug.
+        card.href = tool.isHtml ? tool.filename : `tool.html?slug=${tool.slug}`;
         
         card.innerHTML = `
             <div class="tool-icon">${tool.icon || '🔧'}</div>
