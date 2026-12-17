@@ -2,22 +2,22 @@
   "socialMedia": [
     {
       "name": "Facebook",
-      "url": "https://facebook.com/yourprofile",
+      "url": "https://facebook.com/",
       "active": false
     },
     {
       "name": "Twitter",
-      "url": "https://twitter.com/yourprofile",
+      "url": "https://twitter.com/",
       "active": false
     },
     {
       "name": "Instagram",
-      "url": "https://instagram.com/yourprofile",
+      "url": "https://instagram.com/",
       "active": false
     },
     {
       "name": "LinkedIn",
-      "url": "https://linkedin.com/in/yourprofile",
+      "url": "https://linkedin.com/in/",
       "active": false
     },
     {
@@ -26,15 +26,15 @@
       "active": false
     }
   ],
-  "footerLinks": [
+   "footerLinks": [
     {
       "name": "Privacy Policy",
-      "url": "privacy.html",
+      "url": "legal.html?page=privacy",
       "active": true
     },
     {
       "name": "Terms of Use",
-      "url": "terms.html",
+      "url": "legal.html?page=terms",
       "active": true
     }
   ]
