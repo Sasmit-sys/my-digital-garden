@@ -5,107 +5,52 @@ const BRANCH = 'main';
 
 // Global variables
 let allNotes = [];
-let allCategories = [];
 
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', async () => {
-    await loadCategories();
     await loadNotes();
     setupEventListeners();
 });
 
-// Load categories from GitHub
-async function loadCategories() {
-    try {
-        const response = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/content/categories?ref=${BRANCH}`);
-        const files = await response.json();
-        
-        for (const file of files) {
-            if (file.name.endsWith('.md')) {
-                const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/categories/${file.name}`);
-                const buffer = await contentResponse.arrayBuffer();
-                const decoder = new TextDecoder('utf-8');
-                const text = decoder.decode(buffer);
-                
-                const category = parseFrontmatter(text);
-                if (category.title) {
-                    allCategories.push(category);
-                }
-            }
-        }
-        
-        populateCategoryFilter();
-    } catch (error) {
-        console.error('Error loading categories:', error);
-    }
-}
-
-// Load notes from GitHub
+// Load notes from the single, fast JSON file
 async function loadNotes() {
     try {
-        const response = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/content/notes?ref=${BRANCH}`);
-        const files = await response.json();
+        // 1. Fetch the single JSON file (Lightning fast, 1 request)
+        const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/notes.json?t=${Date.now()}`);
         
-        for (const file of files) {
-            if (file.name.endsWith('.md')) {
-                const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/notes/${file.name}`);
-                const buffer = await contentResponse.arrayBuffer();
-                const decoder = new TextDecoder('utf-8');
-                const text = decoder.decode(buffer);
-                
-                const note = parseFrontmatter(text);
-                note.filename = file.name;
-                note.fullContent = text.split('---\n').slice(2).join('---\n').trim();
-                
-                if (note.title) {
-                    allNotes.push(note);
-                }
-            }
+        if (!response.ok) {
+            throw new Error('Failed to load notes.json');
         }
+
+        const data = await response.json();
         
-        // Sort notes by date (newest first)
+        // 2. The CMS saves it under the "notes" key, so we grab that array
+        allNotes = data.notes || [];
+        
+        // 3. Sort notes by date (newest first)
         allNotes.sort((a, b) => new Date(b.date) - new Date(a.date));
         
         renderNotes(allNotes);
+        populateCategoryFilter();
+        
     } catch (error) {
         console.error('Error loading notes:', error);
+        document.getElementById('notesGrid').innerHTML = '<p class="no-results">Unable to load notes. Please check your config.</p>';
     }
 }
 
-// Parse markdown frontmatter
-function parseFrontmatter(text) {
-    const match = text.match(/---\n([\s\S]*?)\n---/);
-    if (!match) return {};
-    
-    const frontmatter = match[1];
-    const data = {};
-    
-    frontmatter.split('\n').forEach(line => {
-        const colonIndex = line.indexOf(':');
-        if (colonIndex > 0) {
-            const key = line.substring(0, colonIndex).trim();
-            let value = line.substring(colonIndex + 1).trim();
-            
-            // Remove quotes if present
-            if (value.startsWith('"') && value.endsWith('"')) {
-                value = value.slice(1, -1);
-            }
-            
-            data[key] = value;
-        }
-    });
-    
-    return data;
-}
-
-// Populate category filter dropdown
+// Populate category filter dropdown dynamically from the loaded notes
 function populateCategoryFilter() {
     const filter = document.getElementById('categoryFilter');
+    if (!filter) return;
     
-    allCategories.forEach(category => {
+    // Get unique categories from the notes
+    const categories = ['all', ...new Set(allNotes.map(note => note.category).filter(Boolean))];
+    
+    categories.forEach(cat => {
         const option = document.createElement('option');
-        option.value = category.title;
-        option.textContent = category.title;
+        option.value = cat;
+        option.textContent = cat === 'all' ? 'All Categories' : cat;
         filter.appendChild(option);
     });
 }
@@ -140,8 +85,9 @@ function renderNotes(notes) {
             </div>
         `;
         
+        // Clicking the card goes to the note reader page
         card.addEventListener('click', () => {
-            window.location.href = `note.html?file=${encodeURIComponent(note.filename)}`;
+            window.location.href = `note.html?slug=${encodeURIComponent(note.slug)}`;
         });
         
         grid.appendChild(card);
@@ -160,8 +106,8 @@ function setupEventListeners() {
     const searchInput = document.getElementById('searchInput');
     const categoryFilter = document.getElementById('categoryFilter');
     
-    searchInput.addEventListener('input', filterNotes);
-    categoryFilter.addEventListener('change', filterNotes);
+    if (searchInput) searchInput.addEventListener('input', filterNotes);
+    if (categoryFilter) categoryFilter.addEventListener('change', filterNotes);
 }
 
 // Filter notes based on search and category
