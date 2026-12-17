@@ -24,7 +24,7 @@ function loadNote(slug) {
             return response.json();
         })
         .then(function(data) {
-            // SMART DETECTION: Handle whatever format Sveltia CMS produces
+            // Handle Sveltia CMS list widget structure: [{ "notes": [...] }]
             var notesArray = [];
             if (Array.isArray(data)) {
                 if (data.length > 0 && data[0].notes) {
@@ -36,19 +36,16 @@ function loadNote(slug) {
                 notesArray = data.notes;
             }
             
-            // Find the specific note by its slug
             var note = notesArray.find(function(n) { return n.slug === slug; });
             
             if (!note) {
                 throw new Error('Note not found in notes.json');
             }
             
-            // Populate the page using the JSON data
             document.getElementById('noteTitle').textContent = note.title || 'Untitled';
             document.getElementById('noteDate').textContent = formatDate(note.date);
             document.getElementById('noteCategory').textContent = note.category || 'Uncategorized';
             
-            // Convert the markdown body to HTML
             var htmlContent = markdownToHtml(note.body);
             document.getElementById('noteContent').innerHTML = htmlContent;
             
@@ -68,16 +65,13 @@ function markdownToHtml(markdown) {
     
     var html = markdown;
     
-    // 1. Convert headers
     html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
     html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
     html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
     
-    // 2. Convert bold and italic
     html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
     html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
     
-    // 3. Handle paragraphs and line breaks perfectly
     var paragraphs = html.split(/\n\s*\n/);
     
     var result = [];
@@ -85,11 +79,9 @@ function markdownToHtml(markdown) {
         var p = paragraphs[i].trim();
         if (!p) continue;
         
-        // If it's already a header, don't wrap in <p>
         if (p.match(/^<h[1-3]>/)) {
             result.push(p);
         } else {
-            // Split paragraph into lines, trim them, and join with <br>
             var lines = p.split('\n');
             var formattedLines = [];
             for (var j = 0; j < lines.length; j++) {
