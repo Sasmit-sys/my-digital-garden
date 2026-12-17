@@ -2,7 +2,7 @@
    GLOBAL VARIABLES & THEME 
    ========================================================================== */
 :root {
-    --primary: #f59e0b;          /* Amber 500 - Your original color */
+    --primary: #f59e0b;          /* Amber 500 - Your original brand color */
     --primary-hover: #d97706;    /* Amber 600 */
     --primary-light: rgba(245, 158, 11, 0.1);
     
@@ -211,7 +211,7 @@ section {
 }
 
 /* ==========================================================================
-   COMPONENTS: CARDS & TOOLS
+   COMPONENTS: CARDS & TOOLS (Alignment Check)
    ========================================================================== */
 .card, .tool-card {
     background-color: var(--surface);
@@ -270,7 +270,7 @@ section {
 }
 
 /* ==========================================================================
-   FORMS & INPUTS (Including Converter Textareas)
+   FORMS & INPUTS
    ========================================================================== */
 input, textarea, select {
     width: 100%;
