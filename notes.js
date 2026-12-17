@@ -23,23 +23,8 @@ async function loadNotes() {
 
         const data = await response.json();
         
-        // Handle Sveltia CMS list widget structure: [{ "notes": [...] }, { "notes": [...] }]
-        let extractedNotes = [];
-        
-        if (Array.isArray(data)) {
-            // Flatten: collect notes from ALL objects in the outer array
-            data.forEach(item => {
-                if (item.notes && Array.isArray(item.notes)) {
-                    extractedNotes = extractedNotes.concat(item.notes);
-                } else if (item.slug) {
-                    extractedNotes.push(item);
-                }
-            });
-        } else if (data && data.notes) {
-            extractedNotes = data.notes;
-        }
-        
-        allNotes = extractedNotes;
+        // Gallery-style structure: simple array of note objects
+        allNotes = Array.isArray(data) ? data : [];
         
         // Sort notes by date (newest first)
         allNotes.sort((a, b) => new Date(b.date) - new Date(a.date));
