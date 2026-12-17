@@ -23,7 +23,16 @@ collections:
           - {label: "About Text", name: "about_text", widget: "text"}
           - {label: "Profile Photo", name: "profile_photo", widget: "image", required: false}
 
-    - name: "notes"
+  - name: "categories"
+    label: "Categories"
+    folder: "content/categories"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - {label: "Category Name", name: "title", widget: "string"}
+      - {label: "Description", name: "description", widget: "text", required: false}
+
+  - name: "notes"
     label: "Notes"
     file: "content/notes.json"
     fields:
@@ -35,19 +44,17 @@ collections:
           - {label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., my-first-note"}
           - {label: "Title", name: "title", widget: "string"}
           - {label: "Date", name: "date", widget: "datetime"}
-          - {label: "Category", name: "category", widget: "string"}
+          - label: "Category"
+            name: "category"
+            widget: "relation"
+            collection: "categories"
+            valueField: "title"
+            displayFields: ["title"]
+            searchFields: ["title"]
+            hint: "Select a category from the dropdown"
           - {label: "Excerpt", name: "excerpt", widget: "text"}
           - {label: "Featured Image", name: "image", widget: "image", required: false}
           - {label: "Content", name: "body", widget: "markdown"}
-
-  - name: "categories"
-    label: "Categories"
-    folder: "content/categories"
-    create: true
-    slug: "{{slug}}"
-    fields:
-      - {label: "Category Name", name: "title", widget: "string"}
-      - {label: "Description", name: "description", widget: "text", required: false}
 
   - name: "gallery"
     label: "Gallery"
