@@ -48,9 +48,9 @@ collections:
             name: "category"
             widget: "relation"
             collection: "categories"
-            valueField: "title"
-            displayFields: ["title"]
-            searchFields: ["title"]
+            value_field: "title"
+            display_fields: ["title"]
+            search_fields: ["title"]
             hint: "Select a category from the dropdown"
           - {label: "Excerpt", name: "excerpt", widget: "text"}
           - {label: "Featured Image", name: "image", widget: "image", required: false}
