@@ -72,10 +72,10 @@
         const pageType = urlParams.get('page') || 'privacy';
         const contentEl = document.getElementById('legalContent');
         
-        const pageMap = {
-            'privacy': 'content/legal/privacy.md',
-            'terms': 'content/legal/terms.md'
-        };
+           const pageMap = {
+       'privacy': 'https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/legal/privacy.md',
+       'terms': 'https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/legal/terms.md'
+   };
         
         const filePath = pageMap[pageType];
         
