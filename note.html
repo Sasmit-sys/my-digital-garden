@@ -3,15 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reading Note | Sasmit Adhikari</title>
+    <title>Note | Sasmit Adhikari</title>
+    <meta name="description" content="Read this note by Sasmit Adhikari. Part of a digital garden exploring thoughts, ideas, and creative expressions.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#f59e0b">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
-    <script src="theme.js?v=3"></script>
+    <script src="theme.js"></script>
 </head>
 <body>
+
     <header class="site-header">
         <div class="brand">
-            <a href="index.html" class="logo">Sasmit Adhikari</a>
+            <h1 class="logo">Sasmit Adhikari</h1>
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
@@ -26,89 +30,39 @@
         </nav>
     </header>
 
-    <main class="legal-section">
-        <div class="legal-container">
-            <a href="notes.html" class="legal-back">← Back to Notes</a>
-            <article id="noteContent" class="legal-content">
-                <p style="text-align: center; color: var(--text-secondary);">Loading note...</p>
-            </article “>
+    <article class="note-article">
+        <div class="note-header">
+            <a href="notes.html" class="back-button">← Back to Notes</a>
+            
+            <div class="note-controls">
+                <button id="fontDecrease" class="control-btn" title="Decrease font size">A-</button>
+                <button id="fontIncrease" class="control-btn" title="Increase font size">A+</button>
+                <button id="readingModeToggle" class="control-btn" title="Toggle Reading Mode">📖 Reading Mode</button>
+            </div>
+
+            <h1 id="noteTitle" class="note-article-title">Loading...</h1>
+            <div class="note-article-meta">
+                <span id="noteDate"></span>
+                <span id="noteCategory"></span>
+            </div>
         </div>
-    </main>
+        
+        <div id="noteContent" class="note-article-content">
+            Loading note content...
+        </div>
+    </article>
 
     <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
-
-    <style>
-        .note-article-meta { color: var(--accent); font-size: 0.9rem; margin-bottom: 2rem; font-style: italic; }
-    </style>
-
-    <script>
-        async function loadNote() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const slug = urlParams.get('slug');
-            const contentEl = document.getElementById('noteContent');
-
-            if (!slug) {
-                contentEl.innerHTML = '<div class="legal-not-found"><h2>Note Not Found</h2><a href="notes.html" style="color: var(--accent);">← Back to Notes</a></div>';
-                return;
-            }
-
-            try {
-                // Fetch the specific note file
-                const response = await fetch(`content/notes/${slug}.md?t=${Date.now()}`);
-                if (!response.ok) throw new Error('Note not found');
-                
-                const text = await response.text();
-                const frontmatterMatch = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
-                let metadata = {};
-                let content = text;
-
-                if (frontmatterMatch) {
-                    const frontmatter = frontmatterMatch[1];
-                    frontmatter.split('\n').forEach(line => {
-                        const cleanLine = line.trim();
-                        const colonIndex = cleanLine.indexOf(':');
-                        if (colonIndex > 0) {
-                            metadata[cleanLine.substring(0, colonIndex).trim().toLowerCase()] = 
-                            cleanLine.substring(colonIndex + 1).trim().replace(/^["']|["']$/g, '');
-                        }
-                    });
-                    content = text.substring(frontmatterMatch[0].length).trim();
-                }
-
-                document.title = `${metadata.title || 'Note'} | Sasmit Adhikari`;
-
-                let html = '';
-                if (metadata.title) html += `<h1>${metadata.title}</h1>`;
-                if (metadata.date || metadata.category) {
-                    html += `<div class="note-article-meta">${metadata.category || 'General'} • ${metadata.date || 'Unknown Date'}</div>`;
-                }
-
-                // Simple markdown to HTML conversion
-                html += content
-                    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-                    .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-                    .replace(/\n\n+/g, '</p><p>')
-                    .replace(/\n/g, '<br>');
-                
-                html = '<p>' + html + '</p>';
-                html = html.replace(/<p>\s*<\/p>/g, '');
-                html = html.replace(/<p>\s*(<h[1-6]>)/g, '$1');
-                html = html.replace(/(<\/h[1-6]>)\s*<\/p>/g, '$1');
-
-                contentEl.innerHTML = html;
-            } catch (error) {
-                contentEl.innerHTML = '<div class="legal-not-found"><h2>Unable to Load</h2><p>Sorry, this note could not be found.</p><a href="notes.html" style="color: var(--accent);">← Back to Notes</a></div>';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', loadNote);
-    </script>
-    <script src="analytics.js"></script>
+    <!-- Social Media Icons (Injected via JS) -->
+    <div class="footer-social" id="footerSocial"></div>
+    
+    <!-- Privacy & Terms Links (Injected via JS) -->
+    <div class="footer-links" id="footerLinks"></div>
+    
+    <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+</footer>
+    <script src="note.js?v=2"></script>
+       <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
 </html>
