@@ -1458,3 +1458,74 @@ input, textarea, select {
         text-align: left;
     }
 }
+
+/* ==========================================================================
+   FOOTER SOCIAL & LINKS (Dynamic)
+   ========================================================================== */
+.footer-social ul {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0 0 1.5rem 0;
+    padding: 0;
+}
+
+.footer-social a {
+    color: var(--text-secondary);
+    transition: color 0.3s ease, transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-social a:hover {
+    color: var(--accent);
+    transform: translateY(-3px);
+}
+
+.footer-social svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+.footer-links {
+    margin-bottom: 1.5rem;
+}
+
+.footer-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+
+.footer-nav a {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+}
+
+.footer-nav a:hover {
+    color: var(--accent);
+}
+
+.footer-nav .separator {
+    color: var(--border);
+    user-select: none;
+}
+
+@media (max-width: 768px) {
+    .footer-social ul {
+        gap: 1.25rem;
+    }
+    .footer-nav {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .footer-nav .separator {
+        display: none;
+    }
+}
