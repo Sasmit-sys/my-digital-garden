@@ -15,7 +15,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 // Load notes from the single, fast JSON file
 async function loadNotes() {
     try {
-        // 1. Fetch the single JSON file (Lightning fast, 1 request)
         const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/notes.json?t=${Date.now()}`);
         
         if (!response.ok) {
@@ -24,25 +23,22 @@ async function loadNotes() {
 
         const data = await response.json();
         
-        // 2. SMART DETECTION: Handle whatever format Sveltia CMS produces
+        // Handle Sveltia CMS list widget structure: [{ "notes": [...] }]
         let extractedNotes = [];
         
         if (Array.isArray(data)) {
             if (data.length > 0 && data[0].notes) {
-                // Sveltia format: [{ "notes": [...] }]
                 extractedNotes = data[0].notes;
             } else if (data.length > 0 && data[0].slug) {
-                // Plain array format: [{ "slug": "...", ... }]
                 extractedNotes = data;
             }
         } else if (data && data.notes) {
-            // Standard object format: { "notes": [...] }
             extractedNotes = data.notes;
         }
         
         allNotes = extractedNotes;
         
-        // 3. Sort notes by date (newest first)
+        // Sort notes by date (newest first)
         allNotes.sort((a, b) => new Date(b.date) - new Date(a.date));
         
         renderNotes(allNotes);
@@ -59,7 +55,6 @@ function populateCategoryFilter() {
     const filter = document.getElementById('categoryFilter');
     if (!filter) return;
     
-    // Get unique categories from the notes
     const categories = ['all', ...new Set(allNotes.map(note => note.category).filter(Boolean))];
     
     categories.forEach(cat => {
@@ -100,7 +95,6 @@ function renderNotes(notes) {
             </div>
         `;
         
-        // Clicking the card goes to the note reader page
         card.addEventListener('click', () => {
             window.location.href = `note.html?slug=${encodeURIComponent(note.slug)}`;
         });
