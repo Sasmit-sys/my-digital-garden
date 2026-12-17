@@ -93,9 +93,14 @@
     </section>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
-    </footer>
-
+    <!-- Social Media Icons (Injected via JS) -->
+    <div class="footer-social" id="footerSocial"></div>
+    
+    <!-- Privacy & Terms Links (Injected via JS) -->
+    <div class="footer-links" id="footerLinks"></div>
+    
+    <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+</footer>
     <script>
         async function loadHomeContent() {
             try {
