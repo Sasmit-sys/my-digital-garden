@@ -1,0 +1,41 @@
+{
+  "socialMedia": [
+    {
+      "name": "Facebook",
+      "url": "https://facebook.com/yourprofile",
+      "active": true
+    },
+    {
+      "name": "Twitter",
+      "url": "https://twitter.com/yourprofile",
+      "active": true
+    },
+    {
+      "name": "Instagram",
+      "url": "https://instagram.com/yourprofile",
+      "active": false
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://linkedin.com/in/yourprofile",
+      "active": true
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/Sasmit-sys",
+      "active": true
+    }
+  ],
+  "footerLinks": [
+    {
+      "name": "Privacy Policy",
+      "url": "privacy.html",
+      "active": true
+    },
+    {
+      "name": "Terms of Use",
+      "url": "terms.html",
+      "active": true
+    }
+  ]
+}
