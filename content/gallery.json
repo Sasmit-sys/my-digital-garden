@@ -14,5 +14,13 @@
     "image": "/images/uploads/1000002553.jpg",
     "video_url": "",
     "date": "2026-12-15T13:06:00"
+  },
+  {
+    "title": "test",
+    "type": "photo",
+    "description": "test if it works",
+    "image": "/images/uploads/2015-02-13.jpg",
+    "video_url": "",
+    "date": "2026-12-17T21:23:00"
   }
 ]
