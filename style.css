@@ -1,180 +1,304 @@
 /* ==========================================================================
-   SASMIT ADHIKARI - GLOBAL STYLESHEET
+   SASMIT ADHIKARI - PREMIUM GLOSSY DARK THEME
+   Unified, Responsive, Illuminating Design
    ========================================================================== */
 
 :root {
+    /* Deep, rich dark backgrounds */
+    --bg-deep: #050508;
+    --bg-surface: rgba(20, 20, 30, 0.65);
+    --bg-surface-solid: #12121a;
+    
+    /* Brand Colors: Amber/Gold with Illuminating Glows */
     --primary: #f59e0b;
     --primary-hover: #d97706;
-    --bg: #f8fafc;
-    --surface: #ffffff;
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-    --border: #e2e8f0;
-    --radius: 12px;
+    --primary-glow: rgba(245, 158, 11, 0.35);
+    --primary-subtle: rgba(245, 158, 11, 0.08);
+    
+    /* Typography Colors */
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    
+    /* Glossy Borders & Shadows */
+    --border-gloss: rgba(255, 255, 255, 0.08);
+    --border-primary: rgba(245, 158, 11, 0.3);
+    --shadow-gloss: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --shadow-glow: 0 0 20px var(--primary-glow);
+    
+    /* Layout */
+    --radius: 16px;
+    --radius-sm: 10px;
+    --max-width: 1100px;
 }
 
-[data-theme="dark"] {
-    --bg: #0a0a0f;
-    --surface: #161920;
-    --text-main: #f0f2f5;
-    --text-muted: #9ca3af;
-    --border: rgba(245, 158, 11, 0.15);
-}
-
+/* ==========================================================================
+   GLOBAL RESET & BASE
+   ========================================================================== */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--bg);
+    background-color: var(--bg-deep);
     color: var(--text-main);
-    line-height: 1.6;
+    line-height: 1.7;
     min-height: 100vh;
-    transition: background-color 0.3s, color 0.3s;
+    /* Subtle ambient background gradient */
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(245, 158, 11, 0.03) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(79, 70, 229, 0.03) 0%, transparent 40%);
+    background-attachment: fixed;
+}
+
+/* Allow text selection only where needed */
+p, h1, h2, h3, h4, h5, h6, li, a, textarea, input, blockquote {
+    -webkit-user-select: text;
+    user-select: text;
 }
 
 a {
     color: var(--primary);
     text-decoration: none;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
-/* Header */
+a:hover {
+    color: var(--primary-hover);
+}
+
+/* ==========================================================================
+   TYPOGRAPHY (Clean, No AI Slop)
+   ========================================================================== */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-main);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em; /* Professional tight tracking ONLY on headings */
+    text-shadow: none !important; /* Explicitly block glowing text shadows */
+}
+
+h1 { font-size: clamp(2rem, 5vw, 3rem); }
+h2 { font-size: clamp(1.75rem, 4vw, 2.25rem); }
+h3 { font-size: 1.5rem; }
+
+p {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    letter-spacing: normal !important; /* FIX: Normal spacing for readability */
+    max-width: 65ch; /* Optimal reading width */
+}
+
+p.motto {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    letter-spacing: normal !important;
+    line-height: 1.6;
+    margin-top: 0.5rem;
+}
+
+p.thought-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--primary);
+    text-shadow: none !important;
+    font-style: italic;
+}
+
+/* ==========================================================================
+   LAYOUT & CONTAINERS
+   ========================================================================== */
+.container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+section {
+    padding: 4rem 0;
+}
+
+/* ==========================================================================
+   NAVIGATION (Glossy Glassmorphism)
+   ========================================================================== */
 .site-header {
-    background-color: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 1.5rem 2rem;
+    background: var(--bg-surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-gloss);
+    padding: 1.25rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.site-header .container {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    gap: 1rem;
 }
 
 .brand .logo {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
     font-weight: 800;
     color: var(--primary);
-    text-shadow: none !important; /* FIX: No glowing shadow */
-}
-
-.brand .motto {
-    font-size: 1rem;
-    color: var(--text-muted);
-    letter-spacing: normal !important; /* FIX: Normal spacing */
-    margin-top: 0.25rem;
+    letter-spacing: -0.02em;
 }
 
 .header-actions {
     display: flex;
-    gap: 1rem;
+    gap: 0.75rem;
     align-items: center;
 }
 
 .theme-toggle, .mobile-menu-toggle {
-    background: transparent;
-    border: 1px solid var(--border);
+    background: var(--bg-surface-solid);
+    border: 1px solid var(--border-gloss);
     color: var(--text-main);
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     font-size: 1.2rem;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.theme-toggle:hover, .mobile-menu-toggle:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: var(--shadow-glow);
+}
+
+.mobile-menu-toggle {
+    display: none; /* Hidden on desktop */
 }
 
 .main-nav {
     width: 100%;
     display: flex;
-    gap: 1.5rem;
+    gap: 2rem;
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--border-gloss);
 }
 
 .nav-link {
     color: var(--text-muted);
     font-weight: 600;
     font-size: 0.95rem;
+    position: relative;
+    padding-bottom: 0.25rem;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--primary);
+    transition: width 0.3s ease;
 }
 
 .nav-link:hover, .nav-link.active {
     color: var(--primary);
 }
 
-/* Thought Banner */
+.nav-link:hover::after, .nav-link.active::after {
+    width: 100%;
+}
+
+/* ==========================================================================
+   HERO & THOUGHT SECTIONS
+   ========================================================================== */
 .thought-banner {
-    background-color: var(--primary);
-    color: #0a0a0f;
+    background: linear-gradient(135deg, var(--primary-subtle) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border-gloss);
     text-align: center;
-    padding: 1rem 2rem;
-    font-weight: 600;
+    padding: 1.5rem 2rem;
 }
 
-.thought-text {
-    text-shadow: none !important; /* FIX: No glowing shadow */
-}
-
-/* Hero Section */
 .hero-section {
     text-align: center;
-    padding: 4rem 2rem;
+    padding: 5rem 1.5rem;
     max-width: 800px;
     margin: 0 auto;
 }
 
 .hero-title {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: var(--text-main);
-    margin-bottom: 1rem;
-    letter-spacing: -0.025em;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, var(--text-main) 0%, var(--primary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 .hero-intro {
     font-size: 1.2rem;
     color: var(--text-muted);
-    letter-spacing: normal !important; /* FIX: Normal spacing */
+    margin: 0 auto;
+    line-height: 1.8;
 }
 
-/* About Section */
+/* ==========================================================================
+   ABOUT SECTION (Unified & Responsive)
+   ========================================================================== */
 .about-section {
     display: flex;
     flex-wrap: wrap;
-    gap: 2rem;
+    gap: 3rem;
     max-width: 900px;
-    margin: 0 auto 4rem auto;
-    padding: 0 2rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 5rem 1.5rem;
     align-items: center;
 }
 
 .about-photo-container {
     flex: 1;
-    min-width: 250px;
+    min-width: 280px;
+    max-width: 350px;
 }
 
 .photo-placeholder {
     width: 100%;
     aspect-ratio: 1;
-    background-color: var(--border);
+    background: var(--bg-surface-solid);
+    border: 1px solid var(--border-gloss);
     border-radius: var(--radius);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--text-muted);
     overflow: hidden;
+    box-shadow: var(--shadow-gloss);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
 }
 
-.photo-placeholder img {
+.photo-placeholder:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-glow), var(--shadow-gloss);
+    border-color: var(--border-primary);
+}
+
+.photo-placeholder img, .profile-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
 }
 
 .about-text-container {
@@ -183,47 +307,258 @@ a {
 }
 
 .about-heading {
-    font-size: 1.75rem;
-    font-weight: 700;
+    font-size: 2rem;
+    font-weight: 800;
     color: var(--text-main);
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    display: inline-block;
+}
+
+.about-heading::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 2px;
 }
 
 .about-content {
     font-size: 1.1rem;
     color: var(--text-muted);
-    letter-spacing: normal !important; /* FIX: Normal spacing */
+    line-height: 1.8;
+    letter-spacing: normal !important;
+}
+
+/* ==========================================================================
+   COMPONENTS: BUTTONS & CARDS
+   ========================================================================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.75rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #050508;
+    box-shadow: 0 4px 15px var(--primary-glow);
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--primary-glow);
+}
+
+.btn-secondary {
+    background: var(--bg-surface-solid);
+    color: var(--text-main);
+    border: 1px solid var(--border-gloss);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.card, .tool-card {
+    background: var(--bg-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-gloss);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-gloss);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    height: 100%;
+}
+
+.card:hover, .tool-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-primary);
+    box-shadow: var(--shadow-glow), var(--shadow-gloss);
+}
+
+.tool-card .tool-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.tool-card .tool-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.75rem;
+}
+
+.tool-card .tool-desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 100%;
+}
+
+/* ==========================================================================
+   FORMS & INPUTS (Including Converter)
+   ========================================================================== */
+input, textarea, select {
+    width: 100%;
+    padding: 1rem;
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--text-main);
+    background: var(--bg-surface-solid);
+    border: 1px solid var(--border-gloss);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+textarea {
+    font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    resize: vertical;
+    min-height: 150px;
     line-height: 1.7;
 }
 
-/* Footer */
+textarea[readonly] {
+    background: var(--primary-subtle);
+    cursor: default;
+    border-color: var(--border-primary);
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-subtle), var(--shadow-gloss);
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: FOCUS STATES
+   ========================================================================== */
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
 .site-footer {
-    background-color: var(--surface);
-    border-top: 1px solid var(--border);
-    padding: 2rem;
+    background: var(--bg-surface-solid);
+    border-top: 1px solid var(--border-gloss);
+    padding: 3rem 1.5rem;
     text-align: center;
     color: var(--text-muted);
     font-size: 0.9rem;
     margin-top: auto;
 }
 
-/* Mobile Responsive */
+.site-footer a {
+    color: var(--text-muted);
+    margin: 0 0.5rem;
+    transition: color 0.3s ease;
+}
+
+.site-footer a:hover {
+    color: var(--primary);
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVENESS (Crucial Fix)
+   ========================================================================== */
 @media (max-width: 768px) {
-    .site-header {
+    .site-header .container {
         flex-direction: column;
         align-items: flex-start;
-        gap: 1rem;
     }
+
     .header-actions {
         position: absolute;
-        top: 1.5rem;
-        right: 2rem;
+        top: 1.25rem;
+        right: 1.5rem;
     }
+
+    .mobile-menu-toggle {
+        display: flex; /* Show hamburger on mobile */
+    }
+
     .main-nav {
         flex-direction: column;
-        gap: 0.75rem;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        display: none; /* Hide by default on mobile, toggle via JS if needed */
     }
-    .hero-title {
-        font-size: 2rem;
+    
+    /* If you have a class to show mobile menu, use .main-nav.active { display: flex; } */
+
+    .hero-section {
+        padding: 3rem 1rem;
     }
+
+    .about-section {
+        flex-direction: column;
+        text-align: center;
+        gap: 2rem;
+    }
+
+    .about-photo-container {
+        max-width: 250px;
+        margin: 0 auto;
+    }
+
+    .about-heading::after {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .about-content {
+        text-align: left;
+    }
+
+    .card, .tool-card {
+        padding: 1.5rem;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
+
+/* ==========================================================================
+   CUSTOM SCROLLBAR (Unique Glossy Touch)
+   ========================================================================== */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-deep);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-surface-solid);
+    border: 2px solid var(--bg-deep);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
 }
