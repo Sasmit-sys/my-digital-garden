@@ -87,13 +87,13 @@
         }
         textarea {
             width: 100%;
-            min-height: 350px; /* BIG BOX */
+            min-height: 350px;
             padding: 1.25rem;
             background: var(--bg-primary);
             border: 2px solid rgba(245, 158, 11, 0.15);
             border-radius: 12px;
             color: var(--text-primary);
-            font-size: 1.3rem; /* Large, readable text */
+            font-size: 1.3rem;
             font-family: 'Mukta', 'Noto Sans Devanagari', sans-serif;
             line-height: 1.8;
             resize: vertical;
@@ -200,7 +200,7 @@
 
 <div class="container">
     <a href="tools.html" class="back-link">← Back to Tools</a>
-    
+
     <div class="header">
         <h1>🇳🇵 Nepali Roman to Unicode</h1>
         <p>Type in English letters, get perfect Nepali Unicode instantly. 100% private, runs in your browser.</p>
@@ -244,7 +244,7 @@
             <div class="guide-item"><div class="guide-roman">ksha</div><div class="guide-unicode">क्ष</div></div>
             <div class="guide-item"><div class="guide-roman">gya</div><div class="guide-unicode">ज्ञ</div></div>
             <div class="guide-item"><div class="guide-roman">shree</div><div class="guide-unicode">श्री</div></div>
-            <div class="guide-item"><div class="guide-roman">aa / ee / oo</div><div class="guide-unicode">ा / ी / ू</div></div>
+            <div class="guide-item"><div class="guide-roman">aa/ee/oo</div><div class="guide-unicode">ा/ी/ू</div></div>
         </div>
     </div>
 </div>
@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const inputCount = document.getElementById('inputCount');
     const outputCount = document.getElementById('outputCount');
 
-    // 1. CORE MAPPINGS (Proven Base-36 Algorithm)
+    /* 1. CORE MAPPINGS (Proven Base-36 Algorithm) */
     const cR = {
         "ba": "1C", "bha": "1D", "ca": "P", "cha": "U", "chha": "V",
         "Da": "11", "da": "16", "dha": "17", "Dha": "12", "fa": "1B",
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function() {
         "rr": "1G+29+4K1", "rree": "2S", "rri": "F", "u": "D"
     };
 
-    // Dynamically populate uD
+    /* Dynamically populate uD */
     for (let _co in cR) {
         if (!uD[_co]) uD[_co] = cR[_co];
         if (!uD[_co + "a"]) uD[_co + "a"] = cR[_co] + "+1U";
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!uD[_co0]) uD[_co0] = _cov + "+29";
     }
 
-    // Comprehensive dictionary
+    /* Comprehensive dictionary */
     const sW = {
         "namaste": "18+1E+1O+29+P+1U+1G", "nepal": "18+23+1A+1U+1I",
         "adhikari": "9+17+1V+P+1U+1G", "sasmit": "1O+1O+1E+1V+Z",
@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function() {
         "thik": "10+1W+P", "ramro": "1G+1E+29+1G+27"
     };
 
-    // 2. CONVERSION ENGINE
+    /* 2. CONVERSION ENGINE */
     function decodeUnicode(encodedString) {
         if (!encodedString) return "";
         let result = "";
@@ -340,12 +340,12 @@ document.addEventListener('DOMContentLoaded', function() {
             let word = words[i];
             let cleanWord = word.replace(/[^\w]/g, '').toLowerCase();
             let punctuation = word.substring(cleanWord.length);
-            
+
             if (sW[cleanWord]) {
                 result.push(decodeUnicode(sW[cleanWord]) + punctuation);
                 continue;
             }
-            
+
             let convertedWord = "";
             let tempWord = cleanWord;
             while (tempWord.length > 0) {
@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return result.join(" ");
     }
 
-    // 3. UI EVENT LISTENERS
+    /* 3. UI EVENT LISTENERS */
     function updateOutput() {
         outputArea.value = romanToUnicode(inputArea.value);
         inputCount.textContent = inputArea.value.length + " characters";
@@ -383,10 +383,10 @@ document.addEventListener('DOMContentLoaded', function() {
         navigator.clipboard.writeText(outputArea.value).then(() => {
             const originalText = copyBtn.innerHTML;
             copyBtn.innerHTML = '✓ Copied Successfully!';
-            copyBtn.style.background = '#10b981'; // Green color
+            copyBtn.style.background = '#10b981';
             setTimeout(() => {
                 copyBtn.innerHTML = originalText;
-                copyBtn.style.background = ''; // Reset
+                copyBtn.style.background = '';
             }, 2000);
         });
     });
@@ -402,5 +402,6 @@ document.addEventListener('DOMContentLoaded', function() {
     inputArea.focus();
 });
 </script>
+
 </body>
 </html>
