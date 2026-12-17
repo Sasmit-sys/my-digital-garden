@@ -24,20 +24,8 @@ function loadNote(slug) {
             return response.json();
         })
         .then(function(data) {
-            // Handle Sveltia CMS list widget structure: [{ "notes": [...] }, { "notes": [...] }]
-            var notesArray = [];
-            if (Array.isArray(data)) {
-                // Flatten: collect notes from ALL objects in the outer array
-                data.forEach(function(item) {
-                    if (item.notes && Array.isArray(item.notes)) {
-                        notesArray = notesArray.concat(item.notes);
-                    } else if (item.slug) {
-                        notesArray.push(item);
-                    }
-                });
-            } else if (data && data.notes) {
-                notesArray = data.notes;
-            }
+            // Gallery-style structure: simple array of note objects
+            var notesArray = Array.isArray(data) ? data : [];
             
             var note = notesArray.find(function(n) { return n.slug === slug; });
             
