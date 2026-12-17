@@ -24,8 +24,23 @@ async function loadNotes() {
 
         const data = await response.json();
         
-        // 2. The CMS saves it under the "notes" key, so we grab that array
-        allNotes = data.notes || [];
+        // 2. SMART DETECTION: Handle whatever format Sveltia CMS produces
+        let extractedNotes = [];
+        
+        if (Array.isArray(data)) {
+            if (data.length > 0 && data[0].notes) {
+                // Sveltia format: [{ "notes": [...] }]
+                extractedNotes = data[0].notes;
+            } else if (data.length > 0 && data[0].slug) {
+                // Plain array format: [{ "slug": "...", ... }]
+                extractedNotes = data;
+            }
+        } else if (data && data.notes) {
+            // Standard object format: { "notes": [...] }
+            extractedNotes = data.notes;
+        }
+        
+        allNotes = extractedNotes;
         
         // 3. Sort notes by date (newest first)
         allNotes.sort((a, b) => new Date(b.date) - new Date(a.date));
