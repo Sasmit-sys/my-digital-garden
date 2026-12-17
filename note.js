@@ -1,19 +1,20 @@
 var urlParams = new URLSearchParams(window.location.search);
-var slug = urlParams.get('slug'); // Changed from 'file' to 'slug'
+var slug = urlParams.get('slug');
 
 document.addEventListener('DOMContentLoaded', function() {
     if (slug) {
         loadNote(slug);
     } else {
-        document.getElementById('noteTitle').textContent = 'Note not found';
-        document.getElementById('noteContent').textContent = 'No note specified.';
+        var titleEl = document.getElementById('noteTitle');
+        var contentEl = document.getElementById('noteContent');
+        if (titleEl) titleEl.textContent = 'Note not found';
+        if (contentEl) contentEl.textContent = 'No note specified.';
     }
     initializeControls();
 });
 
 function loadNote(slug) {
-    // Fetch the single, fast JSON file
-    var url = 'content/notes.json?t=' + Date.now();
+    var url = 'https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/notes.json?t=' + Date.now();
     
     fetch(url)
         .then(function(response) {
@@ -23,8 +24,20 @@ function loadNote(slug) {
             return response.json();
         })
         .then(function(data) {
+            // SMART DETECTION: Handle whatever format Sveltia CMS produces
+            var notesArray = [];
+            if (Array.isArray(data)) {
+                if (data.length > 0 && data[0].notes) {
+                    notesArray = data[0].notes;
+                } else if (data.length > 0 && data[0].slug) {
+                    notesArray = data;
+                }
+            } else if (data && data.notes) {
+                notesArray = data.notes;
+            }
+            
             // Find the specific note by its slug
-            var note = data.notes.find(function(n) { return n.slug === slug; });
+            var note = notesArray.find(function(n) { return n.slug === slug; });
             
             if (!note) {
                 throw new Error('Note not found in notes.json');
@@ -47,9 +60,6 @@ function loadNote(slug) {
             document.getElementById('noteContent').innerHTML = '<p>Could not load the note.</p><p><strong>Error:</strong> ' + error.message + '</p>';
         });
 }
-
-// Note: parseFrontmatter was removed because notes.json already handles the metadata!
-// This makes the file cleaner and faster.
 
 function markdownToHtml(markdown) {
     if (!markdown) {
