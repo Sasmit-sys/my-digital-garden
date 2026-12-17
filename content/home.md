@@ -1,9 +1,9 @@
 ---
 motto: All that is, ever was, or ever will be.
-thought_of_the_day: यानँ चित्तौ तत्र गतश्च देहो देहोपि चान्यः पुरुषो निविष्ठः। ममत्वमुरोया न यथ तथास्मिन्दे, हेति मात्रँ बत मूढरौष।
+thought_of_the_day: यानँ चित्तौ तत्र गतश्च देहो देहोपि चान्यः पुरुषो निविष्ठः। ममत्वमुरोया न यथ तथास्मिन्दे हेति मात्रँ बत मूढरौष।
 hero_title: Welcome to my digital garden
 hero_intro: Think of this as a sunlit desk by an open window—a place where I tend to fragments found in books, moments are kept safe from the scroll, and curiosity sets the pace. No algorithms, no hurry. Just look around.
-about_heading: About me
+about_heading: '***************'
 about_text: |-
   न ऋतु कसैलाई सोधेर फेरिन्छ,
   न खोला सागर नभेटी रोकिन्छ।
