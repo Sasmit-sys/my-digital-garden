@@ -1,15 +1,23 @@
 ---
 title: "Nepali Roman to Unicode Converter"
 icon: "🇳🇵"
-description: "Accurately convert Romanized Nepali text to Unicode using a proven phonetic engine and comprehensive dictionary."
+description: "Accurately convert Romanized Nepali text to Unicode using a proven phonetic engine."
 tool_type: "roman-to-unicode"
 js_content: |
   document.addEventListener('DOMContentLoaded', function() {
+      console.log("✅ Roman to Unicode script loaded!");
+      
       const inputArea = document.getElementById('romanInput');
       const outputArea = document.getElementById('unicodeOutput');
       const copyBtn = document.getElementById('copyUnicodeBtn');
       const clearBtn = document.getElementById('clearBtn');
       const pasteBtn = document.getElementById('pasteBtn');
+
+      if (!inputArea || !outputArea) {
+          console.error("❌ Could not find romanInput or unicodeOutput elements!");
+          return;
+      }
+      console.log("✅ HTML elements found successfully.");
 
       // 1. CORE MAPPINGS (Proven Base-36 Algorithm)
       const cR = {
@@ -31,7 +39,7 @@ js_content: |
           "rr": "1G+29+4K1", "rree": "2S", "rri": "F", "u": "D"
       };
 
-      // Dynamically populate uD with consonant + vowel combinations (Exact logic from original)
+      // Dynamically populate uD with consonant + vowel combinations
       for (let _co in cR) {
           if (!uD[_co]) uD[_co] = cR[_co];
           if (!uD[_co + "a"]) uD[_co + "a"] = cR[_co] + "+1U";
@@ -49,6 +57,7 @@ js_content: |
           if (!uD[_co0 + "au"]) uD[_co0 + "au"] = _cov + "+28";
           if (!uD[_co0]) uD[_co0] = _cov + "+29";
       }
+      console.log("✅ Mapping dictionary built. Total keys:", Object.keys(uD).length);
 
       // Comprehensive dictionary for 100% accurate word-level conversion
       const sW = {
@@ -66,9 +75,9 @@ js_content: |
           "mangalbar": "1E+6+R+1I+1C+1U+1G", "budhabar": "1C+1X+17+1C+1U+1G",
           "sukrabar": "1M+1X+P+29+1G+1C+1U+1G", "sanibar": "1M+18+1V+1C+1U+1G",
           "aaitabar": "A+C+14+1L+1U+1G", "bholi": "1D+27+1I+1V",
-          "hidai": "1P+1V+11+24", "gareko": "R+1G+23+P+27", "chha": "V",
-          "mero": "1E+23+1G+27", "timro": "14+1V+1E+29+1G+27", "haina": "1P+24+18",
-          "kasto": "P+1O+29+14+27", "thik": "10+1W+P", "ramro": "1G+1E+29+1G+27"
+          "hidai": "1P+1V+11+24", "gareko": "R+1G+23+P+27", "mero": "1E+23+1G+27",
+          "timro": "14+1V+1E+29+1G+27", "haina": "1P+24+18", "kasto": "P+1O+29+14+27",
+          "thik": "10+1W+P", "ramro": "1G+1E+29+1G+27"
       };
 
       // 2. CONVERSION ENGINE
@@ -94,24 +103,21 @@ js_content: |
           
           for (let i = 0; i < words.length; i++) {
               let word = words[i];
-              // Strip trailing punctuation for dictionary lookup, but keep it for output
-              let cleanWord = word.replace(/[\;\,\'\"\?\.\-\+\=\&\!\:\(\)\*\|\\]*$/, '');
-              let lowerWord = cleanWord.toLowerCase();
+              let cleanWord = word.replace(/[^\w]/g, '').toLowerCase();
               let punctuation = word.substring(cleanWord.length);
               
               // 1. Check exact match in comprehensive dictionary
-              if (sW[lowerWord]) {
-                  result.push(decodeUnicode(sW[lowerWord]) + punctuation);
+              if (sW[cleanWord]) {
+                  result.push(decodeUnicode(sW[cleanWord]) + punctuation);
                   continue;
               }
               
               // 2. Fallback to phonetic engine (uD) with longest-match-first
               let convertedWord = "";
-              let tempWord = lowerWord;
+              let tempWord = cleanWord;
               
               while (tempWord.length > 0) {
                   let matched = false;
-                  // Sort keys by length descending to match "chha" before "cha"
                   let keys = Object.keys(uD).sort((a, b) => b.length - a.length);
                   
                   for (let key of keys) {
@@ -123,7 +129,6 @@ js_content: |
                       }
                   }
                   
-                  // If no mapping found, keep the original character (for English/numbers)
                   if (!matched) {
                       convertedWord += tempWord[0];
                       tempWord = tempWord.substring(1);
@@ -138,10 +143,15 @@ js_content: |
 
       // 3. UI EVENT LISTENERS
       function updateOutput() {
-          outputArea.value = romanToUnicode(inputArea.value);
+          try {
+              outputArea.value = romanToUnicode(inputArea.value);
+          } catch (e) {
+              console.error("❌ Conversion error:", e);
+          }
       }
       
       inputArea.addEventListener('input', updateOutput);
+      console.log("✅ Event listeners attached.");
       
       copyBtn.addEventListener('click', () => {
           if (!outputArea.value) return;
