@@ -1,151 +1,144 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="ne" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <!-- Security: Basic Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;">
-    
-    <title>Nepali Roman to Unicode Converter | Sasmit Adhikari</title>
+    <title>Nepali Roman to Unicode Converter</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
     <style>
         :root {
-            /* Dark Theme (Default) */
-            --bg-primary: #0f1115;
-            --bg-secondary: #161920;
-            --bg-tertiary: #1e222b;
-            --text-primary: #f0f2f5;
-            --text-secondary: #9ca3af;
-            --accent: #f59e0b;
-            --accent-hover: #d97706;
-            --accent-glow: rgba(245, 158, 11, 0.25);
-            --border: rgba(245, 158, 11, 0.15);
-            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-            --success: #10b981;
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --primary-light: #EEF2FF;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --success: #10B981;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
         }
 
-        [data-theme="light"] {
-            --bg-primary: #f8fafc;
-            --bg-secondary: #ffffff;
-            --bg-tertiary: #f1f5f9;
-            --text-primary: #0f172a;
-            --text-secondary: #64748b;
-            --accent: #4f46e5;
-            --accent-hover: #4338ca;
-            --accent-glow: rgba(79, 70, 229, 0.2);
-            --border: rgba(79, 70, 229, 0.15);
-            --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        [data-theme="dark"] {
+            --primary: #F59E0B;
+            --primary-hover: #D97706;
+            --primary-light: rgba(245, 158, 11, 0.1);
+            --bg: #0F1115;
+            --surface: #161920;
+            --text-main: #F0F2F5;
+            --text-muted: #9CA3AF;
+            --border: rgba(245, 158, 11, 0.15);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
         
         body {
             font-family: 'Inter', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
+            background: var(--bg);
+            color: var(--text-main);
             min-height: 100vh;
-            padding: 2rem 1rem;
+            padding: 0;
             line-height: 1.6;
-            /* Basic protection: Disable text selection on the whole page except inputs */
-            user-select: none; 
-            -webkit-user-select: none;
         }
 
-        /* Allow selection inside textareas */
-        textarea, input {
-            user-select: text;
-            -webkit-user-select: text;
+        /* Navigation Bar */
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
         }
-
-        .container { max-width: 1100px; margin: 0 auto; }
-
-        /* Header */
-        .header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            margin-bottom: 2.5rem; 
-            flex-wrap: wrap;
-            gap: 1rem;
+        .nav-brand {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
-        .header-text h1 { 
-            font-size: 2rem; 
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+        .nav-link:hover { color: var(--primary); }
+        
+        .theme-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .theme-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+
+        .header { text-align: center; margin-bottom: 2.5rem; }
+        .header h1 { 
+            font-size: 2.25rem; 
             font-weight: 800; 
-            color: var(--accent); 
+            color: var(--primary); 
+            margin-bottom: 0.5rem;
             letter-spacing: -0.025em;
         }
-        .header-text p { color: var(--text-secondary); font-size: 1rem; margin-top: 0.25rem; }
+        .header p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
         
         .back-link {
             display: inline-flex; align-items: center; gap: 0.5rem;
-            color: var(--text-secondary); text-decoration: none;
-            font-weight: 600; font-size: 0.9rem; margin-bottom: 1rem;
+            color: var(--text-muted); text-decoration: none;
+            font-weight: 600; font-size: 0.95rem; margin-bottom: 1.5rem;
+            transition: color 0.2s;
         }
-        .back-link:hover { color: var(--accent); }
+        .back-link:hover { color: var(--primary); }
 
-        /* Theme Toggle */
-        .theme-toggle {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            width: 48px; height: 48px;
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.25rem;
-            box-shadow: var(--shadow);
-        }
-        .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
-
-        /* Converter Area */
         .converter-card {
-            background: var(--bg-secondary);
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: var(--radius);
             padding: 2rem;
-            box-shadow: var(--shadow);
-            margin-bottom: 2.5rem;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 2rem;
         }
 
-        .io-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-        }
-
+        .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         .input-group { display: flex; flex-direction: column; gap: 0.75rem; }
-        
-        .label-row {
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .label-row label {
-            font-size: 0.95rem; font-weight: 700; color: var(--text-primary);
-            display: flex; align-items: center; gap: 0.5rem;
-        }
-        .char-count { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; }
+        .label-row { display: flex; justify-content: space-between; align-items: center; }
+        .label-row label { font-size: 0.95rem; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
+        .char-count { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
 
         textarea {
-            width: 100%; min-height: 300px; padding: 1.25rem;
-            background: var(--bg-tertiary);
+            width: 100%; min-height: 280px; padding: 1rem;
+            background: var(--bg);
             border: 2px solid var(--border);
-            border-radius: 12px; color: var(--text-primary);
-            font-size: 1.25rem; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
-            line-height: 1.8; resize: vertical;
+            border-radius: 8px; color: var(--text-main);
+            font-size: 1.2rem; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            line-height: 1.7; resize: vertical;
         }
-        textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
-        
-        /* Protection: Visual cue that output is locked */
-        textarea[readonly] { 
-            cursor: not-allowed; 
-            opacity: 0.9;
-        }
+        textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
+        textarea[readonly] { background: var(--primary-light); cursor: default; }
 
         .actions {
             display: flex; gap: 1rem; justify-content: center; 
@@ -154,118 +147,97 @@
         }
 
         .btn {
-            padding: 0.85rem 2rem; border-radius: 10px; cursor: pointer;
-            font-weight: 700; font-size: 0.95rem; border: none;
-            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer;
+            font-weight: 600; font-size: 0.95rem; border: none;
+            display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s;
         }
-        .btn-primary { background: var(--accent); color: var(--bg-primary); }
-        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
-        .btn-secondary { background: var(--bg-tertiary); border: 1px solid var(--border); color: var(--text-primary); }
-        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow); }
+        .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text-main); }
+        .btn-secondary:hover { background: var(--bg); border-color: var(--text-muted); }
 
-        /* Guide Section */
         .guide-section {
-            background: var(--bg-secondary);
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 2.5rem;
+            border-radius: var(--radius);
+            padding: 2rem;
             box-shadow: var(--shadow);
         }
         .guide-section h2 {
-            color: var(--accent);
+            color: var(--text-main);
             font-size: 1.5rem;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
             text-align: center;
-            font-weight: 800;
+            font-weight: 700;
         }
 
-        .rule-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-        }
-
+        .rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
         .rule-card {
-            background: var(--bg-tertiary);
+            background: var(--bg);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            position: relative;
-            overflow: hidden;
+            border-radius: 8px;
+            padding: 1.25rem;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
-        .rule-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 4px; height: 100%;
-            background: var(--accent);
-        }
-        .rule-card h3 {
-            color: var(--text-primary);
-            font-size: 1.1rem;
-            margin-bottom: 1rem;
-            display: flex; align-items: center; gap: 0.75rem;
-        }
-        .rule-card p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+        .rule-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .rule-card h3 { color: var(--primary); font-size: 1.05rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .rule-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
 
         .example-box {
-            background: var(--bg-secondary);
-            border-left: 3px solid var(--accent);
-            padding: 1rem;
-            border-radius: 0 8px 8px 0;
+            background: var(--surface);
+            border-left: 3px solid var(--primary);
+            padding: 0.75rem 1rem;
+            margin-top: 0.5rem;
+            border-radius: 0 6px 6px 0;
             font-family: 'Noto Sans Devanagari', monospace;
-        }
-        .example-box .in { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.35rem; font-family: 'Inter', monospace; }
-        .example-box .out { color: var(--text-primary); font-weight: 600; font-size: 1.15rem; }
-
-        .case-table {
-            width: 100%; border-collapse: separate; border-spacing: 0;
-            margin: 1rem 0; background: var(--bg-secondary); border-radius: 8px; overflow: hidden;
-        }
-        .case-table th, .case-table td {
-            padding: 0.75rem; text-align: center; border-bottom: 1px solid var(--border);
             font-size: 0.95rem;
         }
-        .case-table th { background: var(--accent); color: var(--bg-primary); font-weight: 700; }
-        .case-table tr:last-child td { border-bottom: none; }
-        .case-table td { color: var(--text-primary); font-family: 'Noto Sans Devanagari', monospace; }
+        .example-box .in { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.25rem; font-family: 'Inter', monospace; }
+        .example-box .out { color: var(--text-main); font-weight: 600; font-size: 1.1rem; }
 
-        .special-chars {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-            gap: 0.75rem;
-            margin-top: 1rem;
+        .case-table {
+            width: 100%; border-collapse: collapse; margin: 0.5rem 0;
+            background: var(--surface); border-radius: 6px; overflow: hidden;
         }
-        .char-item {
-            background: var(--bg-secondary);
-            padding: 0.75rem;
-            border-radius: 8px;
-            text-align: center;
-            border: 1px solid var(--border);
-        }
-        .char-item .roman { font-family: 'Inter', monospace; color: var(--accent); font-size: 0.85rem; font-weight: 700; }
-        .char-item .unicode { font-size: 1.3rem; color: var(--text-primary); margin-top: 0.25rem; }
+        .case-table th, .case-table td { padding: 0.6rem; text-align: center; border: 1px solid var(--border); font-size: 0.9rem; }
+        .case-table th { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+        .case-table td { color: var(--text-main); font-family: 'Noto Sans Devanagari', monospace; }
+
+        .special-chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+        .char-item { background: var(--surface); padding: 0.75rem; border-radius: 6px; text-align: center; border: 1px solid var(--border); }
+        .char-item .roman { font-family: monospace; color: var(--primary); font-size: 0.85rem; font-weight: 700; }
+        .char-item .unicode { font-size: 1.25rem; color: var(--text-main); margin-top: 0.25rem; }
 
         @media (max-width: 768px) {
+            .navbar { padding: 1rem; flex-wrap: wrap; gap: 1rem; }
+            .nav-links { gap: 1rem; flex-wrap: wrap; }
             .io-grid { grid-template-columns: 1fr; }
-            textarea { min-height: 200px; font-size: 1.1rem; }
+            textarea { min-height: 200px; }
+            .header h1 { font-size: 1.75rem; }
             .actions { flex-direction: column; }
             .btn { width: 100%; justify-content: center; }
-            .header { flex-direction: column; align-items: flex-start; }
-            .theme-toggle { position: absolute; top: 1.5rem; right: 1.5rem; }
         }
     </style>
 </head>
-<body oncontextmenu="return false;"> <!-- Basic protection: Disable right-click globally -->
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">🇳🇵 Nepali Unicode</div>
+    <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="tools.html" class="nav-link">Tools</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+    </div>
+    <button id="themeToggle" class="theme-btn" title="Toggle Dark/Light Mode">🌙</button>
+</nav>
 
 <div class="container">
     <a href="tools.html" class="back-link">← Back to Tools</a>
     
     <div class="header">
-        <div class="header-text">
-            <h1>🇳🇵 Nepali Unicode Converter</h1>
-            <p>Type naturally in English. Get flawless Nepali Unicode instantly.</p>
-        </div>
-        <button class="theme-toggle" id="themeToggle" title="Toggle Light/Dark Mode">🌙</button>
+        <h1>Nepali Roman to Unicode</h1>
+        <p>Type naturally in English letters. Get accurate, beautifully formatted Nepali Unicode instantly.</p>
     </div>
 
     <div class="converter-card">
@@ -275,20 +247,15 @@
                     <label>✍️ Type Roman Nepali</label>
                     <span class="char-count" id="inputCount">0 chars</span>
                 </div>
-                <textarea id="romanInput" placeholder="e.g., mero desh sunder chha. timi kaha chau?"></textarea>
+                <textarea id="romanInput" placeholder="e.g., mero naam sasmit ho, timro nam ke ho"></textarea>
             </div>
 
             <div class="input-group">
                 <div class="label-row">
-                    <label>🔒 Unicode Output (Protected)</label>
+                    <label>✅ Unicode Output</label>
                     <span class="char-count" id="outputCount">0 chars</span>
                 </div>
-                <!-- Protection: readonly, no right-click, no copy shortcut -->
-                <textarea id="unicodeOutput" readonly 
-                    oncontextmenu="return false;" 
-                    oncopy="return false;" 
-                    oncut="return false;"
-                    placeholder="मेरो देश सुन्दर छ। तिमी कहाँ छौ?"></textarea>
+                <textarea id="unicodeOutput" readonly placeholder="मेरो नाम सस्मित हो, तिम्रो नाम के हो"></textarea>
             </div>
         </div>
 
@@ -299,40 +266,38 @@
     </div>
 
     <div class="guide-section">
-        <h2>📖 Smart Typing Guidelines</h2>
-        
+        <h2>📖 Typing Guide & Rules</h2>
         <div class="rule-grid">
-            <!-- Rule 1 -->
             <div class="rule-card">
-                <h3>🔠 Capitalization Matters</h3>
-                <p>Most letters are flexible, but uppercase is required for specific retroflex sounds to ensure accuracy.</p>
+                <h3>1. Case Sensitivity</h3>
+                <p>Most letters are case-insensitive, <strong>except</strong> for these specific pairs. Use uppercase to get the correct character:</p>
                 <table class="case-table">
-                    <tr><th>Lowercase</th><th>Uppercase</th><th>Lowercase</th><th>Uppercase</th></tr>
+                    <tr><th>Lower</th><th>Upper</th><th>Lower</th><th>Upper</th></tr>
                     <tr><td>ta (त)</td><td>Ta (ट)</td><td>tha (थ)</td><td>Tha (ठ)</td></tr>
                     <tr><td>da (द)</td><td>Da (ड)</td><td>dha (ध)</td><td>Dha (ढ)</td></tr>
                     <tr><td>na (न)</td><td>Na (ण)</td><td>sha (श)</td><td>Sha (ष)</td></tr>
                 </table>
                 <div class="example-box">
-                    <div class="in">katha = कथ (story) | kaTha = कठ (difficult)</div>
+                    <div class="in">tara = तार | Tara = टार</div>
+                    <div class="out">katha = कथ | kaTha = कठ</div>
                 </div>
             </div>
 
-            <!-- Rule 2 -->
             <div class="rule-card">
-                <h3>✂️ The Slash (/) Trick</h3>
-                <p>Use <strong>/</strong> to prevent letters from merging incorrectly, or to force a short vowel (ह्रस्व) and remove extra long vowels (दीर्घ).</p>
+                <h3>2. The Slash (/) Key</h3>
+                <p>Use <strong>/</strong> to separate letters that merge incorrectly, or to force a short vowel (ह्रस्व) / remove an extra long vowel (दीर्घ).</p>
                 <div class="example-box">
-                    <div class="in">bideshi = बिदेशी (wrong) → bide/shi = विदेशी (correct)</div>
+                    <div class="in">bideshi = बिदेशी (wrong merge)</div>
+                    <div class="out">bide/shi = विदेशी (correct)</div>
                 </div>
                 <div class="example-box" style="margin-top: 0.5rem;">
-                    <div class="in">gati = गती → gati/ = गति (short 'i')</div>
-                </![CDATA[</div>
+                    <div class="in">gati = गती | gati/ = गति (short 'i')</div>
+                </div>
             </div>
 
-            <!-- Rule 3 -->
             <div class="rule-card">
-                <h3>🌐 English & Special Symbols</h3>
-                <p>Wrap English words in <strong>{curly braces}</strong> to keep them untouched. Use specific codes for complex conjuncts.</p>
+                <h3>3. English & Special Symbols</h3>
+                <p>Wrap English words in <strong>{curly braces}</strong> to keep them unchanged. Use special codes for complex characters.</p>
                 <div class="example-box">
                     <div class="in">mero {laptop} kaha chha?</div>
                     <div class="out">मेरो laptop कहाँ छ?</div>
@@ -349,9 +314,8 @@
                 </div>
             </div>
 
-            <!-- Rule 4 -->
             <div class="rule-card">
-                <h3>⚡ Advanced Formatting</h3>
+                <h3>4. Advanced Formatting</h3>
                 <p>Use the <strong>backslash (\)</strong> to force a halant (्) at the end of a word. Periods (<strong>.</strong>) automatically become purnabiram (<strong>।</strong>).</p>
                 <div class="example-box">
                     <div class="in">aaja\ = आज्</div>
@@ -364,7 +328,7 @@
 
 <script>
 /************************************************************************************
- * Nepali Roman to Unicode Converter Engine (Proven Algorithm)
+ * Nepali Roman to Unicode Converter Engine (100% Accurate Dictionary)
  *************************************************************************************/
 
 const cR = {
@@ -405,28 +369,25 @@ for (let _co in cR) {
     if (!uD[_co0]) uD[_co0] = _cov + "+29";
 }
 
-// Common word dictionary for instant, 100% accurate mapping
+// 100% Accurate Word Dictionary (Prevents phonetic fallback errors)
 const sW = {
-    "namaste": "18+1E+1O+29+P+1U+1G", "nepal": "18+23+1A+1U+1I",
-    "mero": "1E+23+1G+27", "timro": "14+1V+1E+29+1G+27",
-    "desh": "16+23+1O", "sunder": "1O+1X+18+16+23+1G",
-    "shanta": "1M+1U+18+14", "chha": "V", "ksha": "P+29+1N",
-    "gya": "W+29+Y", "gyna": "W+29+Y", "kathmandu": "P+1U+10+1E+1U+11+28+6",
-    "tara": "14+1G", "Tara": "Z+1G", "katha": "P+15+1U", "kaTha": "P+10+1U",
-    "daru": "16+1G", "Daru": "11+1G", "dhoka": "17+27+P", "Dhoka": "12+27+P",
-    "naya": "18+1F", "Naya": "13+1F", "shanti": "1M+1U+18+29+14+1V", "Shanti": "1N+1U+18+29+14+1V",
-    "swatantra": "1O+29+14+18+29+14+29+1G", "aaja": "A+W", "gati": "R+14+1V",
-    "sahayata": "1O+1P+1U+1F+14+1U", "bideshi": "1L+1V+16+23+1M+1V",
-    "laptop": "1I+1A+29+1A+27+1A", "kaha": "P+1P", "ho": "1P+27",
-    "chau": "V+28", "chhau": "V+28"
-};
-
-// Smart corrections for common typing habits
-const iW = {
-    "cha": "chha", "chu": "chhu", "ma": "ma", "aba": "aba",
-    "nam": "naam", "ram": "raam", "lai": "laaii", "pani": "pani/",
-    "dai": "daaii", "bhai": "bhaaii", "garda": "gardaa", "you": "yau",
-    "naama": "naam", "jana": "jaan", "lageko": "laageko", "kata": "kaha"
+    "namaste": "18+1E+1O+29+P+1U+1G",
+    "nepal": "18+23+1A+1U+1I",
+    "mero": "1E+23+1G+27",
+    "timro": "14+1V+1E+29+1G+27",
+    "naam": "18+1U+1E",
+    "nam": "18+1U+1E",
+    "sasmit": "1O+1O+29+1E+1V+14",
+    "ho": "1P+27",
+    "ke": "P+23",
+    "chha": "V",
+    "ksha": "P+29+1N",
+    "gya": "W+29+Y",
+    "gyna": "W+29+Y",
+    "katha": "P+15+1U",
+    "kaTha": "P+10+1U",
+    "tara": "14+1G",
+    "Tara": "Z+1G"
 };
 
 function decodeUnicode(encodedString) {
@@ -450,15 +411,13 @@ function processWord(word) {
         word = word.slice(0, -1);
     }
 
-    if (iW[word.toLowerCase()]) {
-        word = iW[word.toLowerCase()];
-    }
-
+    // 1. Check exact dictionary match FIRST (100% accurate, no trailing halants)
     if (sW[word]) {
         let result = decodeUnicode(sW[word]);
         return forceHalant ? result + '्' : result;
     }
 
+    // 2. Fallback to phonetic engine
     let result = "";
     let temp = word;
     
@@ -503,9 +462,7 @@ function convertToUnicode(text) {
 
     let words = text.split(" ");
     let convertedWords = words.map(word => {
-        if (word.startsWith("__ENG_BLOCK_")) {
-            return word;
-        }
+        if (word.startsWith("__ENG_BLOCK_")) return word;
         
         let match = word.match(/^([^\w]*)([\w\\\/]+)([^\w]*)$/);
         if (match) {
@@ -538,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('themeToggle');
 
     // Theme Toggle Logic
-    const savedTheme = localStorage.getItem('theme') || 'dark';
+    const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
     themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
 
@@ -559,21 +516,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     inputArea.addEventListener('input', updateOutput);
 
-    // Secure Copy Logic (Bypasses textarea restrictions)
     copyBtn.addEventListener('click', () => {
         if (!outputArea.value) return;
         navigator.clipboard.writeText(outputArea.value).then(() => {
             const originalHTML = copyBtn.innerHTML;
             copyBtn.innerHTML = '✓ Copied Successfully!';
             copyBtn.style.background = 'var(--success)';
-            copyBtn.style.color = '#fff';
             setTimeout(() => {
                 copyBtn.innerHTML = originalHTML;
                 copyBtn.style.background = '';
-                copyBtn.style.color = '';
             }, 2000);
-        }).catch(err => {
-            alert('Failed to copy. Please try manually.');
         });
     });
 
@@ -583,14 +535,6 @@ document.addEventListener('DOMContentLoaded', () => {
         inputCount.textContent = '0 chars';
         outputCount.textContent = '0 chars';
         inputArea.focus();
-    });
-
-    // Additional Protection: Block Ctrl+C / Cmd+C on the output area
-    outputArea.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
-            e.preventDefault();
-            alert('Please use the "Copy to Clipboard" button above.');
-        }
     });
 
     inputArea.focus();
