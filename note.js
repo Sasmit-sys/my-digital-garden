@@ -24,14 +24,17 @@ function loadNote(slug) {
             return response.json();
         })
         .then(function(data) {
-            // Handle Sveltia CMS list widget structure: [{ "notes": [...] }]
+            // Handle Sveltia CMS list widget structure: [{ "notes": [...] }, { "notes": [...] }]
             var notesArray = [];
             if (Array.isArray(data)) {
-                if (data.length > 0 && data[0].notes) {
-                    notesArray = data[0].notes;
-                } else if (data.length > 0 && data[0].slug) {
-                    notesArray = data;
-                }
+                // Flatten: collect notes from ALL objects in the outer array
+                data.forEach(function(item) {
+                    if (item.notes && Array.isArray(item.notes)) {
+                        notesArray = notesArray.concat(item.notes);
+                    } else if (item.slug) {
+                        notesArray.push(item);
+                    }
+                });
             } else if (data && data.notes) {
                 notesArray = data.notes;
             }
