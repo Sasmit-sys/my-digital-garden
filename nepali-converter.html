@@ -5,72 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nepali Roman to Unicode Converter</title>
     <style>
-        :root {
-            --bg-primary: #0a0a0f;
-            --bg-secondary: #15151f;
-            --text-primary: #f5f5f7;
-            --text-secondary: #a1a1aa;
-            --accent: #f59e0b;
-            --accent-hover: #d97706;
-            --accent-glow: rgba(245, 158, 11, 0.3);
-            --border: rgba(245, 158, 11, 0.2);
-        }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
+            background: #0a0a0f;
+            color: #f5f5f7;
             min-height: 100vh;
             padding: 2rem 1rem;
-            line-height: 1.6;
         }
-        .container { max-width: 900px; margin: 0 auto; }
-        .header { text-align: center; margin-bottom: 2rem; }
-        .header h1 { font-size: 2rem; color: var(--accent); margin-bottom: 0.5rem; }
-        .header p { color: var(--text-secondary); font-size: 1.1rem; }
-        .back-link {
-            display: inline-flex; align-items: center; gap: 0.5rem;
-            color: var(--text-secondary); text-decoration: none; font-weight: 600; margin-bottom: 1.5rem;
-        }
-        .back-link:hover { color: var(--accent); }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2.5rem; }
+        .header h1 { font-size: 2rem; color: #f59e0b; margin-bottom: 0.5rem; }
+        .header p { color: #a1a1aa; font-size: 1.1rem; }
         .converter-wrapper {
-            background: var(--bg-secondary); border: 2px solid var(--border);
-            border-radius: 20px; padding: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            background: #15151f;
+            border: 2px solid rgba(245, 158, 11, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
         }
         .box-container { display: flex; flex-direction: column; gap: 1.5rem; }
         .text-box { display: flex; flex-direction: column; gap: 0.75rem; }
-        .box-label { font-size: 1.1rem; font-weight: 700; color: var(--accent);
-            display: flex; justify-content: space-between; align-items: center; }
-        .char-count { font-size: 0.85rem; color: var(--text-secondary); font-weight: 400; }
+        .box-label {
+            font-size: 1.1rem; font-weight: 700; color: #f59e0b;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .char-count { font-size: 0.85rem; color: #a1a1aa; font-weight: 400; }
         textarea {
             width: 100%; min-height: 350px; padding: 1.25rem;
-            background: var(--bg-primary); border: 2px solid rgba(245, 158, 11, 0.15);
-            border-radius: 12px; color: var(--text-primary);
+            background: #0a0a0f;
+            border: 2px solid rgba(245, 158, 11, 0.15);
+            border-radius: 12px; color: #f5f5f7;
             font-size: 1.3rem; font-family: 'Mukta', 'Noto Sans Devanagari', sans-serif;
-            line-height: 1.8; resize: vertical; transition: all 0.3s ease;
+            line-height: 1.8; resize: vertical;
         }
-        textarea:focus { outline: none; border-color: var(--accent);
-            box-shadow: 0 0 0 4px var(--accent-glow); }
+        textarea:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3); }
         textarea[readonly] { background: rgba(245, 158, 11, 0.05); cursor: default; }
-        textarea::placeholder { color: var(--text-secondary); opacity: 0.6; }
         .action-bar { display: flex; gap: 1rem; justify-content: center; padding: 1rem 0; flex-wrap: wrap; }
-        .btn { padding: 1rem 2rem; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 1rem;
-            border: none; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; }
-        .btn-primary { background: var(--accent); color: var(--bg-primary); }
-        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 0 25px var(--accent-glow);
-            transform: translateY(-2px); }
-        .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
-        .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); }
-        .guide { margin-top: 2.5rem; padding: 1.5rem; background: var(--bg-secondary);
-            border-radius: 16px; border: 1px solid var(--border); }
-        .guide h3 { color: var(--accent); margin-bottom: 1rem; font-size: 1.2rem; }
-        .guide-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem;
+        .btn {
+            padding: 1rem 2rem; border-radius: 10px; cursor: pointer;
+            font-weight: 700; font-size: 1rem; border: none;
+            display: flex; align-items: center; gap: 0.5rem;
         }
-        .guide-item { background: var(--bg-primary); padding: 1rem; border-radius: 10px;
-            text-align: center; border: 1px solid rgba(245, 158, 11, 0.1); }
-        .guide-roman { font-family: monospace; color: var(--accent); font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
-        .guide-unicode { font-size: 1.5rem; color: var(--text-primary); }
+        .btn-primary { background: #f59e0b; color: #0a0a0f; }
+        .btn-primary:hover { background: #d97706; box-shadow: 0 0 25px rgba(245, 158, 11, 0.4); }
+        .btn-secondary { background: transparent; border: 2px solid rgba(245, 158, 11, 0.2); color: #f5f5f7; }
+        .btn-secondary:hover { background: #0a0a0f; border-color: #f59e0b; }
+        .guide { margin-top: 2.5rem; padding: 1.5rem; background: #15151f; border-radius: 16px; border: 1px solid rgba(245, 158, 11, 0.2); }
+        .guide h3 { color: #f59e0b; margin-bottom: 1rem; font-size: 1.2rem; }
+        .guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem; }
+        .guide-item { background: #0a0a0f; padding: 1rem; border-radius: 10px; text-align: center; border: 1px solid rgba(245, 158, 11, 0.1); }
+        .guide-roman { font-family: monospace; color: #f59e0b; font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .guide-unicode { font-size: 1.5rem; color: #f5f5f7; }
         @media (max-width: 768px) {
             .header h1 { font-size: 1.6rem; }
             textarea { min-height: 250px; font-size: 1.1rem; }
@@ -79,15 +65,11 @@
     </style>
 </head>
 <body>
-
 <div class="container">
-    <a href="tools.html" class="back-link">← Back to Tools</a>
-
     <div class="header">
         <h1>🇳🇵 Nepali Roman to Unicode</h1>
-        <p>Type in English letters, get perfect Nepali Unicode instantly. 100% private, runs in your browser.</p>
+        <p>Type in English letters, get perfect Nepali Unicode instantly</p>
     </div>
-
     <div class="converter-wrapper">
         <div class="box-container">
             <div class="text-box">
@@ -95,40 +77,396 @@
                     <span>✍️ Type Roman Nepali Here</span>
                     <span class="char-count" id="inputCount">0 characters</span>
                 </div>
-                <textarea id="romanInput" placeholder="e.g., namaste, mero naam sasmit, kathmandau"></textarea>
+                <textarea id="romanInput" placeholder="e.g., Mero desh sundar chha."></textarea>
             </div>
-
             <div class="action-bar">
                 <button id="copyBtn" class="btn btn-primary">📋 Copy Unicode Text</button>
                 <button id="clearBtn" class="btn btn-secondary">🗑️ Clear Everything</button>
             </div>
-
             <div class="text-box">
                 <div class="box-label">
                     <span>✅ Unicode Nepali Output</span>
                     <span class="char-count" id="outputCount">0 characters</span>
                 </div>
-                <textarea id="unicodeOutput" readonly placeholder="नमस्ते,mero नाम सस्मित"></textarea>
+                <textarea id="unicodeOutput" readonly placeholder="मेरो देश सुन्दर छ ।"></textarea>
             </div>
         </div>
     </div>
-
     <div class="guide">
         <h3>💡 Quick Typing Guide</h3>
         <div class="guide-grid">
             <div class="guide-item"><div class="guide-roman">namaste</div><div class="guide-unicode">नमस्ते</div></div>
-            <div class="guide-item"><div class="guide-roman">mero naam</div><div class="guide-unicode">मेरा नाम</div></div>
-            <div class="guide-item"><div class="guide-roman">kathmandau</div><div class="guide-unicode">काठमाडौं</div></div>
+            <div class="guide-item"><div class="guide-roman">mero</div><div class="guide-unicode">मेरो</div></div>
+            <div class="guide-item"><div class="guide-roman">nam</div><div class="guide-unicode">नाम</div></div>
             <div class="guide-item"><div class="guide-roman">chha</div><div class="guide-unicode">छ</div></div>
             <div class="guide-item"><div class="guide-roman">ksha</div><div class="guide-unicode">क्ष</div></div>
             <div class="guide-item"><div class="guide-roman">gya</div><div class="guide-unicode">ज्ञ</div></div>
-            <div class="guide-item"><div class="guide-roman">shree</div><div class="guide-unicode">श्री</div></div>
-            <div class="guide-item"><div class="guide-roman">aa/ee/oo</div><div class="guide-unicode">ा/ि/ू</div></div>
         </div>
     </div>
 </div>
 
 <script>
+var uD = new Object;
+var uDR = new Object;
+var sW = new Object;
+var cR = new Object;
+var iW = new Object;
+
+iW["cha"] = "chha";
+iW["chu"] = "chhu";
+iW["chha"] = "chha";
+iW["ma"] = "ma";
+iW["aba"] = "aba";
+iW["nam"] = "naam";
+iW["ram"] = "raam";
+iW["lai"] = "laaii";
+iW["pani"] = "pani/";
+iW["pai"] = "paaii";
+iW["dai"] = "daaii";
+iW["bhai"] = "bhaaii";
+iW["rai"] = "raaii";
+iW["garda"] = "gardaa";
+iW["you"] = "yau";
+iW["name"] = "nema";
+iW["my"] = "maai";
+
+cR["ba"] = "1C";
+cR["bha"] = "1D";
+cR["ca"] = "P";
+cR["cha"] = "U";
+cR["chha"] = "V";
+cR["Da"] = "11";
+cR["da"] = "16";
+cR["dha"] = "17";
+cR["Dha"] = "12";
+cR["fa"] = "1B";
+cR["ga"] = "R";
+cR["gha"] = "S";
+cR["gyna"] = "W+29+Y";
+cR["ha"] = "1P";
+cR["ja"] = "W";
+cR["jha"] = "X";
+cR["ka"] = "P";
+cR["kha"] = "Q";
+cR["ksha"] = "P+29+1N";
+cR["la"] = "1I";
+cR["ma"] = "1E";
+cR["Na"] = "13";
+cR["na"] = "18";
+cR["nga"] = "T";
+cR["pa"] = "1A";
+cR["pha"] = "1B";
+cR["qa"] = "P";
+cR["ra"] = "1G";
+cR["sa"] = "1O";
+cR["sha"] = "1M";
+cR["Sha"] = "1N";
+cR["ta"] = "14";
+cR["Ta"] = "Z";
+cR["Tha"] = "10";
+cR["tha"] = "15";
+cR["va"] = "1L";
+cR["wa"] = "1L";
+cR["xa"] = "P+29+1O";
+cR["ya"] = "1F";
+cR["yna"] = "Y";
+cR["za"] = "W";
+
+uD["*"] = "6";
+uD["**"] = "5";
+uD["."] = "2W";
+uD["\\"] = "29";
+uD["0"] = "2Y";
+uD["1"] = "2Z";
+uD["2"] = "30";
+uD["3"] = "31";
+uD["4"] = "32";
+uD["5"] = "33";
+uD["6"] = "34";
+uD["7"] = "35";
+uD["8"] = "36";
+uD["9"] = "37";
+uD["a"] = "9";
+uD["aa"] = "A";
+uD["ai"] = "K";
+uD["am"] = "9+29";
+uD["au"] = "O";
+uD["aum"] = "2C";
+uD["e"] = "J";
+uD["i"] = "B";
+uD["ii"] = "C";
+uD["o"] = "N";
+uD["om"] = "2C";
+uD["oo"] = "E";
+uD["rr"] = "1G+29+4K1";
+uD["rree"] = "2S";
+uD["rri"] = "F";
+uD["u"] = "D";
+
+for (var _co in cR) {
+    if (!uD[_co]) uD[_co] = cR[_co];
+    if (!uD[_co + "a"]) uD[_co + "a"] = cR[_co] + "+1U";
+    var _co0 = _co.substring(0, _co.length - 1);
+    var _cov = cR[_co];
+    if (!uD[_co0 + "i"]) uD[_co0 + "i"] = _cov + "+1V";
+    if (!uD[_co0 + "ee"]) uD[_co0 + "ee"] = _cov + "+1W";
+    if (!uD[_co0 + "u"]) uD[_co0 + "u"] = _cov + "+1X";
+    if (!uD[_co0 + "oo"]) uD[_co0 + "oo"] = _cov + "+1Y";
+    if (!uD[_co0 + "ri"]) uD[_co0 + "ri"] = _cov + "+1Z";
+    if (!uD[_co0 + "ri^"]) uD[_co0 + "ri^"] = _cov + "+29+1G+1V";
+    if (!uD[_co0 + "e"]) uD[_co0 + "e"] = _cov + "+23";
+    if (!uD[_co0 + "ai"]) uD[_co0 + "ai"] = _cov + "+24";
+    if (!uD[_co0 + "o"]) uD[_co0 + "o"] = _cov + "+27";
+    if (!uD[_co0 + "au"]) uD[_co0 + "au"] = _cov + "+28";
+    if (!uD[_co0]) uD[_co0] = _cov + "+29";
+}
+
+sW["namaste"] = "18+1E+1O+29+P+1U+1G";
+sW["nepal"] = "18+23+1A+1U+1I";
+sW["adhikari"] = "9+17+1V+P+1U+1G";
+sW["sasmit"] = "1O+1O+1E+1V+Z";
+sW["kathmandu"] = "P+1U+10+1E+1U+11+28+6";
+sW["kathmandau"] = "P+1U+10+1E+1U+11+28+6";
+sW["chha"] = "V";
+sW["ksha"] = "P+29+1N";
+sW["gya"] = "W+29+Y";
+sW["tra"] = "14+29+1G";
+sW["shree"] = "1M+29+1G+1W";
+sW["sarkar"] = "1O+1G+P+1U+1G";
+sW["janata"] = "W+18+14+1U";
+sW["sambidhan"] = "1O+6+1C+1V+17+1U+18";
+sW["rastra"] = "1G+1U+1N+29+Z+29+1G";
+sW["rastriya"] = "1G+1U+1N+29+Z+29+1G+1V+1F";
+sW["sagarmatha"] = "1O+R+1G+1E+1U+15+1U";
+sW["shiva"] = "1M+1V+1D";
+sW["krishna"] = "P+1Z+1N+29+13";
+sW["ram"] = "1G+1E";
+sW["shyam"] = "1M+29+1F+1U+1E";
+sW["nepali"] = "18+23+1A+1U+1I+1W";
+sW["nepalko"] = "18+23+1A+1U+1I+P+27";
+sW["nepalma"] = "18+23+1A+1U+1I+1E+1U";
+sW["sunday"] = "1O+18+29+11+23";
+sW["sombar"] = "1O+27+1E+1C+1U+1G";
+sW["mangalbar"] = "1E+6+R+1I+1C+1U+1G";
+sW["budhabar"] = "1C+1X+17+1C+1U+1G";
+sW["sukrabar"] = "1M+1X+P+29+1G+1C+1U+1G";
+sW["sanibar"] = "1M+18+1V+1C+1U+1G";
+sW["aaitabar"] = "A+C+14+1L+1U+1G";
+sW["bholi"] = "1D+27+1I+1V";
+sW["hidai"] = "1P+1V+11+24";
+sW["gareko"] = "R+1G+23+P+27";
+sW["mero"] = "1E+23+1G+27";
+sW["timro"] = "14+1V+1E+29+1G+27";
+sW["haina"] = "1P+24+18";
+sW["kasto"] = "P+1O+29+14+27";
+sW["thik"] = "10+1W+P";
+sW["ramro"] = "1G+1E+29+1G+27";
+sW["bouddha"] = "1C+27+D+17+1U";
+sW["baschu"] = "1C+1O+29+V+1X";
+sW["timi"] = "14+1V+1E+1W";
+sW["kahabsa"] = "P+1P+1C+29+1O+1C";
+sW["chaau"] = "V+28";
+
+sW["smartconverter_on"] = "true";
+
+function _0001x(_0010y, _0011z) {
+    if (sW["smartconverter_on"] == "true")
+        _0010y = _0010y.replace(/\s*\./g, " .").replace(/\s*\?/g, " ?");
+    _0010y = _0010y.replace(/T/g, "^^t^^").replace(/D/g, "^^d^^").replace(/N/g, "^^n^^").replace(/SH/g, "^^sh^^").replace(/Sh/g, "^^sh^^");
+    _0010y = _0010y.toLowerCase();
+    _0010y = _0010y.replace(/\^\^t\^\^/g, "T").replace(/\^\^d\^\^/g, "D").replace(/\^\^n\^\^/g, "N").replace(/\^\^sh\^\^/g, "Sh");
+    var _0100a = _0010y.split(" ");
+    var rVal = "";
+    var subs;
+    for (i = 0; i < _0100a.length; i++) {
+        if (sW["smartconverter_on"] == "true") {
+            var w__0101b = _0100a[i].replace(/[\;\,\'\",\?\.\-\+\=\&\!:\(\)\*\|\\]*$/, '');
+            if (_1001f(w__0101b))
+                ;
+            else if (iW[w__0101b])
+                _0100a[i] = iW[w__0101b] + _0100a[i].substring(_0100a[i].length - (_0100a[i].length - w__0101b.length));
+            else if (w__0101b.length > 3) {
+                var ec_0, ec_1, ec_2, ec_3, w__0101b_len;
+                w__0101b_len = w__0101b.length;
+                ec_0 = w__0101b.charAt(w__0101b.length - 1).toLowerCase();
+                ec_1 = w__0101b.charAt(w__0101b.length - 2).toLowerCase();
+                ec_2 = w__0101b.charAt(w__0101b.length - 3).toLowerCase();
+                ec_3 = w__0101b.charAt(w__0101b.length - 4).toLowerCase();
+                if (ec_0 == 'u' && ec_1 == 'a' && ec_2 == 'h' && ec_3 == 'c')
+                    w__0101b = w__0101b.substring(0, w__0101b.length - 4) + "chhau";
+                if ((ec_0 == 'a' || ec_0 == 'e' || ec_0 == 'u') && ec_1 == 'h' && ec_2 == 'c')
+                    w__0101b = w__0101b.substring(0, w__0101b.length - 3) + "chh" + ec_0;
+                else if (ec_0 == 'i' && ec_1 == 'a' && ec_2 == 'l')
+                    w__0101b = w__0101b.substring(0, w__0101b.length - 3) + "laaii";
+                else if (ec_0 == 'y')
+                    w__0101b = w__0101b.substring(0, w__0101b.length - 1) + "ee";
+                else if (ec_0 == 'a' && ec_1 == 'm') {
+                    w__0101b += "a";
+                } else if (ec_0 == 's' && ec_1 == 'u' && ec_2 == 'n')
+                    ;
+                else if (ec_0 == 's' && ec_1 == 'o' && ec_2 == 'h')
+                    ;
+                else if (ec_0 == 'a' && ec_1 == 'h' && ec_2 == 'h')
+                    ;
+                else if (ec_0 == 'a' && ec_1 == 'n' && ec_2 == 'k')
+                    ;
+                else if (ec_0 == 'a' && ec_1 == 'n' && ec_2 == 'h')
+                    ;
+                else if (ec_0 == 'a' && ec_1 == 'n' && ec_2 == 'r')
+                    ;
+                else if (ec_0 == 'a' && ec_1 == 'r' && ec_2 == 'd' && ec_3 == 'n')
+                    ;
+                else if (ec_0 == 'a' && ec_1 == 'n' && ec_2 == 'i' && ec_3 == 'd')
+                    ;
+                else if (ec_0 == 'a' && ec_1 == 'r' && ec_2 == 't' && ec_3 == 'n')
+                    ;
+                else if (ec_0 == 'a' && (!_11010w(ec_1) && !_11010w(ec_3) && ec_1 != 'y' && ec_2 != 'e')) {
+                    w__0101b += "a";
+                }
+                if (ec_0 == 'i' && !_11010w(ec_1))
+                    w__0101b = w__0101b.substring(0, w__0101b.length - 1) + "ee";
+                _0100a[i] = w__0101b + _0100a[i].substring((_0100a[i].length - (_0100a[i].length - w__0101b_len)));
+            }
+        }
+        subs = _0100a[i].split("/");
+        for (j = 0; j < subs.length; j++)
+            if (subs[j].length != 0)
+                rVal += _0110c(subs[j], _0011z);
+        rVal += " ";
+    }
+    return rVal;
+}
+
+function _0111c(t, ll, _0011z) {
+    var u = "";
+    var _1000e = 0;
+    var ar = t.split("+");
+    if (ll && ar && ar.length > 1 && sW["smartconverter_on"] == "true" && ar[ar.length - 1] == "29" && ar[ar.length - 2] != "1O")
+        _1000e = 1;
+    if (ar)
+        for (k = 0; k < (ar.length - _1000e); k++)
+            if (ar[k].length > 0 && !_0011z) {
+                u += String.fromCharCode(0x8fc + parseInt(ar[k], 36));
+            } else if (ar[k].length > 0 && _0011z) {
+                u += "&#" + (0x8fc + parseInt(ar[k], 36)) + ";";
+            }
+    return u;
+}
+
+function _1001f(s) {
+    var _1010g;
+    if (sW["smartconverter_on"] == "true")
+        if (sW[s] || sW[s.replace(/[aA]$/, "")] || sW[s + "a"])
+            return true;
+    for (_1010g = s.length - 2; _1010g >= 0; _1010g--) {
+        var _0101b_S = s.substring(_1010g);
+        if (sW[_0101b_S] || sW[(_0101b_S.charAt(0).toLowerCase() + _0101b_S.substring(1))] || sW[(_0101b_S.charAt(0).toUpperCase() + _0101b_S.substring(1))] || sW[_0101b_S.toLowerCase()])
+            return true;
+        else if (sW[_0101b_S.replace(/[b|w]/g, "v")] || sW[_0101b_S.replace(/[v|w]/g, "b")] || sW[_0101b_S.replace(/[v|b]/g, "w")] || sW[_0101b_S.replace(/sh/g, "s")] || sW[_0101b_S.replace(/Sh/g, "s")] || sW[_0101b_S.replace(/s/g, "sh")])
+            return true;
+        else if (sW[_0101b_S.replace(/bh/g, "v")] || sW[_0101b_S.replace(/v/g, "bh")] || sW[_0101b_S.replace(/ph/g, "f")] || sW[_0101b_S.replace(/f/g, "ph")])
+            return true;
+        else if (sW[_0101b_S.replace(/ye/g, "e")] || sW[_0101b_S.replace(/e/g, "ye")] || sW[_0101b_S.replace(/aa/g, "a")] || sW[_0101b_S.replace(/a/g, "aa")])
+            return true;
+        else if (sW[_0101b_S.replace(/ee/g, "i")] || sW[_0101b_S.replace(/i/g, "ee")] || sW[_0101b_S.replace(/oo/g, "u")] || sW[_0101b_S.replace(/u/g, "oo")])
+            return true;
+        else if (sW[_0101b_S.replace(/ksh/g, "ch")] || sW[_0101b_S.replace(/chh/g, "ch")])
+            return true;
+    }
+    return false;
+}
+
+function _0110c(s, _0011z) {
+    var _1011h = "";
+    var u = sW[s];
+    var _1100i = s;
+    var _1101j = "";
+    if (sW["smartconverter_on"] == "true") {
+        if (!u && _1100i.length > 1)
+            u = sW[s.replace(/[aA]$/, "")];
+        if (!u && _1100i.length > 1)
+            u = sW[s + "a"];
+        if (u)
+            return _0111c(u, !(_1101j.replace(/^\s+|\s+|\\$/, '').length > 0), _0011z);
+    }
+    while (_1100i.length > 0) {
+        if (sW["smartconverter_on"] == "true") {
+            u = sW[_1100i];
+            if (!u && _1100i.length >= 1)
+                u = uD[_1100i];
+            if (!u && _1100i.length > 1)
+                u = sW[(_1100i.charAt(0).toLowerCase() + _1100i.substring(1))];
+            if (!u && _1100i.length > 1)
+                u = sW[(_1100i.charAt(0).toUpperCase() + _1100i.substring(1))];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.toLowerCase()];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/[b|w]/g, "v")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/[v|w]/g, "b")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/[v|b]/g, "w")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/sh/g, "s")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/Sh/g, "s")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/s/g, "sh")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/v/g, "bh")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/bh/g, "v")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/f/g, "ph")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/ph/g, "f")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/ye/g, "e")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/e/g, "ye")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/aa/g, "a")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/a/g, "aa")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/i/g, "ee")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/ee/g, "i")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/oo/g, "u")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/u/g, "oo")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/ksh/g, "ch")];
+            if (!u && _1100i.length > 1)
+                u = sW[_1100i.replace(/chh/g, "ch")];
+        } else
+            u = uD[_1100i];
+        if (u || _1100i.length <= 1) {
+            if (u)
+                _1011h += _0111c(u, !(_1101j.replace(/^\s+|\s+|\\$/, '').length > 0), _0011z);
+            else
+                _1011h += _1100i;
+            _1100i = _1101j;
+            _1101j = "";
+        } else {
+            _1101j = _1100i.charAt(_1100i.length - 1) + _1101j;
+            _1100i = _1100i.substring(0, _1100i.length - 1);
+        }
+    }
+    if (_1011h.length == 0)
+        return s;
+    else
+        return _1011h;
+}
+
+function _11010w(c) {
+    c = c.toLowerCase();
+    if (c && c == "a" || c == "e" || c == "i" || c == "o" || c == "u")
+        return true;
+    return false;
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     const inputArea = document.getElementById('romanInput');
     const outputArea = document.getElementById('unicodeOutput');
@@ -137,165 +475,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const inputCount = document.getElementById('inputCount');
     const outputCount = document.getElementById('outputCount');
 
-    // Proper Nepali transliteration mapping
-    // Key pattern: roman sequence -> Unicode character(s)
-    // Priority: longer sequences first (to handle conjuncts and vowel signs)
-
-    // Consonants with their inherent 'a' vowel
-    const consonants = {
-        "k": "क", "kh": "ख", "g": "ग", "gh": "घ", "ng": "ङ",
-        "c": "च", "ch": "छ", "j": "ज", "jh": "झ", "ny": "ञ",
-        "t": "ट", "th": "ठ", "d": "ड", "dh": "ढ", "n": "ण",
-        "p": "प", "ph": "फ", "b": "ब", "bh": "भ", "m": "म",
-        "y": "य", "r": "र", "l": "ल", "v": "व", "sh": "श",
-        "sh": "ष", "s": "स", "h": "ह"
-    };
-
-    // Vowel signs (attach to base consonant)
-    const vowelSigns = {
-        "a": "ा",    // inherent 'a' (no sign needed)
-        "aa": "ा",   // long 'aa'
-        "i": "ि",    // short 'i'
-        "ii": "ी",   // long 'ee'
-        "u": "ु",    // short 'u'
-        "uu": "ू",   // long 'oo'
-        "R": "ृ",    // vocalic 'r'
-        "L": "ॢ",    // vocalic 'l'
-        "e": "े",    // 'e' vowel
-        "ai": "ै",   // 'ai' diphthong
-        "o": "ॉ",    // 'o' vowel
-        "au": "ौ",   // 'au' diphthong
-        "R^": "क़",   // ra phala
-        "l^": "ॣ"    // la phala
-    };
-
-    // Conjunct formations (common Nepali combinations)
-    const conjuncts = {
-        "kta": "क्त", "kha": "ख", "gya": "ज्ञ",
-        "ttha": "ठ", "dhma": "ढ", "nnya": "ञ",
-        "ksha": "क्ष", "tra": "त्र", "jnya": "ज्ञान"
-    };
-
-    // Comprehensive dictionary for common words (most accurate)
-    const wordDict = {
-        "namaste": "नमस्ते",
-        "adhikari": "अधिकारी",
-        "sasmit": "सस्मित",
-        "kathmandau": "काठमाडौं",
-        "chha": "छ",
-        "ksha": "क्ष",
-        "gya": "ज्ञ",
-        "shree": "श्री",
-        "sarkar": "सरकार",
-        "janata": "जनता",
-        "ram": "राम",
-        "krishna": "कृष्ण",
-        "ramro": "Ramro",
-        "nepali": "नेपाली",
-        "mero": "मेरा",
-        "naam": "नाम",
-        "sunday": "सोमबार",
-        "sombar": "सोमवार",
-        "ramro": "Ramro",
-        "haina": "छ",
-        "kasto": "कस्तो",
-        "thik": "ठीक",
-        "bholi": "भोली"
-    };
-
-    // Main conversion function
-    function romanToUnicode(text) {
-        if (!text) return "";
-
-        let result = "";
-        let words = text.split(" ");
-
-        for (let i = 0; i < words.length; i++) {
-            let word = words[i];
-            let lowerWord = word.toLowerCase();
-
-            // 1. Check exact dictionary match first (most accurate)
-            if (wordDict[lowerWord]) {
-                result += wordDict[lowerWord] + " ";
-                continue;
-            }
-
-            // 2. Phonetic conversion
-            let converted = "";
-            let temp = lowerWord;
-            let i = 0;
-
-            while (i < temp.length) {
-                let found = false;
-
-                // Try longest match first (3 chars, then 2, then 1)
-                for (let len = 3; len >= 1; len--) {
-                    if (i + len <= temp.length) {
-                        let substr = temp.substring(i, i + len);
-
-                        // Check conjuncts first
-                        if (conjuncts[substr]) {
-                            converted += conjuncts[substr];
-                            i += len;
-                            found = true;
-                            break;
-                        }
-
-                        // Check vowel signs (longer first)
-                        if (vowelSigns[substr]) {
-                            converted += vowelSigns[substr];
-                            i += len;
-                            found = true;
-                            break;
-                        }
-
-                        // Check consonant mappings (longer patterns like 'ksh', 'gha')
-                        if (consonants[substr]) {
-                            converted += consonants[substr];
-                            i += len;
-                            found = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!found) {
-                    // Single character fallback
-                    let char = temp.charAt(i);
-                    // Default: if it's a consonant, add inherent 'a'
-                    // if it's a vowel sign, handle accordingly
-                    if (/[aeiou]/.test(char)) {
-                        // Vowel standalone - add appropriate sign
-                        if (char === 'a') converted += "ा";
-                        else if (char === 'e') converted += "े";
-                        else if (char === 'i') converted += "ि";
-                        else if (char === 'o') converted += "ो";
-                        else if (char === 'u') converted += "ु";
-                        else if (char === 'ai') converted += "ै";
-                        else if (char === 'au') converted += "ौ";
-                        else converted += char;
-                    } else {
-                        // Consonant - add with inherent 'a'
-                        converted += char + "ा";
-                    }
-                    i++;
-                }
-            }
-            result += converted + " ";
-        }
-
-        return result.trim();
-    }
-
-    // Update UI
     function updateOutput() {
-        let inputText = inputArea.value;
-        outputArea.value = romanToUnicode(inputText);
-        inputCount.textContent = inputText.length + " characters";
+        const converted = _0001x(inputArea.value, false);
+        outputArea.value = converted.trim();
+        inputCount.textContent = inputArea.value.length + " characters";
         outputCount.textContent = outputArea.value.length + " characters";
     }
 
-    // Event listeners
     inputArea.addEventListener('input', updateOutput);
 
     copyBtn.addEventListener('click', () => {
@@ -319,10 +505,8 @@ document.addEventListener('DOMContentLoaded', function() {
         inputArea.focus();
     });
 
-    // Initial focus
     inputArea.focus();
 });
 </script>
-
 </body>
 </html>
