@@ -1,52 +1,45 @@
-var REPO_OWNER = 'Sasmit-sys';
-var REPO_NAME = 'my-digital-garden';
-var BRANCH = 'main';
-
 var urlParams = new URLSearchParams(window.location.search);
-var filename = urlParams.get('file');
+var slug = urlParams.get('slug'); // Changed from 'file' to 'slug'
 
 document.addEventListener('DOMContentLoaded', function() {
-    if (filename) {
-        loadNote(filename);
+    if (slug) {
+        loadNote(slug);
     } else {
         document.getElementById('noteTitle').textContent = 'Note not found';
-        document.getElementById('noteContent').textContent = 'No note file specified.';
+        document.getElementById('noteContent').textContent = 'No note specified.';
     }
     initializeControls();
 });
 
-function loadNote(filename) {
-    var url = 'https://raw.githubusercontent.com/' + REPO_OWNER + '/' + REPO_NAME + '/' + BRANCH + '/content/notes/' + filename;
+function loadNote(slug) {
+    // Fetch the single, fast JSON file
+    var url = 'content/notes.json?t=' + Date.now();
     
     fetch(url)
         .then(function(response) {
             if (!response.ok) {
                 throw new Error('HTTP error! status: ' + response.status);
             }
-            return response.arrayBuffer();
+            return response.json();
         })
-        .then(function(buffer) {
-            var decoder = new TextDecoder('utf-8');
-            var text = decoder.decode(buffer);
+        .then(function(data) {
+            // Find the specific note by its slug
+            var note = data.notes.find(function(n) { return n.slug === slug; });
             
-            var data = parseFrontmatter(text);
-            
-            var firstDash = text.indexOf('---');
-            var secondDash = text.indexOf('---', firstDash + 3);
-            
-            var content = '';
-            if (secondDash !== -1) {
-                content = text.substring(secondDash + 3).trim();
+            if (!note) {
+                throw new Error('Note not found in notes.json');
             }
             
-            document.getElementById('noteTitle').textContent = data.title || 'Untitled';
-            document.getElementById('noteDate').textContent = formatDate(data.date);
-            document.getElementById('noteCategory').textContent = data.category || 'Uncategorized';
+            // Populate the page using the JSON data
+            document.getElementById('noteTitle').textContent = note.title || 'Untitled';
+            document.getElementById('noteDate').textContent = formatDate(note.date);
+            document.getElementById('noteCategory').textContent = note.category || 'Uncategorized';
             
-            var htmlContent = markdownToHtml(content);
+            // Convert the markdown body to HTML
+            var htmlContent = markdownToHtml(note.body);
             document.getElementById('noteContent').innerHTML = htmlContent;
             
-            document.title = (data.title || 'Note') + ' | Sasmit Adhikari';
+            document.title = (note.title || 'Note') + ' | Sasmit Adhikari';
         })
         .catch(function(error) {
             console.error('Error loading note:', error);
@@ -55,71 +48,8 @@ function loadNote(filename) {
         });
 }
 
-function parseFrontmatter(text) {
-    var match = text.match(/^---\s*([\s\S]*?)\s*^---\s*/m);
-    if (!match) {
-        return {};
-    }
-    
-    var frontmatter = match[1];
-    var data = {};
-    var lines = frontmatter.split('\n');
-    
-    var currentKey = null;
-    var currentValue = [];
-    var isMultiLine = false;
-    
-    for (var i = 0; i < lines.length; i++) {
-        var line = lines[i];
-        var colonIndex = line.indexOf(':');
-        
-        if (colonIndex > 0 && line.charAt(0) !== ' ' && line.charAt(0) !== '\t') {
-            if (currentKey) {
-                if (isMultiLine) {
-                    data[currentKey] = currentValue.join('\n').trim();
-                } else {
-                    var value = currentValue.join(' ').trim();
-                    if (value.charAt(0) === '"' && value.charAt(value.length - 1) === '"') {
-                        value = value.slice(1, -1);
-                    }
-                    data[currentKey] = value;
-                }
-            }
-            
-            currentKey = line.substring(0, colonIndex).trim();
-            var valuePart = line.substring(colonIndex + 1).trim();
-            
-            if (valuePart === '|-' || valuePart === '|' || valuePart === '>') {
-                isMultiLine = true;
-                currentValue = [];
-            } else if (valuePart === '[]') {
-                data[currentKey] = [];
-                currentKey = null;
-                currentValue = [];
-                isMultiLine = false;
-            } else {
-                isMultiLine = false;
-                currentValue = [valuePart];
-            }
-        } else if (currentKey && isMultiLine) {
-            currentValue.push(line);
-        }
-    }
-    
-    if (currentKey) {
-        if (isMultiLine) {
-            data[currentKey] = currentValue.join('\n').trim();
-        } else {
-            var value = currentValue.join(' ').trim();
-            if (value.charAt(0) === '"' && value.charAt(value.length - 1) === '"') {
-                value = value.slice(1, -1);
-            }
-            data[currentKey] = value;
-        }
-    }
-    
-    return data;
-}
+// Note: parseFrontmatter was removed because notes.json already handles the metadata!
+// This makes the file cleaner and faster.
 
 function markdownToHtml(markdown) {
     if (!markdown) {
@@ -138,7 +68,6 @@ function markdownToHtml(markdown) {
     html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
     
     // 3. Handle paragraphs and line breaks perfectly
-    // Split by double newline (or newline + spaces + newline) to get paragraphs
     var paragraphs = html.split(/\n\s*\n/);
     
     var result = [];
