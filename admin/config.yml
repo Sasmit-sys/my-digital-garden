@@ -23,18 +23,22 @@ collections:
           - {label: "About Text", name: "about_text", widget: "text"}
           - {label: "Profile Photo", name: "profile_photo", widget: "image", required: false}
 
-  - name: "notes"
+    - name: "notes"
     label: "Notes"
-    folder: "content/notes"
-    create: true
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    file: "content/notes.json"
     fields:
-      - {label: "Title", name: "title", widget: "string"}
-      - {label: "Date", name: "date", widget: "datetime"}
-      - {label: "Category", name: "category", widget: "string"}
-      - {label: "Excerpt", name: "excerpt", widget: "text"}
-      - {label: "Featured Image", name: "image", widget: "image", required: false}
-      - {label: "Content", name: "body", widget: "markdown"}
+      - label: "All Notes"
+        name: "notes"
+        widget: "list"
+        summary: "{{fields.title}} ({{fields.category}})"
+        fields:
+          - {label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., my-first-note"}
+          - {label: "Title", name: "title", widget: "string"}
+          - {label: "Date", name: "date", widget: "datetime"}
+          - {label: "Category", name: "category", widget: "string"}
+          - {label: "Excerpt", name: "excerpt", widget: "text"}
+          - {label: "Featured Image", name: "image", widget: "image", required: false}
+          - {label: "Content", name: "body", widget: "markdown"}
 
   - name: "categories"
     label: "Categories"
