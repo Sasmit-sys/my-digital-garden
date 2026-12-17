@@ -32,16 +32,17 @@ collections:
       - {label: "Category Name", name: "title", widget: "string"}
       - {label: "Description", name: "description", widget: "text", required: false}
 
-  - name: "notes"
+    - name: "notes"
     label: "Notes"
+    label_singular: "Note"
     file: "content/notes.json"
     fields:
       - label: "All Notes"
         name: "notes"
         widget: "list"
-        summary: "{{fields.title}} ({{fields.category}})"
+        summary: "{{title}} | {{category}}"
         fields:
-          - {label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., my-first-note"}
+          - {label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., eesha-upanishad"}
           - {label: "Title", name: "title", widget: "string"}
           - {label: "Date", name: "date", widget: "datetime"}
           - label: "Category"
