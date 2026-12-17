@@ -9,7 +9,7 @@ const TOOLS_LIST = [
     'age-calculator.md',
     'ad-bs-converter.md',
     'color-blender.md',
-    'roman-to-unicode.md' 
+    'nepali-converter.html'  // Direct link to standalone HTML
 ];
 
 let allTools = [];
