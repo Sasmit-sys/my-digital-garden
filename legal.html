@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal | Sasmit Adhikari</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="brand">
+        <a href="index.html" class="logo">Sasmit Adhikari</a>
+        <p class="motto">All that is, ever was, or ever will be.</p>
+    </div>
+    <div class="header-actions">
+        <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+        <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+    </div>
+    <nav class="main-nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="notes.html" class="nav-link">Notes</a>
+        <a href="gallery.html" class="nav-link">Gallery</a>
+        <a href="tools.html" class="nav-link">Tools</a>
+    </nav>
+</header>
+
+<main class="legal-section">
+    <div class="legal-container">
+        <a href="index.html" class="legal-back">← Back to Home</a>
+        <article id="legalContent" class="legal-content">
+            <p style="text-align: center; color: var(--text-secondary);">Loading...</p>
+        </article>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-social" id="footerSocial"></div>
+    <div class="footer-links" id="footerLinks"></div>
+    <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+</footer>
+
+<style>
+    .legal-section {
+        padding: 4rem 5%;
+        max-width: 800px;
+        margin: 0 auto;
+        min-height: 70vh;
+    }
+    
+    .legal-container {
+        background: var(--bg-secondary);
+        border-radius: 16px;
+        padding: 3rem;
+        border: 1px solid var(--border);
+    }
+    
+    .legal-back {
+        display: inline-block;
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 2rem;
+        transition: color 0.3s;
+    }
+    
+    .legal-back:hover {
+        color: var(--accent-hover);
+    }
+    
+    .legal-content h1 {
+        font-size: 2.5rem;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+    
+    .legal-content h2 {
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin: 2.5rem 0 1rem;
+        font-weight: 600;
+    }
+    
+    .legal-content h3 {
+        font-size: 1.2rem;
+        color: var(--text-primary);
+        margin: 1.5rem 0 0.75rem;
+        font-weight: 600;
+    }
+    
+    .legal-content p {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        margin-bottom: 1rem;
+        max-width: 100%;
+    }
+    
+    .legal-content strong {
+        color: var(--text-primary);
+    }
+    
+    .legal-content em {
+        color: var(--accent);
+    }
+    
+    .legal-content ul, .legal-content ol {
+        color: var(--text-secondary);
+        margin: 1rem 0 1rem 1.5rem;
+        line-height: 1.8;
+    }
+    
+    .legal-content li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .legal-content hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 2rem 0;
+    }
+    
+    .legal-meta {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-style: italic;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .legal-not-found {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .legal-not-found h2 {
+        color: var(--accent);
+        margin-bottom: 1rem;
+    }
+    
+    @media (max-width: 768px) {
+        .legal-container {
+            padding: 2rem 1.5rem;
+        }
+        .legal-content h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+<script>
+    // ==========================================================================
+    // DYNAMIC LEGAL PAGE LOADER
+    // ==========================================================================
+    
+    async function loadLegalPage() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const pageType = urlParams.get('page') || 'privacy'; // default to privacy
+        
+        const contentEl = document.getElementById('legalContent');
+        
+        // Map page types to file paths
+        const pageMap = {
+            'privacy': 'content/legal/privacy.md',
+            'terms': 'content/legal/terms.md'
+        };
+        
+        const filePath = pageMap[pageType];
+        
+        if (!filePath) {
+            contentEl.innerHTML = `
+                <div class="legal-not-found">
+                    <h2>Page Not Found</h2>
+                    <p>The legal document you're looking for doesn't exist.</p>
+                    <a href="index.html" style="color: var(--accent);">← Return Home</a>
+                </div>
+            `;
+            return;
+        }
+        
+        try {
+            const response = await fetch(filePath);
+            if (!response.ok) throw new Error('File not found');
+            
+            const text = await response.text();
+            const { metadata, content } = parseMarkdown(text);
+            
+            // Update page title
+            if (metadata.title) {
+                document.title = `${metadata.title} | Sasmit Adhikari`;
+            }
+            
+            // Build the content
+            let html = '';
+            
+            if (metadata.title) {
+                html += `<h1>${metadata.title}</h1>`;
+            }
+            
+            if (metadata.last_updated) {
+                html += `<div class="legal-meta">Last updated: ${metadata.last_updated}</div>`;
+            }
+            
+            html += content;
+            
+            contentEl.innerHTML = html;
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+        } catch (error) {
+            console.error('Error loading legal page:', error);
+            contentEl.innerHTML = `
+                <div class="legal-not-found">
+                    <h2>Unable to Load</h2>
+                    <p>Sorry, we couldn't load this document. Please try again later.</p>
+                    <a href="index.html" style="color: var(--accent);">← Return Home</a>
+                </div>
+            `;
+        }
+    }
+    
+    // Simple Markdown to HTML parser
+    function parseMarkdown(text) {
+        // Extract frontmatter
+        const frontmatterMatch = text.match(/^---\n([\s\S]*?)\n---/);
+        const metadata = {};
+        let content = text;
+        
+        if (frontmatterMatch) {
+            const frontmatter = frontmatterMatch[1];
+            frontmatter.split('\n').forEach(line => {
+                const [key, ...valueParts] = line.split(':');
+                if (key && valueParts.length) {
+                    metadata[key.trim()] = valueParts.join(':').trim();
+                }
+            });
+            content = text.substring(frontmatterMatch[0].length).trim();
+        }
+        
+        // Convert markdown to HTML
+        let html = content
+            // Headers
+            .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+            .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+            .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+            // Bold and italic
+            .replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            // Horizontal rule
+            .replace(/^---$/gim, '<hr>')
+            // Links
+            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" style="color: var(--accent);">$1</a>')
+            // Unordered lists
+            .replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>')
+            // Ordered lists
+            .replace(/^\s*\d+\.\s+(.*$)/gim, '<li>$1</li>')
+            // Paragraphs
+            .replace(/\n\n+/g, '</p><p>')
+            // Line breaks
+            .replace(/\n/g, '<br>');
+        
+        // Wrap consecutive <li> items in <ul>
+        html = html.replace(/(<li>.*?<\/li>(\s*<br>)*)+/g, match => {
+            return '<ul>' + match.replace(/<br>/g, '') + '</ul>';
+        });
+        
+        // Wrap in paragraph tags
+        html = '<p>' + html + '</p>';
+        
+        // Clean up empty paragraphs
+        html = html.replace(/<p>\s*<\/p>/g, '');
+        html = html.replace(/<p>\s*(<h[1-6]>)/g, '$1');
+        html = html.replace(/(<\/h[1-6]>)\s*<\/p>/g, '$1');
+        html = html.replace(/<p>\s*(<ul>)/g, '$1');
+        html = html.replace(/(<\/ul>)\s*<\/p>/g, '$1');
+        html = html.replace(/<p>\s*(<hr>)\s*<\/p>/g, '$1');
+        
+        return { metadata, html };
+    }
+    
+    // Load the page when DOM is ready
+    document.addEventListener('DOMContentLoaded', loadLegalPage);
+</script>
+
+<script src="analytics.js"></script>
+<script src="protection.js"></script>
+</body>
+</html>
