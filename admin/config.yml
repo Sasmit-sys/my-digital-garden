@@ -15,13 +15,13 @@ collections:
         label: "Homepage Content"
         file: "content/home.md"
         fields:
-          - {label: "Motto", name: "motto", widget: "string"}
-          - {label: "Thought of the Day", name: "thought_of_the_day", widget: "string"}
-          - {label: "Hero Title", name: "hero_title", widget: "string"}
-          - {label: "Hero Introduction", name: "hero_intro", widget: "text"}
-          - {label: "About Heading", name: "about_heading", widget: "string"}
-          - {label: "About Text", name: "about_text", widget: "text"}
-          - {label: "Profile Photo", name: "profile_photo", widget: "image", required: false}
+          - { label: "Motto", name: "motto", widget: "string" }
+          - { label: "Thought of the Day", name: "thought_of_the_day", widget: "string" }
+          - { label: "Hero Title", name: "hero_title", widget: "string" }
+          - { label: "Hero Introduction", name: "hero_intro", widget: "text" }
+          - { label: "About Heading", name: "about_heading", widget: "string" }
+          - { label: "About Text", name: "about_text", widget: "text" }
+          - { label: "Profile Photo", name: "profile_photo", widget: "image", required: false }
 
   - name: "categories"
     label: "Categories"
@@ -29,10 +29,10 @@ collections:
     create: true
     slug: "{{slug}}"
     fields:
-      - {label: "Category Name", name: "title", widget: "string"}
-      - {label: "Description", name: "description", widget: "text", required: false}
+      - { label: "Category Name", name: "title", widget: "string" }
+      - { label: "Description", name: "description", widget: "text", required: false }
 
-    - name: "notes"
+  - name: "notes"
     label: "Notes"
     label_singular: "Note"
     file: "content/notes.json"
@@ -40,11 +40,11 @@ collections:
       - label: "All Notes"
         name: "notes"
         widget: "list"
-        summary: '{{fields.title}}'
+        summary: "{{fields.title}}"
         fields:
-          - {label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., eesha-upanishad"}
-          - {label: "Title", name: "title", widget: "string"}
-          - {label: "Date", name: "date", widget: "datetime"}
+          - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., eesha-upanishad" }
+          - { label: "Title", name: "title", widget: "string" }
+          - { label: "Date", name: "date", widget: "datetime" }
           - label: "Category"
             name: "category"
             widget: "relation"
@@ -53,20 +53,20 @@ collections:
             display_fields: ["title"]
             search_fields: ["title"]
             hint: "Select a category from the dropdown"
-          - {label: "Excerpt", name: "excerpt", widget: "text"}
-          - {label: "Featured Image", name: "image", widget: "image", required: false}
-          - {label: "Content", name: "body", widget: "markdown"}
+          - { label: "Excerpt", name: "excerpt", widget: "text" }
+          - { label: "Featured Image", name: "image", widget: "image", required: false }
+          - { label: "Content", name: "body", widget: "markdown" }
 
   - name: "gallery"
     label: "Gallery"
     file: "content/gallery.json"
     fields:
-      - {label: "Title", name: "title", widget: "string"}
-      - {label: "Type", name: "type", widget: "select", options: ["photo", "video"]}
-      - {label: "Description", name: "description", widget: "text"}
-      - {label: "Image", name: "image", widget: "image", required: false}
-      - {label: "YouTube URL", name: "video_url", widget: "string", required: false}
-      - {label: "Date", name: "date", widget: "datetime"}
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
+      - { label: "Description", name: "description", widget: "text" }
+      - { label: "Image", name: "image", widget: "image", required: false }
+      - { label: "YouTube URL", name: "video_url", widget: "string", required: false }
+      - { label: "Date", name: "date", widget: "datetime" }
 
   - name: "tools"
     label: "Tools"
@@ -74,9 +74,9 @@ collections:
     create: true
     slug: "{{slug}}"
     fields:
-      - {label: "Tool Name", name: "title", widget: "string"}
-      - {label: "Icon (Emoji)", name: "icon", widget: "string", hint: "Use an emoji like 🎨 or 🔧"}
-      - {label: "Description", name: "description", widget: "text"}
-      - {label: "HTML Content", name: "body", widget: "markdown", hint: "Write the HTML for your tool's interface"}
-      - {label: "JavaScript Code", name: "js_content", widget: "text", required: false, hint: "JavaScript logic for your tool (optional)"}
-      - {label: "Custom CSS", name: "css_content", widget: "text", required: false, hint: "Custom styling for your tool (optional)"}
+      - { label: "Tool Name", name: "title", widget: "string" }
+      - { label: "Icon (Emoji)", name: "icon", widget: "string", hint: "Use an emoji like 🎨 or 🔧" }
+      - { label: "Description", name: "description", widget: "text" }
+      - { label: "HTML Content", name: "body", widget: "markdown", hint: "Write the HTML for your tool's interface" }
+      - { label: "JavaScript Code", name: "js_content", widget: "text", required: false, hint: "JavaScript logic for your tool (optional)" }
+      - { label: "Custom CSS", name: "css_content", widget: "text", required: false, hint: "Custom styling for your tool (optional)" }
