@@ -7,7 +7,8 @@ const TOOLS_LIST = [
     'age-calculator.md',
     'ad-bs-converter.md',
     'color-blender.md',
-    'nepali-converter.html'
+    'nepali-converter.html',
+    'qr-generator.html' // <-- Added QR Generator here
 ];
 
 const HTML_TOOLS_META = {
@@ -15,6 +16,11 @@ const HTML_TOOLS_META = {
         title: 'Nepali Roman to Unicode',
         icon: '🇳🇵',
         description: 'Type in English, get perfect Nepali Unicode instantly. Features large text boxes for easy writing and copying.'
+    },
+    'qr-generator.html': { // <-- Added QR Generator metadata here
+        title: 'QR Code Generator',
+        icon: '🔳',
+        description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and more. Free and fast.'
     }
 };
 
