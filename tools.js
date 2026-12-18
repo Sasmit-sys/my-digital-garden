@@ -3,14 +3,13 @@ const REPO_NAME = 'my-digital-garden';
 const BRANCH = 'main';
 
 const TOOLS_LIST = [
-    'color-picker.md',
-    'age-calculator.html', // <-- Changed from .md to .html
-    'ad-bs-converter.md',
-    'color-blender.md',
     'nepali-converter.html',
+    'age-calculator.html',
     'qr-generator.html',
-    'ad-bs-converter.html'
-];
+    'ad-bs-converter.html',
+    'color-picker.md',
+    'color-blender.md'
+ ];
 
 const HTML_TOOLS_META = {
     'age-calculator.html': {
