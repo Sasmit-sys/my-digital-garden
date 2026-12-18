@@ -7,6 +7,7 @@ const TOOLS_LIST = [
     'age-calculator.html',
     'qr-generator.html',
     'ad-bs-converter.html',
+    'exif-stripper.html',
     'color-picker.md',
     'color-blender.md'
  ];
@@ -31,6 +32,11 @@ const HTML_TOOLS_META = {
         title: 'BS To AD Date Converter',
         icon: '📅',
         description: 'Convert dates between AD (English) and BS (Nepali) calendars with accurate data.'
+    },
+    'exif-stripper.html': { // <-- Added metadata here
+        title: 'EXIF Data Stripper',
+        icon: '🛡️',
+        description: 'Remove hidden metadata, GPS location, and camera details from your photos instantly. 100% private.'
     }
 };
 
