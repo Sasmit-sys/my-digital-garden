@@ -8,6 +8,7 @@ const TOOLS_LIST = [
     'qr-generator.html',
     'ad-bs-converter.html',
     'exif-stripper.html',
+    'nepali-number-to-words.html',
     'color-picker.md',
     'color-blender.md'
  ];
@@ -37,6 +38,11 @@ const HTML_TOOLS_META = {
         title: 'EXIF Data Stripper',
         icon: '🛡️',
         description: 'Remove hidden metadata, GPS location, and camera details from your photos instantly. 100% private.'
+    },
+    'nepali-number-to-words.html': { // <-- Added metadata here
+        title: 'Nepali Number to Words',
+        icon: '🔢',
+        description: 'Convert numbers to words in English and Nepali. Perfect for cheques, invoices, and legal documents.'
     }
 };
 
