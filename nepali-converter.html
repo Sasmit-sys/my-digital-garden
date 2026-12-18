@@ -3,12 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nepali Roman to Unicode Converter</title>
+    <title>Nepali Roman to Unicode Converter | Sasmit Adhikari</title>
+    <meta name="description" content="Type naturally in English letters and get accurate, beautifully formatted Nepali Unicode instantly.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    
+    <!-- Global Site Styles (Fixes Header/Footer Layout) -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Global Theme Script -->
+    <script src="theme.js"></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
     <style>
+        /* Converter-Specific Styles */
         :root {
             --primary: #4F46E5; --primary-hover: #4338CA; --primary-light: #EEF2FF;
             --bg: #F8FAFC; --surface: #FFFFFF; --text-main: #0F172A; --text-muted: #64748B;
@@ -22,25 +32,12 @@
             --border: rgba(245, 158, 11, 0.15); --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-main); min-height: 100vh; padding: 0; line-height: 1.6; user-select: none; -webkit-user-select: none; }
-        textarea, input, p, h1, h2, h3, h4, h5, h6, li, a { user-select: text; -webkit-user-select: text; }
-        a { color: var(--primary); text-decoration: none; }
-        a:hover { color: var(--primary-hover); }
-
-        .navbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
-        .nav-brand { font-size: 1.25rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; }
-        .nav-links { display: flex; gap: 2rem; list-style: none; }
-        .nav-links a { color: var(--text-muted); font-weight: 600; font-size: 0.95rem; }
-        .nav-links a:hover { color: var(--primary); }
-        .theme-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text-main); width: 40px; height: 40px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
-        .theme-btn:hover { border-color: var(--primary); color: var(--primary); }
-
-        .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+        
+        .converter-container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
         .header { text-align: center; margin-bottom: 2.5rem; }
         .header h1 { font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; letter-spacing: -0.025em; }
         .header p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
-        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.95rem; margin-bottom: 1.5rem; }
+        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.95rem; margin-bottom: 1.5rem; text-decoration: none; }
         .back-link:hover { color: var(--primary); }
 
         .converter-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow-lg); margin-bottom: 2rem; }
@@ -49,7 +46,13 @@
         .label-row { display: flex; justify-content: space-between; align-items: center; }
         .label-row label { font-size: 0.95rem; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
         .char-count { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
-        textarea { width: 100%; min-height: 280px; padding: 1rem; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 1.2rem; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; line-height: 1.7; resize: vertical; }
+        
+        textarea { 
+            width: 100%; min-height: 280px; padding: 1rem; 
+            background: var(--bg); border: 2px solid var(--border); border-radius: 8px; 
+            color: var(--text-main); font-size: 1.2rem; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; 
+            line-height: 1.7; resize: vertical; 
+        }
         textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
         textarea[readonly] { background: var(--primary-light); cursor: default; }
 
@@ -70,18 +73,18 @@
         .example-box { background: var(--surface); border-left: 3px solid var(--primary); padding: 0.75rem 1rem; margin-top: 0.5rem; border-radius: 0 6px 6px 0; font-family: 'Noto Sans Devanagari', monospace; }
         .example-box .in { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.25rem; font-family: 'Inter', monospace; }
         .example-box .out { color: var(--text-main); font-weight: 600; font-size: 1.1rem; }
+        
         .case-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; background: var(--surface); border-radius: 6px; overflow: hidden; }
         .case-table th, .case-table td { padding: 0.6rem; text-align: center; border: 1px solid var(--border); font-size: 0.9rem; }
         .case-table th { background: var(--primary-light); color: var(--primary); font-weight: 600; }
         .case-table td { color: var(--text-main); font-family: 'Noto Sans Devanagari', monospace; }
+        
         .special-chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
         .char-item { background: var(--surface); padding: 0.75rem; border-radius: 6px; text-align: center; border: 1px solid var(--border); }
         .char-item .roman { font-family: monospace; color: var(--primary); font-size: 0.85rem; font-weight: 700; }
         .char-item .unicode { font-size: 1.25rem; color: var(--text-main); margin-top: 0.25rem; }
 
         @media (max-width: 768px) {
-            .navbar { padding: 1rem; flex-wrap: wrap; gap: 1rem; }
-            .nav-links { gap: 1rem; flex-wrap: wrap; }
             .io-grid { grid-template-columns: 1fr; }
             textarea { min-height: 200px; }
             .header h1 { font-size: 1.75rem; }
@@ -92,329 +95,294 @@
 </head>
 <body oncontextmenu="return false;">
 
-<nav class="navbar">
-    <div class="nav-brand">🇳🇵 Nepali Unicode</div>
-    <div class="nav-links">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="tools.html" class="nav-link">Tools</a>
-        <a href="about.html" class="nav-link">About</a>
-        <a href="contact.html" class="nav-link">Contact</a>
-    </div>
-    <button id="themeToggle" class="theme-btn" title="Toggle Dark/Light Mode">🌙</button>
-</nav>
+    <!-- STANDARD SITE HEADER -->
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
 
-<div class="container">
-    <a href="tools.html" class="back-link">← Back to Tools</a>
-    
-    <div class="header">
-        <h1>Nepali Roman to Unicode</h1>
-        <p>Type naturally in English letters. Get accurate, beautifully formatted Nepali Unicode instantly.</p>
-    </div>
-
-    <div class="converter-card">
-        <div class="io-grid">
-            <div class="input-group">
-                <div class="label-row">
-                    <label>✍️ Type Roman Nepali</label>
-                    <span class="char-count" id="inputCount">0 chars</span>
-                </div>
-                <textarea id="romanInput" placeholder="e.g., namaste, adhikari, kathmandau, timro halkhabar"></textarea>
-            </div>
-
-            <div class="input-group">
-                <div class="label-row">
-                    <label>🔒 Unicode Output (Protected)</label>
-                    <span class="char-count" id="outputCount">0 chars</span>
-                </div>
-                <textarea id="unicodeOutput" readonly oncontextmenu="return false;" oncopy="return false;" oncut="return false;" placeholder="नमस्ते, अधिकारी, काठमाडौं, तिम्रो हल्लाखबर"></textarea>
-            </div>
+    <!-- CONVERTER CONTENT -->
+    <div class="converter-container">
+        <a href="tools.html" class="back-link">← Back to Tools</a>
+        
+        <div class="header">
+            <h1>Nepali Roman to Unicode</h1>
+            <p>Type naturally in English letters. Get accurate, beautifully formatted Nepali Unicode instantly.</p>
         </div>
 
-        <div class="actions">
-            <button id="copyBtn" class="btn btn-primary">📋 Copy to Clipboard</button>
-            <button id="clearBtn" class="btn btn-secondary">🗑️ Clear Text</button>
-        </div>
-    </div>
+        <div class="converter-card">
+            <div class="io-grid">
+                <div class="input-group">
+                    <div class="label-row">
+                        <label>✍️ Type Roman Nepali</label>
+                        <span class="char-count" id="inputCount">0 chars</span>
+                    </div>
+                    <textarea id="romanInput" placeholder="e.g., namaste, adhikari, kathmandau, timro halkhabar"></textarea>
+                </div>
 
-    <div class="guide-section">
-        <h2>📖 Typing Guide & Rules</h2>
-        <div class="rule-grid">
-            <div class="rule-card">
-                <h3>1. Case Sensitivity</h3>
-                <p>Most letters are case-insensitive, <strong>except</strong> for these specific pairs. Use uppercase to get the correct character:</p>
-                <table class="case-table">
-                    <tr><th>Lower</th><th>Upper</th><th>Lower</th><th>Upper</th></tr>
-                    <tr><td>ta (त)</td><td>Ta (ट)</td><td>tha (थ)</td><td>Tha (ठ)</td></tr>
-                    <tr><td>da (द)</td><td>Da (ड)</td><td>dha (ध)</td><td>Dha (ढ)</td></tr>
-                    <tr><td>na (न)</td><td>Na (ण)</td><td>sha (श)</td><td>Sha (ष)</td></tr>
-                </table>
-                <div class="example-box"><div class="in">tara = तार | Tara = टार</div><div class="out">katha = कथ | kaTha = कठ</div></div>
-            </div>
-
-            <div class="rule-card">
-                <h3>2. The Slash (/) Key</h3>
-                <p>Use <strong>/</strong> to separate letters that merge incorrectly, or to force a short vowel (ह्रस्व) / remove an extra long vowel (दीर्घ).</p>
-                <div class="example-box"><div class="in">bideshi = बिदेशी (wrong) → bide/shi = विदेशी (correct)</div></div>
-                <div class="example-box" style="margin-top: 0.5rem;"><div class="in">gati = गती → gati/ = गति (short 'i')</div></div>
-            </div>
-
-            <div class="rule-card">
-                <h3>3. English & Special Symbols</h3>
-                <p>Wrap English words in <strong>{curly braces}</strong> to keep them unchanged. Use special codes for complex characters.</p>
-                <div class="example-box"><div class="in">mero {laptop} kaha chha?</div><div class="out">मेरो laptop कहाँ छ?</div></div>
-                <div class="special-chars">
-                    <div class="char-item"><div class="roman">ri^</div><div class="unicode">्रि</div></div>
-                    <div class="char-item"><div class="roman">rr</div><div class="unicode">र्‍</div></div>
-                    <div class="char-item"><div class="roman">rri</div><div class="unicode">ऋ</div></div>
-                    <div class="char-item"><div class="roman">chha</div><div class="unicode">छ</div></div>
-                    <div class="char-item"><div class="roman">ksha</div><div class="unicode">क्ष</div></div>
-                    <div class="char-item"><div class="roman">gyna</div><div class="unicode">ज्ञ</div></div>
-                    <div class="char-item"><div class="roman">*</div><div class="unicode">ं</div></div>
-                    <div class="char-item"><div class="roman">**</div><div class="unicode">ँ</div></div>
+                <div class="input-group">
+                    <div class="label-row">
+                        <label>🔒 Unicode Output (Protected)</label>
+                        <span class="char-count" id="outputCount">0 chars</span>
+                    </div>
+                    <textarea id="unicodeOutput" readonly oncontextmenu="return false;" oncopy="return false;" oncut="return false;" placeholder="नमस्ते, अधिकारी, काठमाडौं, तिम्रो हल्लाखबर"></textarea>
                 </div>
             </div>
 
-            <div class="rule-card">
-                <h3>4. Advanced Formatting</h3>
-                <p>Use the <strong>backslash (\)</strong> to force a halant (्) at the end of a word. Periods (<strong>.</strong>) automatically become purnabiram (<strong>।</strong>).</p>
-                <div class="example-box"><div class="in">aaja\ = आज्</div><div class="out">mero naam ram ho. = मेरो नाम राम हो।</div></div>
+            <div class="actions">
+                <button id="copyBtn" class="btn btn-primary">📋 Copy to Clipboard</button>
+                <button id="clearBtn" class="btn btn-secondary">🗑️ Clear Text</button>
+            </div>
+        </div>
+
+        <div class="guide-section">
+            <h2>📖 Typing Guide & Rules</h2>
+            <div class="rule-grid">
+                <div class="rule-card">
+                    <h3>1. Case Sensitivity</h3>
+                    <p>Most letters are case-insensitive, <strong>except</strong> for these specific pairs. Use uppercase to get the correct character:</p>
+                    <table class="case-table">
+                        <tr><th>Lower</th><th>Upper</th><th>Lower</th><th>Upper</th></tr>
+                        <tr><td>ta (त)</td><td>Ta (ट)</td><td>tha (थ)</td><td>Tha (ठ)</td></tr>
+                        <tr><td>da (द)</td><td>Da (ड)</td><td>dha (ध)</td><td>Dha (ढ)</td></tr>
+                        <tr><td>na (न)</td><td>Na (ण)</td><td>sha (श)</td><td>Sha (ष)</td></tr>
+                    </table>
+                    <div class="example-box"><div class="in">tara = तार | Tara = टार</div><div class="out">katha = कथ | kaTha = कठ</div></div>
+                </div>
+
+                <div class="rule-card">
+                    <h3>2. The Slash (/) Key</h3>
+                    <p>Use <strong>/</strong> to separate letters that merge incorrectly, or to force a short vowel (ह्रस्व) / remove an extra long vowel (दीर्घ).</p>
+                    <div class="example-box"><div class="in">bideshi = बिदेशी (wrong) → bide/shi = विदेशी (correct)</div></div>
+                    <div class="example-box" style="margin-top: 0.5rem;"><div class="in">gati = गती → gati/ = गति (short 'i')</div></div>
+                </div>
+
+                <div class="rule-card">
+                    <h3>3. English & Special Symbols</h3>
+                    <p>Wrap English words in <strong>{curly braces}</strong> to keep them unchanged. Use special codes for complex characters.</p>
+                    <div class="example-box"><div class="in">mero {laptop} kaha chha?</div><div class="out">मेरो laptop कहाँ छ?</div></div>
+                    <div class="special-chars">
+                        <div class="char-item"><div class="roman">ri^</div><div class="unicode">्रि</div></div>
+                        <div class="char-item"><div class="roman">rr</div><div class="unicode">र्‍</div></div>
+                        <div class="char-item"><div class="roman">rri</div><div class="unicode">ऋ</div></div>
+                        <div class="char-item"><div class="roman">chha</div><div class="unicode">छ</div></div>
+                        <div class="char-item"><div class="roman">ksha</div><div class="unicode">क्ष</div></div>
+                        <div class="char-item"><div class="roman">gyna</div><div class="unicode">ज्ञ</div></div>
+                        <div class="char-item"><div class="roman">*</div><div class="unicode">ं</div></div>
+                        <div class="char-item"><div class="roman">**</div><div class="unicode">ँ</div></div>
+                    </div>
+                </div>
+
+                <div class="rule-card">
+                    <h3>4. Advanced Formatting</h3>
+                    <p>Use the <strong>backslash (\)</strong> to force a halant (्) at the end of a word. Periods (<strong>.</strong>) automatically become purnabiram (<strong>।</strong>).</p>
+                    <div class="example-box"><div class="in">aaja\ = आज्</div><div class="out">mero naam ram ho. = मेरो नाम राम हो।</div></div>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<script>
-/************************************************************************************
- * Nepali Roman to Unicode Converter Engine (100% Verified Mappings)
- *************************************************************************************/
-
-const cR = {
-    "ba": "1C", "bha": "1D", "ca": "P", "cha": "U", "chha": "V",
-    "Da": "11", "da": "16", "dha": "17", "Dha": "12", "fa": "1B",
-    "ga": "R", "gha": "S", "gyna": "W+29+Y", "ha": "1P", "ja": "W",
-    "jha": "X", "ka": "P", "kha": "Q", "ksha": "P+29+1N", "la": "1I",
-    "ma": "1E", "Na": "13", "na": "18", "nga": "T", "pa": "1A",
-    "pha": "1B", "qa": "P", "ra": "1G", "sa": "1O", "sha": "1M",
-    "Sha": "1N", "ta": "14", "Ta": "Z", "Tha": "10", "tha": "15",
-    "va": "1L", "wa": "1L", "xa": "P+29+1O", "ya": "1F", "yna": "Y", "za": "W",
-    // Enhanced conjuncts for better phonetic fallback
-    "th": "15", "dh": "17", "sh": "1M", "ch": "U"
-};
-
-const uD = {
-    "*": "6", "**": "5", ".": "2W", "\\": "29", "0": "2Y", "1": "2Z", "2": "30",
-    "3": "31", "4": "32", "5": "33", "6": "34", "7": "35", "8": "36", "9": "37",
-    "a": "9", "aa": "A", "ai": "K", "am": "9+29", "au": "O", "aum": "2C",
-    "e": "J", "i": "B", "ii": "C", "o": "N", "om": "2C", "oo": "E",
-    "rr": "1G+29+4K1", "rree": "2S", "rri": "F", "u": "D"
-};
-
-// Build phonetic dictionary dynamically (Base-36 offset 2300 is mathematically correct)
-for (let _co in cR) {
-    if (!uD[_co]) uD[_co] = cR[_co];
-    if (!uD[_co + "a"]) uD[_co + "a"] = cR[_co] + "+1U";
-    let _co0 = _co.substring(0, _co.length - 1);
-    let _cov = cR[_co];
-    if (!uD[_co0 + "i"]) uD[_co0 + "i"] = _cov + "+1V";
-    if (!uD[_co0 + "ee"]) uD[_co0 + "ee"] = _cov + "+1W";
-    if (!uD[_co0 + "u"]) uD[_co0 + "u"] = _cov + "+1X";
-    if (!uD[_co0 + "oo"]) uD[_co0 + "oo"] = _cov + "+1Y";
-    if (!uD[_co0 + "ri"]) uD[_co0 + "ri"] = _cov + "+1Z";
-    if (!uD[_co0 + "ri^"]) uD[_co0 + "ri^"] = _cov + "+29+1G+1V";
-    if (!uD[_co0 + "e"]) uD[_co0 + "e"] = _cov + "+23";
-    if (!uD[_co0 + "ai"]) uD[_co0 + "ai"] = _cov + "+24";
-    if (!uD[_co0 + "o"]) uD[_co0 + "o"] = _cov + "+27";
-    if (!uD[_co0 + "au"]) uD[_co0 + "au"] = _cov + "+28";
-    if (!uD[_co0]) uD[_co0] = _cov + "+29";
-}
-
-// 100% VERIFIED Word Dictionary (All typos fixed)
-const sW = {
-    "namaste": "18+1E+29+1O+29+14+23",       // न + म + ् + स + ् + त + े
-    "adhikari": "9+17+1V+P+1U+1G+1W",        // अ + ध + ि + क + ा + र + ी
-    "kathmandau": "P+1U+10+1E+1U+11+28+6",   // क + ा + ठ + म + ा + ड + ौ + ं
-    "kathmandu": "P+1U+10+1E+1U+11+28+6",
-    "nepal": "18+23+1A+1U+1I",
-    "mero": "1E+23+1G+27",
-    "timro": "14+1V+1E+1G+27",
-    "naam": "18+1U+1E",
-    "nam": "18+1U+1E",
-    "sasmit": "1O+1O+29+1E+1V+14",
-    "ho": "1P+27",
-    "ke": "P+23",
-    "chha": "V",
-    "ksha": "P+29+1N",
-    "gya": "W+29+Y",
-    "gyna": "W+29+Y",
-    "kasto": "P+1U+1O+29+14+27",
-    "cha": "V",
-    "halkhabar": "1P+1U+1I+Q+1U+1C+1U+1G",
-    "kaha": "P+1P",
-    "baschau": "1C+1O+29+V+1U",
-    "gardai": "R+1U+16+24",
-    "chau": "V+1U"
-};
-
-function decodeUnicode(encodedString) {
-    if (!encodedString) return "";
-    return encodedString.split("+").map(part => {
-        if (!part) return "";
-        // 0x8fc (2300) is the correct base offset for this Base-36 scheme
-        return String.fromCharCode(0x8fc + parseInt(part, 36));
-    }).join("");
-}
-
-function processWord(word) {
-    let forceHalant = false;
-    if (word.endsWith('\\')) {
-        forceHalant = true;
-        word = word.slice(0, -1);
-    }
-
-    let forceShort = false;
-    if (word.endsWith('/')) {
-        forceShort = true;
-        word = word.slice(0, -1);
-    }
-
-    // 1. Check exact dictionary match FIRST (100% accurate, no phonetic errors)
-    if (sW[word]) {
-        let result = decodeUnicode(sW[word]);
-        return forceHalant ? result + '्' : result;
-    }
-
-    // 2. Fallback to phonetic engine (longest-match-first)
-    let result = "";
-    let temp = word;
-    
-    while (temp.length > 0) {
-        let matched = false;
-        let keys = Object.keys(uD).sort((a, b) => b.length - a.length);
-        
-        for (let key of keys) {
-            if (temp.startsWith(key)) {
-                result += decodeUnicode(uD[key]);
-                temp = temp.substring(key.length);
-                matched = true;
-                break;
-            }
-        }
-        
-        if (!matched) {
-            result += temp[0]; // Keep English characters or punctuation as-is
-            temp = temp.substring(1);
-        }
-    }
-
-    if (forceHalant) result += '्';
-    if (forceShort) {
-        if (result.endsWith('ी')) result = result.slice(0, -1) + 'ि';
-        else if (result.endsWith('ा')) result = result.slice(0, -1);
-    }
-
-    return result;
-}
-
-function convertToUnicode(text) {
-    if (!text) return "";
-
-    const englishBlocks = [];
-    text = text.replace(/\{([^}]+)\}/g, (match, p1) => {
-        englishBlocks.push(p1);
-        return `__ENG_BLOCK_${englishBlocks.length - 1}__`;
-    });
-
-    text = text.replace(/\./g, '।');
-
-    let words = text.split(" ");
-    let convertedWords = words.map(word => {
-        if (word.startsWith("__ENG_BLOCK_")) return word;
-        
-        let match = word.match(/^([^\w]*)([\w\\\/]+)([^\w]*)$/);
-        if (match) {
-            let prefix = match[1];
-            let core = match[2];
-            let suffix = match[3];
-            return prefix + processWord(core) + suffix;
-        }
-        return processWord(word);
-    });
-
-    let result = convertedWords.join(" ");
-
-    englishBlocks.forEach((eng, index) => {
-        result = result.replace(`__ENG_BLOCK_${index}__`, eng);
-    });
-
-    result = result.replace(/\s*।\s*/g, '। ').trim();
-    return result;
-}
-
-// UI Initialization
-document.addEventListener('DOMContentLoaded', () => {
-    const inputArea = document.getElementById('romanInput');
-    const outputArea = document.getElementById('unicodeOutput');
-    const copyBtn = document.getElementById('copyBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const inputCount = document.getElementById('inputCount');
-    const outputCount = document.getElementById('outputCount');
-    const themeToggle = document.getElementById('themeToggle');
-
-    // Theme Toggle Logic
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
-
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
-    });
-
-    function updateOutput() {
-        const converted = convertToUnicode(inputArea.value);
-        outputArea.value = converted;
-        inputCount.textContent = inputArea.value.length + " chars";
-        outputCount.textContent = outputArea.value.length + " chars";
-    }
-
-    inputArea.addEventListener('input', updateOutput);
-
-    copyBtn.addEventListener('click', () => {
-        if (!outputArea.value) return;
-        navigator.clipboard.writeText(outputArea.value).then(() => {
-            const originalHTML = copyBtn.innerHTML;
-            copyBtn.innerHTML = '✓ Copied Successfully!';
-            copyBtn.style.background = 'var(--success)';
-            setTimeout(() => {
-                copyBtn.innerHTML = originalHTML;
-                copyBtn.style.background = '';
-            }, 2000);
-        });
-    });
-
-    clearBtn.addEventListener('click', () => {
-        inputArea.value = '';
-        outputArea.value = '';
-        inputCount.textContent = '0 chars';
-        outputCount.textContent = '0 chars';
-        inputArea.focus();
-    });
-
-    inputArea.focus();
-});
-
+    <!-- STANDARD SITE FOOTER -->
     <footer class="site-footer">
-    <!-- Social Media Icons (Injected via JS) -->
-    <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <!-- CONVERTER JAVASCRIPT (Now safely outside the footer) -->
+    <script>
+        const cR = {
+            "ba": "1C", "bha": "1D", "ca": "P", "cha": "U", "chha": "V",
+            "Da": "11", "da": "16", "dha": "17", "Dha": "12", "fa": "1B",
+            "ga": "R", "gha": "S", "gyna": "W+29+Y", "ha": "1P", "ja": "W",
+            "jha": "X", "ka": "P", "kha": "Q", "ksha": "P+29+1N", "la": "1I",
+            "ma": "1E", "Na": "13", "na": "18", "nga": "T", "pa": "1A",
+            "pha": "1B", "qa": "P", "ra": "1G", "sa": "1O", "sha": "1M",
+            "Sha": "1N", "ta": "14", "Ta": "Z", "Tha": "10", "tha": "15",
+            "va": "1L", "wa": "1L", "xa": "P+29+1O", "ya": "1F", "yna": "Y", "za": "W",
+            "th": "15", "dh": "17", "sh": "1M", "ch": "U"
+        };
+
+        const uD = {
+            "*": "6", "**": "5", ".": "2W", "\\": "29", "0": "2Y", "1": "2Z", "2": "30",
+            "3": "31", "4": "32", "5": "33", "6": "34", "7": "35", "8": "36", "9": "37",
+            "a": "9", "aa": "A", "ai": "K", "am": "9+29", "au": "O", "aum": "2C",
+            "e": "J", "i": "B", "ii": "C", "o": "N", "om": "2C", "oo": "E",
+            "rr": "1G+29+4K1", "rree": "2S", "rri": "F", "u": "D"
+        };
+
+        for (let _co in cR) {
+            if (!uD[_co]) uD[_co] = cR[_co];
+            if (!uD[_co + "a"]) uD[_co + "a"] = cR[_co] + "+1U";
+            let _co0 = _co.substring(0, _co.length - 1);
+            let _cov = cR[_co];
+            if (!uD[_co0 + "i"]) uD[_co0 + "i"] = _cov + "+1V";
+            if (!uD[_co0 + "ee"]) uD[_co0 + "ee"] = _cov + "+1W";
+            if (!uD[_co0 + "u"]) uD[_co0 + "u"] = _cov + "+1X";
+            if (!uD[_co0 + "oo"]) uD[_co0 + "oo"] = _cov + "+1Y";
+            if (!uD[_co0 + "ri"]) uD[_co0 + "ri"] = _cov + "+1Z";
+            if (!uD[_co0 + "ri^"]) uD[_co0 + "ri^"] = _cov + "+29+1G+1V";
+            if (!uD[_co0 + "e"]) uD[_co0 + "e"] = _cov + "+23";
+            if (!uD[_co0 + "ai"]) uD[_co0 + "ai"] = _cov + "+24";
+            if (!uD[_co0 + "o"]) uD[_co0 + "o"] = _cov + "+27";
+            if (!uD[_co0 + "au"]) uD[_co0 + "au"] = _cov + "+28";
+            if (!uD[_co0]) uD[_co0] = _cov + "+29";
+        }
+
+        const sW = {
+            "namaste": "18+1E+29+1O+29+14+23", "adhikari": "9+17+1V+P+1U+1G+1W",
+            "kathmandau": "P+1U+10+1E+1U+11+28+6", "kathmandu": "P+1U+10+1E+1U+11+28+6",
+            "nepal": "18+23+1A+1U+1I", "mero": "1E+23+1G+27", "timro": "14+1V+1E+1G+27",
+            "naam": "18+1U+1E", "nam": "18+1U+1E", "sasmit": "1O+1O+29+1E+1V+14",
+            "ho": "1P+27", "ke": "P+23", "chha": "V", "ksha": "P+29+1N",
+            "gya": "W+29+Y", "gyna": "W+29+Y", "kasto": "P+1U+1O+29+14+27",
+            "cha": "V", "halkhabar": "1P+1U+1I+Q+1U+1C+1U+1G", "kaha": "P+1P",
+            "baschau": "1C+1O+29+V+1U", "gardai": "R+1U+16+24", "chau": "V+1U"
+        };
+
+        function decodeUnicode(encodedString) {
+            if (!encodedString) return "";
+            return encodedString.split("+").map(part => {
+                if (!part) return "";
+                return String.fromCharCode(0x8fc + parseInt(part, 36));
+            }).join("");
+        }
+
+        function processWord(word) {
+            let forceHalant = false;
+            if (word.endsWith('\\')) { forceHalant = true; word = word.slice(0, -1); }
+            let forceShort = false;
+            if (word.endsWith('/')) { forceShort = true; word = word.slice(0, -1); }
+
+            if (sW[word]) {
+                let result = decodeUnicode(sW[word]);
+                return forceHalant ? result + '्' : result;
+            }
+
+            let result = "";
+            let temp = word;
+            while (temp.length > 0) {
+                let matched = false;
+                let keys = Object.keys(uD).sort((a, b) => b.length - a.length);
+                for (let key of keys) {
+                    if (temp.startsWith(key)) {
+                        result += decodeUnicode(uD[key]);
+                        temp = temp.substring(key.length);
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) { result += temp[0]; temp = temp.substring(1); }
+            }
+            if (forceHalant) result += '्';
+            if (forceShort) {
+                if (result.endsWith('ी')) result = result.slice(0, -1) + 'ि';
+                else if (result.endsWith('ा')) result = result.slice(0, -1);
+            }
+            return result;
+        }
+
+        function convertToUnicode(text) {
+            if (!text) return "";
+            const englishBlocks = [];
+            text = text.replace(/\{([^}]+)\}/g, (match, p1) => {
+                englishBlocks.push(p1);
+                return `__ENG_BLOCK_${englishBlocks.length - 1}__`;
+            });
+            text = text.replace(/\./g, '।');
+            let words = text.split(" ");
+            let convertedWords = words.map(word => {
+                if (word.startsWith("__ENG_BLOCK_")) return word;
+                let match = word.match(/^([^\w]*)([\w\\\/]+)([^\w]*)$/);
+                if (match) {
+                    return match[1] + processWord(match[2]) + match[3];
+                }
+                return processWord(word);
+            });
+            let result = convertedWords.join(" ");
+            englishBlocks.forEach((eng, index) => {
+                result = result.replace(`__ENG_BLOCK_${index}__`, eng);
+            });
+            result = result.replace(/\s*।\s*/g, '। ').trim();
+            return result;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputArea = document.getElementById('romanInput');
+            const outputArea = document.getElementById('unicodeOutput');
+            const copyBtn = document.getElementById('copyBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const inputCount = document.getElementById('inputCount');
+            const outputCount = document.getElementById('outputCount');
+            const themeToggle = document.getElementById('themeToggle');
+
+            // Theme Toggle Logic (Syncs with global theme.js)
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            if(themeToggle) themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            if(themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    const currentTheme = document.documentElement.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                });
+            }
+
+            function updateOutput() {
+                const converted = convertToUnicode(inputArea.value);
+                outputArea.value = converted;
+                inputCount.textContent = inputArea.value.length + " chars";
+                outputCount.textContent = outputArea.value.length + " chars";
+            }
+
+            inputArea.addEventListener('input', updateOutput);
+
+            copyBtn.addEventListener('click', () => {
+                if (!outputArea.value) return;
+                navigator.clipboard.writeText(outputArea.value).then(() => {
+                    const originalHTML = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '✓ Copied Successfully!';
+                    copyBtn.style.background = 'var(--success)';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalHTML;
+                        copyBtn.style.background = '';
+                    }, 2000);
+                });
+            });
+
+            clearBtn.addEventListener('click', () => {
+                inputArea.value = '';
+                outputArea.value = '';
+                inputCount.textContent = '0 chars';
+                outputCount.textContent = '0 chars';
+                inputArea.focus();
+            });
+
+            inputArea.focus();
+            
+            // Set current year in footer
+            const yearSpan = document.getElementById('currentYear');
+            if(yearSpan) yearSpan.textContent = new Date().getFullYear();
+        });
+    </script>
     
-    <!-- Privacy & Terms Links (Injected via JS) -->
-    <div class="footer-links" id="footerLinks"></div>
-    
-    <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-</footer>
-</script>
+    <!-- Global Site Scripts -->
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
 </body>
 </html>
