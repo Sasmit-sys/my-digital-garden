@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AD-BS Date Converter | Sasmit Adhikari</title>
+    <title>AD to BS Date Converter | Sasmit Adhikari</title>
     <meta name="description" content="Convert dates between AD (English) and BS (Nepali) calendars with accurate data.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -183,7 +183,7 @@
         <a href="tools.html" class="back-link">← Back to Tools</a>
 
         <div class="page-header">
-            <h1>📅 AD - BS Date Converter</h1>
+            <h1>📅 AD to BS Date Converter</h1>
             <p>Convert dates between AD (English) and BS (Nepali) calendars with accurate data.</p>
         </div>
 
@@ -212,76 +212,29 @@
                 <button id="swapBtn" class="swap-btn" type="button" title="Swap conversion direction">
                     <span class="swap-icon">⇅</span> Swap
                 </button>
-                <div class="swap-mode" id="swapMode">Mode: <strong>AD → BS</strong></div>
+                <div class="swap-mode" id="swapMode">Mode: <strong>BS → AD</strong></div>
             </div>
 
-            <!-- 3. Date input section -->
-            <div class="converter-card active" id="cardAD">
-                <h3 class="card-title"><span>🔄 AD (English) → BS (Nepali)</span><span class="role-badge" id="badgeAD">Input</span></h3>
+            <!-- 3. Date input section (single box) -->
+            <div class="converter-card active" id="converterCard">
+                <h3 class="card-title"><span id="cardTitle">🔄 BS (Nepali) → AD (English)</span><span class="role-badge">Input</span></h3>
                 <div class="date-inputs">
                     <div class="input-group">
-                        <label for="adDay">Day</label>
-                        <input type="number" id="adDay" placeholder="DD" min="1" max="31">
+                        <label for="inDay">Day</label>
+                        <input type="number" id="inDay" placeholder="DD" min="1" max="32">
                     </div>
                     <div class="input-group">
-                        <label for="adMonth">Month</label>
-                        <select id="adMonth">
-                            <option value="1">01 - January</option>
-                            <option value="2">02 - February</option>
-                            <option value="3">03 - March</option>
-                            <option value="4">04 - April</option>
-                            <option value="5">05 - May</option>
-                            <option value="6">06 - June</option>
-                            <option value="7">07 - July</option>
-                            <option value="8">08 - August</option>
-                            <option value="9">09 - September</option>
-                            <option value="10">10 - October</option>
-                            <option value="11">11 - November</option>
-                            <option value="12">12 - December</option>
-                        </select>
+                        <label for="inMonth">Month</label>
+                        <select id="inMonth"></select>
                     </div>
                     <div class="input-group">
-                        <label for="adYear">Year</label>
-                        <input type="number" id="adYear" placeholder="YYYY" min="1944" max="2033">
+                        <label for="inYear">Year</label>
+                        <input type="number" id="inYear" placeholder="YYYY" min="2000" max="2090">
                     </div>
                 </div>
                 <div class="action-buttons">
-                    <button id="convertAdBtn" class="btn btn-primary">Convert to BS</button>
+                    <button id="convertBtn" class="btn btn-primary">Convert to AD</button>
                     <button id="setTodayBtn" class="btn btn-secondary">Use Today</button>
-                </div>
-            </div>
-
-            <div class="converter-card inactive" id="cardBS">
-                <h3 class="card-title"><span>🔄 BS (Nepali) → AD (English)</span><span class="role-badge" id="badgeBS">Result Sync</span></h3>
-                <div class="date-inputs">
-                    <div class="input-group">
-                        <label for="bsDay">Day</label>
-                        <input type="number" id="bsDay" placeholder="DD" min="1" max="32">
-                    </div>
-                    <div class="input-group">
-                        <label for="bsMonth">Month</label>
-                        <select id="bsMonth">
-                            <option value="1">01 - बैशाख</option>
-                            <option value="2">02 - जेठ</option>
-                            <option value="3">03 - असार</option>
-                            <option value="4">04 - साउन</option>
-                            <option value="5">05 - भदौ</option>
-                            <option value="6">06 - असोज</option>
-                            <option value="7">07 - कार्तिक</option>
-                            <option value="8">08 - मंसिर</option>
-                            <option value="9">09 - पुष</option>
-                            <option value="10">10 - माघ</option>
-                            <option value="11">11 - फागुन</option>
-                            <option value="12">12 - चैत</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label for="bsYear">Year</label>
-                        <input type="number" id="bsYear" placeholder="YYYY" min="2000" max="2090">
-                    </div>
-                </div>
-                <div class="action-buttons">
-                    <button id="convertBsBtn" class="btn btn-primary hidden">Convert to AD</button>
                 </div>
             </div>
 
@@ -361,43 +314,60 @@
         const DAYS_NP = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
         const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-        // Current conversion direction: 'ad2bs' or 'bs2ad'
-        let mode = 'ad2bs';
+        // Current conversion direction: 'ad2bs' or 'bs2ad' (default: BS -> AD)
+        let mode = 'bs2ad';
+        let lastResult = null; // last converted date {day, month, year}
+
+        const AD_MONTH_OPTIONS = MONTHS_AD.map((n, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, '0')} - ${n}</option>`).join('');
+        const BS_MONTH_OPTIONS = MONTHS_NP.map((n, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, '0')} - ${n}</option>`).join('');
 
         function init() {
             const today = new Date();
-
-            // Set today's date in AD inputs
-            document.getElementById('adDay').value = today.getDate();
-            document.getElementById('adMonth').value = today.getMonth() + 1;
-            document.getElementById('adYear').value = today.getFullYear();
 
             // Hero card: today in AD and BS
             renderToday(today);
 
             // Event listeners
-            document.getElementById('convertAdBtn').addEventListener('click', convertAdToBs);
-            document.getElementById('convertBsBtn').addEventListener('click', convertBsToAd);
+            document.getElementById('convertBtn').addEventListener('click', convert);
             document.getElementById('setTodayBtn').addEventListener('click', () => {
-                const now = new Date();
-                document.getElementById('adDay').value = now.getDate();
-                document.getElementById('adMonth').value = now.getMonth() + 1;
-                document.getElementById('adYear').value = now.getFullYear();
-                convertAdToBs();
+                fillToday();
+                convert();
             });
             document.getElementById('swapBtn').addEventListener('click', swapMode);
 
-            // Enter key triggers conversion in the active direction
-            document.querySelectorAll('.converter-card input').forEach(inp => {
+            // Enter key triggers conversion
+            document.querySelectorAll('#converterCard input').forEach(inp => {
                 inp.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') { mode === 'ad2bs' ? convertAdToBs() : convertBsToAd(); }
+                    if (e.key === 'Enter') convert();
                 });
             });
 
             document.getElementById('currentYear').textContent = new Date().getFullYear();
 
             // Auto-convert today
-            convertAdToBs();
+            fillToday();
+            convert();
+        }
+
+        function setInputs(day, month, year) {
+            document.getElementById('inDay').value = day;
+            document.getElementById('inMonth').value = month;
+            document.getElementById('inYear').value = year;
+        }
+
+        // Fill the input box with today's date in the current input calendar
+        function fillToday() {
+            const now = new Date();
+            if (mode === 'ad2bs') {
+                setInputs(now.getDate(), now.getMonth() + 1, now.getFullYear());
+            } else {
+                const bs = adToBs(now.getDate(), now.getMonth() + 1, now.getFullYear());
+                if (bs) setInputs(bs.day, bs.month, bs.year);
+            }
+        }
+
+        function convert() {
+            mode === 'ad2bs' ? convertAdToBs() : convertBsToAd();
         }
 
         function renderToday(today) {
@@ -415,46 +385,44 @@
             }
         }
 
-        // Swap conversion direction
+        // Swap conversion direction only (the input box stays the same)
         function swapMode() {
+            const prev = lastResult;
             mode = mode === 'ad2bs' ? 'bs2ad' : 'ad2bs';
             applyMode();
-            // Convert from the new source (fields were already synced by the last conversion)
-            mode === 'ad2bs' ? convertAdToBs() : convertBsToAd();
+            // The previous result becomes the new input
+            if (prev) setInputs(prev.day, prev.month, prev.year);
+            else fillToday();
+            convert();
         }
 
         function applyMode() {
-            const isAdSource = mode === 'ad2bs';
-            const cardAD = document.getElementById('cardAD');
-            const cardBS = document.getElementById('cardBS');
+            const isAd = mode === 'ad2bs';
 
-            cardAD.classList.toggle('active', isAdSource);
-            cardAD.classList.toggle('inactive', !isAdSource);
-            cardBS.classList.toggle('active', !isAdSource);
-            cardBS.classList.toggle('inactive', isAdSource);
+            document.getElementById('inMonth').innerHTML = isAd ? AD_MONTH_OPTIONS : BS_MONTH_OPTIONS;
 
-            ['adDay', 'adMonth', 'adYear'].forEach(id => document.getElementById(id).disabled = !isAdSource);
-            ['bsDay', 'bsMonth', 'bsYear'].forEach(id => document.getElementById(id).disabled = isAdSource);
+            const dayEl = document.getElementById('inDay');
+            const yearEl = document.getElementById('inYear');
+            dayEl.max = isAd ? 31 : 32;
+            yearEl.min = isAd ? 1944 : 2000;
+            yearEl.max = isAd ? 2033 : 2090;
 
-            document.getElementById('convertAdBtn').classList.toggle('hidden', !isAdSource);
-            document.getElementById('setTodayBtn').classList.toggle('hidden', !isAdSource);
-            document.getElementById('convertBsBtn').classList.toggle('hidden', isAdSource);
+            document.getElementById('cardTitle').textContent = isAd ? '🔄 AD (English) → BS (Nepali)' : '🔄 BS (Nepali) → AD (English)';
+            document.getElementById('convertBtn').textContent = isAd ? 'Convert to BS' : 'Convert to AD';
 
-            document.getElementById('badgeAD').textContent = isAdSource ? 'Input' : 'Result Sync';
-            document.getElementById('badgeBS').textContent = isAdSource ? 'Result Sync' : 'Input';
+            document.getElementById('bsResult').classList.toggle('hidden', !isAd);
+            document.getElementById('adResult').classList.toggle('hidden', isAd);
 
-            document.getElementById('bsResult').classList.toggle('hidden', !isAdSource);
-            document.getElementById('adResult').classList.toggle('hidden', isAdSource);
-
-            document.getElementById('swapBtn').classList.toggle('flipped', !isAdSource);
-            document.getElementById('swapMode').innerHTML = `Mode: <strong>${isAdSource ? 'AD → BS' : 'BS → AD'}</strong>`;
+            document.getElementById('swapBtn').classList.toggle('flipped', !isAd);
+            document.getElementById('swapMode').innerHTML = `Mode: <strong>${isAd ? 'AD → BS' : 'BS → AD'}</strong>`;
         }
 
         function convertAdToBs() {
-            const day = parseInt(document.getElementById('adDay').value);
-            const month = parseInt(document.getElementById('adMonth').value);
-            const year = parseInt(document.getElementById('adYear').value);
+            const day = parseInt(document.getElementById('inDay').value);
+            const month = parseInt(document.getElementById('inMonth').value);
+            const year = parseInt(document.getElementById('inYear').value);
             const resultBox = document.getElementById('bsResult');
+            lastResult = null;
 
             if (!day || !month || !year) {
                 resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">Please enter complete AD date</p>';
@@ -471,6 +439,7 @@
             const adDate = new Date(year, month - 1, day);
             const dayNp = DAYS_NP[adDate.getDay()];
             const dayEn = DAYS_EN[adDate.getDay()];
+            lastResult = bsDate;
 
             resultBox.innerHTML = `
                 <div class="result-main">
@@ -487,18 +456,14 @@
                 </div>
                 <button class="copy-result-btn" onclick="copyText('${formatDateDisplay(bsDate.day, bsDate.month, bsDate.year)}')">📋 Copy Result</button>
             `;
-
-            // Update BS fields
-            document.getElementById('bsDay').value = bsDate.day;
-            document.getElementById('bsMonth').value = bsDate.month;
-            document.getElementById('bsYear').value = bsDate.year;
         }
 
         function convertBsToAd() {
-            const day = parseInt(document.getElementById('bsDay').value);
-            const month = parseInt(document.getElementById('bsMonth').value);
-            const year = parseInt(document.getElementById('bsYear').value);
+            const day = parseInt(document.getElementById('inDay').value);
+            const month = parseInt(document.getElementById('inMonth').value);
+            const year = parseInt(document.getElementById('inYear').value);
             const resultBox = document.getElementById('adResult');
+            lastResult = null;
 
             if (!day || !month || !year) {
                 resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">Please enter complete BS date</p>';
@@ -515,6 +480,7 @@
             const dateObj = new Date(adDate.year, adDate.month - 1, adDate.day);
             const dayEn = DAYS_EN[dateObj.getDay()];
             const dayNp = DAYS_NP[dateObj.getDay()];
+            lastResult = adDate;
 
             resultBox.innerHTML = `
                 <div class="result-main">
@@ -531,11 +497,6 @@
                 </div>
                 <button class="copy-result-btn" onclick="copyText('${formatDateDisplay(adDate.day, adDate.month, adDate.year)}')">📋 Copy Result</button>
             `;
-
-            // Update AD fields
-            document.getElementById('adDay').value = adDate.day;
-            document.getElementById('adMonth').value = adDate.month;
-            document.getElementById('adYear').value = adDate.year;
         }
 
         // Corrected AD to BS conversion algorithm
