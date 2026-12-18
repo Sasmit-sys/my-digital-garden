@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator | Sasmit Adhikari</title>
+    <meta name="description" content="Generate beautiful, customizable QR codes for URLs, text, emails, and more. Free, fast, and works offline.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        .qr-container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+        .page-header { text-align: center; margin-bottom: 2.5rem; }
+        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; letter-spacing: -0.025em; }
+        .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; font-size: 0.95rem; margin-bottom: 1.5rem; text-decoration: none; }
+        .back-link:hover { color: var(--accent); }
+
+        .qr-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: var(--shadow); margin-bottom: 2rem; }
+        
+        .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+        
+        .input-section { display: flex; flex-direction: column; gap: 1.25rem; }
+        
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
+        
+        .form-input, .form-select { 
+            width: 100%; padding: 0.75rem 1rem; 
+            background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; 
+            color: var(--text-primary); font-size: 1rem; font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus, .form-select:focus { 
+            outline: none; border-color: var(--accent); 
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1); 
+        }
+        
+        textarea.form-input { min-height: 100px; resize: vertical; font-family: inherit; line-height: 1.5; }
+        
+        .color-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .color-input-wrap { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; }
+        .color-input-wrap input[type="color"] { width: 40px; height: 40px; border: none; cursor: pointer; background: transparent; padding: 0; }
+        .color-input-wrap input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        .color-input-wrap input[type="color"]::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 4px; }
+        .color-hex { font-family: monospace; font-size: 0.9rem; color: var(--text-secondary); }
+        
+        .preview-section { 
+            display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+            background: var(--bg-primary); border: 2px dashed var(--border); border-radius: 12px;
+            padding: 2rem; min-height: 400px; justify-content: center;
+        }
+        
+        #qrcode { 
+            display: flex; align-items: center; justify-content: center;
+            background: #fff; padding: 1rem; border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        #qrcode img, #qrcode canvas, #qrcode table { display: block; max-width: 100%; height: auto; }
+        
+        .preview-empty { color: var(--text-secondary); font-size: 1rem; text-align: center; padding: 2rem; }
+        .preview-empty .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+        
+        .actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .btn { 
+            padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; 
+            font-weight: 600; font-size: 0.95rem; border: none; 
+            display: inline-flex; align-items: center; gap: 0.5rem; 
+            transition: all 0.2s; text-decoration: none;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow); }
+        .btn-secondary { background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--bg-primary); border-color: var(--text-secondary); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        .info-box { 
+            background: var(--bg-primary); border-left: 3px solid var(--accent); 
+            padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; 
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .info-box strong { color: var(--text-primary); }
+        
+        .char-count { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; text-align: right; }
+        
+        @media (max-width: 768px) {
+            .qr-grid { grid-template-columns: 1fr; }
+            .page-header h1 { font-size: 1.75rem; }
+            .color-row { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; width: 100%; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STANDARD SITE HEADER -->
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
+
+    <!-- QR GENERATOR CONTENT -->
+    <div class="qr-container">
+        <a href="tools.html" class="back-link">← Back to Tools</a>
+        
+        <div class="page-header">
+            <h1>🔳 QR Code Generator</h1>
+            <p>Create beautiful, customizable QR codes for URLs, text, emails, and more. Free, fast, and works offline.</p>
+        </div>
+
+        <div class="qr-card">
+            <div class="qr-grid">
+                <!-- INPUT SECTION -->
+                <div class="input-section">
+                    <div class="form-group">
+                        <label>📝 Content</label>
+                        <textarea id="qrText" class="form-input" placeholder="Enter URL, text, email, phone number, or WiFi details...">https://sasmitadhikari.com.np</textarea>
+                        <div class="char-count"><span id="charCount">0</span> characters</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📏 Size</label>
+                        <select id="qrSize" class="form-select">
+                            <option value="200">Small (200 × 200 px)</option>
+                            <option value="300" selected>Medium (300 × 300 px)</option>
+                            <option value="400">Large (400 × 400 px)</option>
+                            <option value="500">Extra Large (500 × 500 px)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🛡️ Error Correction</label>
+                        <select id="qrCorrection" class="form-select">
+                            <option value="L">Low (7% recovery) - Smaller QR</option>
+                            <option value="M" selected>Medium (15% recovery) - Balanced</option>
+                            <option value="Q">Quartile (25% recovery) - Better</option>
+                            <option value="H">High (30% recovery) - Best for logos</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎨 Colors</label>
+                        <div class="color-row">
+                            <div class="color-input-wrap">
+                                <input type="color" id="fgColor" value="#000000">
+                                <div>
+                                    <div style="font-size: 0.85rem; font-weight: 600;">Foreground</div>
+                                    <div class="color-hex" id="fgHex">#000000</div>
+                                </div>
+                            </div>
+                            <div class="color-input-wrap">
+                                <input type="color" id="bgColor" value="#ffffff">
+                                <div>
+                                    <div style="font-size: 0.85rem; font-weight: 600;">Background</div>
+                                    <div class="color-hex" id="bgHex">#ffffff</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>💡 Tips:</strong>
+                        <ul style="margin-top: 0.5rem; padding-left: 1.25rem;">
+                            <li>Use <strong>High</strong> error correction if you plan to add a logo overlay</li>
+                            <li>Darker foreground colors scan more reliably</li>
+                            <li>Keep URLs short for smaller, cleaner QR codes</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- PREVIEW SECTION -->
+                <div class="preview-section">
+                    <div id="qrcode"></div>
+                    <div class="actions">
+                        <button id="downloadBtn" class="btn btn-primary" disabled>📥 Download PNG</button>
+                        <button id="clearBtn" class="btn btn-secondary">🗑️ Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STANDARD SITE FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
+
+    <script>
+        let qrInstance = null;
+
+        const qrText = document.getElementById('qrText');
+        const qrSize = document.getElementById('qrSize');
+        const qrCorrection = document.getElementById('qrCorrection');
+        const fgColor = document.getElementById('fgColor');
+        const bgColor = document.getElementById('bgColor');
+        const fgHex = document.getElementById('fgHex');
+        const bgHex = document.getElementById('bgHex');
+        const qrcodeDiv = document.getElementById('qrcode');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const charCount = document.getElementById('charCount');
+
+        const correctionLevels = {
+            'L': QRCode.CorrectLevel.L,
+            'M': QRCode.CorrectLevel.M,
+            'Q': QRCode.CorrectLevel.Q,
+            'H': QRCode.CorrectLevel.H
+        };
+
+        function generateQR() {
+            const text = qrText.value.trim();
+            const size = parseInt(qrSize.value);
+            const correction = correctionLevels[qrCorrection.value];
+            const fg = fgColor.value;
+            const bg = bgColor.value;
+
+            // Clear previous QR code
+            qrcodeDiv.innerHTML = '';
+
+            if (!text) {
+                qrcodeDiv.innerHTML = `
+                    <div class="preview-empty">
+                        <div class="icon">🔳</div>
+                        <div>Enter text or URL to generate QR code</div>
+                    </div>
+                `;
+                downloadBtn.disabled = true;
+                return;
+            }
+
+            try {
+                qrInstance = new QRCode(qrcodeDiv, {
+                    text: text,
+                    width: size,
+                    height: size,
+                    colorDark: fg,
+                    colorLight: bg,
+                    correctLevel: correction
+                });
+                downloadBtn.disabled = false;
+            } catch (error) {
+                qrcodeDiv.innerHTML = `
+                    <div class="preview-empty">
+                        <div class="icon">⚠️</div>
+                        <div>Text too long for selected settings.<br>Try shorter text or higher error correction.</div>
+                    </div>
+                `;
+                downloadBtn.disabled = true;
+                console.error('QR generation error:', error);
+            }
+        }
+
+        function downloadQR() {
+            const canvas = qrcodeDiv.querySelector('canvas');
+            const img = qrcodeDiv.querySelector('img');
+            
+            let dataUrl;
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img) {
+                // Fallback: draw image to canvas to get PNG
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = img.naturalWidth;
+                tempCanvas.height = img.naturalHeight;
+                const ctx = tempCanvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                dataUrl = tempCanvas.toDataURL('image/png');
+            }
+
+            if (dataUrl) {
+                const link = document.createElement('a');
+                const timestamp = new Date().getTime();
+                link.download = `qr-code-${timestamp}.png`;
+                link.href = dataUrl;
+                link.click();
+
+                // Visual feedback
+                const originalHTML = downloadBtn.innerHTML;
+                downloadBtn.innerHTML = '✓ Downloaded!';
+                downloadBtn.style.background = 'var(--success, #10B981)';
+                setTimeout(() => {
+                    downloadBtn.innerHTML = originalHTML;
+                    downloadBtn.style.background = '';
+                }, 2000);
+            }
+        }
+
+        function updateCharCount() {
+            charCount.textContent = qrText.value.length;
+        }
+
+        // Event Listeners
+        qrText.addEventListener('input', () => {
+            updateCharCount();
+            generateQR();
+        });
+        qrSize.addEventListener('change', generateQR);
+        qrCorrection.addEventListener('change', generateQR);
+        fgColor.addEventListener('input', () => {
+            fgHex.textContent = fgColor.value;
+            generateQR();
+        });
+        bgColor.addEventListener('input', () => {
+            bgHex.textContent = bgColor.value;
+            generateQR();
+        });
+        downloadBtn.addEventListener('click', downloadQR);
+        clearBtn.addEventListener('click', () => {
+            qrText.value = '';
+            updateCharCount();
+            generateQR();
+            qrText.focus();
+        });
+
+        // Initialize
+        updateCharCount();
+        generateQR();
+
+        // Set current year in footer
+        const yearSpan = document.getElementById('currentYear');
+        if (yearSpan) yearSpan.textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
