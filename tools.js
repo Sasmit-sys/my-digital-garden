@@ -9,6 +9,7 @@ const TOOLS_LIST = [
     'ad-bs-converter.html',
     'exif-stripper.html',
     'nepali-number-to-words.html',
+    'image-compressor.html',
     'color-picker.md',
     'color-blender.md'
  ];
@@ -43,6 +44,11 @@ const HTML_TOOLS_META = {
         title: 'Nepali Number to Words',
         icon: '🔢',
         description: 'Convert numbers to words in English and Nepali. Perfect for cheques, invoices, and legal documents.'
+    },
+    'image-compressor.html': { // <-- Added metadata here
+        title: 'Image Compressor',
+        icon: '🗜️',
+        description: 'Reduce image file size by up to 90% without losing visible quality. Supports JPG, PNG, WebP.'
     }
 };
 
