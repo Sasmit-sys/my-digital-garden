@@ -8,7 +8,8 @@ const TOOLS_LIST = [
     'ad-bs-converter.md',
     'color-blender.md',
     'nepali-converter.html',
-    'qr-generator.html'
+    'qr-generator.html',
+    'ad-bs-converter.html'
 ];
 
 const HTML_TOOLS_META = {
