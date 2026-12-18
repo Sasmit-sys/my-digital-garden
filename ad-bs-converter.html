@@ -3,34 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AD to BS Date Converter | Sasmit Adhikari</title>
-    <meta name="description" content="Convert dates between English (AD) and Nepali (BS) calendars with accurate data.">
+    <title>AD-BS Date Converter | Sasmit Adhikari</title>
+    <meta name="description" content="Convert dates between English (AD) and Nepali (BS) calendars with live stats.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="enhanced-style.css">
+    <link rel="stylesheet" href="pro-style.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg-primary: #0a0a0f;
-            --bg-secondary: #1a1a24;
-            --bg-tertiary: #12121c;
-            --text-primary: #e8e8f0;
-            --text-secondary: #7a7a8a;
-            --accent: #f59e0b;
-            --accent-hover: #d97706;
-            --border: #2a2a3a;
-            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --bg-primary: #0d0d14;
+            --bg-secondary: #161620;
+            --bg-card: #1a1a24;
+            --bg-accent: #1e1e28;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --text-muted: #555570;
+            --accent: #fb923c;
+            --accent-hover: #ea7300;
             --success: #22c55e;
             --info: #3b82f6;
+            --border: #2a2a3a;
+            --shadow: 0 4px 25px rgba(0, 0, 0, 0.5);
+            --gradient-start: #1e1b4b;
+            --gradient-end: #2d1b7b;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
@@ -44,382 +52,640 @@
         a {
             color: var(--accent);
             text-decoration: none;
+            transition: color 0.2s;
         }
 
         a:hover {
-            text-decoration: underline;
+            color: var(--accent-hover);
         }
 
-        /* Wrapper */
-        .calc-container {
-            max-width: 900px;
+        /* ============ CSS VARIABLES & RESET ============ */
+
+        *:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* ============ LAYOUT ============ */
+
+        .page {
+            max-width: 1000px;
             margin: 0 auto;
-            padding: 2rem 1rem;
+            padding: 2rem 1.5rem;
         }
 
-        /* Header */
-        .page-header {
+        .header {
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-top: -2rem;
+            margin-bottom: 2.5rem;
         }
 
-        .page-header h1 {
-            font-size: 2.25rem;
-            font-weight: 800;
-            color: var(--accent);
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
             margin-bottom: 0.5rem;
         }
 
-        .page-header p {
+        .header p {
             color: var(--text-secondary);
-            font-size: 1.1rem;
+            font-size: 1rem;
         }
 
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--text-secondary);
-            font-weight: 600;
-            text-decoration: none;
-            margin-bottom: 1.5rem;
-        }
+        /* ============ TODAY DISPLAY ============ */
 
-        .back-link:hover {
-            color: var(--accent);
-        }
-
-        /* Calculator Card */
-        .calc-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
+        .today-display {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
             border-radius: 16px;
             padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .today-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--info));
+        }
+
+        .today-display:hover {
+            border-color: var(--accent);
             box-shadow: var(--shadow);
         }
 
-        /* Tabs */
-        .tabs {
+        .today-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        @media (max-width: 500px) {
+            .today-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .today-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .today-card.bg-ad {
+            border-left: 4px solid var(--accent);
+        }
+
+        .today-card.bg-bs {
+            border-left: 4px solid var(--info);
+        }
+
+        .today-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .today-card h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .today-card .date-value {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), var(--info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .today-card .small-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ============ SWAP BUTTON ============ */
+
+        .swap-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            border: none;
+            background: var(--bg-accent);
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .swap-btn::after {
+            content: '←';
+            position: absolute;
+            left: -8px;
+            font-size: 0.7rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .swap-btn::before {
+            content: '→';
+            position: absolute;
+            right: -8px;
+            font-size: 0.7rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .swap-btn.active::after {
+            opacity: 1;
+        }
+
+        .swap-btn.active::before {
+            opacity: 1;
+        }
+
+        .swap-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.1);
+        }
+
+        .swap-btn:focus-visible {
+            outline: 2px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        /* ============ MAIN CONVERTER ============ */
+
+        .converter-area {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .converter-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(251, 146, 60, 0.03), transparent);
+        }
+
+        .converter-tabs {
             display: flex;
             gap: 0.5rem;
             margin-bottom: 2rem;
-            background: var(--bg-primary);
-            padding: 0.5rem;
-            border-radius: 10px;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
         }
 
-        .tab-btn {
+        .converter-tab {
             flex: 1;
-            padding: 0.85rem;
+            padding: 0.8rem 1rem;
             border: none;
             background: transparent;
             color: var(--text-secondary);
-            font-weight: 600;
-            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
             cursor: pointer;
+            border-radius: 8px 8px 0 0;
             transition: all 0.2s;
-            font-size: 1rem;
+            position: relative;
         }
 
-        .tab-btn.active {
+        .converter-tab.active {
+            color: var(--text-primary);
+            background: var(--bg-accent);
+        }
+
+        .converter-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
             background: var(--accent);
-            color: #fff;
-            box-shadow: var(--shadow);
         }
 
-        /* Tab Content */
-        .tab-content {
-            display: none;
+        .converter-tab:hover:not(.active) {
+            color: var(--text-primary);
         }
 
-        .tab-content.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
+        .converter-tab.ady-to-bs.active::after {
+            background: var(--accent);
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        .converter-tab.bs-to-ad.active::after {
+            background: var(--info);
         }
 
-        /* Input Row */
-        .input-row {
+        /* ============ INPUT SECTIONS ============ */
+
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .input-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
             display: flex;
-            gap: 1rem;
-            justify-content: center;
             align-items: center;
-            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        /* AD Input Section */
+        .ad-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
             margin-bottom: 1.5rem;
         }
 
-        .form-input {
-            padding: 0.8rem 1.2rem;
-            background: var(--bg-primary);
+        @media (max-width: 500px) {
+            .ad-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ad-input {
+            padding: 1rem 1.25rem;
+            background: var(--bg-secondary);
             border: 2px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             color: var(--text-primary);
             font-size: 1rem;
-            min-width: 200px;
+            font-family: 'Inter', sans-serif;
+            min-width: 120px;
+            transition: all 0.2s;
         }
 
-        .form-input:focus {
+        .ad-input:focus {
             outline: none;
             border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.15);
         }
 
-        /* BS Inputs */
+        .ad-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .ad-input.ad-day { min-width: 80px; }
+        .ad-input.ad-month { min-width: 90px; }
+        .ad-input.ad-year { min-width: 140px; }
+
+        /* BS Input Section */
         .bs-inputs {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
             gap: 1rem;
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 500px) {
+            .bs-inputs {
+                grid-template-columns: 1fr;
+            }
         }
 
         .bs-select {
-            padding: 0.8rem;
-            background: var(--bg-primary);
+            padding: 1rem;
+            background: var(--bg-secondary);
             border: 2px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             color: var(--text-primary);
             font-size: 1rem;
-            text-align: center;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238888a0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.8rem center;
+            transition: all 0.2s;
         }
 
         .bs-select:focus {
             outline: none;
             border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.15);
         }
 
-        /* Buttons */
-        .btn-calculate {
-            padding: 0.8rem 2rem;
+        .bs-select option {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .bs-year { min-width: 160px; }
+        .bs-month { min-width: 180px; }
+        .bs-day { min-width: 100px; }
+
+        /* ============ BUTTONS ============ */
+
+        .btn-convert {
+            width: 100%;
+            padding: 1rem 1.5rem;
             background: var(--accent);
             color: #fff;
             border: none;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-calculate:hover {
-            background: var(--accent-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-        }
-
-        .btn-secondary {
-            padding: 0.8rem 1.5rem;
-            background: transparent;
-            border: 2px solid var(--border);
-            color: var(--text-primary);
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn-convert:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(251, 146, 60, 0.3);
+        }
+
+        .btn-convert:focus-visible {
+            outline: 2px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 1rem;
         }
 
         .btn-secondary:hover {
-            background: var(--bg-primary);
+            background: var(--bg-secondary);
             border-color: var(--accent);
         }
 
-        /* Result Area */
-        .result-area {
-            margin-top: 2rem;
-            animation: slideUp 0.4s ease;
+        .btn-secondary:focus-visible {
+            outline: 2px solid var(--text-primary);
+            outline-offset: 2px;
         }
 
-        .result-area.show {
+        /* ============ RESULT DISPLAY ============ */
+
+        .result-display {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .result-display.show {
             display: block;
         }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Age Main Display */
-        .age-main-display {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
-            padding: 2rem;
-            border-radius: 16px;
-            text-align: center;
-            border: 2px solid var(--accent);
-            margin-bottom: 2rem;
-        }
-
-        .main-age {
-            font-size: 2rem;
+        /* AD Result */
+        .result-ad .main-date {
+            font-size: 2.5rem;
             font-weight: 700;
-            color: var(--accent);
-            line-height: 1.2;
-            margin-bottom: 0.5rem;
-        }
-
-        .live-time {
-            font-size: 1.5rem;
-            font-family: monospace;
-            color: var(--text-primary);
-            letter-spacing: 2px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-        }
-
-        .live-indicator {
-            width: 10px;
-            height: 10px;
-            background: #22c55e;
-            border-radius: 50%;
-            animation: pulse 1s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        /* Section Titles */
-        .section-title {
-            font-size: 1.1rem;
-            color: var(--accent);
+            background: linear-gradient(135deg, var(--accent), var(--info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
             margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 700;
         }
 
-        /* Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .stat-card {
-            background: var(--bg-primary);
-            padding: 1rem;
-            border-radius: 10px;
-            text-align: center;
-            border: 1px solid var(--border);
-            transition: all 0.3s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent);
-            box-shadow: var(--shadow);
-        }
-
-        .stat-number {
-            display: block;
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--accent);
-            margin-bottom: 0.2rem;
-            font-family: monospace;
-        }
-
-        .stat-label {
+        .result-ad .day-of-week {
+            font-size: 1rem;
             color: var(--text-secondary);
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* Info Grid */
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 0.75rem;
             margin-bottom: 1.5rem;
+            display: inline-block;
         }
 
-        .info-card {
+        .result-ad .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .result-ad .detail {
             background: var(--bg-primary);
             padding: 1rem;
             border-radius: 10px;
             text-align: center;
             border-left: 4px solid var(--accent);
-            transition: all 0.3s;
+            transition: all 0.2s;
         }
 
-        .info-card:hover {
+        .result-ad .detail:hover {
             transform: translateY(-2px);
-            border-color: var(--accent);
         }
 
-        .info-value {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 0.2rem;
+        .result-ad .detail-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
         }
 
-        .info-label {
+        .result-ad .detail-label {
             font-size: 0.7rem;
-            color: var(--text-secondary);
             text-transform: uppercase;
             letter-spacing: 1px;
+            color: var(--text-secondary);
         }
 
-        /* Life Stats */
-        .life-stats-grid {
+        /* BS Result */
+        .result-bs .main-date {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--info), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .result-bs .day-of-week {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+
+        .result-bs .details {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 0.75rem;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
         }
 
-        .life-stat-card {
+        .result-bs .detail {
             background: var(--bg-primary);
             padding: 1rem;
             border-radius: 10px;
             text-align: center;
-            border: 1px solid var(--border);
-            transition: all 0.3s;
+            border-left: 4px solid var(--info);
+            transition: all 0.2s;
         }
 
-        .life-stat-card:hover {
-            transform: scale(1.02);
-            border-color: var(--accent);
+        .result-bs .detail:hover {
+            transform: translateY(-2px);
         }
 
-        .life-stat-icon {
+        .result-bs .detail-value {
             font-size: 1.5rem;
-            margin-bottom: 0.3rem;
+            font-weight: 600;
+            color: var(--info);
+            margin-bottom: 0.25rem;
         }
 
-        .life-stat-value {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--accent);
-            margin-bottom: 0.2rem;
-        }
-
-        .life-stat-label {
+        .result-bs .detail-label {
             font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             color: var(--text-secondary);
         }
 
-        /* Responsive */
-        @media (max-width: 600px) {
-            .main-age { font-size: 1.4rem; }
-            .live-time { font-size: 1.1rem; }
-            .bs-inputs { grid-template-columns: 1fr; }
-            .tabs { flex-direction: column; }
-            .tab-btn { flex: 1; }
+        /* ============ INFO CARDS ============ */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
         }
 
-        /* Toast */
+        .info-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .info-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 1rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .info-card .info-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .info-card .info-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        /* ============ RESPONSIVE ============ */
+
+        @media (max-width: 500px) {
+            .page {
+                padding: 1rem 0.75rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .today-grid {
+                gap: 1rem;
+            }
+
+            .today-card .date-value {
+                font-size: 1.5rem;
+            }
+
+            .converter-tabs {
+                flex-direction: column;
+            }
+
+            .converter-tab {
+                margin-bottom: 0.5rem;
+            }
+
+            .ad-inputs,
+            .bs-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============ TOAST ============ */
+
         .toast {
             position: fixed;
             bottom: 2rem;
@@ -427,236 +693,220 @@
             transform: translateX(-50%);
             background: var(--accent);
             color: #fff;
-            padding: 0.8rem 1.5rem;
-            border-radius: 50px;
-            font-weight: 700;
+            padding: 1rem 1.5rem;
+            border-radius: 100px;
+            font-weight: 600;
             z-index: 10000;
-            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 10px 30px rgba(251, 146, 60, 0.4);
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.success {
+            background: var(--success);
         }
     </style>
 </head>
 <body>
 
-    <div class="calc-container">
+    <div class="page">
 
-        <a href="index.html" class="back-link">← Back to Tools</a>
-
-        <header class="page-header">
-            <h1>🔄 AD to BS Date Converter</h1>
+        <!-- Header -->
+        <header class="header">
+            <h1>📅 AD-BS Date Converter</h1>
             <p>Convert dates between English (AD) and Nepali (BS) calendars</p>
         </header>
 
-        <!-- AD to BS Card -->
-        <div class="calc-card">
-            <h3 class="section-title">English (AD) → Nepali (BS)</h3>
-
-            <div class="input-row">
-                <input type="number" id="adDay" placeholder="DD" min="1" max="31" class="form-input">
-                <input type="number" id="adMonth" placeholder="MM" min="1" max="12" class="form-input">
-                <input type="number" id="adYear" placeholder="YYYY" min="1944" max="2033" class="form-input">
-            </div>
-
-            <div class="action-buttons">
-                <button id="convertAdBtn" class="btn-calculate">Convert to BS</button>
-                <button id="setTodayAdBtn" class="btn-secondary">Use Today</button>
-            </div>
-
-            <div id="bsResultAd" class="result-area">
-                <div class="age-main-display">
-                    <div class="main-age" id="bsDateDisplay">--/--/----</div>
-                    <div class="live-time">
-                        <span class="live-indicator"></span>
-                        <span id="bsDayOfWeek"></span>
-                    </div>
+        <!-- Today Display -->
+        <div class="today-display" id="todayDisplay">
+            <div class="today-grid">
+                <div class="today-card bg-ad">
+                    <div class="today-icon" id="adTodayIcon">📅</div>
+                    <h3>English (AD)</h3>
+                    <div class="date-value" id="adTodayDate">--/--/----</div>
+                    <div class="small-text" id="adTodayDay">Sunday</div>
                 </div>
-
-                <h3 class="section-title">Date Details</h3>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <span class="stat-number" id="bsYearDisplay">--</span>
-                        <span class="stat-label">BS Year</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-number" id="bsMonthDisplay">--</span>
-                        <span class="stat-label">BS Month</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-number" id="bsDayDisplay">--</span>
-                        <span class="stat-label">BS Day</span>
-                    </div>
+                <div class="swap-btn" id="swapBtn" aria-label="Swap conversion direction" role="button">
+                    ↔
                 </div>
-
-                <div class="info-grid">
-                    <div class="info-card">
-                        <div class="info-value" id="bsMonthName"></div>
-                        <div class="info-label">BS Month Name</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-value" id="adCorresponding"></div>
-                        <div class="info-label">AD Corresponding</div>
-                    </div>
+                <div class="today-card bg-bs">
+                    <div class="today-icon" id="bsTodayIcon">🕉️</div>
+                    <h3>Nepali (BS)</h3>
+                    <div class="date-value" id="bsTodayDate">--/--/----</div>
+                    <div class="small-text" id="bsTodayDay">आइतबार</div>
                 </div>
-
-                <button id="copyBsResult" class="btn-secondary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">📋 Copy BS Result</button>
             </div>
         </div>
 
-        <!-- BS to AD Card -->
-        <div class="calc-card">
-            <h3 class="section-title">Nepali (BS) → English (AD)</h3>
+        <!-- Converter Area -->
+        <div class="converter-area" id="converterArea">
 
-            <div class="bs-inputs">
-                <select id="bsYear" class="bs-select">
-                    <option value="2000">2000 BS</option>
-                    <option value="2001">2001 BS</option>
-                    <option value="2002">2002 BS</option>
-                    <option value="2003">2003 BS</option>
-                    <option value="2004">2004 BS</option>
-                    <option value="2005">2005 BS</option>
-                    <option value="2006">2006 BS</option>
-                    <option value="2007">2007 BS</option>
-                    <option value="2008">2008 BS</option>
-                    <option value="2009">2009 BS</option>
-                    <option value="2010">2010 BS</option>
-                    <option value="2011">2011 BS</option>
-                    <option value="2012">2012 BS</option>
-                    <option value="2013">2013 BS</option>
-                    <option value="2014">2014 BS</option>
-                    <option value="2015">2015 BS</option>
-                    <option value="2016">2016 BS</option>
-                    <option value="2017">2017 BS</option>
-                    <option value="2018">2018 BS</option>
-                    <option value="2019">2019 BS</option>
-                    <option value="2020">2020 BS</option>
-                    <option value="2021">2021 BS</option>
-                    <option value="2022">2022 BS</option>
-                    <option value="2023">2023 BS</option>
-                    <option value="2024">2024 BS</option>
-                    <option value="2025">2025 BS</option>
-                    <option value="2026">2026 BS</option>
-                    <option value="2027">2027 BS</option>
-                    <option value="2028">2028 BS</option>
-                    <option value="2029">2029 BS</option>
-                    <option value="2030">2030 BS</option>
-                    <option value="2031">2031 BS</option>
-                    <option value="2032">2032 BS</option>
-                    <option value="2033">2033 BS</option>
-                    <option value="2034">2034 BS</option>
-                    <option value="2035">2035 BS</option>
-                    <option value="2036">2036 BS</option>
-                    <option value="2037">2037 BS</option>
-                    <option value="2038">2038 BS</option>
-                    <option value="2039">2039 BS</option>
-                    <option value="2040">2040 BS</option>
-                    <option value="2041">2041 BS</option>
-                    <option value="2042">2042 BS</option>
-                    <option value="2043">2043 BS</option>
-                    <option value="2044">2044 BS</option>
-                    <option value="2045">2045 BS</option>
-                    <option value="2046">2046 BS</option>
-                    <option value="2047">2047 BS</option>
-                    <option value="2048">2048 BS</option>
-                    <option value="2049">2049 BS</option>
-                    <option value="2050">2050 BS</option>
-                </select>
-                <select id="bsMonth" class="bs-select">
-                    <option value="1">1 - बैशाख</option>
-                    <option value="2">2 - जेठ</option>
-                    <option value="3">3 - असार</option>
-                    <option value="4">4 - साउन</option>
-                    <option value="5">5 - भदौ</option>
-                    <option value="6">6 - असोज</option>
-                    <option value="7">7 - कार्तिक</option>
-                    <option value="8">8 - मंसिर</option>
-                    <option value="9">9 - पुष</option>
-                    <option value="10">10 - माघ</option>
-                    <option value="11">11 - फागुन</option>
-                    <option value="12">12 - चैत</option>
-                </select>
-                <select id="bsDay" class="bs-select">
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10">10</option>
-                    <option value="11">11</option>
-                    <option value="12">12</option>
-                    <option value="13">13</option>
-                    <option value="14">14</option>
-                    <option value="15">15</option>
-                    <option value="16">16</option>
-                    <option value="17">17</option>
-                    <option value="18">18</option>
-                    <option value="19">19</option>
-                    <option value="20">20</option>
-                    <option value="21">21</option>
-                    <option value="22">22</option>
-                    <option value="23">23</option>
-                    <option value="24">24</option>
-                    <option value="25">25</option>
-                    <option value="26">26</option>
-                    <option value="27">27</option>
-                    <option value="28">28</option>
-                    <option value="29">29</option>
-                    <option value="30">30</option>
-                    <option value="31">31</option>
-                    <option value="32">32</option>
-                </select>
+            <!-- Tabs -->
+            <div class="converter-tabs">
+                <button class="converter-tab active" data-mode="ad-to-bs">English (AD) → Nepali (BS)</button>
+                <button class="converter-tab" data-mode="bs-to-ad">Nepali (BS) → English (AD)</button>
             </div>
 
-            <div class="action-buttons">
-                <button id="convertBsBtn" class="btn-calculate">Convert to AD</button>
+            <!-- AD Input Section -->
+            <div class="input-section" id="adInputSection">
+                <div class="section-label">Enter English Date</div>
+                <div class="ad-inputs" id="adInputs">
+                    <input type="number" id="adDay" placeholder="DD" min="1" max="31" class="ad-input ad-day">
+                    <input type="number" id="adMonth" placeholder="MM" min="1" max="12" class="ad-input ad-month">
+                    <input type="number" id="adYear" placeholder="YYYY" min="1944" max="2033" class="ad-input ad-year">
+                </div>
+                <div class="action-buttons" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <button class="btn-convert" onclick="convertAdToBs()">Convert to BS</button>
+                    <button class="btn-secondary" onclick="setTodayAD()">Use Today</button>
+                </div>
             </div>
 
-            <div id="adResultBs" class="result-area">
-                <div class="age-main-display">
-                    <div class="main-age" id="adDateDisplay">--/--/----</div>
-                    <div class="live-time">
-                        <span class="live-indicator"></span>
-                        <span id="adDayOfWeek"></span>
-                    </div>
+            <!-- BS Input Section -->
+            <div class="input-section" id="bsInputSection" style="display: none;">
+                <div class="section-label">Enter Nepali Date</div>
+                <div class="bs-inputs" id="bsInputs">
+                    <select class="bs-select bs-year" id="bsYear">
+                        <option value="2000">2000 BS</option>
+                        <option value="2001">2001 BS</option>
+                        <option value="2002">2002 BS</option>
+                        <option value="2003">2003 BS</option>
+                        <option value="2004">2004 BS</option>
+                        <option value="2005">2005 BS</option>
+                        <option value="2006">2006 BS</option>
+                        <option value="2007">2007 BS</option>
+                        <option value="2008">2008 BS</option>
+                        <option value="2009">2009 BS</option>
+                        <option value="2010">2010 BS</option>
+                        <option value="2011">2011 BS</option>
+                        <option value="2012">2012 BS</option>
+                        <option value="2013">2013 BS</option>
+                        <option value="2014">2014 BS</option>
+                        <option value="2015">2015 BS</option>
+                        <option value="2016">2016 BS</option>
+                        <option value="2017">2017 BS</option>
+                        <option value="2018">2018 BS</option>
+                        <option value="2019">2019 BS</option>
+                        <option value="2020">2020 BS</option>
+                        <option value="2021">2021 BS</option>
+                        <option value="2022">2022 BS</option>
+                        <option value="2023">2023 BS</option>
+                        <option value="2024">2024 BS</option>
+                        <option value="2025">2025 BS</option>
+                        <option value="2026">2026 BS</option>
+                        <option value="2027">2027 BS</option>
+                        <option value="2028">2028 BS</option>
+                        <option value="2029">2029 BS</option>
+                        <option value="2030">2030 BS</option>
+                        <option value="2031">2031 BS</option>
+                        <option value="2032">2032 BS</option>
+                        <option value="2033">2033 BS</option>
+                        <option value="2034">2034 BS</option>
+                        <option value="2035">2035 BS</option>
+                        <option value="2036">2036 BS</option>
+                        <option value="2037">2037 BS</option>
+                        <option value="2038">2038 BS</option>
+                        <option value="2039">2039 BS</option>
+                        <option value="2040">2040 BS</option>
+                        <option value="2041">2041 BS</option>
+                        <option value="2042">2042 BS</option>
+                        <option value="2043">2043 BS</option>
+                        <option value="2044">2044 BS</option>
+                        <option value="2045">2045 BS</option>
+                        <option value="2046">2046 BS</option>
+                        <option value="2047">2047 BS</option>
+                        <option value="2048">2048 BS</option>
+                        <option value="2049">2049 BS</option>
+                        <option value="2050">2050 BS</option>
+                    </select>
+                    <select class="bs-select bs-month" id="bsMonth">
+                        <option value="1">1 - बैशाख</option>
+                        <option value="2">2 - जेठ</option>
+                        <option value="3">3 - असार</option>
+                        <option value="4">4 - साउन</option>
+                        <option value="5">5 - भदौ</option>
+                        <option value="6">6 - असोज</option>
+                        <option value="7">7 - कार्तिक</option>
+                        <option value="8">8 - मंसिर</option>
+                        <option value="9">9 - पुष</option>
+                        <option value="10">10 - माघ</option>
+                        <option value="11">11 - फागुन</option>
+                        <option value="12">12 - चैत</option>
+                    </select>
+                    <select class="bs-select bs-day" id="bsDay">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="20">20</option>
+                        <option value="21">21</option>
+                        <option value="22">22</option>
+                        <option value="23">23</option>
+                        <option value="24">24</option>
+                        <option value="25">25</option>
+                        <option value="26">26</option>
+                        <option value="27">27</option>
+                        <option value="28">28</option>
+                        <option value="29">29</option>
+                        <option value="30">30</option>
+                        <option value="31">31</option>
+                        <option value="32">32</option>
+                    </select>
                 </div>
-
-                <h3 class="section-title">Date Details</h3>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <span class="stat-number" id="adYearDisplay">--</span>
-                        <span class="stat-label">AD Year</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-number" id="adMonthDisplay">--</span>
-                        <span class="stat-label">AD Month</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-number" id="adDayDisplay">--</span>
-                        <span class="stat-label">AD Day</span>
-                    </div>
+                <div class="action-buttons" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <button class="btn-convert" onclick="convertBsToAd()">Convert to AD</button>
                 </div>
-
-                <div class="info-grid">
-                    <div class="info-card">
-                        <div class="info-value" id="adWeekday"></div>
-                        <div class="info-label">Weekday</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-value" id="bsCorresponding"></div>
-                        <div class="info-label">BS Corresponding</div>
-                    </div>
-                </div>
-
-                <button id="copyAdResult" class="btn-secondary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">📋 Copy AD Result</button>
             </div>
+
+            <!-- Result Display -->
+            <div class="result-display" id="adResult" class="result-ad" style="display: none;">
+                <div class="main-date" id="adResultDate">--/--/----</div>
+                <div class="day-of-week" id="adResultDay"></div>
+                <div class="details" id="adDetails">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <div class="result-display" id="bsResult" class="result-bs" style="display: none;">
+                <div class="main-date" id="bsResultDate">--/--/----</div>
+                <div class="day-of-week" id="bsResultDay"></div>
+                <div class="details" id="bsDetails">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
         </div>
 
     </div>
 
+    <!-- Toast -->
+    <div class="toast" id="toast" role="alert" aria-live="polite">
+        <span class="toast-icon">✓</span>
+        <span class="toast-message">Copied to clipboard!</span>
+    </div>
+
     <script>
-        // BS Calendar Data (2000-2090 BS)
+        // ============ BS CALIBRATION DATA ============
+
         const BS_DATA = {
             2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],
             2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],
@@ -711,56 +961,148 @@
         const DAYS_NP = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
         const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-        // Reference date: 2000/1/1 BS = 1943/4/14 AD
-        const REF_BS_DATE = new Date(2000, 0, 1);
-        const REF_AD_DATE = new Date(1943, 3, 14);
+        // Reference: 2000/1/1 BS = 1943/4/14 AD
+        const REF_BS = new Date(2000, 0, 1);
+        const REF_AD = new Date(1943, 3, 14);
 
-        // Initialize
+        // ============ STATE ============
+
+        let currentMode = 'ad-to-bs'; // ad-to-bs or bs-to-ad
+
+        // ============ INITIALIZATION ============
+
         document.addEventListener('DOMContentLoaded', () => {
-            // Set today's date
-            const today = new Date();
-            document.getElementById('adDay').value = String(today.getDate()).padStart(2, '0');
-            document.getElementById('adMonth').value = String(today.getMonth() + 1).padStart(2, '0');
-            document.getElementById('adYear').value = today.getFullYear();
+            // Initialize today's date
+            updateTodayDisplay();
 
-            // Auto-convert AD to BS on load
-            convertAdToBs();
+            // Set up event listeners
+            document.getElementById('swapBtn').addEventListener('click', swapMode);
+            document.querySelectorAll('.converter-tab').forEach(tab => {
+                tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+            });
+
+            document.getElementById('adDay').addEventListener('input', limitInput);
+            document.getElementById('adMonth').addEventListener('input', limitInput);
+            document.getElementById('adYear').addEventListener('input', limitInput);
+
+            // Initialize with AD mode
+            switchMode('ad-to-bs');
         });
 
-        // Convert AD to BS
+        // ============ UPDATE TODAY DISPLAY ============
+
+        function updateTodayDisplay() {
+            const now = new Date();
+
+            // AD date
+            const adDay = String(now.getDate()).padStart(2, '0');
+            const adMonth = String(now.getMonth() + 1).padStart(2, '0');
+            const adYear = now.getFullYear();
+            document.getElementById('adTodayDate').textContent = `${adDay}/${adMonth}/${adYear}`;
+            document.getElementById('adTodayDay').textContent = DAYS_EN[now.getDay()];
+            document.getElementById('adTodayIcon').textContent = '📅';
+
+            // BS date
+            const bsDate = calculateBSDate(adDay, adMonth, adYear);
+            const bsDay = String(bsDate.day).padStart(2, '0');
+            const bsMonth = bsDate.month;
+            const bsYear = bsDate.year;
+            document.getElementById('bsTodayDate').textContent = `${bsDay}/${bsMonth}/${bsYear}`;
+
+            const adDayObj = new Date(adYear, adMonth - 1, parseInt(adDay));
+            document.getElementById('bsTodayDay').textContent = DAYS_NP[adDayObj.getDay()];
+            document.getElementById('bsTodayIcon').textContent = '🕉️';
+        }
+
+        // ============ SWAP MODE ============
+
+        function swapMode() {
+            currentMode = currentMode === 'ad-to-bs' ? 'bs-to-ad' : 'ad-to-bs';
+
+            // Update swap button
+            const swapBtn = document.getElementById('swapBtn');
+            swapBtn.classList.toggle('active', currentMode === 'bs-to-ad');
+
+            // Update tab buttons
+            document.querySelectorAll('.converter-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.mode === currentMode);
+            });
+
+            // Show/hide input sections
+            document.getElementById('adInputSection').style.display = currentMode === 'ad-to-bs' ? 'block' : 'none';
+            document.getElementById('bsInputSection').style.display = currentMode === 'bs-to-ad' ? 'block' : 'none';
+
+            // Show/hide result sections
+            document.getElementById('adResult').style.display = currentMode === 'ad-to-bs' ? 'none' : 'block';
+            document.getElementById('bsResult').style.display = currentMode === 'bs-to-ad' ? 'none' : 'block';
+
+            // Focus appropriate input
+            if (currentMode === 'ad-to-bs') {
+                document.getElementById('adDay').focus();
+            } else {
+                document.getElementById('bsYear').focus();
+            }
+        }
+
+        // ============ SWITCH MODE ============
+
+        function switchMode(mode) {
+            currentMode = mode;
+
+            // Update swap button
+            const swapBtn = document.getElementById('swapBtn');
+            swapBtn.classList.toggle('active', mode === 'bs-to-ad');
+
+            // Update tab buttons
+            document.querySelectorAll('.converter-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.mode === mode);
+            });
+
+            // Show/hide input sections
+            document.getElementById('adInputSection').style.display = mode === 'ad-to-bs' ? 'block' : 'none';
+            document.getElementById('bsInputSection').style.display = mode === 'bs-to-ad' ? 'block' : 'none';
+
+            // Show/hide result sections
+            document.getElementById('adResult').style.display = mode === 'ad-to-bs' ? 'none' : 'block';
+            document.getElementById('bsResult').style.display = mode === 'bs-to-ad' ? 'none' : 'block';
+        }
+
+        // ============ LIMIT INPUT ============
+
+        function limitInput(e) {
+            const input = e.target;
+            let value = input.value.replace(/\D/g, '');
+
+            if (input.id === 'adDay') {
+                value = Math.min(parseInt(value) || 0, 31);
+                input.value = String(value).padStart(2, '0');
+            } else if (input.id === 'adMonth') {
+                value = Math.min(parseInt(value) || 0, 12);
+                input.value = String(value).padStart(2, '0');
+            } else if (input.id === 'adYear') {
+                value = Math.min(Math.max(parseInt(value) || 1944, 1944), 2033);
+                input.value = String(value);
+            }
+        }
+
+        // ============ CONVERT AD TO BS ============
+
         function convertAdToBs() {
-            const day = parseInt(document.getElementById('adDay').value);
-            const month = parseInt(document.getElementById('adMonth').value);
-            const year = parseInt(document.getElementById('adYear').value);
-            const resultArea = document.getElementById('bsResultAd');
+            const day = parseInt(document.getElementById('adDay').value) || 1;
+            const month = parseInt(document.getElementById('adMonth').value) || 1;
+            const year = parseInt(document.getElementById('adYear').value) || new Date().getFullYear();
 
-            if (!day || !month || !year) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        Please enter complete AD date
-                    </div>
-                `;
+            // Validate
+            if (year < 1944 || year > 2033) {
+                showToast('AD year must be between 1944-2033');
                 return;
             }
-
-            // Validate AD date
-            const adDate = new Date(year, month - 1, day);
-            if (isNaN(adDate.getTime())) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        Invalid AD date
-                    </div>
-                `;
+            if (month < 1 || month > 12) {
+                showToast('Month must be between 1-12');
                 return;
             }
-
-            // Check if date is before reference
-            if (adDate < REF_AD_DATE) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        Date out of range (before 1943/4/14 AD)
-                    </div>
-                `;
+            if (day < 1 || day > 31) {
+                showToast('Day must be between 1-31');
                 return;
             }
 
@@ -768,87 +1110,37 @@
             const bsDate = adToBsCalc(day, month, year);
 
             if (!bsDate) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        Date out of range (1944-2033 AD)
-                    </div>
-                `;
+                showToast('Date out of range');
                 return;
             }
 
-            // Display results
-            const adDayObj = new Date(year, month - 1, day);
-            const dayNp = DAYS_NP[adDayObj.getDay()];
-            const dayEn = DAYS_EN[adDayObj.getDay()];
+            // Display BS result
+            displayAdResult(day, month, year, bsDate);
 
-            resultArea.innerHTML = `
-                <div class="age-main-display">
-                    <div class="main-age">${formatBsDate(bsDate.day, bsDate.month, bsDate.year)}</div>
-                    <div class="live-time">
-                        <span class="live-indicator"></span>
-                        <span>${dayNp} / ${dayEn}</span>
-                    </div>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-card"><span class="stat-number">${bsDate.year}</span><span class="stat-label">BS Year</span></div>
-                    <div class="stat-card"><span class="stat-number">${bsDate.month}</span><span class="stat-label">BS Month</span></div>
-                    <div class="stat-card"><span class="stat-number">${bsDate.day}</span><span class="stat-label">BS Day</span></div>
-                </div>
-
-                <div class="info-grid">
-                    <div class="info-card"><span class="info-value">${MONTHS_NP[bsDate.month - 1]}</span><span class="info-label">BS Month Name</span></div>
-                    <div class="info-card"><span class="info-value">${formatDateDisplay(day, month, year)}</span><span class="info-label">AD Corresponding</span></div>
-                </div>
-
-                <button id="copyBsResult" class="btn-secondary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">📋 Copy BS Result</button>
-            `;
-
-            // Update BS input fields
+            // Update BS inputs
             document.getElementById('bsDay').value = bsDate.day;
             document.getElementById('bsMonth').value = bsDate.month;
             document.getElementById('bsYear').value = bsDate.year;
         }
 
-        // Convert BS to AD
+        // ============ CONVERT BS TO AD ============
+
         function convertBsToAd() {
-            const day = parseInt(document.getElementById('bsDay').value);
-            const month = parseInt(document.getElementById('bsMonth').value);
-            const year = parseInt(document.getElementById('bsYear').value);
-            const resultArea = document.getElementById('adResultBs');
+            const year = parseInt(document.getElementById('bsYear').value) || 2000;
+            const month = parseInt(document.getElementById('bsMonth').value) || 1;
+            const day = parseInt(document.getElementById('bsDay').value) || 1;
 
-            if (!day || !month || !year) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        Please enter complete BS date
-                    </div>
-                `;
-                return;
-            }
-
-            // Validate BS date
+            // Validate
             if (year < 2000 || year > 2090) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        BS year must be between 2000-2090
-                    </div>
-                `;
+                showToast('BS year must be between 2000-2090');
                 return;
             }
             if (month < 1 || month > 12) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        BS month must be between 1-12
-                    </div>
-                `;
+                showToast('Month must be between 1-12');
                 return;
             }
             if (day < 1 || day > BS_DATA[year][month - 1]) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        Invalid BS day for this month
-                    </div>
-                `;
+                showToast(`Invalid day for BS month ${month}`);
                 return;
             }
 
@@ -856,55 +1148,27 @@
             const adDate = bsToAdCalc(day, month, year);
 
             if (!adDate) {
-                resultArea.innerHTML = `
-                    <div style="color: #ef4444; text-align: center; padding: 2rem;">
-                        Invalid BS date
-                    </div>
-                `;
+                showToast('Invalid BS date');
                 return;
             }
 
-            // Display results
-            const adDayObj = new Date(adDate.year, adDate.month - 1, adDate.day);
-            const dayEn = DAYS_EN[adDayObj.getDay()];
-            const dayNp = DAYS_NP[adDayObj.getDay()];
+            // Display AD result
+            displayBsResult(day, month, year, adDate);
 
-            resultArea.innerHTML = `
-                <div class="age-main-display">
-                    <div class="main-age">${formatAdDate(adDate.day, adDate.month, adDate.year)}</div>
-                    <div class="live-time">
-                        <span class="live-indicator"></span>
-                        <span>${dayEn} / ${dayNp}</span>
-                    </div>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-card"><span class="stat-number">${adDate.year}</span><span class="stat-label">AD Year</span></div>
-                    <div class="stat-card"><span class="stat-number">${adDate.month}</span><span class="stat-label">AD Month</span></div>
-                    <div class="stat-card"><span class="stat-number">${adDate.day}</span><span class="stat-label">AD Day</span></div>
-                </div>
-
-                <div class="info-grid">
-                    <div class="info-card"><span class="info-value">${dayEn}</span><span class="info-label">Weekday</span></div>
-                    <div class="info-card"><span class="info-value">${formatBsDate(bsDateCalc(day, month, year).day, bsDateCalc(day, month, year).month, bsDateCalc(day, month, year).year)}</span><span class="info-label">BS Corresponding</span></div>
-                </div>
-
-                <button id="copyAdResult" class="btn-secondary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">📋 Copy AD Result</button>
-            `;
-
-            // Update AD input fields
-            document.getElementById('adDay').value = adDate.day;
-            document.getElementById('adMonth').value = adDate.month;
+            // Update AD inputs
+            document.getElementById('adDay').value = String(adDate.day).padStart(2, '0');
+            document.getElementById('adMonth').value = String(adDate.month).padStart(2, '0');
             document.getElementById('adYear').value = adDate.year;
         }
 
-        // AD to BS calculation
+        // ============ AD TO BS CALCULATION ============
+
         function adToBsCalc(adDay, adMonth, adYear) {
             const targetDate = new Date(adYear, adMonth - 1, adDay);
 
-            if (targetDate < REF_AD_DATE) return null;
+            if (targetDate < REF_AD) return null;
 
-            const totalDays = Math.round((targetDate - REF_AD_DATE) / (1000 * 60 * 60 * 24));
+            const totalDays = Math.round((targetDate - REF_AD) / (1000 * 60 * 60 * 24));
 
             let bsYear = 2000;
             let bsMonth = 1;
@@ -914,10 +1178,10 @@
             while (remainingDays > 0) {
                 if (bsYear > 2090 || !BS_DATA[bsYear]) return null;
 
-                const daysInCurrentMonth = BS_DATA[bsYear][bsMonth - 1];
+                const daysInMonth = BS_DATA[bsYear][bsMonth - 1];
 
-                if (remainingDays >= daysInCurrentMonth) {
-                    remainingDays -= daysInCurrentMonth;
+                if (remainingDays >= daysInMonth) {
+                    remainingDays -= daysInMonth;
                     bsMonth++;
                     if (bsMonth > 12) {
                         bsMonth = 1;
@@ -933,7 +1197,8 @@
             return { year: bsYear, month: bsMonth, day: bsDay };
         }
 
-        // BS to AD calculation
+        // ============ BS TO AD CALCULATION ============
+
         function bsToAdCalc(bsDay, bsMonth, bsYear) {
             if (bsYear < 2000 || bsYear > 2090) return null;
             if (bsMonth < 1 || bsMonth > 12) return null;
@@ -954,7 +1219,7 @@
 
             totalDays += bsDay - 1;
 
-            const adDate = new Date(REF_AD_DATE);
+            const adDate = new Date(REF_AD);
             adDate.setDate(adDate.getDate() + totalDays);
 
             return {
@@ -964,43 +1229,73 @@
             };
         }
 
-        // Format BS date display
-        function formatBsDate(day, month, year) {
-            return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+        // ============ DISPLAY AD RESULT ============
+
+        function displayAdResult(adDay, adMonth, adYear, bsDate) {
+            const adDate = new Date(adYear, adMonth - 1, adDay);
+            const dayNp = DAYS_NP[adDate.getDay()];
+            const dayEn = DAYS_EN[adDate.getDay()];
+
+            document.getElementById('adResultDate').textContent = `${String(adDay).padStart(2, '0')}/${String(adMonth).padStart(2, '0')}/${adYear}`;
+            document.getElementById('adResultDay').textContent = `${dayNp} / ${dayEn}`;
+
+            // Details
+            const detailsHtml = `
+                <div class="detail"><span class="detail-value">${bsDate.year}</span><span class="detail-label">BS Year</span></div>
+                <div class="detail"><span class="detail-value">${bsDate.month}</span><span class="detail-label">BS Month</span></div>
+                <div class="detail"><span class="detail-value">${bsDate.day}</span><span class="detail-label">BS Day</span></div>
+            `;
+            document.getElementById('adDetails').innerHTML = detailsHtml;
+
+            // Show result
+            document.getElementById('adResult').classList.add('show');
         }
 
-        // Format AD date display
-        function formatAdDate(day, month, year) {
-            return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+        // ============ DISPLAY BS RESULT ============
+
+        function displayBsResult(bsDay, bsMonth, bsYear, adDate) {
+            const adDayObj = new Date(adDate.year, adDate.month - 1, adDate.day);
+            const dayEn = DAYS_EN[adDayObj.getDay()];
+            const dayNp = DAYS_NP[adDayObj.getDay()];
+
+            document.getElementById('bsResultDate').textContent = `${String(bsDay).padStart(2, '0')}/${String(bsMonth).padStart(2, '0')}/${bsYear}`;
+            document.getElementById('bsResultDay').textContent = `${dayEn} / ${dayNp}`;
+
+            // Details
+            const detailsHtml = `
+                <div class="detail"><span class="detail-value">${adDate.year}</span><span class="detail-label">AD Year</span></div>
+                <div class="detail"><span class="detail-value">${adDate.month}</span><span class="detail-label">AD Month</span></div>
+                <div class="detail"><span class="detail-value">${adDate.day}</span><span class="detail-label">AD Day</span></div>
+            `;
+            document.getElementById('bsDetails').innerHTML = detailsHtml;
+
+            // Show result
+            document.getElementById('bsResult').classList.add('show');
         }
 
-        // Format date for display
-        function formatDateDisplay(day, month, year) {
-            return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+        // ============ SHOW TOAST ============
+
+        function showToast(message, isSuccess = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = toast.querySelector('.toast-message');
+
+            toastMessage.textContent = message;
+            toast.className = `toast ${isSuccess ? 'success' : ''} show`;
+
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 3000);
         }
 
-        // Copy to clipboard
-        function copyToClipboard(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                const originalText = event.target.textContent;
-                event.target.textContent = '✓ Copied!';
-                setTimeout(() => {
-                    event.target.textContent = originalText;
-                }, 2000);
-            });
-        }
+        // ============ SET TODAY AD ============
 
-        // Event listeners
-        document.getElementById('convertAdBtn').addEventListener('click', convertAdToBs);
-        document.getElementById('convertBsBtn').addEventListener('click', convertBsToAd);
-
-        document.getElementById('setTodayAdBtn').addEventListener('click', () => {
+        function setTodayAD() {
             const now = new Date();
             document.getElementById('adDay').value = String(now.getDate()).padStart(2, '0');
             document.getElementById('adMonth').value = String(now.getMonth() + 1).padStart(2, '0');
             document.getElementById('adYear').value = now.getFullYear();
             convertAdToBs();
-        });
+        }
     </script>
 
 </body>
