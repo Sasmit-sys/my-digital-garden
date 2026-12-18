@@ -770,10 +770,35 @@ input, textarea, select {
     font-size: 1.1rem;
 }
 
+/* Smart Responsive Tools Grid */
 .tools-grid {
     display: grid;
+    /* Automatically fits as many 280px+ cards as possible per row */
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 2rem;
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+/* Optional: Force exactly 3 columns on standard laptops if you prefer strict control */
+@media (min-width: 1024px) and (max-width: 1400px) {
+    .tools-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Tablet: 2 columns */
+@media (max-width: 768px) {
+    .tools-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 480px) {
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .tool-card {
