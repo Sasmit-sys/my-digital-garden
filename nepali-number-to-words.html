@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepali Number to Words Converter | Rs to Words | Sasmit Adhikari</title>
+    <meta name="description" content="Convert numbers to words in both English and Nepali. Perfect for cheques, invoices, and legal documents. Supports Lakh, Crore, Arba, Kharba.">
+    <meta name="keywords" content="nepali number to words, rs to words, cheque writing helper, nepal number converter, lakh crore arba, number words nepali">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        .tool-container { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+        .page-header { text-align: center; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+        .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
+        .back-link:hover { color: var(--accent); }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: rgba(34, 197, 94, 0.1); color: #16a34a;
+            padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600;
+            margin-bottom: 1.5rem; border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+
+        .tool-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); }
+        
+        .input-section { margin-bottom: 2rem; }
+        .input-label { display: block; font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem; }
+        .number-input {
+            width: 100%; padding: 1rem 1.25rem; font-size: 1.5rem; font-weight: 600;
+            background: var(--bg-primary); border: 2px solid var(--border); border-radius: 12px;
+            color: var(--text-primary); font-family: 'Inter', monospace; text-align: center;
+            transition: all 0.2s;
+        }
+        .number-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1); }
+        .number-input::placeholder { color: var(--text-secondary); font-weight: 400; }
+
+        .output-section { display: grid; gap: 1.5rem; }
+        .output-card {
+            background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px;
+            padding: 1.5rem; position: relative;
+        }
+        .output-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);
+        }
+        .output-title { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
+        .copy-btn {
+            padding: 0.5rem 1rem; background: transparent; border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text-secondary); font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.3rem;
+        }
+        .copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .copy-btn.copied { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+        .output-text {
+            font-size: 1.25rem; font-weight: 600; color: var(--accent); line-height: 1.6;
+            min-height: 3rem; word-wrap: break-word;
+        }
+        .output-text.nepali { font-family: 'Noto Sans Devanagari', sans-serif; }
+        .output-text.empty { color: var(--text-secondary); font-weight: 400; font-style: italic; }
+
+        .examples-section { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+        .examples-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem; }
+        .examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+        .example-btn {
+            padding: 0.75rem 1rem; background: var(--bg-primary); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text-primary); font-size: 0.9rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; text-align: left;
+        }
+        .example-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-2px); }
+
+        .info-box {
+            margin-top: 2rem; padding: 1.25rem; background: rgba(245, 158, 11, 0.05);
+            border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .info-box strong { color: var(--text-primary); }
+
+        @media (max-width: 600px) {
+            .page-header h1 { font-size: 1.75rem; }
+            .number-input { font-size: 1.25rem; }
+            .output-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+        </nav>
+    </header>
+
+    <div class="tool-container">
+        <a href="tools.html" class="back-link">← Back to Tools</a>
+        
+        <div class="page-header">
+            <h1>🔢 Nepali Number to Words</h1>
+            <p>Convert numbers to words in English and Nepali. Perfect for cheques, invoices, and legal documents.</p>
+            <div style="margin-top: 1rem;">
+                <span class="privacy-badge">🔒 100% Client-Side. Works offline, no data sent anywhere.</span>
+            </div>
+        </div>
+
+        <div class="tool-card">
+            <!-- Input Section -->
+            <div class="input-section">
+                <label for="numberInput" class="input-label">Enter Number</label>
+                <input type="text" id="numberInput" class="number-input" placeholder="e.g., 150000 or 150000.50" autocomplete="off" inputmode="decimal">
+            </div>
+
+            <!-- Output Section -->
+            <div class="output-section">
+                <!-- English Output -->
+                <div class="output-card">
+                    <div class="output-header">
+                        <div class="output-title">🇬🇧 English Words</div>
+                        <button class="copy-btn" data-target="englishOutput">📋 Copy</button>
+                    </div>
+                    <div class="output-text empty" id="englishOutput">Enter a number above to see the result</div>
+                </div>
+
+                <!-- Nepali Output -->
+                <div class="output-card">
+                    <div class="output-header">
+                        <div class="output-title">🇳🇵 Nepali Words (नेपाली)</div>
+                        <button class="copy-btn" data-target="nepaliOutput">📋 Copy</button>
+                    </div>
+                    <div class="output-text nepali empty" id="nepaliOutput">Enter a number above to see the result</div>
+                </div>
+            </div>
+
+            <!-- Examples Section -->
+            <div class="examples-section">
+                <div class="examples-title">💡 Try these examples:</div>
+                <div class="examples-grid">
+                    <button class="example-btn" data-number="150000">1,50,000</button>
+                    <button class="example-btn" data-number="10000000">1,00,00,000 (1 Crore)</button>
+                    <button class="example-btn" data-number="25000.75">25,000.75</button>
+                    <button class="example-btn" data-number="1000000000">1,00,00,00,000 (1 Arba)</button>
+                    <button class="example-btn" data-number="500">500</button>
+                    <button class="example-btn" data-number="9999999">99,99,999</button>
+                </div>
+            </div>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <strong>💡 Nepali Numbering System:</strong> This converter uses the traditional Nepali/Indian numbering system:
+                <br>• <strong>1 Lakh</strong> = 1,00,000 (One hundred thousand)
+                <br>• <strong>1 Crore</strong> = 1,00,00,000 (Ten million)
+                <br>• <strong>1 Arba</strong> = 1,00,00,00,000 (One billion)
+                <br>• <strong>1 Kharba</strong> = 1,00,00,00,00,000 (One hundred billion)
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
+
+    <script>
+        // Number to Words Conversion Logic
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+                      'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+                      'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        const onesNp = ['', 'एक', 'दुई', 'तीन', 'चार', 'पाँच', 'छ', 'सात', 'आठ', 'नौ',
+                        'दश', 'एघार', 'बाह्र', 'तेह्र', 'चौध', 'पन्ध्र', 'सोह्र', 'सत्र', 'अठार', 'उन्नाइस'];
+        const tensNp = ['', '', 'बीस', 'तीस', 'चालीस', 'पचास', 'अर्र्', 'सतरी', 'अस्सी', 'नब्बे'];
+
+        function numberToWords(num) {
+            if (num === 0) return 'Zero';
+            
+            let result = '';
+            
+            // Handle Kharba (100,000,00,00,000)
+            if (num >= 100000000000) {
+                const kharba = Math.floor(num / 100000000000);
+                result += convertHundreds(kharba) + ' Kharba ';
+                num %= 100000000000;
+            }
+            
+            // Handle Arba (1,00,00,00,000)
+            if (num >= 1000000000) {
+                const arba = Math.floor(num / 1000000000);
+                result += convertHundreds(arba) + ' Arba ';
+                num %= 1000000000;
+            }
+            
+            // Handle Crore (1,00,00,000)
+            if (num >= 10000000) {
+                const crore = Math.floor(num / 10000000);
+                result += convertHundreds(crore) + ' Crore ';
+                num %= 10000000;
+            }
+            
+            // Handle Lakh (1,00,000)
+            if (num >= 100000) {
+                const lakh = Math.floor(num / 100000);
+                result += convertHundreds(lakh) + ' Lakh ';
+                num %= 100000;
+            }
+            
+            // Handle Thousand
+            if (num >= 1000) {
+                const thousand = Math.floor(num / 1000);
+                result += convertHundreds(thousand) + ' Thousand ';
+                num %= 1000;
+            }
+            
+            // Handle remaining hundreds
+            if (num > 0) {
+                result += convertHundreds(num);
+            }
+            
+            return result.trim();
+        }
+
+        function convertHundreds(num) {
+            let result = '';
+            
+            if (num >= 100) {
+                const hundreds = Math.floor(num / 100);
+                result += ones[hundreds] + ' Hundred ';
+                num %= 100;
+            }
+            
+            if (num >= 20) {
+                const ten = Math.floor(num / 10);
+                result += tens[ten] + ' ';
+                num %= 10;
+            }
+            
+            if (num > 0) {
+                result += ones[num] + ' ';
+            }
+            
+            return result.trim();
+        }
+
+        function numberToWordsNepali(num) {
+            if (num === 0) return 'शून्य';
+            
+            let result = '';
+            
+            // Handle Kharba
+            if (num >= 100000000000) {
+                const kharba = Math.floor(num / 100000000000);
+                result += convertHundredsNepali(kharba) + ' खर्ब ';
+                num %= 100000000000;
+            }
+            
+            // Handle Arba
+            if (num >= 1000000000) {
+                const arba = Math.floor(num / 1000000000);
+                result += convertHundredsNepali(arba) + ' अर्ब ';
+                num %= 1000000000;
+            }
+            
+            // Handle Crore
+            if (num >= 10000000) {
+                const crore = Math.floor(num / 10000000);
+                result += convertHundredsNepali(crore) + ' करोड ';
+                num %= 10000000;
+            }
+            
+            // Handle Lakh
+            if (num >= 100000) {
+                const lakh = Math.floor(num / 100000);
+                result += convertHundredsNepali(lakh) + ' लाख ';
+                num %= 100000;
+            }
+            
+            // Handle Thousand
+            if (num >= 1000) {
+                const thousand = Math.floor(num / 1000);
+                result += convertHundredsNepali(thousand) + ' हजार ';
+                num %= 1000;
+            }
+            
+            // Handle remaining hundreds
+            if (num > 0) {
+                result += convertHundredsNepali(num);
+            }
+            
+            return result.trim();
+        }
+
+        function convertHundredsNepali(num) {
+            let result = '';
+            
+            if (num >= 100) {
+                const hundreds = Math.floor(num / 100);
+                result += onesNp[hundreds] + ' सय ';
+                num %= 100;
+            }
+            
+            if (num >= 20) {
+                const ten = Math.floor(num / 10);
+                result += tensNp[ten] + ' ';
+                num %= 10;
+            }
+            
+            if (num > 0) {
+                result += onesNp[num] + ' ';
+            }
+            
+            return result.trim();
+        }
+
+        function formatWithDecimals(numStr, converter, currency) {
+            const parts = numStr.split('.');
+            const whole = parseInt(parts[0]) || 0;
+            const decimal = parts[1] ? parseInt(parts[1]) : 0;
+            
+            let result = converter(whole);
+            
+            if (decimal > 0) {
+                result += ' and ' + converter(decimal) + ' ' + currency;
+            }
+            
+            return result;
+        }
+
+        // UI Logic
+        const numberInput = document.getElementById('numberInput');
+        const englishOutput = document.getElementById('englishOutput');
+        const nepaliOutput = document.getElementById('nepaliOutput');
+        const copyButtons = document.querySelectorAll('.copy-btn');
+        const exampleButtons = document.querySelectorAll('.example-btn');
+
+        numberInput.addEventListener('input', (e) => {
+            // Remove all non-numeric characters except decimal point
+            let value = e.target.value.replace(/[^0-9.]/g, '');
+            
+            // Prevent multiple decimal points
+            const parts = value.split('.');
+            if (parts.length > 2) {
+                value = parts[0] + '.' + parts.slice(1).join('');
+            }
+            
+            // Limit decimal places to 2
+            if (parts.length === 2 && parts[1].length > 2) {
+                value = parts[0] + '.' + parts[1].substring(0, 2);
+            }
+            
+            e.target.value = value;
+            
+            if (value === '' || value === '.') {
+                englishOutput.textContent = 'Enter a number above to see the result';
+                englishOutput.classList.add('empty');
+                nepaliOutput.textContent = 'Enter a number above to see the result';
+                nepaliOutput.classList.add('empty');
+                return;
+            }
+            
+            const num = parseFloat(value);
+            
+            if (isNaN(num) || num < 0) {
+                englishOutput.textContent = 'Please enter a valid positive number';
+                englishOutput.classList.add('empty');
+                nepaliOutput.textContent = 'कृपया मान्य धनात्मक संख्या प्रविष्ट गर्नुहोस्';
+                nepaliOutput.classList.add('empty');
+                return;
+            }
+            
+            // Convert to words
+            const englishWords = formatWithDecimals(value, numberToWords, 'Paisa');
+            const nepaliWords = formatWithDecimals(value, numberToWordsNepali, 'पैसा');
+            
+            englishOutput.textContent = englishWords + ' Only';
+            englishOutput.classList.remove('empty');
+            
+            nepaliOutput.textContent = nepaliWords + ' मात्र';
+            nepaliOutput.classList.remove('empty');
+        });
+
+        // Copy functionality
+        copyButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                const text = document.getElementById(targetId).textContent;
+                
+                if (text.includes('Enter a number') || text.includes('Please enter')) return;
+                
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '✓ Copied!';
+                    btn.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.remove('copied');
+                    }, 2000);
+                });
+            });
+        });
+
+        // Example buttons
+        exampleButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const num = btn.getAttribute('data-number');
+                numberInput.value = num;
+                numberInput.dispatchEvent(new Event('input'));
+            });
+        });
+
+        // Initialize year
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
