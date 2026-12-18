@@ -1,27 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>Notes & Thoughts | Sasmit Adhikari</title>
-    <meta name="description" content="Read thoughtful notes and articles by Sasmit Adhikari. Explore ideas on life, technology, creativity, and personal growth.">
-    <meta name="keywords" content="Sasmit Adhikari notes, blog, articles, thoughts, personal writing, Nepali writer">
-    <meta name="author" content="Sasmit Adhikari">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://sasmitadhikari.com.np/notes.html">
-    
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://sasmitadhikari.com.np/notes.html">
-    <meta property="og:title" content="Notes & Thoughts | Sasmit Adhikari">
-    <meta property="og:description" content="Read thoughtful notes and articles by Sasmit Adhikari.">
-    <meta property="og:image" content="https://sasmitadhikari.com.np/favicon.svg">
-    
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Notes & Thoughts | Sasmit Adhikari">
-    <meta name="twitter:description" content="Read thoughtful notes and articles by Sasmit Adhikari.">
-    
-    <meta name="theme-color" content="#f59e0b">
+    <title>Notes | Sasmit Adhikari</title>
+    <meta name="description" content="Explore my digital garden of notes, thoughts, and learnings.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="theme.js"></script>
@@ -45,23 +28,41 @@
         </nav>
     </header>
 
-    <section class="notes-section">
-        <h2 class="page-title">Notes & Thoughts</h2>
-        
-        <div class="notes-controls">
-            <input type="text" id="searchInput" class="search-input" placeholder="Search notes...">
-            <div id="categoryFilters" class="category-filters"></div>
+    <main class="container" style="max-width: 1200px; margin: 0 auto; padding: 2rem 1rem;">
+        <div class="page-header" style="text-align: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem;">My Notes</h1>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">Thoughts, learnings, and reflections from my digital garden.</p>
         </div>
 
-        <div id="notesGrid" class="notes-grid"></div>
-    </section>
+        <!-- Search and Filter Controls -->
+        <div class="controls-row" style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center;">
+            <div style="position: relative; flex: 1; min-width: 250px; max-width: 400px;">
+                <input type="text" id="searchInput" placeholder="Search notes by title or content..." 
+                    style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; transition: border-color 0.2s;">
+                <span style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);">🔍</span>
+            </div>
+            
+            <select id="categoryFilter" 
+                style="padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; cursor: pointer; min-width: 200px; transition: border-color 0.2s;">
+                <option value="all">All Categories</option>
+                <!-- Categories will be dynamically populated by notes.js -->
+            </select>
+        </div>
+
+        <!-- Notes Grid -->
+        <div id="notesGrid" class="notes-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+            <!-- Notes will be injected here by notes.js -->
+        </div>
+    </main>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
     <script src="notes.js"></script>
-       <script src="analytics.js"></script>
+    <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
 </html>
