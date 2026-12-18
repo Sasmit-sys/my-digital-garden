@@ -122,15 +122,12 @@
         </div>
 
         <div class="tool-card">
-            <!-- Input Section -->
             <div class="input-section">
                 <label for="numberInput" class="input-label">Enter Number</label>
                 <input type="text" id="numberInput" class="number-input" placeholder="e.g., 150000 or 150000.50" autocomplete="off" inputmode="decimal">
             </div>
 
-            <!-- Output Section -->
             <div class="output-section">
-                <!-- English Output -->
                 <div class="output-card">
                     <div class="output-header">
                         <div class="output-title">🇬🇧 English Words</div>
@@ -139,7 +136,6 @@
                     <div class="output-text empty" id="englishOutput">Enter a number above to see the result</div>
                 </div>
 
-                <!-- Nepali Output -->
                 <div class="output-card">
                     <div class="output-header">
                         <div class="output-title">🇳🇵 Nepali Words (नेपाली)</div>
@@ -149,7 +145,6 @@
                 </div>
             </div>
 
-            <!-- Examples Section -->
             <div class="examples-section">
                 <div class="examples-title">💡 Try these examples:</div>
                 <div class="examples-grid">
@@ -158,11 +153,11 @@
                     <button class="example-btn" data-number="25000.75">25,000.75</button>
                     <button class="example-btn" data-number="1000000000">1,00,00,00,000 (1 Arba)</button>
                     <button class="example-btn" data-number="500">500</button>
+                    <button class="example-btn" data-number="5267489">52,67,489</button>
                     <button class="example-btn" data-number="9999999">99,99,999</button>
                 </div>
             </div>
 
-            <!-- Info Box -->
             <div class="info-box">
                 <strong>💡 Nepali Numbering System:</strong> This converter uses the traditional Nepali/Indian numbering system:
                 <br>• <strong>1 Lakh</strong> = 1,00,000 (One hundred thousand)
@@ -184,57 +179,144 @@
     <script src="protection.js"></script>
 
     <script>
-        // Number to Words Conversion Logic
         const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
                       'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
                       'Seventeen', 'Eighteen', 'Nineteen'];
         const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
 
-        const onesNp = ['', 'एक', 'दुई', 'तीन', 'चार', 'पाँच', 'छ', 'सात', 'आठ', 'नौ',
-                        'दश', 'एघार', 'बाह्र', 'तेह्र', 'चौध', 'पन्ध्र', 'सोह्र', 'सत्र', 'अठार', 'उन्नाइस'];
-        const tensNp = ['', '', 'बीस', 'तीस', 'चालीस', 'पचास', 'अर्र्', 'सतरी', 'अस्सी', 'नब्बे'];
+        // Authentic Nepali Numbers (0-99) - Verified against standard Nepali pronunciation
+        const nepaliNumbers = [
+            '',           // 0
+            'एक',         // 1
+            'दुई',         // 2
+            'तीन',         // 3
+            'चार',         // 4
+            'पाँच',         // 5
+            'छ',           // 6
+            'सात',         // 7
+            'आठ',          // 8
+            'नौ',          // 9
+            'दश',          // 10
+            'एघार',        // 11
+            'बाह्र',        // 12
+            'तेह्र',        // 13
+            'चौध',         // 14
+            'पन्ध्र',       // 15
+            'सोह्र',        // 16
+            'सत्र',         // 17
+            'अठार',         // 18
+            'उन्नाइस',      // 19
+            'बिस',          // 20
+            'एक्काइस',      // 21
+            'बाइस',         // 22
+            'तेइस',         // 23
+            'चौबिस',        // 24
+            'पच्चिस',       // 25
+            'छब्बिस',       // 26
+            'सत्ताइस',      // 27
+            'अट्ठाइस',      // 28
+            'उनन्तिस',      // 29
+            'तिस',          // 30
+            'एकतिस',        // 31
+            'बत्तिस',       // 32
+            'तेत्तिस',      // 33
+            'चौतिस',        // 34
+            'पैँतिस',        // 35
+            'छत्तिस',       // 36
+            'सैँतिस',        // 37
+            'अठतिस',        // 38
+            'उनन्चालिस',    // 39
+            'चालिस',        // 40
+            'एकचालिस',      // 41
+            'बयालिस',       // 42
+            'त्रिचालिस',    // 43
+            'चवालिस',       // 44
+            'पैँतालिस',      // 45
+            'छयालिस',       // 46
+            'सतचालिस',      // 47
+            'अठचालिस',      // 48
+            'उनन्चास',      // 49
+            'पचास',         // 50
+            'एकाउन्न',      // 51
+            'बाउन्न',       // 52
+            'त्रिपन्न',     // 53
+            'चवन्न',        // 54
+            'पचपन्न',       // 55
+            'छपन्न',        // 56
+            'सन्ताउन्न',    // 57
+            'अन्ठाउन्न',    // 58
+            'उनसट्ठी',     // 59
+            'साठी',         // 60
+            'एकसट्ठी',     // 61
+            'बयसट्ठी',     // 62
+            'त्रिसट्ठी',   // 63
+            'चौसट्ठी',     // 64
+            'पैँसट्ठी',      // 65
+            'छयसट्ठी',     // 66
+            'सतसट्ठी',     // 67
+            'अठसट्ठी',     // 68
+            'उनन्सत्तरी',  // 69
+            'सत्तरी',       // 70
+            'एकहत्तर',     // 71
+            'बहत्तर',       // 72
+            'त्रिहत्तर',    // 73
+            'चौहत्तर',      // 74
+            'पचहत्तर',     // 75
+            'छयहत्तर',     // 76
+            'सतहत्तर',     // 77
+            'अठहत्तर',     // 78
+            'उनासी',        // 79
+            'असी',          // 80
+            'एकासी',        // 81
+            'बयासी',        // 82
+            'त्रियासी',     // 83
+            'चौरासी',       // 84
+            'पचासी',        // 85
+            'छयासी',        // 86
+            'सतासी',        // 87
+            'अठासी',        // 88
+            'उनान्नब्बे',  // 89
+            'नब्बे',        // 90
+            'एकान्नब्बे',   // 91
+            'बयान्नब्बे',   // 92
+            'त्रियान्नब्बे',// 93
+            'चौरान्नब्बे',  // 94
+            'पन्चान्नब्बे', // 95
+            'छयान्नब्बे',   // 96
+            'सन्तान्नब्बे', // 97
+            'अन्ठान्नब्बे', // 98
+            'उनान्सय'      // 99
+        ];
 
         function numberToWords(num) {
             if (num === 0) return 'Zero';
-            
             let result = '';
             
-            // Handle Kharba (100,000,00,00,000)
             if (num >= 100000000000) {
                 const kharba = Math.floor(num / 100000000000);
                 result += convertHundreds(kharba) + ' Kharba ';
                 num %= 100000000000;
             }
-            
-            // Handle Arba (1,00,00,00,000)
             if (num >= 1000000000) {
                 const arba = Math.floor(num / 1000000000);
                 result += convertHundreds(arba) + ' Arba ';
                 num %= 1000000000;
             }
-            
-            // Handle Crore (1,00,00,000)
             if (num >= 10000000) {
                 const crore = Math.floor(num / 10000000);
                 result += convertHundreds(crore) + ' Crore ';
                 num %= 10000000;
             }
-            
-            // Handle Lakh (1,00,000)
             if (num >= 100000) {
                 const lakh = Math.floor(num / 100000);
                 result += convertHundreds(lakh) + ' Lakh ';
                 num %= 100000;
             }
-            
-            // Handle Thousand
             if (num >= 1000) {
                 const thousand = Math.floor(num / 1000);
                 result += convertHundreds(thousand) + ' Thousand ';
                 num %= 1000;
             }
-            
-            // Handle remaining hundreds
             if (num > 0) {
                 result += convertHundreds(num);
             }
@@ -244,67 +326,51 @@
 
         function convertHundreds(num) {
             let result = '';
-            
             if (num >= 100) {
                 const hundreds = Math.floor(num / 100);
                 result += ones[hundreds] + ' Hundred ';
                 num %= 100;
             }
-            
             if (num >= 20) {
                 const ten = Math.floor(num / 10);
                 result += tens[ten] + ' ';
                 num %= 10;
             }
-            
             if (num > 0) {
                 result += ones[num] + ' ';
             }
-            
             return result.trim();
         }
 
         function numberToWordsNepali(num) {
-            if (num === 0) return 'शून्य';
-            
+            if (num === 0) return 'सुन्ना';
             let result = '';
             
-            // Handle Kharba
             if (num >= 100000000000) {
                 const kharba = Math.floor(num / 100000000000);
                 result += convertHundredsNepali(kharba) + ' खर्ब ';
                 num %= 100000000000;
             }
-            
-            // Handle Arba
             if (num >= 1000000000) {
                 const arba = Math.floor(num / 1000000000);
                 result += convertHundredsNepali(arba) + ' अर्ब ';
                 num %= 1000000000;
             }
-            
-            // Handle Crore
             if (num >= 10000000) {
                 const crore = Math.floor(num / 10000000);
                 result += convertHundredsNepali(crore) + ' करोड ';
                 num %= 10000000;
             }
-            
-            // Handle Lakh
             if (num >= 100000) {
                 const lakh = Math.floor(num / 100000);
                 result += convertHundredsNepali(lakh) + ' लाख ';
                 num %= 100000;
             }
-            
-            // Handle Thousand
             if (num >= 1000) {
                 const thousand = Math.floor(num / 1000);
                 result += convertHundredsNepali(thousand) + ' हजार ';
                 num %= 1000;
             }
-            
-            // Handle remaining hundreds
             if (num > 0) {
                 result += convertHundredsNepali(num);
             }
@@ -314,23 +380,14 @@
 
         function convertHundredsNepali(num) {
             let result = '';
-            
             if (num >= 100) {
                 const hundreds = Math.floor(num / 100);
-                result += onesNp[hundreds] + ' सय ';
+                result += nepaliNumbers[hundreds] + ' सय ';
                 num %= 100;
             }
-            
-            if (num >= 20) {
-                const ten = Math.floor(num / 10);
-                result += tensNp[ten] + ' ';
-                num %= 10;
-            }
-            
             if (num > 0) {
-                result += onesNp[num] + ' ';
+                result += nepaliNumbers[num] + ' ';
             }
-            
             return result.trim();
         }
 
@@ -342,13 +399,12 @@
             let result = converter(whole);
             
             if (decimal > 0) {
-                result += ' and ' + converter(decimal) + ' ' + currency;
+                result += ' र ' + converter(decimal) + ' ' + currency;
             }
             
             return result;
         }
 
-        // UI Logic
         const numberInput = document.getElementById('numberInput');
         const englishOutput = document.getElementById('englishOutput');
         const nepaliOutput = document.getElementById('nepaliOutput');
@@ -356,20 +412,14 @@
         const exampleButtons = document.querySelectorAll('.example-btn');
 
         numberInput.addEventListener('input', (e) => {
-            // Remove all non-numeric characters except decimal point
             let value = e.target.value.replace(/[^0-9.]/g, '');
-            
-            // Prevent multiple decimal points
             const parts = value.split('.');
             if (parts.length > 2) {
                 value = parts[0] + '.' + parts.slice(1).join('');
             }
-            
-            // Limit decimal places to 2
             if (parts.length === 2 && parts[1].length > 2) {
                 value = parts[0] + '.' + parts[1].substring(0, 2);
             }
-            
             e.target.value = value;
             
             if (value === '' || value === '.') {
@@ -390,7 +440,6 @@
                 return;
             }
             
-            // Convert to words
             const englishWords = formatWithDecimals(value, numberToWords, 'Paisa');
             const nepaliWords = formatWithDecimals(value, numberToWordsNepali, 'पैसा');
             
@@ -401,7 +450,6 @@
             nepaliOutput.classList.remove('empty');
         });
 
-        // Copy functionality
         copyButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 const targetId = btn.getAttribute('data-target');
@@ -422,7 +470,6 @@
             });
         });
 
-        // Example buttons
         exampleButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 const num = btn.getAttribute('data-number');
@@ -431,7 +478,6 @@
             });
         });
 
-        // Initialize year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
     </script>
 </body>
