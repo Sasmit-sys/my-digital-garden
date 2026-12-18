@@ -4,20 +4,25 @@ const BRANCH = 'main';
 
 const TOOLS_LIST = [
     'color-picker.md',
-    'age-calculator.md',
+    'age-calculator.html', // <-- Changed from .md to .html
     'ad-bs-converter.md',
     'color-blender.md',
     'nepali-converter.html',
-    'qr-generator.html' // <-- Added QR Generator here
+    'qr-generator.html'
 ];
 
 const HTML_TOOLS_META = {
+    'age-calculator.html': {
+        title: 'Advanced Age Calculator',
+        icon: '🎂',
+        description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats. Supports both AD and BS calendars!'
+    },
     'nepali-converter.html': {
         title: 'Nepali Roman to Unicode',
         icon: '🇳🇵',
         description: 'Type in English, get perfect Nepali Unicode instantly. Features large text boxes for easy writing and copying.'
     },
-    'qr-generator.html': { // <-- Added QR Generator metadata here
+    'qr-generator.html': {
         title: 'QR Code Generator',
         icon: '🔳',
         description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and more. Free and fast.'
@@ -33,7 +38,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function loadTools() {
     try {
         for (const filename of TOOLS_LIST) {
-            // 1. Special handling for standalone HTML tools
             if (filename.endsWith('.html')) {
                 const meta = HTML_TOOLS_META[filename] || {};
                 allTools.push({
@@ -47,9 +51,7 @@ async function loadTools() {
                 continue;
             }
 
-            // 2. Normal handling for Markdown (.md) tools
             const contentResponse = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/tools/${filename}`);
-            
             if (!contentResponse.ok) continue;
             
             const buffer = await contentResponse.arrayBuffer();
@@ -144,8 +146,6 @@ function renderTools(tools) {
     tools.forEach(tool => {
         const card = document.createElement('a');
         card.className = 'tool-card';
-        
-        // If it's an HTML file, link directly to it. Otherwise, use the slug.
         card.href = tool.isHtml ? tool.filename : `tool.html?slug=${tool.slug}`;
         
         card.innerHTML = `
