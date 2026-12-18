@@ -12,43 +12,51 @@ const TOOLS_LIST = [
     'image-compressor.html',
     'color-picker.md',
     'color-blender.md'
- ];
+];
 
+// Rich, SEO-optimized metadata with keywords for instant findability
 const HTML_TOOLS_META = {
-    'age-calculator.html': {
-        title: 'Advanced Age Calculator',
-        icon: '🎂',
-        description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats. Supports both AD and BS calendars!'
-    },
     'nepali-converter.html': {
-        title: 'Nepali Roman to Unicode',
+        title: 'Nepali Roman to Unicode Converter',
         icon: '🇳🇵',
-        description: 'Type in English, get perfect Nepali Unicode instantly. Features large text boxes for easy writing and copying.'
+        description: 'Type in English, get perfect Nepali Unicode instantly. Accurate phonetic conversion with large text boxes for easy writing and copying.',
+        keywords: ['nepali', 'unicode', 'roman', 'typing', 'converter', 'devanagari', 'nepali typing', 'romanized nepali', 'translate']
+    },
+    'age-calculator.html': {
+        title: 'Advanced Age Calculator (AD & BS)',
+        icon: '🎂',
+        description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats. Supports both English (AD) and Nepali (BS) calendars.',
+        keywords: ['age', 'calculator', 'nepali', 'bs', 'ad', 'birthday', 'zodiac', 'birth date', 'years old', 'bikram sambat']
     },
     'qr-generator.html': {
-        title: 'QR Code Generator',
+        title: 'Free QR Code Generator',
         icon: '🔳',
-        description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and more. Free and fast.'
+        description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and WiFi. Choose colors, size, and error correction. Free and fast.',
+        keywords: ['qr', 'code', 'generator', 'create', 'custom', 'url', 'text', 'wifi', 'download', 'free', 'scanner']
     },
     'ad-bs-converter.html': {
-        title: 'BS To AD Date Converter',
+        title: 'BS to AD Date Converter',
         icon: '📅',
-        description: 'Convert dates between AD (English) and BS (Nepali) calendars with accurate data.'
+        description: 'Convert dates between AD (English) and BS (Nepali) calendars instantly with 100% accurate historical data.',
+        keywords: ['date', 'converter', 'bs', 'ad', 'nepali', 'english', 'calendar', 'bikram sambat', 'gregorian', 'convert']
     },
-    'exif-stripper.html': { // <-- Added metadata here
-        title: 'EXIF Data Stripper',
+    'exif-stripper.html': {
+        title: 'EXIF Data Stripper & Metadata Remover',
         icon: '🛡️',
-        description: 'Remove hidden metadata, GPS location, and camera details from your photos instantly. 100% private.'
+        description: 'Remove hidden metadata, GPS location, and camera details from your photos instantly. 100% private, all processing happens in your browser.',
+        keywords: ['exif', 'metadata', 'remover', 'stripper', 'gps', 'location', 'privacy', 'photo', 'image', 'clean', 'security']
     },
-    'nepali-number-to-words.html': { // <-- Added metadata here
-        title: 'Nepali Number to Words',
+    'nepali-number-to-words.html': {
+        title: 'Nepali Number to Words Converter',
         icon: '🔢',
-        description: 'Convert numbers to words in English and Nepali. Perfect for cheques, invoices, and legal documents.'
+        description: 'Convert numbers to words in English and Nepali. Supports Lakh, Crore, Arba, Kharba. Perfect for cheques, invoices, and legal documents.',
+        keywords: ['number', 'words', 'nepali', 'converter', 'cheque', 'invoice', 'lakh', 'crore', 'arba', 'kharba', 'rs to words', 'spelling']
     },
-    'image-compressor.html': { // <-- Added metadata here
-        title: 'Image Compressor',
+    'image-compressor.html': {
+        title: 'Free Image Compressor',
         icon: '🗜️',
-        description: 'Reduce image file size by up to 90% without losing visible quality. Supports JPG, PNG, WebP.'
+        description: 'Reduce image file size by up to 90% without losing visible quality. Supports JPG, PNG, WebP. 100% private, works offline.',
+        keywords: ['image', 'compressor', 'reduce', 'size', 'jpg', 'png', 'webp', 'optimize', 'photo', 'compress', 'free', 'shrink']
     }
 };
 
@@ -56,6 +64,7 @@ let allTools = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
     await loadTools();
+    setupSearch(); // Initialize the live search
 });
 
 async function loadTools() {
@@ -69,6 +78,7 @@ async function loadTools() {
                     title: meta.title || filename,
                     icon: meta.icon || '🔧',
                     description: meta.description || '',
+                    keywords: meta.keywords || [],
                     isHtml: true
                 });
                 continue;
@@ -85,6 +95,8 @@ async function loadTools() {
             data.filename = filename;
             data.slug = filename.replace('.md', '');
             data.isHtml = false;
+            // Parse keywords from CMS if they exist, otherwise empty array
+            data.keywords = data.keywords ? data.keywords.split(',').map(k => k.trim().toLowerCase()) : [];
             
             if (data.title) {
                 allTools.push(data);
@@ -94,7 +106,7 @@ async function loadTools() {
         renderTools(allTools);
     } catch (error) {
         console.error('Error loading tools:', error);
-        document.getElementById('toolsGrid').innerHTML = '<p class="no-results">Could not load tools.</p>';
+        document.getElementById('toolsGrid').innerHTML = '<p class="no-results" style="text-align:center; grid-column: 1/-1;">Could not load tools.</p>';
     }
 }
 
@@ -162,7 +174,7 @@ function renderTools(tools) {
     grid.innerHTML = '';
     
     if (tools.length === 0) {
-        grid.innerHTML = '<p class="no-results">No tools available yet. Add some in the Admin Panel!</p>';
+        grid.innerHTML = '<p class="no-results" style="text-align:center; grid-column: 1/-1; padding: 2rem; color: var(--text-secondary);">No tools found matching your search.</p>';
         return;
     }
     
@@ -179,4 +191,24 @@ function renderTools(tools) {
         
         grid.appendChild(card);
     });
+}
+
+// Live Search Functionality
+function setupSearch() {
+    const searchInput = document.getElementById('toolsSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            
+            const filtered = allTools.filter(tool => {
+                const matchTitle = tool.title.toLowerCase().includes(searchTerm);
+                const matchDesc = tool.description.toLowerCase().includes(searchTerm);
+                const matchKeywords = tool.keywords.some(keyword => keyword.toLowerCase().includes(searchTerm));
+                
+                return matchTitle || matchDesc || matchKeywords;
+            });
+            
+            renderTools(filtered);
+        });
+    }
 }
