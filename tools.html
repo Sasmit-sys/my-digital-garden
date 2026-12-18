@@ -4,29 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <title>Free Online Tools | Sasmit Adhikari - Color Picker, Age Calculator, Date Converter</title>
-    <meta name="description" content="Free online tools by Sasmit Adhikari. Advanced color picker, age calculator, AD to BS date converter, and color blender. No signup required.">
-    <meta name="keywords" content="free online tools, color picker, age calculator, AD to BS converter, Nepali date converter, color blender, WCAG contrast checker">
+    <!-- Updated SEO Title & Meta Tags for all new tools -->
+    <title>Free Online Tools | Sasmit Adhikari - Image Compressor, Age Calculator, Nepali Converter & More</title>
+    <meta name="description" content="Free, 100% private online tools by Sasmit Adhikari. Image compressor, Nepali Roman to Unicode converter, age calculator (AD/BS), QR generator, EXIF data stripper, and more. No signup required.">
+    <meta name="keywords" content="free online tools, image compressor, nepali roman to unicode, age calculator, AD to BS converter, QR code generator, EXIF data remover, nepali number to words, color picker, color blender">
     <meta name="author" content="Sasmit Adhikari">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://sasmitadhikari.com.np/tools.html">
     
+    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sasmitadhikari.com.np/tools.html">
     <meta property="og:title" content="Free Online Tools | Sasmit Adhikari">
-    <meta property="og:description" content="Advanced color picker, age calculator, AD-BS converter, and more. Free to use.">
+    <meta property="og:description" content="Free, private online tools: Image compressor, Nepali converter, age calculator, QR generator, EXIF stripper, and more.">
     <meta property="og:image" content="https://sasmitadhikari.com.np/favicon.svg">
     
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Online Tools | Sasmit Adhikari">
-    <meta name="twitter:description" content="Advanced color picker, age calculator, AD-BS converter, and more.">
+    <meta name="twitter:description" content="Free, private online tools: Image compressor, Nepali converter, age calculator, QR generator, EXIF stripper, and more.">
     
     <meta name="theme-color" content="#f59e0b">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="theme.js"></script>
     
-    <!-- Structured Data for Tools -->
+    <!-- Structured Data for Tools (Updated) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -40,7 +43,7 @@
         "price": "0",
         "priceCurrency": "USD"
       },
-      "description": "Free online tools including color picker, age calculator, and AD-BS date converter."
+      "description": "Free, private online tools including image compressor, Nepali Roman to Unicode converter, age calculator, QR generator, and EXIF data stripper."
     }
     </script>
 </head>
@@ -65,22 +68,29 @@
 
     <section class="tools-section">
         <h2 class="page-title">Useful Tools</h2>
-        <p class="tools-intro">Handy utilities to make your life easier.</p>
+        <p class="tools-intro">Handy, 100% private utilities to make your life easier.</p>
+        
+        <!-- Live Search Bar -->
+        <div style="max-width: 500px; margin: 1.5rem auto;">
+            <input type="text" id="toolsSearch" placeholder="🔍 Search tools (e.g., 'compress', 'nepali', 'qr')..." 
+                style="width: 100%; padding: 0.85rem 1.25rem; border: 2px solid var(--border); border-radius: 50px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; outline: none; transition: all 0.2s; box-shadow: var(--shadow);">
+        </div>
         
         <div id="toolsGrid" class="tools-grid"></div>
     </section>
 
     <footer class="site-footer">
-    <!-- Social Media Icons (Injected via JS) -->
-    <div class="footer-social" id="footerSocial"></div>
-    
-    <!-- Privacy & Terms Links (Injected via JS) -->
-    <div class="footer-links" id="footerLinks"></div>
-    
-    <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-</footer>
+        <!-- Social Media Icons (Injected via JS) -->
+        <div class="footer-social" id="footerSocial"></div>
+        
+        <!-- Privacy & Terms Links (Injected via JS) -->
+        <div class="footer-links" id="footerLinks"></div>
+        
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
     <script src="tools.js"></script>
-       <script src="analytics.js"></script>
+    <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
 </html>
