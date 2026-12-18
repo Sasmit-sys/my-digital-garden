@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Image Compressor | Reduce JPG, PNG, WebP Size | Sasmit Adhikari</title>
+    <meta name="description" content="Compress images online for free. Reduce JPG, PNG, and WebP file size by up to 90% without losing quality. 100% private, works in your browser.">
+    <meta name="keywords" content="image compressor, compress jpg, compress png, reduce image size, webp compressor, online image compressor, free image compressor">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        .tool-container { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+        .page-header { text-align: center; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+        .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 650px; margin: 0 auto; }
+        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
+        .back-link:hover { color: var(--accent); }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: rgba(34, 197, 94, 0.1); color: #16a34a;
+            padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600;
+            margin-bottom: 1.5rem; border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+
+        .tool-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--border); border-radius: 12px; padding: 3rem 2rem;
+            text-align: center; transition: all 0.3s; cursor: pointer; background: var(--bg-primary);
+        }
+        .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(245, 158, 11, 0.05); }
+        .drop-zone-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.7; }
+        .drop-zone-text { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; }
+        .drop-zone-sub { font-size: 0.9rem; color: var(--text-secondary); }
+        .file-input { display: none; }
+
+        /* Controls */
+        .controls-section { margin-top: 1.5rem; display: none; }
+        .controls-section.show { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .control-row {
+            display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;
+            padding: 1.25rem; background: var(--bg-primary); border: 1px solid var(--border);
+            border-radius: 12px; margin-bottom: 1rem;
+        }
+        .control-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .control-group label { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); display: flex; justify-content: space-between; align-items: center; }
+        .control-group select {
+            padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border);
+            border-radius: 8px; color: var(--text-primary); font-size: 1rem; font-family: inherit; cursor: pointer;
+        }
+        .control-group select:focus { outline: none; border-color: var(--accent); }
+
+        .quality-header { display: flex; justify-content: space-between; align-items: center; }
+        .quality-value {
+            background: var(--accent); color: #fff; padding: 0.2rem 0.6rem;
+            border-radius: 50px; font-size: 0.85rem; font-weight: 700;
+        }
+        input[type="range"] {
+            width: 100%; height: 6px; background: var(--border); border-radius: 3px;
+            outline: none; -webkit-appearance: none; appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
+            cursor: pointer; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+            transition: transform 0.2s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
+            cursor: pointer; border: none;
+        }
+
+        .quality-hint {
+            font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;
+            font-style: italic;
+        }
+
+        /* Results */
+        .results-area { margin-top: 2rem; display: none; }
+        .results-area.show { display: block; animation: fadeIn 0.4s ease; }
+
+        .savings-banner {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(34, 197, 94, 0.04));
+            border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px;
+            padding: 1.25rem; text-align: center; margin-bottom: 1.5rem;
+        }
+        .savings-banner.positive .savings-value { color: #16a34a; }
+        .savings-banner.negative { background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.03)); border-color: rgba(239, 68, 68, 0.3); }
+        .savings-banner.negative .savings-value { color: #ef4444; }
+        .savings-value { font-size: 1.75rem; font-weight: 800; line-height: 1; margin-bottom: 0.25rem; }
+        .savings-label { font-size: 0.9rem; color: var(--text-secondary); }
+
+        .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        .preview-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+        .preview-box h4 { margin: 0 0 0.75rem 0; font-size: 0.95rem; color: var(--text-secondary); font-weight: 600; }
+        .preview-box img {
+            max-width: 100%; max-height: 250px; border-radius: 8px;
+            background: repeating-conic-gradient(var(--border) 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+        }
+        .preview-stats { display: flex; justify-content: space-around; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+        .preview-stats div { text-align: center; }
+        .preview-stats .stat-value { font-weight: 700; color: var(--accent); display: block; font-size: 1rem; }
+        .preview-stats .stat-label { color: var(--text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .action-bar { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .btn { padding: 0.85rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); }
+
+        .info-note {
+            margin-top: 1.5rem; padding: 1rem; background: rgba(245, 158, 11, 0.05);
+            border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .info-note strong { color: var(--text-primary); }
+
+        @media (max-width: 768px) {
+            .preview-grid { grid-template-columns: 1fr; }
+            .control-row { grid-template-columns: 1fr; }
+            .page-header h1 { font-size: 1.75rem; }
+            .tool-card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+        </nav>
+    </header>
+
+    <div class="tool-container">
+        <a href="tools.html" class="back-link">← Back to Tools</a>
+        
+        <div class="page-header">
+            <h1>🗜️ Image Compressor</h1>
+            <p>Reduce image file size by up to 90% without losing visible quality. Perfect for websites, emails, and faster uploads.</p>
+            <div style="margin-top: 1rem;">
+                <span class="privacy-badge">🔒 100% Client-Side. Your images never leave your browser.</span>
+            </div>
+        </div>
+
+        <div class="tool-card">
+            <!-- Drop Zone -->
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-icon">📁</div>
+                <div class="drop-zone-text">Drag & drop your image here</div>
+                <div class="drop-zone-sub">or click to browse (JPG, PNG, WebP — up to 20MB)</div>
+                <input type="file" id="fileInput" class="file-input" accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-section" id="controlsSection">
+                <div class="control-row">
+                    <div class="control-group">
+                        <label>
+                            <span>Quality</span>
+                            <span class="quality-value" id="qualityValue">80%</span>
+                        </label>
+                        <input type="range" id="qualitySlider" min="10" max="100" value="80">
+                        <div class="quality-hint" id="qualityHint">Good balance of quality and size</div>
+                    </div>
+                    <div class="control-group">
+                        <label for="formatSelect">Output Format</label>
+                        <select id="formatSelect">
+                            <option value="image/jpeg">JPEG (Smallest)</option>
+                            <option value="image/webp">WebP (Modern)</option>
+                            <option value="image/png">PNG (Lossless)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="results-area" id="resultsArea">
+                <div class="savings-banner" id="savingsBanner">
+                    <div class="savings-value" id="savingsPercent">0%</div>
+                    <div class="savings-label" id="savingsLabel">Size Reduction</div>
+                </div>
+
+                <div class="preview-grid">
+                    <div class="preview-box">
+                        <h4>📸 Original</h4>
+                        <img id="originalPreview" alt="Original">
+                        <div class="preview-stats">
+                            <div><span class="stat-value" id="origSize">-</span><span class="stat-label">Size</span></div>
+                            <div><span class="stat-value" id="origDim">-</span><span class="stat-label">Dimensions</span></div>
+                            <div><span class="stat-value" id="origFormat">-</span><span class="stat-label">Format</span></div>
+                        </div>
+                    </div>
+                    <div class="preview-box">
+                        <h4>✨ Compressed</h4>
+                        <img id="compressedPreview" alt="Compressed">
+                        <div class="preview-stats">
+                            <div><span class="stat-value" id="compSize">-</span><span class="stat-label">Size</span></div>
+                            <div><span class="stat-value" id="compDim">-</span><span class="stat-label">Dimensions</span></div>
+                            <div><span class="stat-value" id="compFormat">-</span><span class="stat-label">Format</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <a id="downloadBtn" class="btn btn-primary" download>📥 Download Compressed</a>
+                    <button id="resetBtn" class="btn btn-secondary">🔄 Compress Another</button>
+                </div>
+            </div>
+
+            <!-- Info Note -->
+            <div class="info-note">
+                <strong>💡 Tips for best results:</strong>
+                <br>• <strong>80% quality</strong> gives the best balance — barely noticeable difference, huge size reduction.
+                <br>• <strong>WebP format</strong> produces the smallest files (supported by all modern browsers).
+                <br>• <strong>JPEG</strong> is best for photos; <strong>PNG</strong> is best for graphics with transparency.
+                <br>• If your compressed file is <em>larger</em> than the original, try a different format.
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const controlsSection = document.getElementById('controlsSection');
+        const resultsArea = document.getElementById('resultsArea');
+        const qualitySlider = document.getElementById('qualitySlider');
+        const qualityValue = document.getElementById('qualityValue');
+        const qualityHint = document.getElementById('qualityHint');
+        const formatSelect = document.getElementById('formatSelect');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let originalFile = null;
+        let originalImage = null;
+        let compressedBlobUrl = null;
+
+        // Drag & Drop
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        // Live controls
+        qualitySlider.addEventListener('input', () => {
+            const q = qualitySlider.value;
+            qualityValue.textContent = q + '%';
+            qualityHint.textContent = getQualityHint(parseInt(q));
+            if (originalFile) compress();
+        });
+        formatSelect.addEventListener('change', () => {
+            if (originalFile) compress();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            resultsArea.classList.remove('show');
+            controlsSection.classList.remove('show');
+            fileInput.value = '';
+            originalFile = null;
+            originalImage = null;
+            if (compressedBlobUrl) { URL.revokeObjectURL(compressedBlobUrl); compressedBlobUrl = null; }
+            dropZone.style.display = 'block';
+        });
+
+        function getQualityHint(q) {
+            if (q >= 90) return 'Maximum quality, minimal compression';
+            if (q >= 75) return 'Good balance of quality and size';
+            if (q >= 50) return 'Noticeable quality loss, high compression';
+            return 'Very low quality, maximum compression';
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function handleFile(file) {
+            if (!file.type.match(/^image\/(jpeg|png|webp)$/)) {
+                alert('Please select a JPG, PNG, or WebP image.');
+                return;
+            }
+            if (file.size > 20 * 1024 * 1024) {
+                alert('File is too large. Maximum size is 20MB.');
+                return;
+            }
+
+            originalFile = file;
+            dropZone.style.display = 'none';
+            controlsSection.classList.add('show');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    originalImage = { element: img, dataUrl: e.target.result };
+                    document.getElementById('originalPreview').src = e.target.result;
+                    document.getElementById('origSize').textContent = formatSize(file.size);
+                    document.getElementById('origDim').textContent = `${img.width}×${img.height}`;
+                    document.getElementById('origFormat').textContent = file.type.split('/')[1].toUpperCase();
+                    compress();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function compress() {
+            const quality = qualitySlider.value / 100;
+            const format = formatSelect.value;
+            const img = originalImage.element;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+
+            // For JPEG (no transparency), fill white background
+            if (format === 'image/jpeg') {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.drawImage(img, 0, 0);
+
+            // PNG ignores quality parameter (lossless)
+            const qualityParam = format === 'image/png' ? undefined : quality;
+
+            canvas.toBlob((blob) => {
+                if (compressedBlobUrl) URL.revokeObjectURL(compressedBlobUrl);
+                compressedBlobUrl = URL.createObjectURL(blob);
+
+                document.getElementById('compressedPreview').src = compressedBlobUrl;
+                document.getElementById('compSize').textContent = formatSize(blob.size);
+                document.getElementById('compDim').textContent = `${img.width}×${img.height}`;
+                document.getElementById('compFormat').textContent = format.split('/')[1].toUpperCase();
+
+                // Calculate savings
+                const savings = ((originalFile.size - blob.size) / originalFile.size) * 100;
+                const savingsBanner = document.getElementById('savingsBanner');
+                const savingsPercent = document.getElementById('savingsPercent');
+                const savingsLabel = document.getElementById('savingsLabel');
+
+                if (savings > 0) {
+                    savingsBanner.classList.remove('negative');
+                    savingsBanner.classList.add('positive');
+                    savingsPercent.textContent = '-' + savings.toFixed(1) + '%';
+                    savingsLabel.textContent = 'Size Reduction — Saved ' + formatSize(originalFile.size - blob.size);
+                } else {
+                    savingsBanner.classList.remove('positive');
+                    savingsBanner.classList.add('negative');
+                    savingsPercent.textContent = '+' + Math.abs(savings).toFixed(1) + '%';
+                    savingsLabel.textContent = 'File got larger — try a different format';
+                }
+
+                // Setup download
+                const ext = format.split('/')[1];
+                const origName = originalFile.name.replace(/\.[^/.]+$/, '');
+                downloadBtn.href = compressedBlobUrl;
+                downloadBtn.download = `${origName}-compressed.${ext === 'jpeg' ? 'jpg' : ext}`;
+
+                resultsArea.classList.add('show');
+            }, format, qualityParam);
+        }
+
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
