@@ -26,6 +26,11 @@ const HTML_TOOLS_META = {
         title: 'QR Code Generator',
         icon: '🔳',
         description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and more. Free and fast.'
+    },
+    'ad-bs-converter.html': {
+        title: 'AD to BS Date Converter',
+        icon: '📅',
+        description: 'Convert dates between AD (English) and BS (Nepali) calendars with accurate data.'
     }
 };
 
