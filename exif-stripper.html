@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXIF Data Stripper | Sasmit Adhikari</title>
+    <meta name="description" content="Free, private EXIF data remover. Strip hidden metadata, GPS location, and camera info from your photos instantly in your browser.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Lightweight EXIF Reader -->
+    <script src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        .tool-container { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+        .page-header { text-align: center; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+        .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
+        .back-link:hover { color: var(--accent); }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: rgba(34, 197, 94, 0.1); color: #16a34a;
+            padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600;
+            margin-bottom: 1.5rem; border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+
+        .tool-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); }
+        
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--border); border-radius: 12px; padding: 3rem 2rem;
+            text-align: center; transition: all 0.3s; cursor: pointer; background: var(--bg-primary);
+        }
+        .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(245, 158, 11, 0.05); }
+        .drop-zone-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.7; }
+        .drop-zone-text { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; }
+        .drop-zone-sub { font-size: 0.9rem; color: var(--text-secondary); }
+        .file-input { display: none; }
+
+        /* Results Area */
+        .results-area { display: none; margin-top: 2rem; animation: fadeIn 0.4s ease; }
+        .results-area.show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .info-panel { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+        .info-panel h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        
+        .meta-list { list-style: none; padding: 0; margin: 0; }
+        .meta-list li { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .meta-list li:last-child { border-bottom: none; }
+        .meta-label { color: var(--text-secondary); font-weight: 500; }
+        .meta-value { color: var(--text-primary); font-weight: 600; text-align: right; max-width: 60%; word-break: break-word; }
+        .meta-value.redacted { color: #ef4444; font-style: italic; }
+
+        .preview-img { width: 100%; max-height: 250px; object-fit: contain; border-radius: 8px; background: repeating-conic-gradient(var(--border) 0% 25%, transparent 0% 50%) 50% / 20px 20px; margin-bottom: 1rem; }
+
+        .action-bar { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+        .btn { padding: 0.85rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .status-msg { text-align: center; margin-top: 1rem; font-size: 0.95rem; font-weight: 600; min-height: 1.5rem; }
+        .status-msg.success { color: #16a34a; }
+        .status-msg.error { color: #ef4444; }
+
+        @media (max-width: 768px) {
+            .comparison-grid { grid-template-columns: 1fr; }
+            .page-header h1 { font-size: 1.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+        </nav>
+    </header>
+
+    <div class="tool-container">
+        <a href="tools.html" class="back-link">← Back to Tools</a>
+        
+        <div class="page-header">
+            <h1>🛡️ EXIF Data Stripper</h1>
+            <p>Remove hidden metadata, GPS location, and camera details from your photos instantly.</p>
+            <div style="margin-top: 1rem;">
+                <span class="privacy-badge">🔒 100% Client-Side. Your images never leave your browser.</span>
+            </div>
+        </div>
+
+        <div class="tool-card">
+            <!-- Upload Area -->
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-icon">📁</div>
+                <div class="drop-zone-text">Drag & Drop your image here</div>
+                <div class="drop-zone-sub">or click to browse (JPEG, PNG, WebP)</div>
+                <input type="file" id="fileInput" class="file-input" accept="image/jpeg, image/png, image/webp">
+            </div>
+
+            <!-- Results Area -->
+            <div class="results-area" id="resultsArea">
+                <div class="comparison-grid">
+                    <!-- Original Info -->
+                    <div class="info-panel">
+                        <h3>📸 Original Image</h3>
+                        <img id="originalPreview" class="preview-img" alt="Original">
+                        <ul class="meta-list" id="originalMeta">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Cleaned Info -->
+                    <div class="info-panel">
+                        <h3>✨ Cleaned Image</h3>
+                        <img id="cleanedPreview" class="preview-img" alt="Cleaned">
+                        <ul class="meta-list">
+                            <li><span class="meta-label">File Size</span><span class="meta-value" id="cleanSize">-</span></li>
+                            <li><span class="meta-label">Dimensions</span><span class="meta-value" id="cleanDimensions">-</span></li>
+                            <li><span class="meta-label">EXIF Data</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
+                            <li><span class="meta-label">GPS Location</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
+                            <li><span class="meta-label">Camera Info</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="status-msg" id="statusMsg"></div>
+
+                <div class="action-bar">
+                    <a id="downloadBtn" class="btn btn-primary" download="cleaned-image.jpg">📥 Download Clean Image</a>
+                    <button id="resetBtn" class="btn btn-secondary">🗑️ Process Another</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const resultsArea = document.getElementById('resultsArea');
+        const originalPreview = document.getElementById('originalPreview');
+        const cleanedPreview = document.getElementById('cleanedPreview');
+        const originalMeta = document.getElementById('originalMeta');
+        const cleanSize = document.getElementById('cleanSize');
+        const cleanDimensions = document.getElementById('cleanDimensions');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const statusMsg = document.getElementById('statusMsg');
+
+        let cleanedBlobUrl = null;
+
+        // Drag and Drop Events
+        dropZone.addEventListener('click', () => fileInput.click());
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            resultsArea.classList.remove('show');
+            fileInput.value = '';
+            if (cleanedBlobUrl) {
+                URL.revokeObjectURL(cleanedBlobUrl);
+                cleanedBlobUrl = null;
+            }
+            statusMsg.textContent = '';
+            statusMsg.className = 'status-msg';
+        });
+
+        function handleFile(file) {
+            if (!file.type.match('image.*')) {
+                showStatus('Please select a valid image file (JPEG, PNG, WebP).', 'error');
+                return;
+            }
+
+            if (file.size > 15 * 1024 * 1024) {
+                showStatus('File is too large. Maximum size is 15MB.', 'error');
+                return;
+            }
+
+            showStatus('Processing image...', 'success');
+
+            // 1. Show Original Preview & Read EXIF
+            const objectUrl = URL.createObjectURL(file);
+            originalPreview.src = objectUrl;
+            
+            // Use EXIF.js to read metadata
+            EXIF.getData(file, function() {
+                const allTags = EXIF.getAllTags(this);
+                renderOriginalMeta(allTags, file);
+                
+                // 2. Strip Metadata using Canvas
+                stripMetadata(file, objectUrl);
+            });
+        }
+
+        function renderOriginalMeta(tags, file) {
+            originalMeta.innerHTML = '';
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+            addMetaItem('File Size', sizeMB);
+            
+            // Extract meaningful EXIF data
+            const make = tags.Make || 'Unknown';
+            const model = tags.Model || 'Unknown';
+            const dateTime = tags.DateTimeOriginal || tags.DateTime || 'Unknown';
+            
+            // GPS handling
+            let gps = 'Not Found';
+            if (tags.GPSLatitude && tags.GPSLongitude) {
+                gps = '📍 Embedded (Removed in clean version)';
+            }
+
+            addMetaItem('Camera', `${make} ${model}`);
+            addMetaItem('Date Taken', dateTime !== 'Unknown' ? formatExifDate(dateTime) : 'Unknown');
+            addMetaItem('GPS Data', gps);
+            
+            // Add a few more technical details if available
+            if (tags.ISOSpeedRatings) addMetaItem('ISO', tags.ISOSpeedRatings);
+            if (tags.ExposureTime) addMetaItem('Exposure', `1/${Math.round(1/tags.ExposureTime)}s`);
+            if (tags.FNumber) addMetaItem('Aperture', `f/${tags.FNumber}`);
+        }
+
+        function addMetaItem(label, value) {
+            const li = document.createElement('li');
+            li.innerHTML = `<span class="meta-label">${label}</span><span class="meta-value">${value}</span>`;
+            originalMeta.appendChild(li);
+        }
+
+        function formatExifDate(dateStr) {
+            // EXIF date is usually "YYYY:MM:DD HH:MM:SS"
+            return dateStr.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3');
+        }
+
+        function stripMetadata(file, objectUrl) {
+            const img = new Image();
+            img.onload = () => {
+                // Create canvas and draw image (this inherently strips EXIF)
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+
+                // Export as clean JPEG (or PNG if original was PNG, but JPEG is safer for guaranteed EXIF removal)
+                const outputMimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                const quality = outputMimeType === 'image/jpeg' ? 0.95 : 1.0;
+
+                canvas.toBlob((blob) => {
+                    if (cleanedBlobUrl) URL.revokeObjectURL(cleanedBlobUrl);
+                    cleanedBlobUrl = URL.createObjectURL(blob);
+                    
+                    cleanedPreview.src = cleanedBlobUrl;
+                    cleanSize.textContent = (blob.size / (1024 * 1024)).toFixed(2) + ' MB';
+                    cleanDimensions.textContent = `${img.width} × ${img.height} px`;
+                    
+                    downloadBtn.href = cleanedBlobUrl;
+                    downloadBtn.download = `cleaned-${file.name.replace(/\.[^/.]+$/, "")}.jpg`;
+                    
+                    resultsArea.classList.add('show');
+                    showStatus('✅ Metadata successfully stripped! Ready to download.', 'success');
+                    
+                    // Clean up original object URL to prevent memory leaks
+                    URL.revokeObjectURL(objectUrl);
+                }, outputMimeType, quality);
+            };
+            img.src = objectUrl;
+        }
+
+        function showStatus(msg, type) {
+            statusMsg.textContent = msg;
+            statusMsg.className = `status-msg ${type}`;
+        }
+
+        // Initialize year
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
