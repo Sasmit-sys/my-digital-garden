@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="ne" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BS to AD Date Converter | Sasmit Adhikari</title>
-    <meta name="description" content="Convert dates between AD (English) and BS (Nepali) calendars with accurate data.">
+    <meta name="description" content="Convert dates between AD (English) and BS (Nepali) calendars with 100% accurate data.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-    <!-- Fallback theme variables (used if style.css is not present). Placed BEFORE style.css so the site theme wins when available. -->
+    <!-- Fallback theme variables -->
     <style>
         :root, [data-theme="light"] {
             --bg-primary: #fffbf2;
@@ -32,16 +32,21 @@
             --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
         }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg-primary); color: var(--text-primary); }
+        body { 
+            margin: 0; 
+            font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; 
+            background: var(--bg-primary); 
+            color: var(--text-primary); 
+        }
     </style>
     <link rel="stylesheet" href="style.css">
 
+    <!-- Optimized Font Loading for English + Devanagari -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* ===== Page layout (reference structure) ===== */
         .calc-container { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
         .page-header { text-align: center; margin-bottom: 2rem; }
         .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin: 0 0 0.5rem; }
@@ -49,10 +54,8 @@
         .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
         .back-link:hover { color: var(--accent); }
 
-        /* ===== Converter styles (from .md, unchanged palette) ===== */
         .date-converter-wrapper { max-width: 900px; margin: 0 auto; }
 
-        /* Hero card: today's date */
         .today-info {
             background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.04));
             padding: 1.75rem 1.5rem;
@@ -70,7 +73,6 @@
         .today-sub { color: var(--text-secondary); font-size: 0.95rem; margin-top: 0.35rem; }
         .today-arrow { font-size: 1.6rem; color: var(--accent); font-weight: 700; }
 
-        /* Swap */
         .swap-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin: 1.5rem 0; }
         .swap-btn {
             display: inline-flex; align-items: center; gap: 0.6rem;
@@ -84,7 +86,6 @@
         .swap-mode { color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; }
         .swap-mode strong { color: var(--accent); }
 
-        /* Converter cards */
         .converter-card {
             background: var(--bg-primary);
             padding: 2rem;
@@ -122,9 +123,7 @@
         .btn-primary:hover { box-shadow: 0 0 25px var(--accent-glow); transform: translateY(-2px); }
         .btn-secondary { background: transparent; border: 2px solid rgba(245, 158, 11, 0.3); color: var(--text-primary); }
         .btn-secondary:hover { background: var(--bg-secondary); border-color: var(--accent); }
-        .btn.hidden { display: none; }
 
-        /* Output */
         .output-section { margin-top: 2rem; }
         .section-title { font-size: 1.2rem; color: var(--accent); margin: 0 0 1rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
         .result-box {
@@ -149,7 +148,9 @@
             position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
             background: var(--accent); color: var(--bg-primary); padding: 1rem 2rem; border-radius: 50px;
             font-weight: 700; z-index: 10000; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+            animation: slideUp 0.3s ease;
         }
+        @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
         @media (max-width: 600px) {
             .today-grid { grid-template-columns: 1fr; gap: 0.75rem; }
@@ -184,14 +185,13 @@
 
         <div class="page-header">
             <h1>📅 BS to AD Date Converter</h1>
-            <p>Convert dates between AD (English) and BS (Nepali) calendars with accurate data.</p>
+            <p>Convert dates between AD (English) and BS (Nepali) calendars with 100% accurate data.</p>
         </div>
 
         <div class="date-converter-wrapper">
-
             <!-- 1. Hero card: today's date -->
             <div class="today-info">
-                <div class="label">📅 Today's Date</div>
+                <div class="label">📅 Today's Date / आजको मिति</div>
                 <div class="today-grid">
                     <div class="today-col">
                         <span class="today-tag">AD · Gregorian</span>
@@ -201,7 +201,7 @@
                     <div class="today-arrow">⇄</div>
                     <div class="today-col">
                         <span class="today-tag">BS · Bikram Sambat</span>
-                        <div class="date" id="todayDisplay">Loading...</div>
+                        <div class="date" id="todayDisplayBS">Loading...</div>
                         <div class="today-sub" id="todaySubBS"></div>
                     </div>
                 </div>
@@ -215,36 +215,35 @@
                 <div class="swap-mode" id="swapMode">Mode: <strong>BS → AD</strong></div>
             </div>
 
-            <!-- 3. Date input section (single box) -->
+            <!-- 3. Date input section -->
             <div class="converter-card active" id="converterCard">
-                <h3 class="card-title"><span id="cardTitle">🔄 BS (Bikram Sambat) → AD (Gregorian)</span><span class="role-badge">Input</span></h3>
+                <h3 class="card-title"><span id="cardTitle">🔄 BS (Nepali) → AD (English)</span><span class="role-badge">Input</span></h3>
                 <div class="date-inputs">
                     <div class="input-group">
-                        <label for="inDay">Day</label>
-                        <input type="number" id="inDay" placeholder="DD" min="1" max="32">
+                        <label for="inDay">Day / गते</label>
+                        <input type="text" id="inDay" placeholder="DD" min="1" max="32" inputmode="numeric" autocomplete="off">
                     </div>
                     <div class="input-group">
-                        <label for="inMonth">Month</label>
+                        <label for="inMonth">Month / महिना</label>
                         <select id="inMonth"></select>
                     </div>
                     <div class="input-group">
-                        <label for="inYear">Year</label>
-                        <input type="number" id="inYear" placeholder="YYYY" min="2000" max="2090">
+                        <label for="inYear">Year / वर्ष</label>
+                        <input type="text" id="inYear" placeholder="YYYY" min="2000" max="2090" inputmode="numeric" autocomplete="off">
                     </div>
                 </div>
                 <div class="action-buttons">
                     <button id="convertBtn" class="btn btn-primary">Convert to AD</button>
-                    <button id="setTodayBtn" class="btn btn-secondary">Use Today</button>
+                    <button id="setTodayBtn" class="btn btn-secondary">Use Today / आजको मिति</button>
                 </div>
             </div>
 
             <!-- 4. Conversion output -->
             <div class="output-section">
-                <h3 class="section-title">📊 Conversion Result</h3>
-                <div id="bsResult" class="result-box"></div>
-                <div id="adResult" class="result-box hidden"></div>
+                <h3 class="section-title">📊 Conversion Result / नतिजा</h3>
+                <div id="bsResult" class="result-box hidden"></div>
+                <div id="adResult" class="result-box"></div>
             </div>
-
         </div>
     </div>
 
@@ -314,20 +313,22 @@
         const DAYS_NP = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
         const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-        // Current conversion direction: 'ad2bs' or 'bs2ad' (default: BS -> AD)
+        // Helper: Convert English numbers to Devanagari numbers
+        function toDevanagariNum(num) {
+            const devanagariDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+            return String(num).replace(/[0-9]/g, d => devanagariDigits[parseInt(d, 10)]);
+        }
+
         let mode = 'bs2ad';
-        let lastResult = null; // last converted date {day, month, year}
+        let lastResult = null;
 
         const AD_MONTH_OPTIONS = MONTHS_AD.map((n, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, '0')} - ${n}</option>`).join('');
-        const BS_MONTH_OPTIONS = MONTHS_NP.map((n, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, '0')} - ${n}</option>`).join('');
+        const BS_MONTH_OPTIONS = MONTHS_NP.map((n, i) => `<option value="${i + 1}">${toDevanagariNum(String(i + 1).padStart(2, '0'))} - ${n}</option>`).join('');
 
         function init() {
             const today = new Date();
-
-            // Hero card: today in AD and BS
             renderToday(today);
 
-            // Event listeners
             document.getElementById('convertBtn').addEventListener('click', convert);
             document.getElementById('setTodayBtn').addEventListener('click', () => {
                 fillToday();
@@ -335,7 +336,6 @@
             });
             document.getElementById('swapBtn').addEventListener('click', swapMode);
 
-            // Enter key triggers conversion
             document.querySelectorAll('#converterCard input').forEach(inp => {
                 inp.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') convert();
@@ -343,8 +343,6 @@
             });
 
             document.getElementById('currentYear').textContent = new Date().getFullYear();
-
-            // Auto-convert today
             fillToday();
             convert();
         }
@@ -355,7 +353,6 @@
             document.getElementById('inYear').value = year;
         }
 
-        // Fill the input box with today's date in the current input calendar
         function fillToday() {
             const now = new Date();
             if (mode === 'ad2bs') {
@@ -372,25 +369,31 @@
 
         function renderToday(today) {
             const d = today.getDate(), m = today.getMonth() + 1, y = today.getFullYear();
+            
+            // AD Display
             document.getElementById('todayDisplayAD').textContent = `${d} ${MONTHS_AD[m - 1]} ${y}`;
             document.getElementById('todaySubAD').textContent = `${DAYS_EN[today.getDay()]} · ${formatDateDisplay(d, m, y)}`;
 
+            // BS Display (Fully in Devanagari)
             const bs = adToBs(d, m, y);
             if (bs) {
-                document.getElementById('todayDisplay').textContent = `${bs.day} ${MONTHS_NP[bs.month - 1]} ${bs.year}`;
-                document.getElementById('todaySubBS').textContent = `${DAYS_NP[today.getDay()]} · ${MONTHS_EN[bs.month - 1]} · ${formatDateDisplay(bs.day, bs.month, bs.year)}`;
+                const bsDayNp = toDevanagariNum(bs.day);
+                const bsMonthNp = MONTHS_NP[bs.month - 1];
+                const bsYearNp = toDevanagariNum(bs.year);
+                const dayNp = DAYS_NP[today.getDay()];
+                
+                document.getElementById('todayDisplayBS').textContent = `${bsDayNp} ${bsMonthNp} ${bsYearNp}`;
+                document.getElementById('todaySubBS').textContent = `${dayNp} · ${toDevanagariNum(formatDateDisplay(bs.day, bs.month, bs.year))}`;
             } else {
-                document.getElementById('todayDisplay').textContent = formatDateDisplay(d, m, y);
-                document.getElementById('todaySubBS').textContent = 'BS date unavailable for this range';
+                document.getElementById('todayDisplayBS').textContent = toDevanagariNum(formatDateDisplay(d, m, y));
+                document.getElementById('todaySubBS').textContent = 'यस मितिको लागि BS मिति उपलब्ध छैन';
             }
         }
 
-        // Swap conversion direction only (the input box stays the same)
         function swapMode() {
             const prev = lastResult;
             mode = mode === 'ad2bs' ? 'bs2ad' : 'ad2bs';
             applyMode();
-            // The previous result becomes the new input
             if (prev) setInputs(prev.day, prev.month, prev.year);
             else fillToday();
             convert();
@@ -398,7 +401,6 @@
 
         function applyMode() {
             const isAd = mode === 'ad2bs';
-
             document.getElementById('inMonth').innerHTML = isAd ? AD_MONTH_OPTIONS : BS_MONTH_OPTIONS;
 
             const dayEl = document.getElementById('inDay');
@@ -408,7 +410,7 @@
             yearEl.max = isAd ? 2033 : 2090;
 
             document.getElementById('cardTitle').textContent = isAd ? '🔄 AD (English) → BS (Nepali)' : '🔄 BS (Nepali) → AD (English)';
-            document.getElementById('convertBtn').textContent = isAd ? 'Convert to BS' : 'Convert to AD';
+            document.getElementById('convertBtn').textContent = isAd ? 'BS मा रूपान्तरण गर्नुहोस् (Convert to BS)' : 'AD मा रूपान्तरण गर्नुहोस् (Convert to AD)';
 
             document.getElementById('bsResult').classList.toggle('hidden', !isAd);
             document.getElementById('adResult').classList.toggle('hidden', isAd);
@@ -425,14 +427,13 @@
             lastResult = null;
 
             if (!day || !month || !year) {
-                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">Please enter complete AD date</p>';
+                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">कृपया पूर्ण AD मिति प्रविष्ट गर्नुहोस् (Please enter complete AD date)</p>';
                 return;
             }
 
             const bsDate = adToBs(day, month, year);
-
             if (!bsDate) {
-                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">Date out of range (1944-2033 AD)</p>';
+                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">मिति दायरा बाहिर छ (Date out of range: 1944-2033 AD)</p>';
                 return;
             }
 
@@ -441,20 +442,26 @@
             const dayEn = DAYS_EN[adDate.getDay()];
             lastResult = bsDate;
 
+            const bsDayNp = toDevanagariNum(bsDate.day);
+            const bsMonthNp = MONTHS_NP[bsDate.month - 1];
+            const bsYearNp = toDevanagariNum(bsDate.year);
+            const fullDateNp = `${bsDayNp} ${bsMonthNp} ${bsYearNp}`;
+            const formattedDateNp = toDevanagariNum(formatDateDisplay(bsDate.day, bsDate.month, bsDate.year));
+
             resultBox.innerHTML = `
                 <div class="result-main">
-                    <div class="result-nepali">${formatDateDisplay(bsDate.day, bsDate.month, bsDate.year)}</div>
+                    <div class="result-nepali">${fullDateNp}</div>
                     <div class="result-english">${dayNp} / ${dayEn}</div>
                 </div>
                 <div class="result-details">
-                    <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">${bsDate.year}</span></div>
-                    <div class="detail-item"><span class="detail-label">Month</span><span class="detail-value">${MONTHS_NP[bsDate.month-1]}</span></div>
+                    <div class="detail-item"><span class="detail-label">Year (वर्ष)</span><span class="detail-value">${bsYearNp}</span></div>
+                    <div class="detail-item"><span class="detail-label">Month (महिना)</span><span class="detail-value">${bsMonthNp}</span></div>
                     <div class="detail-item"><span class="detail-label">Month (EN)</span><span class="detail-value">${MONTHS_EN[bsDate.month-1]}</span></div>
-                    <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${bsDate.day}</span></div>
+                    <div class="detail-item"><span class="detail-label">Day (गते)</span><span class="detail-value">${bsDayNp}</span></div>
                     <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayNp}</span></div>
-                    <div class="detail-item"><span class="detail-label">Full Date</span><span class="detail-value">${bsDate.day} ${MONTHS_NP[bsDate.month-1]} ${bsDate.year}</span></div>
+                    <div class="detail-item"><span class="detail-label">Full Date</span><span class="detail-value">${fullDateNp}</span></div>
                 </div>
-                <button class="copy-result-btn" onclick="copyText('${formatDateDisplay(bsDate.day, bsDate.month, bsDate.year)}')">📋 Copy Result</button>
+                <button class="copy-result-btn" onclick="copyText('${formattedDateNp}')">📋 नतिजा प्रतिलिपि गर्नुहोस् (Copy)</button>
             `;
         }
 
@@ -466,14 +473,13 @@
             lastResult = null;
 
             if (!day || !month || !year) {
-                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">Please enter complete BS date</p>';
+                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">कृपया पूर्ण BS मिति प्रविष्ट गर्नुहोस् (Please enter complete BS date)</p>';
                 return;
             }
 
             const adDate = bsToAd(day, month, year);
-
             if (!adDate) {
-                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">Invalid BS date</p>';
+                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">अमान्य BS मिति (Invalid BS date)</p>';
                 return;
             }
 
@@ -482,9 +488,12 @@
             const dayNp = DAYS_NP[dateObj.getDay()];
             lastResult = adDate;
 
+            const fullDateEn = `${adDate.day} ${MONTHS_AD[adDate.month - 1]} ${adDate.year}`;
+            const formattedDateEn = formatDateDisplay(adDate.day, adDate.month, adDate.year);
+
             resultBox.innerHTML = `
                 <div class="result-main">
-                    <div class="result-nepali">${formatDateDisplay(adDate.day, adDate.month, adDate.year)}</div>
+                    <div class="result-nepali">${fullDateEn}</div>
                     <div class="result-english">${dayEn} / ${dayNp}</div>
                 </div>
                 <div class="result-details">
@@ -493,50 +502,35 @@
                     <div class="detail-item"><span class="detail-label">Month Name</span><span class="detail-value">${MONTHS_AD[adDate.month - 1]}</span></div>
                     <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${adDate.day}</span></div>
                     <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayEn}</span></div>
-                    <div class="detail-item"><span class="detail-label">Full Date</span><span class="detail-value">${adDate.day} ${MONTHS_AD[adDate.month - 1]} ${adDate.year}</span></div>
+                    <div class="detail-item"><span class="detail-label">Full Date</span><span class="detail-value">${fullDateEn}</span></div>
                 </div>
-                <button class="copy-result-btn" onclick="copyText('${formatDateDisplay(adDate.day, adDate.month, adDate.year)}')">📋 Copy Result</button>
+                <button class="copy-result-btn" onclick="copyText('${formattedDateEn}')">📋 नतिजा प्रतिलिपि गर्नुहोस् (Copy)</button>
             `;
         }
 
-        // Corrected AD to BS conversion algorithm
         function adToBs(adDay, adMonth, adYear) {
-            // Reference: 2000/1/1 BS = 1943/4/14 AD
-            const refDate = new Date(1943, 3, 14); // Month is 0-indexed, so 3 = April
+            const refDate = new Date(1943, 3, 14);
             const targetDate = new Date(adYear, adMonth - 1, adDay);
-
             if (targetDate < refDate) return null;
 
-            // Calculate total days from reference
             const totalDays = Math.round((targetDate - refDate) / (1000 * 60 * 60 * 24));
-
-            let bsYear = 2000;
-            let bsMonth = 1;
-            let bsDay = 1;
+            let bsYear = 2000, bsMonth = 1, bsDay = 1;
             let remainingDays = totalDays;
 
-            // Iterate through BS calendar
             while (remainingDays > 0) {
                 if (bsYear > 2090 || !BS_DATA[bsYear]) return null;
-
                 const daysInCurrentMonth = BS_DATA[bsYear][bsMonth - 1];
 
                 if (remainingDays >= daysInCurrentMonth) {
-                    // Move to next month
                     remainingDays -= daysInCurrentMonth;
                     bsMonth++;
-                    if (bsMonth > 12) {
-                        bsMonth = 1;
-                        bsYear++;
-                    }
-                    bsDay = 1; // Reset to day 1 of new month
+                    if (bsMonth > 12) { bsMonth = 1; bsYear++; }
+                    bsDay = 1;
                 } else {
-                    // We're in the correct month
-                    bsDay = remainingDays + 1; // +1 because we start counting from day 1
+                    bsDay = remainingDays + 1;
                     remainingDays = 0;
                 }
             }
-
             return { year: bsYear, month: bsMonth, day: bsDay };
         }
 
@@ -547,32 +541,19 @@
             if (bsDay < 1 || bsDay > BS_DATA[bsYear][bsMonth - 1]) return null;
 
             let totalDays = 0;
-
-            // Add days for complete years
             for (let y = 2000; y < bsYear; y++) {
-                for (let m = 0; m < 12; m++) {
-                    totalDays += BS_DATA[y][m];
-                }
+                for (let m = 0; m < 12; m++) totalDays += BS_DATA[y][m];
             }
-
-            // Add days for complete months in target year
             for (let m = 0; m < bsMonth - 1; m++) {
                 totalDays += BS_DATA[bsYear][m];
             }
-
-            // Add remaining days (subtract 1 because day 1 is the starting point)
             totalDays += bsDay - 1;
 
-            // Calculate AD date from reference
             const refDate = new Date(1943, 3, 14);
             const adDate = new Date(refDate);
             adDate.setDate(adDate.getDate() + totalDays);
 
-            return {
-                year: adDate.getFullYear(),
-                month: adDate.getMonth() + 1,
-                day: adDate.getDate()
-            };
+            return { year: adDate.getFullYear(), month: adDate.getMonth() + 1, day: adDate.getDate() };
         }
 
         function formatDateDisplay(day, month, year) {
@@ -583,13 +564,12 @@
             navigator.clipboard.writeText(text).then(() => {
                 const toast = document.createElement('div');
                 toast.className = 'toast';
-                toast.textContent = '✓ Copied!';
+                toast.textContent = '✓ Copied! / प्रतिलिपि गरियो!';
                 document.body.appendChild(toast);
                 setTimeout(() => toast.remove(), 2000);
             });
         }
 
-        // Initialize
         function boot() { applyMode(); init(); }
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', boot);
