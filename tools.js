@@ -217,12 +217,20 @@ function renderTools(tools) {
         const card = document.createElement('a');
         card.className = 'tool-card';
         card.href = tool.isHtml ? tool.filename : `tool.html?slug=${tool.slug}`;
-        
-        card.innerHTML = `
-            <div class="tool-icon">${tool.icon || '🔧'}</div>
-            <h3 class="tool-title">${tool.title}</h3>
-            <p class="tool-desc">${tool.description || ''}</p>
-        `;
+
+        const icon = document.createElement('div');
+        icon.className = 'tool-icon';
+        icon.textContent = tool.icon || '🔧';
+
+        const title = document.createElement('h3');
+        title.className = 'tool-title';
+        title.textContent = tool.title || '';
+
+        const description = document.createElement('p');
+        description.className = 'tool-desc';
+        description.textContent = tool.description || '';
+
+        card.append(icon, title, description);
         
         grid.appendChild(card);
     });
@@ -236,9 +244,12 @@ function setupSearch() {
             const searchTerm = e.target.value.toLowerCase().trim();
             
             const filtered = allTools.filter(tool => {
-                const matchTitle = tool.title.toLowerCase().includes(searchTerm);
-                const matchDesc = tool.description.toLowerCase().includes(searchTerm);
-                const matchKeywords = tool.keywords.some(keyword => keyword.toLowerCase().includes(searchTerm));
+                const matchTitle = (tool.title || '').toLowerCase().includes(searchTerm);
+                const matchDesc = (tool.description || '').toLowerCase().includes(searchTerm);
+                const keywords = Array.isArray(tool.keywords) ? tool.keywords : [];
+                const matchKeywords = keywords.some(keyword =>
+                    String(keyword || '').toLowerCase().includes(searchTerm)
+                );
                 
                 return matchTitle || matchDesc || matchKeywords;
             });
