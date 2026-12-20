@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Resizer & Format Converter | JPG, PNG, WebP | Sasmit Adhikari</title>
+    <meta name="description" content="Resize images and convert between JPG, PNG, WebP formats in one step. Change dimensions, maintain aspect ratio, and convert formats instantly. 100% private, works in your browser.">
+    <meta name="keywords" content="image resizer, format converter, jpg to png, png to webp, webp to jpg, resize image online, convert image format, image dimensions, free image tools">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        .tool-container { max-width: 950px; margin: 0 auto; padding: 2rem 1rem; }
+        .page-header { text-align: center; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+        .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
+        .back-link:hover { color: var(--accent); }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: rgba(34, 197, 94, 0.1); color: #16a34a;
+            padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600;
+            margin-bottom: 1.5rem; border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+
+        .tool-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--border); border-radius: 12px; padding: 3rem 2rem;
+            text-align: center; transition: all 0.3s; cursor: pointer; background: var(--bg-primary);
+        }
+        .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(245, 158, 11, 0.05); }
+        .drop-zone-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.7; }
+        .drop-zone-text { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; }
+        .drop-zone-sub { font-size: 0.9rem; color: var(--text-secondary); }
+        .file-input { display: none; }
+
+        /* Controls */
+        .controls-section { margin-top: 1.5rem; display: none; }
+        .controls-section.show { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .control-tabs {
+            display: flex; gap: 0.5rem; margin-bottom: 1.5rem; background: var(--bg-primary);
+            padding: 0.5rem; border-radius: 10px; border: 1px solid var(--border);
+        }
+        .control-tab {
+            flex: 1; padding: 0.75rem; border: none; background: transparent;
+            color: var(--text-secondary); font-weight: 600; border-radius: 8px;
+            cursor: pointer; transition: all 0.2s; font-size: 0.95rem;
+        }
+        .control-tab:hover { background: var(--bg-secondary); color: var(--text-primary); }
+        .control-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+
+        .control-panel { display: none; }
+        .control-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+        .control-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+            padding: 1.25rem; background: var(--bg-primary); border: 1px solid var(--border);
+            border-radius: 12px; margin-bottom: 1rem;
+        }
+        .control-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .control-group label { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); display: flex; justify-content: space-between; align-items: center; }
+        .control-group input[type="number"], .control-group select {
+            padding: 0.75rem; background: var(--bg-secondary); border: 2px solid var(--border);
+            border-radius: 8px; color: var(--text-primary); font-size: 1rem; font-family: inherit;
+        }
+        .control-group input:focus, .control-group select:focus { outline: none; border-color: var(--accent); }
+
+        .checkbox-group {
+            display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;
+            padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px;
+        }
+        .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+        .checkbox-group label { font-size: 0.9rem; color: var(--text-primary); cursor: pointer; margin: 0; }
+
+        .quality-header { display: flex; justify-content: space-between; align-items: center; }
+        .quality-value {
+            background: var(--accent); color: #fff; padding: 0.2rem 0.6rem;
+            border-radius: 50px; font-size: 0.85rem; font-weight: 700;
+        }
+        input[type="range"] {
+            width: 100%; height: 6px; background: var(--border); border-radius: 3px;
+            outline: none; -webkit-appearance: none; appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
+            cursor: pointer; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
+            cursor: pointer; border: none;
+        }
+
+        .preset-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+        .preset-btn {
+            padding: 0.5rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border);
+            border-radius: 6px; color: var(--text-primary); font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .preset-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        /* Results */
+        .results-area { margin-top: 2rem; display: none; }
+        .results-area.show { display: block; animation: fadeIn 0.4s ease; }
+
+        .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        .preview-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+        .preview-box h4 { margin: 0 0 0.75rem 0; font-size: 0.95rem; color: var(--text-secondary); font-weight: 600; }
+        .preview-box img {
+            max-width: 100%; max-height: 280px; border-radius: 8px;
+            background: repeating-conic-gradient(var(--border) 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+        }
+        .preview-stats { display: flex; justify-content: space-around; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+        .preview-stats div { text-align: center; }
+        .preview-stats .stat-value { font-weight: 700; color: var(--accent); display: block; font-size: 1rem; }
+        .preview-stats .stat-label { color: var(--text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .action-bar { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .btn { padding: 0.85rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); }
+
+        .info-note {
+            margin-top: 1.5rem; padding: 1rem; background: rgba(245, 158, 11, 0.05);
+            border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .info-note strong { color: var(--text-primary); }
+
+        @media (max-width: 768px) {
+            .preview-grid { grid-template-columns: 1fr; }
+            .control-row { grid-template-columns: 1fr; }
+            .page-header h1 { font-size: 1.75rem; }
+            .tool-card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+        </nav>
+    </header>
+
+    <div class="tool-container">
+        <a href="tools.html" class="back-link">← Back to Tools</a>
+        
+        <div class="page-header">
+            <h1>📐 Image Resizer & Format Converter</h1>
+            <p>Resize images to exact dimensions and convert between JPG, PNG, WebP formats in one step. Perfect for social media, websites, and optimizing file size.</p>
+            <div style="margin-top: 1rem;">
+                <span class="privacy-badge">🔒 100% Client-Side. Your images never leave your browser.</span>
+            </div>
+        </div>
+
+        <div class="tool-card">
+            <!-- Drop Zone -->
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-icon">📁</div>
+                <div class="drop-zone-text">Drag & drop your image here</div>
+                <div class="drop-zone-sub">or click to browse (JPG, PNG, WebP — up to 20MB)</div>
+                <input type="file" id="fileInput" class="file-input" accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-section" id="controlsSection">
+                <div class="control-tabs">
+                    <button class="control-tab active" data-panel="resize">📐 Resize</button>
+                    <button class="control-tab" data-panel="convert">🔄 Convert</button>
+                </div>
+
+                <!-- Resize Panel -->
+                <div class="control-panel active" id="panel-resize">
+                    <div class="control-row">
+                        <div class="control-group">
+                            <label for="widthInput">Width (px)</label>
+                            <input type="number" id="widthInput" min="1" max="5000" placeholder="Width">
+                        </div>
+                        <div class="control-group">
+                            <label for="heightInput">Height (px)</label>
+                            <input type="number" id="heightInput" min="1" max="5000" placeholder="Height">
+                        </div>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="maintainAspect" checked>
+                        <label for="maintainAspect">Maintain aspect ratio (recommended)</label>
+                    </div>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" data-width="1920" data-height="1080">1920×1080 (HD)</button>
+                        <button class="preset-btn" data-width="1280" data-height="720">1280×720 (720p)</button>
+                        <button class="preset-btn" data-width="800" data-height="600">800×600</button>
+                        <button class="preset-btn" data-width="500" data-height="500">500×500 (Square)</button>
+                        <button class="preset-btn" data-width="256" data-height="256">256×256 (Icon)</button>
+                    </div>
+                </div>
+
+                <!-- Convert Panel -->
+                <div class="control-panel" id="panel-convert">
+                    <div class="control-row">
+                        <div class="control-group">
+                            <label for="formatSelect">Output Format</label>
+                            <select id="formatSelect">
+                                <option value="image/jpeg">JPEG (Smallest, no transparency)</option>
+                                <option value="image/webp">WebP (Modern, smallest)</option>
+                                <option value="image/png">PNG (Lossless, supports transparency)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Quality</span>
+                                <span class="quality-value" id="qualityValue">90%</span>
+                            </label>
+                            <input type="range" id="qualitySlider" min="10" max="100" value="90">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="results-area" id="resultsArea">
+                <div class="preview-grid">
+                    <div class="preview-box">
+                        <h4>📸 Original</h4>
+                        <img id="originalPreview" alt="Original">
+                        <div class="preview-stats">
+                            <div><span class="stat-value" id="origDim">-</span><span class="stat-label">Dimensions</span></div>
+                            <div><span class="stat-value" id="origSize">-</span><span class="stat-label">Size</span></div>
+                            <div><span class="stat-value" id="origFormat">-</span><span class="stat-label">Format</span></div>
+                        </div>
+                    </div>
+                    <div class="preview-box">
+                        <h4>✨ Result</h4>
+                        <img id="resultPreview" alt="Result">
+                        <div class="preview-stats">
+                            <div><span class="stat-value" id="resultDim">-</span><span class="stat-label">Dimensions</span></div>
+                            <div><span class="stat-value" id="resultSize">-</span><span class="stat-label">Size</span></div>
+                            <div><span class="stat-value" id="resultFormat">-</span><span class="stat-label">Format</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <a id="downloadBtn" class="btn btn-primary" download>📥 Download Result</a>
+                    <button id="resetBtn" class="btn btn-secondary">🔄 Process Another</button>
+                </div>
+            </div>
+
+            <!-- Info Note -->
+            <div class="info-note">
+                <strong>💡 Tips:</strong>
+                <br>• <strong>Resize only</strong>: Keep the same format and just change dimensions.
+                <br>• <strong>Convert only</strong>: Keep original dimensions but change format (e.g., WebP to PNG).
+                <br>• <strong>Both</strong>: Resize AND convert in one step for maximum optimization.
+                <br>• <strong>JPEG</strong> is best for photos; <strong>PNG</strong> for graphics with transparency; <strong>WebP</strong> for smallest file size.
+                <br>• <strong>Maintain aspect ratio</strong> prevents image distortion when resizing.
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const controlsSection = document.getElementById('controlsSection');
+        const resultsArea = document.getElementById('resultsArea');
+        const widthInput = document.getElementById('widthInput');
+        const heightInput = document.getElementById('heightInput');
+        const maintainAspect = document.getElementById('maintainAspect');
+        const formatSelect = document.getElementById('formatSelect');
+        const qualitySlider = document.getElementById('qualitySlider');
+        const qualityValue = document.getElementById('qualityValue');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let originalFile = null;
+        let originalImage = null;
+        let resultBlobUrl = null;
+        let originalAspectRatio = 1;
+
+        // Tab switching
+        document.querySelectorAll('.control-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.control-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.control-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+            });
+        });
+
+        // Drag & Drop
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        // Live controls
+        widthInput.addEventListener('input', () => {
+            if (maintainAspect.checked && originalAspectRatio) {
+                heightInput.value = Math.round(widthInput.value / originalAspectRatio);
+            }
+            if (originalFile) processImage();
+        });
+        heightInput.addEventListener('input', () => {
+            if (maintainAspect.checked && originalAspectRatio) {
+                widthInput.value = Math.round(heightInput.value * originalAspectRatio);
+            }
+            if (originalFile) processImage();
+        });
+        formatSelect.addEventListener('change', () => {
+            if (originalFile) processImage();
+        });
+        qualitySlider.addEventListener('input', () => {
+            qualityValue.textContent = qualitySlider.value + '%';
+            if (originalFile) processImage();
+        });
+
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                widthInput.value = btn.dataset.width;
+                heightInput.value = btn.dataset.height;
+                if (originalFile) processImage();
+            });
+        });
+
+        resetBtn.addEventListener('click', () => {
+            resultsArea.classList.remove('show');
+            controlsSection.classList.remove('show');
+            fileInput.value = '';
+            originalFile = null;
+            originalImage = null;
+            if (resultBlobUrl) { URL.revokeObjectURL(resultBlobUrl); resultBlobUrl = null; }
+            dropZone.style.display = 'block';
+        }); (e) => {
+            const q = qualitySlider.value;
+            qualityValue.textContent = q + '%';
+            if (originalFile) processImage();
+        });
+        formatSelect.addEventListener('change', () => {
+            if (originalFile) processImage();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            resultsArea.classList.remove('show');
+            controlsSection.classList.remove('show');
+            fileInput.value = '';
+            originalFile = null;
+            originalImage = null;
+            if (resultBlobUrl) { URL.revokeObjectURL(resultBlobUrl); resultBlobUrl = null; }
+            dropZone.style.display = 'block';
+        });
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function handleFile(file) {
+            if (!file.type.match(/^image\/(jpeg|png|webp)$/)) {
+                alert('Please select a JPG, PNG, or WebP image.');
+                return;
+            }
+            if (file.size > 20 * 1024 * 1024) {
+                alert('File is too large. Maximum size is 20MB.');
+                return;
+            }
+
+            originalFile = file;
+            dropZone.style.display = 'none';
+            controlsSection.classList.add('show');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    originalImage = { element: img, dataUrl: e.target.result };
+                    originalAspectRatio = img.width / img.height;
+                    
+                    widthInput.value = img.width;
+                    heightInput.value = img.height;
+                    
+                    document.getElementById('originalPreview').src = e.target.result;
+                    document.getElementById('origDim').textContent = `${img.width}×${img.height}`;
+                    document.getElementById('origSize').textContent = formatSize(file.size);
+                    document.getElementById('origFormat').textContent = file.type.split('/')[1].toUpperCase();
+                    
+                    processImage();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function processImage() {
+            const newWidth = parseInt(widthInput.value) || originalImage.element.width;
+            const newHeight = parseInt(heightInput.value) || originalImage.element.height;
+            const format = formatSelect.value;
+            const quality = qualitySlider.value / 100;
+            const img = originalImage.element;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = newWidth;
+            canvas.height = newHeight;
+            const ctx = canvas.getContext('2d');
+
+            // For JPEG (no transparency), fill white background
+            if (format === 'image/jpeg') {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // Draw image with high-quality scaling
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, newWidth, newHeight);
+
+            // PNG ignores quality parameter (lossless)
+            const qualityParam = format === 'image/png' ? undefined : quality;
+
+            canvas.toBlob((blob) => {
+                if (resultBlobUrl) URL.revokeObjectURL(resultBlobUrl);
+                resultBlobUrl = URL.createObjectURL(blob);
+
+                document.getElementById('resultPreview').src = resultBlobUrl;
+                document.getElementById('resultDim').textContent = `${newWidth}×${newHeight}`;
+                document.getElementById('resultSize').textContent = formatSize(blob.size);
+                document.getElementById('resultFormat').textContent = format.split('/')[1].toUpperCase();
+
+                // Setup download
+                const ext = format.split('/')[1];
+                const origName = originalFile.name.replace(/\.[^/.]+$/, '');
+                downloadBtn.href = resultBlobUrl;
+                downloadBtn.download = `${origName}-${newWidth}x${newHeight}.${ext === 'jpeg' ? 'jpg' : ext}`;
+
+                resultsArea.classList.add('show');
+            }, format, qualityParam);
+        }
+
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
