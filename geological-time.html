@@ -12,6 +12,30 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
     <style>
+        /* FALLBACK THEME VARIABLES (Ensures colors work even if style.css is slow/missing) */
+        :root, [data-theme="light"] {
+            --bg-primary: #fffbf2;
+            --bg-secondary: #ffffff;
+            --border: #f3e3c3;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --accent-glow: rgba(245, 158, 11, 0.45);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --border: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #f59e0b;
+            --accent-hover: #fbbf24;
+            --accent-glow: rgba(245, 158, 11, 0.45);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
         .tool-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
         .page-header { text-align: center; margin-bottom: 2rem; }
         .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
@@ -71,11 +95,11 @@
         .compare-select { margin-bottom: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
         .compare-select select { flex: 1; min-width: 200px; padding: 0.75rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); }
 
-        /* Quiz */
-        .quiz-container { max-width: 600px; margin: 0 auto; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; text-align: center; }
+        /* Quiz - EXPLICIT FALLBACKS ADDED TO PREVENT BLACK BOX */
+        .quiz-container { max-width: 600px; margin: 0 auto; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; text-align: center; color: var(--text-primary); }
         .quiz-question { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.5rem; }
         .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
-        .quiz-option { padding: 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: left; font-weight: 600; }
+        .quiz-option { padding: 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: left; font-weight: 600; color: var(--text-primary); }
         .quiz-option:hover { border-color: var(--accent); }
         .quiz-option.correct { background: rgba(34, 197, 94, 0.1); border-color: #16a34a; color: #16a34a; }
         .quiz-option.wrong { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: #ef4444; }
@@ -138,7 +162,6 @@
                 <div class="sparkline-container">
                     <span class="sparkline-label" style="top: 0; left: 0;">High O₂</span>
                     <span class="sparkline-label" style="bottom: 0; right: 0;">Modern O₂</span>
-                    <!-- Simplified qualitative Phanerozoic O2 curve SVG -->
                     <svg viewBox="0 0 540 60" preserveAspectRatio="none">
                         <path d="M0,40 Q50,45 100,30 T200,10 T300,35 T400,15 T540,25" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
                         <path d="M0,40 Q50,45 100,30 T200,10 T300,35 T400,15 T540,25 L540,60 L0,60 Z" fill="var(--accent)" opacity="0.1"/>
@@ -241,7 +264,6 @@
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
     <script>
-        // Comprehensive Geological Data (Phanerozoic Eon focus for UI clarity, with Precambrian summary)
         const GEO_DATA = [
             { id: 'cambrian', name: 'Cambrian', era: 'Paleozoic', start: 541.0, end: 485.4, color: '#2ca02c', events: 'Cambrian Explosion, first hard-shelled animals', life: 'Trilobites, early marine life', o2: 12, regional: '' },
             { id: 'ordovician', name: 'Ordovician', era: 'Paleozoic', start: 485.4, end: 443.8, color: '#1a7a1a', events: 'Diversification of marine life, first land plants', life: 'Brachiopods, cephalopods', o2: 13, regional: '', extinction: true },
@@ -268,7 +290,6 @@
             document.getElementById('currentYear').textContent = new Date().getFullYear();
         });
 
-        // --- TABS ---
         document.querySelectorAll('.tool-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
@@ -278,7 +299,6 @@
             });
         });
 
-        // --- EXPLORER ---
         function renderTimeline() {
             const bar = document.getElementById('timelineBar');
             const totalDuration = GEO_DATA[0].start - GEO_DATA[GEO_DATA.length - 1].end;
@@ -324,12 +344,11 @@
             });
         });
 
-        // --- CALCULATORS ---
         function populateDropdowns() {
             const opts = GEO_DATA.map(p => `<option value="${p.id}">${p.name} (${p.start} Ma)</option>`).join('');
             document.getElementById('gapStart').innerHTML = opts;
             document.getElementById('gapEnd').innerHTML = opts;
-            document.getElementById('gapEnd').value = 'cretaceous'; // Default sensible pair
+            document.getElementById('gapEnd').value = 'cretaceous';
             document.getElementById('compareA').innerHTML = opts;
             document.getElementById('compareB').innerHTML = opts;
             document.getElementById('compareB').value = 'jurassic';
@@ -349,7 +368,6 @@
             const percent = parseFloat(document.getElementById('radPercent').value);
             if (percent <= 0 || percent > 100) return alert('Enter a valid percentage (0.1 - 100)');
             
-            // t = (t_1/2 * ln(N/N0)) / ln(0.5)
             const age = (halfLife * Math.log(percent / 100)) / Math.log(0.5);
             
             let ageStr = '';
@@ -357,7 +375,6 @@
             else if (age < 1000000) ageStr = (age / 1000).toFixed(1) + ' Thousand years';
             else ageStr = (age / 1000000).toFixed(2) + ' Million years';
 
-            // Find closest period
             const closest = GEO_DATA.reduce((prev, curr) => Math.abs(curr.start - (age/1000000)) < Math.abs(prev.start - (age/1000000)) ? curr : prev);
             
             document.getElementById('radResult').style.display = 'block';
@@ -365,7 +382,6 @@
             document.getElementById('radContext').textContent = `This age roughly corresponds to the ${closest.name} Period (${closest.start} Ma).`;
         }
 
-        // --- COMPARE ---
         function renderCompare() {
             const p1 = GEO_DATA.find(p => p.id === document.getElementById('compareA').value);
             const p2 = GEO_DATA.find(p => p.id === document.getElementById('compareB').value);
@@ -386,10 +402,8 @@
             grid.innerHTML = makeCard(p1) + makeCard(p2);
         }
 
-        // --- QUIZ ---
         function startQuiz() {
             quizState = { current: 0, score: 0 };
-            // Generate 5 random questions
             quizState.questions = [];
             const shuffled = [...GEO_DATA].sort(() => 0.5 - Math.random()).slice(0, 5);
             shuffled.forEach(p => {
@@ -448,7 +462,6 @@
             }, 1200);
         }
 
-        // --- KEYBOARD & SEARCH ---
         function setupKeyboard() {
             document.addEventListener('keydown', (e) => {
                 if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
