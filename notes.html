@@ -7,6 +7,8 @@
     <meta name="description" content="Explore my digital garden of notes, thoughts, and learnings.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- Theme script correctly placed in head -->
     <script src="theme.js"></script>
 </head>
 <body>
@@ -17,8 +19,9 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <!-- UPGRADE: Added aria-label for better accessibility -->
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -37,13 +40,17 @@
         <!-- Search and Filter Controls -->
         <div class="controls-row" style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center;">
             <div style="position: relative; flex: 1; min-width: 250px; max-width: 400px;">
+                <!-- UPGRADE: Added aria-label for screen readers -->
                 <input type="text" id="searchInput" placeholder="Search notes by title or content..." 
-                    style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; transition: border-color 0.2s;">
+                    style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; transition: border-color 0.2s;"
+                    aria-label="Search notes by title or content">
                 <span style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);">🔍</span>
             </div>
             
+            <!-- UPGRADE: Added aria-label for screen readers -->
             <select id="categoryFilter" 
-                style="padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; cursor: pointer; min-width: 200px; transition: border-color 0.2s;">
+                style="padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; cursor: pointer; min-width: 200px; transition: border-color 0.2s;"
+                aria-label="Filter notes by category">
                 <option value="all">All Categories</option>
                 <!-- Categories will be dynamically populated by notes.js -->
             </select>
@@ -55,12 +62,16 @@
         </div>
     </main>
 
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
+    <!-- SCRIPTS -->
+    <!-- FIX: Added footer.js so the footer actually populates! -->
+    <script src="footer.js"></script>
     <script src="notes.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
