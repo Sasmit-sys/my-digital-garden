@@ -11,6 +11,7 @@ const TOOLS_LIST = [
     'nepali-number-to-words.html',
     'image-compressor.html',
     'image-resizer-converter.html',
+    'youtube-thumbnail-downloader.html',
     'color-picker.md',
     'color-blender.md'
 ];
@@ -64,6 +65,12 @@ const HTML_TOOLS_META = {
         icon: '📐',
         description: 'Resize images to exact dimensions and convert between JPG, PNG, WebP formats in one step. Perfect for social media and websites.',
         keywords: ['image', 'resizer', 'converter', 'resize', 'convert', 'dimensions', 'jpg to png', 'png to webp', 'webp to jpg', 'format', 'size', 'pixels']
+    },
+    'youtube-thumbnail-downloader.html': { // <-- Added metadata here
+        title: 'YouTube Thumbnail Downloader',
+        icon: '📺',
+        description: 'Download high-quality thumbnails from any YouTube video instantly. Get Max, HD, SD, and MQ resolutions for free. No signup required.',
+        keywords: ['youtube', 'thumbnail', 'downloader', 'grabber', 'video', 'preview', 'image', 'hd', 'max resolution', 'free', 'save', 'yt', 'cover']
     }
 };
 
