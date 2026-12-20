@@ -8,6 +8,9 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     
+    <!-- THEME SCRIPT - MUST be in head to prevent flash and enable toggle -->
+    <script src="theme.js"></script>
+    
     <!-- Nepali Date Converter Library -->
     <script src="https://cdn.jsdelivr.net/npm/nepali-date-converter@3.3.1/dist/nepali-date-converter.umd.js"></script>
     
@@ -91,8 +94,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -185,17 +188,15 @@
         </div>
     </div>
 
-        <!-- 1. STATIC FOOTER HTML (Best for SEO & prevents layout jumping) -->
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- 2. THE MAGIC SCRIPT (Loads settings.json and fills the footer) -->
+    <!-- SCRIPTS -->
     <script src="footer.js"></script>
-    
-    <!-- Your other scripts go here -->
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 
@@ -340,23 +341,27 @@
             document.getElementById('sleepHours').textContent = formatBigNumber(sleepHours);
             document.getElementById('mealsEaten').textContent = mealsEaten.toLocaleString();
 
-            // Start live timer
+            // Start live timer - FIXED: Variables now persist outside setInterval
             if (liveTimer) clearInterval(liveTimer);
             let currentSecs = totalSeconds;
-            updateLiveTime(hours, minutes, seconds);
+            
+            // Create persistent variables for the live clock
+            let liveH = hours;
+            let liveM = minutes;
+            let liveS = seconds;
+            
+            updateLiveTime(liveH, liveM, liveS);
             
             liveTimer = setInterval(() => {
                 currentSecs++;
                 document.getElementById('totalSeconds').textContent = currentSecs.toLocaleString();
                 
-                let s = seconds + 1;
-                let m = minutes;
-                let h = hours;
-                if (s >= 60) { s = 0; m++; }
-                if (m >= 60) { m = 0; h++; }
-                updateLiveTime(h, m, s);
+                liveS++;
+                if (liveS >= 60) { liveS = 0; liveM++; }
+                if (liveM >= 60) { liveM = 0; liveH++; }
+                
+                updateLiveTime(liveH, liveM, liveS);
             }, 1000);
-            document.getElementById('totalSeconds').textContent = totalSeconds.toLocaleString();
         }
 
         function updateLiveTime(h, m, s) {
