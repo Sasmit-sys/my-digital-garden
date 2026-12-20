@@ -1,58 +1,105 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting to Analytics...</title>
+    <title>Analytics Dashboard | Sasmit Adhikari</title>
+    
+    <!-- SECURITY: Prevent search engines from indexing your admin/redirect pages -->
+    <meta name="robots" content="noindex, nofollow">
+    
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Theme script in head prevents flashing -->
+    <script src="theme.js"></script>
+    
     <style>
-        body {
-            background: #0a0a0f;
-            color: #f5f5f7;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        .redirect-container {
+            min-height: 60vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-            margin: 0;
             text-align: center;
+            padding: 2rem;
         }
         .loader {
-            border: 4px solid rgba(245, 158, 11, 0.2);
-            border-top: 4px solid #f59e0b;
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--accent);
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             animation: spin 1s linear infinite;
-            margin-bottom: 1rem;
+            margin-bottom: 1.5rem;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        a { color: #f59e0b; text-decoration: none; font-weight: bold; margin-top: 1rem; }
+        .redirect-text { color: var(--text-primary); font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .redirect-sub { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 2rem; max-width: 500px; }
+        .redirect-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .btn { padding: 0.8rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 600; transition: all 0.2s; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+        .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
     </style>
-    <script>
-           <script>
-        // Your real email
-        var myEmail = "contact@sasmitadhikari.com.np";
-        
-        // This automatically converts the @ to %40 so it never gets blocked
-        var encodedEmail = encodeURIComponent(myEmail);
-        
-        // Redirect to Counter.dev dashboard
-        window.location.href = "https://counter.dev/dashboard?email=" + encodedEmail;
-        
-        // Also update the manual link just in case
-        document.getElementById('manualLink').href = "https://counter.dev/dashboard?email=" + encodedEmail;
-    </script>
-    </script>
 </head>
 <body>
-    <div class="loader"></div>
-    <h2>Redirecting to your secure analytics dashboard...</h2>
-    <p>If you are not redirected automatically, <a id="manualLink">click here</a>.</p>
-    
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
+
+    <main class="redirect-container">
+        <div class="loader"></div>
+        <h2 class="redirect-text">Redirecting to your secure analytics dashboard...</h2>
+        <p class="redirect-sub">Taking you to Counter.dev. If you are not redirected automatically, please use the button below.</p>
+        
+        <div class="redirect-actions">
+            <a id="manualLink" href="#" class="btn btn-primary">📊 Open Dashboard</a>
+            <a href="index.html" class="btn btn-secondary">← Back to Home</a>
+        </div>
+    </main>
+
+    <!-- STATIC FOOTER HTML -->
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="footer.js"></script>
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
+
     <script>
-        document.getElementById('manualLink').href = "https://counter.dev/dashboard?email=" + encodeURIComponent(myEmail);
+        // Clean redirect logic
+        const myEmail = "contact@sasmitadhikari.com.np";
+        const dashboardUrl = "https://counter.dev/dashboard?email=" + encodeURIComponent(myEmail);
+        
+        // Update manual link
+        const manualLink = document.getElementById('manualLink');
+        if (manualLink) {
+            manualLink.href = dashboardUrl;
+        }
+
+        // Auto redirect after a short delay so the user sees the loading state
+        setTimeout(() => {
+            window.location.href = dashboardUrl;
+        }, 1500);
     </script>
 </body>
 </html>
