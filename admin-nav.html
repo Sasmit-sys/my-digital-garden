@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Navigation | Sasmit Adhikari</title>
+    
+    <!-- SECURITY: Prevent search engines from indexing your admin pages -->
+    <meta name="robots" content="noindex, nofollow">
+    
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- Theme script in head prevents flashing -->
     <script src="theme.js"></script>
+    
     <style>
         .admin-nav-container {
             min-height: 80vh;
@@ -79,7 +86,7 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
         </div>
     </header>
 
@@ -87,8 +94,8 @@
         <h2 class="admin-nav-title">🛠️ Site Administration</h2>
         
         <div class="admin-links">
-            <!-- Link 1: Content Manager -->
-            <a href="/admin/" class="admin-link-card">
+            <!-- Link 1: Content Manager (Changed to relative path for GitHub Pages safety) -->
+            <a href="admin/" class="admin-link-card">
                 <div class="admin-link-icon">📝</div>
                 <div class="admin-link-text">
                     <h3>Content Manager</h3>
@@ -97,7 +104,7 @@
             </a>
 
             <!-- Link 2: Analytics -->
-            <a href="/analytics.html" class="admin-link-card">
+            <a href="analytics.html" class="admin-link-card">
                 <div class="admin-link-icon">📊</div>
                 <div class="admin-link-text">
                     <h3>Analytics Dashboard</h3>
@@ -106,7 +113,7 @@
             </a>
 
             <!-- Link 3: View Website -->
-            <a href="/index.html" class="admin-link-card">
+            <a href="index.html" class="admin-link-card">
                 <div class="admin-link-icon">🌐</div>
                 <div class="admin-link-text">
                     <h3>View Live Website</h3>
@@ -115,20 +122,18 @@
             </a>
         </div>
 
-        <a href="/index.html" class="back-home">← Back to Public Website</a>
+        <a href="index.html" class="back-home">← Back to Public Website</a>
     </main>
 
-        <!-- 1. STATIC FOOTER HTML (Best for SEO & prevents layout jumping) -->
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- 2. THE MAGIC SCRIPT (Loads settings.json and fills the footer) -->
+    <!-- SCRIPTS -->
     <script src="footer.js"></script>
-    
-    <!-- Your other scripts go here -->
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
