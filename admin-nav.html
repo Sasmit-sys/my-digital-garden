@@ -118,16 +118,18 @@
         <a href="/index.html" class="back-home">← Back to Public Website</a>
     </main>
 
+        <!-- 1. STATIC FOOTER HTML (Best for SEO & prevents layout jumping) -->
     <footer class="site-footer">
-    <!-- Social Media Icons (Injected via JS) -->
-    <div class="footer-social" id="footerSocial"></div>
-    
-    <!-- Privacy & Terms Links (Injected via JS) -->
-    <div class="footer-links" id="footerLinks"></div>
-    
-    <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-</footer>
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
 
+    <!-- 2. THE MAGIC SCRIPT (Loads settings.json and fills the footer) -->
+    <script src="footer.js"></script>
+    
+    <!-- Your other scripts go here -->
+    <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
 </html>
