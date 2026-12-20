@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,8 @@
     <meta name="theme-color" content="#f59e0b">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- Theme script correctly placed in head -->
     <script src="theme.js"></script>
 </head>
 <body>
@@ -19,8 +21,9 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <!-- UPGRADE: Added aria-label for better accessibility -->
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -35,9 +38,10 @@
             <a href="notes.html" class="back-button">← Back to Notes</a>
             
             <div class="note-controls">
-                <button id="fontDecrease" class="control-btn" title="Decrease font size">A-</button>
-                <button id="fontIncrease" class="control-btn" title="Increase font size">A+</button>
-                <button id="readingModeToggle" class="control-btn" title="Toggle Reading Mode">📖 Reading Mode</button>
+                <!-- UPGRADE: Added aria-label to all control buttons -->
+                <button id="fontDecrease" class="control-btn" title="Decrease font size" aria-label="Decrease font size">A-</button>
+                <button id="fontIncrease" class="control-btn" title="Increase font size" aria-label="Increase font size">A+</button>
+                <button id="readingModeToggle" class="control-btn" title="Toggle Reading Mode" aria-label="Toggle reading mode">📖 Reading Mode</button>
             </div>
 
             <h1 id="noteTitle" class="note-article-title">Loading...</h1>
@@ -52,17 +56,18 @@
         </div>
     </article>
 
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
-    <!-- Social Media Icons (Injected via JS) -->
-    <div class="footer-social" id="footerSocial"></div>
-    
-    <!-- Privacy & Terms Links (Injected via JS) -->
-    <div class="footer-links" id="footerLinks"></div>
-    
-    <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-</footer>
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <!-- FIX: Added footer.js so the footer actually populates! -->
+    <script src="footer.js"></script>
     <script src="note.js?v=2"></script>
-       <script src="analytics.js"></script>
+    <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
 </html>
