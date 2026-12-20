@@ -9,6 +9,9 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     
+    <!-- THEME SCRIPT - Moved to head to prevent flashing and ensure instant theme load -->
+    <script src="theme.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -99,8 +102,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -124,14 +127,14 @@
         <div class="tool-card">
             <div class="input-section">
                 <label for="numberInput" class="input-label">Enter Number</label>
-                <input type="text" id="numberInput" class="number-input" placeholder="e.g., 150000 or 150000.50" autocomplete="off" inputmode="decimal">
+                <input type="text" id="numberInput" class="number-input" placeholder="e.g., 150000 or 150000.50" autocomplete="off" inputmode="decimal" aria-label="Enter number to convert">
             </div>
 
             <div class="output-section">
                 <div class="output-card">
                     <div class="output-header">
                         <div class="output-title">🇬🇧 English Words</div>
-                        <button class="copy-btn" data-target="englishOutput">📋 Copy</button>
+                        <button class="copy-btn" data-target="englishOutput" aria-label="Copy English words to clipboard">📋 Copy</button>
                     </div>
                     <div class="output-text empty" id="englishOutput">Enter a number above to see the result</div>
                 </div>
@@ -139,7 +142,7 @@
                 <div class="output-card">
                     <div class="output-header">
                         <div class="output-title">🇳🇵 Nepali Words (नेपाली)</div>
-                        <button class="copy-btn" data-target="nepaliOutput">📋 Copy</button>
+                        <button class="copy-btn" data-target="nepaliOutput" aria-label="Copy Nepali words to clipboard">📋 Copy</button>
                     </div>
                     <div class="output-text nepali empty" id="nepaliOutput">Enter a number above to see the result</div>
                 </div>
@@ -148,13 +151,13 @@
             <div class="examples-section">
                 <div class="examples-title">💡 Try these examples:</div>
                 <div class="examples-grid">
-                    <button class="example-btn" data-number="150000">1,50,000</button>
-                    <button class="example-btn" data-number="10000000">1,00,00,000 (1 Crore)</button>
-                    <button class="example-btn" data-number="25000.75">25,000.75</button>
-                    <button class="example-btn" data-number="1000000000">1,00,00,00,000 (1 Arba)</button>
-                    <button class="example-btn" data-number="500">500</button>
-                    <button class="example-btn" data-number="5267489">52,67,489</button>
-                    <button class="example-btn" data-number="9999999">99,99,999</button>
+                    <button class="example-btn" data-number="150000" aria-label="Try example 150000">1,50,000</button>
+                    <button class="example-btn" data-number="10000000" aria-label="Try example 1 crore">1,00,00,000 (1 Crore)</button>
+                    <button class="example-btn" data-number="25000.75" aria-label="Try example 25000.75">25,000.75</button>
+                    <button class="example-btn" data-number="1000000000" aria-label="Try example 1 arba">1,00,00,00,000 (1 Arba)</button>
+                    <button class="example-btn" data-number="500" aria-label="Try example 500">500</button>
+                    <button class="example-btn" data-number="5267489" aria-label="Try example 5267489">52,67,489</button>
+                    <button class="example-btn" data-number="9999999" aria-label="Try example 9999999">99,99,999</button>
                 </div>
             </div>
 
@@ -168,13 +171,15 @@
         </div>
     </div>
 
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <script src="theme.js"></script>
+    <!-- SCRIPTS -->
+    <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 
