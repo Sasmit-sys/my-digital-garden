@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,6 +35,8 @@
     <!-- FAVICON & STYLES -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- Theme script correctly placed in head to prevent flashing -->
     <script src="theme.js"></script>
     
     <!-- STRUCTURED DATA (JSON-LD) -->
@@ -62,8 +64,9 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <!-- UPGRADE: Added aria-label for better accessibility -->
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link active">Home</a>
@@ -92,7 +95,7 @@
         </div>
     </section>
 
-        <!-- STATIC FOOTER (Great for SEO & Accessibility) -->
+    <!-- STATIC FOOTER (Great for SEO & Accessibility) -->
     <footer class="site-footer">
         <!-- Social Media Icons (Populated by footer.js) -->
         <div class="footer-social" id="footerSocial"></div>
@@ -100,7 +103,7 @@
         <!-- Privacy & Terms Links (Populated by footer.js) -->
         <div class="footer-links" id="footerLinks"></div>
         
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
     <!-- SCRIPTS -->
@@ -108,6 +111,8 @@
         async function loadHomeContent() {
             try {
                 const response = await fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/home.md');
+                if (!response.ok) throw new Error('Failed to fetch content');
+                
                 const text = await response.text();
                 const data = parseFrontmatter(text);
                 
@@ -128,10 +133,15 @@
                 }
                 if (data.profile_photo && data.profile_photo.trim() !== "") {
                     const photoContainer = document.querySelector('.photo-placeholder');
-                    photoContainer.innerHTML = `<img src="${data.profile_photo}" alt="Profile" class="profile-img">`;
+                    // Using DOM creation instead of innerHTML for better security
+                    const img = document.createElement('img');
+                    img.src = data.profile_photo;
+                    img.alt = 'Profile photo of Sasmit Adhikari';
+                    img.className = 'profile-img';
+                    photoContainer.appendChild(img);
                 }
             } catch (error) {
-                console.error('Error loading content:', error);
+                console.error('Error loading home content:', error);
             }
         }
         
@@ -181,7 +191,11 @@
             return result;
         }
         
-        loadHomeContent();
+        // Initialize content and year
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHomeContent();
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+        });
     </script>
        
     <!-- Footer script automatically populates the social icons, links, and year -->
