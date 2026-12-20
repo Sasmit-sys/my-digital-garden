@@ -244,13 +244,13 @@
 
         // 100% VERIFIED Word Dictionary
         const sW = {
-            "namaste": "18+1E+29+1O+29+14+23",
+            "namaste": "18+1E+1O+29+14+23",
             "adhikari": "9+17+1V+P+1U+1G+1W",
             "kathmandau": "P+1U+10+1E+1U+11+28+6",
             "kathmandu": "P+1U+10+1E+1U+11+28+6",
             "nepal": "18+23+1A+1U+1I",
             "mero": "1E+23+1G+27",
-            "timro": "14+1V+1E+1G+27",
+            "timro": "14+1V+1E+29+1G+27",
             "naam": "18+1U+1E",
             "nam": "18+1U+1E",
             "sasmit": "1O+1O+29+1E+1V+14",
@@ -260,14 +260,14 @@
             "ksha": "P+29+1N",
             "gya": "W+29+Y",
             "gyna": "W+29+Y",
-            "kasto": "P+29+1O+14+27",
+            "kasto": "P+1O+29+14+27",
             "cha": "V",
-            "halkhabar": "1P+1U+1I+Q+1U+1C+1U+1G",
-            "kaha": "P+1P",
-            "baschau": "1C+1O+29+V+1U",
-            "gardai": "R+1U+16+24",
+            "halkhabar": "1P+1I+Q+1C+1G",
+            "kaha": "P+1P+28",
+            "baschau": "1C+1O+29+V+28",
+            "gardai": "R+1G+29+16+24",
             "chau": "V",
-            "huncha": "1P+6+V",
+            "huncha": "1P+1X+6+V",
             "aa": "A", "ii": "C", "uu": "D",
             "jija-bhai": "W+1V+W+1U+1C+1U+18+1E",
             "dewar-bi": "16+23+1L+1U+1G+1C",
@@ -288,6 +288,10 @@
             
             let forceShort = false;
             if (word.endsWith('/')) { forceShort = true; word = word.slice(0, -1); }
+
+            if (/^S(?!h)/.test(word)) {
+                word = 's' + word.substring(1);
+            }
 
             if (sW[word]) {
                 let result = decodeUnicode(sW[word]);
@@ -382,7 +386,7 @@
 
             copyBtn.addEventListener('click', () => {
                 if (!outputArea.value) return;
-                navigator.clipboard.writeText(outputArea.value).then(() => {
+                const showSuccess = () => {
                     const originalHTML = copyBtn.innerHTML;
                     copyBtn.innerHTML = '✓ Copied Successfully!';
                     copyBtn.style.background = 'var(--success)';
@@ -390,7 +394,17 @@
                         copyBtn.innerHTML = originalHTML;
                         copyBtn.style.background = '';
                     }, 2000);
-                });
+                };
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(outputArea.value).then(showSuccess).catch(() => {
+                        outputArea.select();
+                        if (document.execCommand('copy')) showSuccess();
+                    });
+                } else {
+                    outputArea.select();
+                    if (document.execCommand('copy')) showSuccess();
+                }
             });
 
             clearBtn.addEventListener('click', () => {
