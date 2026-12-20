@@ -15,6 +15,7 @@ const TOOLS_LIST = [
     'strike-dip-converter.html',
     'mineral-identifier.html',
     'geological-time.html',
+    'himalayan-geology-tools.html',
     'color-picker.md',
     'color-blender.md'
 ];
@@ -92,7 +93,13 @@ const HTML_TOOLS_META = {
         icon: '🌍',
         description: 'Interactive geological time scale with deep time calculator, radiometric dating tool, era comparator, and quiz mode. Explore Earth\'s 4.54 billion-year history.',
         keywords: ['geological', 'time', 'scale', 'explorer', 'calculator', 'radiometric', 'dating', 'deep time', 'era', 'period', 'epoch', 'eon', 'fossil', 'extinction', 'jurassic', 'cretaceous', 'cambrian', 'earth history', 'million years']
-    }
+    },
+    'himalayan-geology-tools.html': {
+    title: 'Himalayan Geology Field Tools',
+    icon: '🏔️',
+    description: 'Specialized Nepal geology tools: Siwalik sediment classifier (Lower/Middle/Upper), thrust dip calculator (MFT/MBT/MCT/STDS), apparent dip solver, and offline field log with CSV export.',
+    keywords: ['siwalik', 'churia', 'himalayan', 'geology', 'thrust', 'dip', 'apparent dip', 'MBT', 'MCT', 'MFT', 'STDS', 'nepal', 'structural geology', 'sediment', 'classifier', 'field log', 'tribhuvan']
+}
 };
 
 let allTools = [];
