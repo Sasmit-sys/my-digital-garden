@@ -247,15 +247,20 @@
         </div>
     </div>
 
+        <!-- 1. STATIC FOOTER HTML (Best for SEO & prevents layout jumping) -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <script src="theme.js"></script>
+    <!-- 2. THE MAGIC SCRIPT (Loads settings.json and fills the footer) -->
+    <script src="footer.js"></script>
+    
+    <!-- Your other scripts go here -->
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
+</html>
     <script>
         // BS Calendar Data (2000-2090 BS)
         const BS_DATA = {
