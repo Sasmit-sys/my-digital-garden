@@ -10,6 +10,7 @@ const TOOLS_LIST = [
     'exif-stripper.html',
     'nepali-number-to-words.html',
     'image-compressor.html',
+    'image-resizer-converter.html',
     'color-picker.md',
     'color-blender.md'
 ];
@@ -57,6 +58,12 @@ const HTML_TOOLS_META = {
         icon: '🗜️',
         description: 'Reduce image file size by up to 90% without losing visible quality. Supports JPG, PNG, WebP. 100% private, works offline.',
         keywords: ['image', 'compressor', 'reduce', 'size', 'jpg', 'png', 'webp', 'optimize', 'photo', 'compress', 'free', 'shrink']
+    },
+    'image-resizer-converter.html': {
+        title: 'Image Resizer & Format Converter',
+        icon: '📐',
+        description: 'Resize images to exact dimensions and convert between JPG, PNG, WebP formats in one step. Perfect for social media and websites.',
+        keywords: ['image', 'resizer', 'converter', 'resize', 'convert', 'dimensions', 'jpg to png', 'png to webp', 'webp to jpg', 'format', 'size', 'pixels']
     }
 };
 
