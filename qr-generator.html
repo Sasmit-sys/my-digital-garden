@@ -133,13 +133,13 @@
                 <!-- INPUT SECTION -->
                 <div class="input-section">
                     <div class="form-group">
-                        <label>📝 Content</label>
+                        <label for="qrText">📝 Content</label>
                         <textarea id="qrText" class="form-input" placeholder="Enter URL, text, email, phone number, or WiFi details...">https://sasmitadhikari.com.np</textarea>
                         <div class="char-count"><span id="charCount">0</span> characters</div>
                     </div>
 
                     <div class="form-group">
-                        <label>📏 Size</label>
+                        <label for="qrSize">📏 Size</label>
                         <select id="qrSize" class="form-select">
                             <option value="200">Small (200 × 200 px)</option>
                             <option value="300" selected>Medium (300 × 300 px)</option>
@@ -149,7 +149,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label>🛡️ Error Correction</label>
+                        <label for="qrCorrection">🛡️ Error Correction</label>
                         <select id="qrCorrection" class="form-select">
                             <option value="L">Low (7% recovery) - Smaller QR</option>
                             <option value="M" selected>Medium (15% recovery) - Balanced</option>
@@ -159,17 +159,17 @@
                     </div>
 
                     <div class="form-group">
-                        <label>🎨 Colors</label>
+                        <label for="fgColor">🎨 Colors</label>
                         <div class="color-row">
                             <div class="color-input-wrap">
-                                <input type="color" id="fgColor" value="#000000">
+                                <input type="color" id="fgColor" value="#000000" aria-label="Foreground color">
                                 <div>
                                     <div style="font-size: 0.85rem; font-weight: 600;">Foreground</div>
                                     <div class="color-hex" id="fgHex">#000000</div>
                                 </div>
                             </div>
                             <div class="color-input-wrap">
-                                <input type="color" id="bgColor" value="#ffffff">
+                                <input type="color" id="bgColor" value="#ffffff" aria-label="Background color">
                                 <div>
                                     <div style="font-size: 0.85rem; font-weight: 600;">Background</div>
                                     <div class="color-hex" id="bgHex">#ffffff</div>
@@ -192,8 +192,8 @@
                 <div class="preview-section">
                     <div id="qrcode"></div>
                     <div class="actions">
-                        <button id="downloadBtn" class="btn btn-primary" disabled>📥 Download PNG</button>
-                        <button id="clearBtn" class="btn btn-secondary">🗑️ Clear</button>
+                        <button id="downloadBtn" class="btn btn-primary" type="button" disabled>📥 Download PNG</button>
+                        <button id="clearBtn" class="btn btn-secondary" type="button">🗑️ Clear</button>
                     </div>
                 </div>
             </div>
@@ -213,6 +213,7 @@
 
     <script>
         let qrInstance = null;
+        let downloadFeedbackTimer = null;
 
         const qrText = document.getElementById('qrText');
         const qrSize = document.getElementById('qrSize');
@@ -226,33 +227,71 @@
         const clearBtn = document.getElementById('clearBtn');
         const charCount = document.getElementById('charCount');
 
-        const correctionLevels = {
-            'L': QRCode.CorrectLevel.L,
-            'M': QRCode.CorrectLevel.M,
-            'Q': QRCode.CorrectLevel.Q,
-            'H': QRCode.CorrectLevel.H
-        };
+        const DOWNLOAD_BTN_DEFAULT_HTML = downloadBtn.innerHTML;
+
+        function getCorrectionLevels() {
+            if (typeof QRCode === 'undefined' || !QRCode.CorrectLevel) return null;
+            return {
+                'L': QRCode.CorrectLevel.L,
+                'M': QRCode.CorrectLevel.M,
+                'Q': QRCode.CorrectLevel.Q,
+                'H': QRCode.CorrectLevel.H
+            };
+        }
+
+        function renderEmptyState(icon, lines) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'preview-empty';
+
+            const iconEl = document.createElement('div');
+            iconEl.className = 'icon';
+            iconEl.textContent = icon;
+
+            const textEl = document.createElement('div');
+            lines.forEach((line, idx) => {
+                if (idx > 0) textEl.appendChild(document.createElement('br'));
+                textEl.appendChild(document.createTextNode(line));
+            });
+
+            wrapper.append(iconEl, textEl);
+            qrcodeDiv.replaceChildren(wrapper);
+        }
+
+        function resetDownloadFeedback() {
+            if (downloadFeedbackTimer) {
+                clearTimeout(downloadFeedbackTimer);
+                downloadFeedbackTimer = null;
+            }
+            downloadBtn.innerHTML = DOWNLOAD_BTN_DEFAULT_HTML;
+            downloadBtn.style.background = '';
+        }
 
         function generateQR() {
             const text = qrText.value.trim();
-            const size = parseInt(qrSize.value);
-            const correction = correctionLevels[qrCorrection.value];
+            const size = Number.parseInt(qrSize.value, 10) || 300;
             const fg = fgColor.value;
             const bg = bgColor.value;
 
-            // Clear previous QR code
-            qrcodeDiv.innerHTML = '';
+            resetDownloadFeedback();
+            qrcodeDiv.replaceChildren();
 
             if (!text) {
-                qrcodeDiv.innerHTML = `
-                    <div class="preview-empty">
-                        <div class="icon">🔳</div>
-                        <div>Enter text or URL to generate QR code</div>
-                    </div>
-                `;
+                renderEmptyState('🔳', ['Enter text or URL to generate QR code']);
                 downloadBtn.disabled = true;
                 return;
             }
+
+            const correctionLevels = getCorrectionLevels();
+            if (!correctionLevels) {
+                renderEmptyState('⚠️', [
+                    'QR library failed to load.',
+                    'Check your connection or reload the page.'
+                ]);
+                downloadBtn.disabled = true;
+                return;
+            }
+
+            const correction = correctionLevels[qrCorrection.value] ?? correctionLevels.M;
 
             try {
                 qrInstance = new QRCode(qrcodeDiv, {
@@ -265,54 +304,59 @@
                 });
                 downloadBtn.disabled = false;
             } catch (error) {
-                qrcodeDiv.innerHTML = `
-                    <div class="preview-empty">
-                        <div class="icon">⚠️</div>
-                        <div>Text too long for selected settings.<br>Try shorter text or higher error correction.</div>
-                    </div>
-                `;
+                renderEmptyState('⚠️', [
+                    'Text too long for selected settings.',
+                    'Try shorter text or higher error correction.'
+                ]);
                 downloadBtn.disabled = true;
                 console.error('QR generation error:', error);
             }
         }
 
-        function downloadQR() {
+        function getQrDataUrl() {
             const canvas = qrcodeDiv.querySelector('canvas');
             const img = qrcodeDiv.querySelector('img');
-            
-            let dataUrl;
-            if (canvas) {
-                dataUrl = canvas.toDataURL('image/png');
-            } else if (img) {
-                // Fallback: draw image to canvas to get PNG
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = img.naturalWidth;
-                tempCanvas.height = img.naturalHeight;
-                const ctx = tempCanvas.getContext('2d');
-                ctx.drawImage(img, 0, 0);
-                dataUrl = tempCanvas.toDataURL('image/png');
-            }
 
-            if (dataUrl) {
-                const link = document.createElement('a');
-                const timestamp = new Date().getTime();
-                link.download = `qr-code-${timestamp}.png`;
-                link.href = dataUrl;
-                link.click();
-
-                // Visual feedback
-                const originalHTML = downloadBtn.innerHTML;
-                downloadBtn.innerHTML = '✓ Downloaded!';
-                downloadBtn.style.background = 'var(--success, #10B981)';
-                setTimeout(() => {
-                    downloadBtn.innerHTML = originalHTML;
-                    downloadBtn.style.background = '';
-                }, 2000);
+            try {
+                if (canvas) {
+                    return canvas.toDataURL('image/png');
+                }
+                if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = img.naturalWidth;
+                    tempCanvas.height = img.naturalHeight;
+                    const ctx = tempCanvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    return tempCanvas.toDataURL('image/png');
+                }
+            } catch (error) {
+                console.error('QR export error:', error);
             }
+            return null;
+        }
+
+        function downloadQR() {
+            const dataUrl = getQrDataUrl();
+            if (!dataUrl) return;
+
+            const link = document.createElement('a');
+            const timestamp = Date.now();
+            link.download = `qr-code-${timestamp}.png`;
+            link.href = dataUrl;
+            link.click();
+
+            resetDownloadFeedback();
+            downloadBtn.innerHTML = '✓ Downloaded!';
+            downloadBtn.style.background = 'var(--success, #10B981)';
+            downloadFeedbackTimer = setTimeout(() => {
+                downloadBtn.innerHTML = DOWNLOAD_BTN_DEFAULT_HTML;
+                downloadBtn.style.background = '';
+                downloadFeedbackTimer = null;
+            }, 2000);
         }
 
         function updateCharCount() {
-            charCount.textContent = qrText.value.length;
+            charCount.textContent = String(qrText.value.length);
         }
 
         // Event Listeners
@@ -344,7 +388,7 @@
 
         // Set current year in footer
         const yearSpan = document.getElementById('currentYear');
-        if (yearSpan) yearSpan.textContent = new Date().getFullYear();
+        if (yearSpan) yearSpan.textContent = String(new Date().getFullYear());
     </script>
 </body>
 </html>
