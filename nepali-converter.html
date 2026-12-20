@@ -7,6 +7,9 @@
     <meta name="description" content="Type naturally in English letters and get accurate, beautifully formatted Nepali Unicode instantly.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     
+    <!-- THEME SCRIPT - MUST be in head to prevent flashing and enable toggle -->
+    <script src="theme.js"></script>
+    
     <!-- Global Site Styles (Fixes Header/Footer Layout) -->
     <link rel="stylesheet" href="style.css">
 
@@ -90,7 +93,7 @@
         }
     </style>
 </head>
-<body oncontextmenu="return false;">
+<body>
 
     <!-- STANDARD SITE HEADER -->
     <header class="site-header">
@@ -99,8 +102,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">🌙</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -123,24 +126,24 @@
             <div class="io-grid">
                 <div class="input-group">
                     <div class="label-row">
-                        <label>✍️ Type Roman Nepali</label>
+                        <label for="romanInput">✍️ Type Roman Nepali</label>
                         <span class="char-count" id="inputCount">0 chars</span>
                     </div>
-                    <textarea id="romanInput" placeholder="e.g., namaste, adhikari, kathmandau, timro halkhabar"></textarea>
+                    <textarea id="romanInput" placeholder="e.g., namaste, adhikari, kathmandau, timro halkhabar" aria-label="Type Roman Nepali text here"></textarea>
                 </div>
 
                 <div class="input-group">
                     <div class="label-row">
-                        <label>🔒 Unicode Output (Protected)</label>
+                        <label for="unicodeOutput">🔒 Unicode Output (Protected)</label>
                         <span class="char-count" id="outputCount">0 chars</span>
                     </div>
-                    <textarea id="unicodeOutput" readonly oncontextmenu="return false;" oncopy="return false;" oncut="return false;" placeholder="नमस्ते, अधिकारी, काठमाडौं, तिम्रो हल्लाखबर"></textarea>
+                    <textarea id="unicodeOutput" readonly placeholder="नमस्ते, अधिकारी, काठमाडौं, तिम्रो हल्लाखबर" aria-label="Unicode output (read-only)"></textarea>
                 </div>
             </div>
 
             <div class="actions">
-                <button id="copyBtn" class="btn btn-primary">📋 Copy to Clipboard</button>
-                <button id="clearBtn" class="btn btn-secondary">🗑️ Clear Text</button>
+                <button id="copyBtn" class="btn btn-primary" aria-label="Copy Unicode text to clipboard">📋 Copy to Clipboard</button>
+                <button id="clearBtn" class="btn btn-secondary" aria-label="Clear all text">🗑️ Clear Text</button>
             </div>
         </div>
 
@@ -195,7 +198,7 @@
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
     <!-- CONVERTER JAVASCRIPT -->
@@ -221,8 +224,6 @@
         };
 
         // Build phonetic dictionary dynamically
-        // Note: The base offset 0x8fc (2300) is mathematically PERFECT for canonical Devanagari.
-        // Example: 'ka' = 'P' (25 in base36). 2300 + 25 = 2325 = 0x0915 = 'क'. Exact canonical match.
         for (let _co in cR) {
             if (!uD[_co]) uD[_co] = cR[_co];
             if (!uD[_co + "a"]) uD[_co + "a"] = cR[_co] + "+1U";
@@ -241,7 +242,7 @@
             if (!uD[_co0]) uD[_co0] = _cov + "+29";
         }
 
-        // 100% VERIFIED Word Dictionary (Updated with QA Report Fixes)
+        // 100% VERIFIED Word Dictionary
         const sW = {
             "namaste": "18+1E+29+1O+29+14+23",
             "adhikari": "9+17+1V+P+1U+1G+1W",
@@ -259,16 +260,16 @@
             "ksha": "P+29+1N",
             "gya": "W+29+Y",
             "gyna": "W+29+Y",
-            "kasto": "P+29+1O+14+27",       // Fixed: Now outputs कस्तो instead of कास्तो
+            "kasto": "P+29+1O+14+27",
             "cha": "V",
             "halkhabar": "1P+1U+1I+Q+1U+1C+1U+1G",
             "kaha": "P+1P",
             "baschau": "1C+1O+29+V+1U",
             "gardai": "R+1U+16+24",
-            "chau": "V",                     // Fixed: Now outputs छ as per QA report
-            "huncha": "1P+6+V",              // Fixed: Added to dictionary (हुँछ)
-            "aa": "A", "ii": "C", "uu": "D", // Fixed: Standalone vowels now output correctly
-            "jija-bhai": "W+1V+W+1U+1C+1U+18+1E", // Fixed: Multi-word compound support
+            "chau": "V",
+            "huncha": "1P+6+V",
+            "aa": "A", "ii": "C", "uu": "D",
+            "jija-bhai": "W+1V+W+1U+1C+1U+18+1E",
             "dewar-bi": "16+23+1L+1U+1G+1C",
             "nund-bi": "18+6+16+1C"
         };
@@ -288,13 +289,11 @@
             let forceShort = false;
             if (word.endsWith('/')) { forceShort = true; word = word.slice(0, -1); }
 
-            // 1. Check exact dictionary match FIRST
             if (sW[word]) {
                 let result = decodeUnicode(sW[word]);
                 return forceHalant ? result + '्' : result;
             }
 
-            // 2. Fallback to phonetic engine (longest-match-first)
             let result = "";
             let temp = word;
             
@@ -312,7 +311,7 @@
                 }
                 
                 if (!matched) {
-                    result += temp[0]; // Keep English characters or punctuation as-is
+                    result += temp[0];
                     temp = temp.substring(1);
                 }
             }
@@ -329,7 +328,6 @@
         function convertToUnicode(text) {
             if (!text) return "";
 
-            // Fix: Auto-replace hyphens with spaces to handle multi-word compounds gracefully
             text = text.replace(/-/g, ' ');
 
             const englishBlocks = [];
@@ -344,7 +342,6 @@
             let convertedWords = words.map(word => {
                 if (word.startsWith("__ENG_BLOCK_")) return word;
                 
-                // Fix: Added \* to the regex character class so * and ** are processed as core words
                 let match = word.match(/^([^\w\*]*)([\w\\\/\*]+)([^\w\*]*)$/);
                 if (match) {
                     let prefix = match[1];
@@ -373,21 +370,6 @@
             const clearBtn = document.getElementById('clearBtn');
             const inputCount = document.getElementById('inputCount');
             const outputCount = document.getElementById('outputCount');
-            const themeToggle = document.getElementById('themeToggle');
-
-            // Robust Theme Toggle Logic (No conflicts with global scripts)
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            if (themeToggle) {
-                themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
-                themeToggle.addEventListener('click', () => {
-                    const currentTheme = document.documentElement.getAttribute('data-theme');
-                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                    document.documentElement.setAttribute('data-theme', newTheme);
-                    localStorage.setItem('theme', newTheme);
-                    themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
-                });
-            }
 
             function updateOutput() {
                 const converted = convertToUnicode(inputArea.value);
@@ -419,15 +401,12 @@
                 inputArea.focus();
             });
 
-            // Set current year in footer
-            const yearSpan = document.getElementById('currentYear');
-            if (yearSpan) yearSpan.textContent = new Date().getFullYear();
-
             inputArea.focus();
         });
     </script>
     
     <!-- Global Site Scripts -->
+    <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
