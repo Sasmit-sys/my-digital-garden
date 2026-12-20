@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -55,8 +55,9 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <!-- UPGRADE: Added aria-label for better accessibility -->
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -72,14 +73,16 @@
         
         <!-- Live Search Bar -->
         <div style="max-width: 500px; margin: 1.5rem auto;">
+            <!-- UPGRADE: Added aria-label for screen readers -->
             <input type="text" id="toolsSearch" placeholder="🔍 Search tools (e.g., 'compress', 'nepali', 'qr')..." 
-                style="width: 100%; padding: 0.85rem 1.25rem; border: 2px solid var(--border); border-radius: 50px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; outline: none; transition: all 0.2s; box-shadow: var(--shadow);">
+                style="width: 100%; padding: 0.85rem 1.25rem; border: 2px solid var(--border); border-radius: 50px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; outline: none; transition: all 0.2s; box-shadow: var(--shadow);"
+                aria-label="Search tools">
         </div>
         
         <div id="toolsGrid" class="tools-grid"></div>
     </section>
 
-       <!-- STATIC FOOTER (Best for SEO & Accessibility) -->
+    <!-- STATIC FOOTER (Best for SEO & Accessibility) -->
     <footer class="site-footer">
         <!-- Social Media Icons (Populated by footer.js) -->
         <div class="footer-social" id="footerSocial"></div>
@@ -87,11 +90,11 @@
         <!-- Privacy & Terms Links (Populated by footer.js) -->
         <div class="footer-links" id="footerLinks"></div>
         
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <!-- UPGRADE: Added footer-copy class for consistency -->
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
     <!-- SCRIPTS -->
-    <!-- footer.js MUST load before or alongside tools.js to populate the footer -->
     <script src="footer.js"></script>
     <script src="tools.js"></script>
     <script src="analytics.js"></script>
