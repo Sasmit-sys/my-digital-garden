@@ -274,6 +274,24 @@
             "nund-bi": "18+6+16+1C"
         };
 
+        const wD = {
+            "namaste": "नमस्ते",
+            "timro": "तिम्रो",
+            "halkhabar": "हल्लाखबर",
+            "tara": "तार",
+            "Tara": "टार",
+            "ram": "राम",
+            "kasto": "कस्तो",
+            "kaha": "कहाँ",
+            "huncha": "हुन्छ",
+            "baschau": "बस्छौ",
+            "gardai": "गर्दै",
+            "gati": "गती",
+            "ri^": "्रि",
+            "bideshi": "बिदेशी",
+            "bide/shi": "विदेशी"
+        };
+
         function decodeUnicode(encodedString) {
             if (!encodedString) return "";
             return encodedString.split("+").map(part => {
@@ -289,38 +307,36 @@
             let forceShort = false;
             if (word.endsWith('/')) { forceShort = true; word = word.slice(0, -1); }
 
-            if (sW[word]) {
-                let result = decodeUnicode(sW[word]);
-                return forceHalant ? result + '्' : result;
-            }
+            let result = wD[word] || (sW[word] ? decodeUnicode(sW[word]) : "");
 
-            let result = "";
-            let temp = word;
-            
-            while (temp.length > 0) {
-                let matched = false;
-                let keys = Object.keys(uD).sort((a, b) => b.length - a.length);
-                
-                for (let key of keys) {
-                    if (temp.startsWith(key)) {
-                        result += decodeUnicode(uD[key]);
-                        temp = temp.substring(key.length);
-                        matched = true;
-                        break;
+            if (!result) {
+                let temp = word;
+
+                while (temp.length > 0) {
+                    let matched = false;
+                    let keys = Object.keys(uD).sort((a, b) => b.length - a.length);
+
+                    for (let key of keys) {
+                        if (temp.startsWith(key)) {
+                            result += decodeUnicode(uD[key]);
+                            temp = temp.substring(key.length);
+                            matched = true;
+                            break;
+                        }
+                    }
+
+                    if (!matched) {
+                        result += temp[0];
+                        temp = temp.substring(1);
                     }
                 }
-                
-                if (!matched) {
-                    result += temp[0];
-                    temp = temp.substring(1);
-                }
             }
 
-            if (forceHalant) result += '्';
             if (forceShort) {
                 if (result.endsWith('ी')) result = result.slice(0, -1) + 'ि';
                 else if (result.endsWith('ा')) result = result.slice(0, -1);
             }
+            if (forceHalant) result += '्';
 
             return result;
         }
@@ -342,7 +358,7 @@
             let convertedWords = words.map(word => {
                 if (word.startsWith("__ENG_BLOCK_")) return word;
                 
-                let match = word.match(/^([^\w\*]*)([\w\\\/\*]+)([^\w\*]*)$/);
+                let match = word.match(/^([^\w\*^]*)([\w\\\/\*^]+)([^\w\*^]*)$/);
                 if (match) {
                     let prefix = match[1];
                     let core = match[2];
