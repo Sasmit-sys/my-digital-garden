@@ -57,13 +57,25 @@
         <div id="galleryGrid" class="gallery-grid"></div>
     </section>
 
-    <div id="lightbox" class="lightbox">
+        <div id="lightbox" class="lightbox">
         <span class="lightbox-close">&times;</span>
         <img id="lightbox-img" class="lightbox-content" src="" alt="Gallery Image">
         <video id="lightbox-video" class="lightbox-content" controls style="display:none;"></video>
         <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
 
+    <!-- STATIC FOOTER (Best for SEO & Accessibility) -->
+    <footer class="site-footer">
+        <!-- Social Media Icons (Populated by footer.js) -->
+        <div class="footer-social" id="footerSocial"></div>
+        
+        <!-- Privacy & Terms Links (Populated by footer.js) -->
+        <div class="footer-links" id="footerLinks"></div>
+        
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <!-- SCRIPTS -->
     <script src="footer.js"></script>
     <script src="gallery.js"></script>
     <script src="analytics.js"></script>
