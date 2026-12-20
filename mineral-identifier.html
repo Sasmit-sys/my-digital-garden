@@ -7,6 +7,10 @@
     <meta name="description" content="Interactive mineral identification tool. Filter by hardness, streak, cleavage, luster, and special properties.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- THEME SCRIPT - Moved to head to prevent flashing and ensure instant theme load -->
+    <script src="theme.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -96,8 +100,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -119,78 +123,78 @@
             <div class="filter-panel">
                 <div class="filter-header">
                     <div class="filter-title">🎯 Filter Properties</div>
-                    <button class="reset-btn" onclick="resetFilters()">Reset All</button>
+                    <button class="reset-btn" id="resetBtn" aria-label="Reset all filters">Reset All</button>
                 </div>
                 <div class="search-box">
-                    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search by name or formula...">
+                    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search by name or formula..." aria-label="Search minerals by name or formula">
                 </div>
                 <div class="filter-group">
                     <div class="filter-group-label"><span class="icon">💪</span> Hardness (Mohs)</div>
                     <div class="filter-chips" id="hardnessChips">
-                        <div class="filter-chip" data-filter="hardness" data-value="soft">Soft (≤2.5)</div>
-                        <div class="filter-chip" data-filter="hardness" data-value="medium">Medium (3-5.5)</div>
-                        <div class="filter-chip" data-filter="hardness" data-value="hard">Hard (5.5-6.5)</div>
-                        <div class="filter-chip" data-filter="hardness" data-value="very-hard">Very Hard (≥7)</div>
+                        <div class="filter-chip" data-filter="hardness" data-value="soft" role="button" tabindex="0" aria-label="Filter soft minerals">Soft (≤2.5)</div>
+                        <div class="filter-chip" data-filter="hardness" data-value="medium" role="button" tabindex="0" aria-label="Filter medium hardness minerals">Medium (3-5.5)</div>
+                        <div class="filter-chip" data-filter="hardness" data-value="hard" role="button" tabindex="0" aria-label="Filter hard minerals">Hard (5.5-6.5)</div>
+                        <div class="filter-chip" data-filter="hardness" data-value="very-hard" role="button" tabindex="0" aria-label="Filter very hard minerals">Very Hard (≥7)</div>
                     </div>
                 </div>
                 <div class="filter-group">
                     <div class="filter-group-label"><span class="icon">🎨</span> Streak Color</div>
                     <div class="filter-chips" id="streakChips">
-                        <div class="filter-chip color-chip" data-filter="streak" data-value="white"><span class="color-dot" style="background:#fff"></span>White</div>
-                        <div class="filter-chip color-chip" data-filter="streak" data-value="black"><span class="color-dot" style="background:#222"></span>Black</div>
-                        <div class="filter-chip color-chip" data-filter="streak" data-value="red-brown"><span class="color-dot" style="background:#8b4513"></span>Red-Brown</div>
-                        <div class="filter-chip color-chip" data-filter="streak" data-value="gray"><span class="color-dot" style="background:#6b7280"></span>Gray</div>
+                        <div class="filter-chip color-chip" data-filter="streak" data-value="white" role="button" tabindex="0" aria-label="Filter white streak"><span class="color-dot" style="background:#fff"></span>White</div>
+                        <div class="filter-chip color-chip" data-filter="streak" data-value="black" role="button" tabindex="0" aria-label="Filter black streak"><span class="color-dot" style="background:#222"></span>Black</div>
+                        <div class="filter-chip color-chip" data-filter="streak" data-value="red-brown" role="button" tabindex="0" aria-label="Filter red-brown streak"><span class="color-dot" style="background:#8b4513"></span>Red-Brown</div>
+                        <div class="filter-chip color-chip" data-filter="streak" data-value="gray" role="button" tabindex="0" aria-label="Filter gray streak"><span class="color-dot" style="background:#6b7280"></span>Gray</div>
                     </div>
                 </div>
                 <div class="filter-group">
                     <div class="filter-group-label"><span class="icon">📐</span> Cleavage</div>
                     <div class="filter-chips" id="cleavageChips">
-                        <div class="filter-chip" data-filter="cleavage" data-value="none">None</div>
-                        <div class="filter-chip" data-filter="cleavage" data-value="1-direction">1 Direction</div>
-                        <div class="filter-chip" data-filter="cleavage" data-value="2-direction-90">2 @ 90°</div>
-                        <div class="filter-chip" data-filter="cleavage" data-value="2-direction-60">2 @ 60°/120°</div>
-                        <div class="filter-chip" data-filter="cleavage" data-value="3-direction-cubic">3 (Cubic)</div>
-                        <div class="filter-chip" data-filter="cleavage" data-value="3-direction-rhombohedral">3 (Rhombohedral)</div>
-                        <div class="filter-chip" data-filter="cleavage" data-value="4-direction">4 (Octahedral)</div>
+                        <div class="filter-chip" data-filter="cleavage" data-value="none" role="button" tabindex="0" aria-label="Filter no cleavage">None</div>
+                        <div class="filter-chip" data-filter="cleavage" data-value="1-direction" role="button" tabindex="0" aria-label="Filter 1 direction cleavage">1 Direction</div>
+                        <div class="filter-chip" data-filter="cleavage" data-value="2-direction-90" role="button" tabindex="0" aria-label="Filter 2 direction 90 degree cleavage">2 @ 90°</div>
+                        <div class="filter-chip" data-filter="cleavage" data-value="2-direction-60" role="button" tabindex="0" aria-label="Filter 2 direction 60 degree cleavage">2 @ 60°/120°</div>
+                        <div class="filter-chip" data-filter="cleavage" data-value="3-direction-cubic" role="button" tabindex="0" aria-label="Filter cubic cleavage">3 (Cubic)</div>
+                        <div class="filter-chip" data-filter="cleavage" data-value="3-direction-rhombohedral" role="button" tabindex="0" aria-label="Filter rhombohedral cleavage">3 (Rhombohedral)</div>
+                        <div class="filter-chip" data-filter="cleavage" data-value="4-direction" role="button" tabindex="0" aria-label="Filter octahedral cleavage">4 (Octahedral)</div>
                     </div>
                 </div>
                 <div class="filter-group">
                     <div class="filter-group-label"><span class="icon">✨</span> Luster</div>
                     <div class="filter-chips" id="lusterChips">
-                        <div class="filter-chip" data-filter="luster" data-value="metallic">Metallic</div>
-                        <div class="filter-chip" data-filter="luster" data-value="vitreous">Vitreous</div>
-                        <div class="filter-chip" data-filter="luster" data-value="pearly">Pearly</div>
-                        <div class="filter-chip" data-filter="luster" data-value="earthy">Earthy</div>
-                        <div class="filter-chip" data-filter="luster" data-value="resinous">Resinous</div>
+                        <div class="filter-chip" data-filter="luster" data-value="metallic" role="button" tabindex="0" aria-label="Filter metallic luster">Metallic</div>
+                        <div class="filter-chip" data-filter="luster" data-value="vitreous" role="button" tabindex="0" aria-label="Filter vitreous luster">Vitreous</div>
+                        <div class="filter-chip" data-filter="luster" data-value="pearly" role="button" tabindex="0" aria-label="Filter pearly luster">Pearly</div>
+                        <div class="filter-chip" data-filter="luster" data-value="earthy" role="button" tabindex="0" aria-label="Filter earthy luster">Earthy</div>
+                        <div class="filter-chip" data-filter="luster" data-value="resinous" role="button" tabindex="0" aria-label="Filter resinous luster">Resinous</div>
                     </div>
                 </div>
                 <div class="filter-group">
                     <div class="filter-group-label"><span class="icon">🌈</span> Color <span class="filter-warning">⚠️ Unreliable alone</span></div>
                     <div class="filter-chips" id="colorChips">
-                        <div class="filter-chip color-chip" data-filter="color" data-value="colorless"><span class="color-dot" style="background:#fff"></span>Colorless</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="white"><span class="color-dot" style="background:#f5f5f5"></span>White</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="black"><span class="color-dot" style="background:#222"></span>Black</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="red"><span class="color-dot" style="background:#b91c1c"></span>Red</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="green"><span class="color-dot" style="background:#16a34a"></span>Green</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="pink"><span class="color-dot" style="background:#ec4899"></span>Pink</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="yellow"><span class="color-dot" style="background:#eab308"></span>Yellow</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="gray"><span class="color-dot" style="background:#6b7280"></span>Gray</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="brown"><span class="color-dot" style="background:#92400e"></span>Brown</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="blue"><span class="color-dot" style="background:#2563eb"></span>Blue</div>
-                        <div class="filter-chip color-chip" data-filter="color" data-value="purple"><span class="color-dot" style="background:#9333ea"></span>Purple</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="colorless" role="button" tabindex="0" aria-label="Filter colorless"><span class="color-dot" style="background:#fff"></span>Colorless</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="white" role="button" tabindex="0" aria-label="Filter white"><span class="color-dot" style="background:#f5f5f5"></span>White</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="black" role="button" tabindex="0" aria-label="Filter black"><span class="color-dot" style="background:#222"></span>Black</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="red" role="button" tabindex="0" aria-label="Filter red"><span class="color-dot" style="background:#b91c1c"></span>Red</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="green" role="button" tabindex="0" aria-label="Filter green"><span class="color-dot" style="background:#16a34a"></span>Green</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="pink" role="button" tabindex="0" aria-label="Filter pink"><span class="color-dot" style="background:#ec4899"></span>Pink</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="yellow" role="button" tabindex="0" aria-label="Filter yellow"><span class="color-dot" style="background:#eab308"></span>Yellow</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="gray" role="button" tabindex="0" aria-label="Filter gray"><span class="color-dot" style="background:#6b7280"></span>Gray</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="brown" role="button" tabindex="0" aria-label="Filter brown"><span class="color-dot" style="background:#92400e"></span>Brown</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="blue" role="button" tabindex="0" aria-label="Filter blue"><span class="color-dot" style="background:#2563eb"></span>Blue</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="purple" role="button" tabindex="0" aria-label="Filter purple"><span class="color-dot" style="background:#9333ea"></span>Purple</div>
                     </div>
                 </div>
                 <div class="filter-group">
                     <div class="filter-group-label"><span class="icon">⭐</span> Special Properties</div>
                     <div class="filter-chips" id="specialChips">
-                        <div class="filter-chip" data-filter="special" data-value="magnetic">🧲 Magnetic</div>
-                        <div class="filter-chip" data-filter="special" data-value="hcl-reacts">🧪 Reacts with HCl</div>
-                        <div class="filter-chip" data-filter="special" data-value="salty">🧂 Salty taste</div>
-                        <div class="filter-chip" data-filter="special" data-value="soapy">🧼 Soapy feel</div>
-                        <div class="filter-chip" data-filter="special" data-value="double-refraction">🔍 Double refraction</div>
+                        <div class="filter-chip" data-filter="special" data-value="magnetic" role="button" tabindex="0" aria-label="Filter magnetic minerals">🧲 Magnetic</div>
+                        <div class="filter-chip" data-filter="special" data-value="hcl-reacts" role="button" tabindex="0" aria-label="Filter HCl reactive minerals">🧪 Reacts with HCl</div>
+                        <div class="filter-chip" data-filter="special" data-value="salty" role="button" tabindex="0" aria-label="Filter salty minerals">🧂 Salty taste</div>
+                        <div class="filter-chip" data-filter="special" data-value="soapy" role="button" tabindex="0" aria-label="Filter soapy minerals">🧼 Soapy feel</div>
+                        <div class="filter-chip" data-filter="special" data-value="double-refraction" role="button" tabindex="0" aria-label="Filter double refraction minerals">🔍 Double refraction</div>
                     </div>
                 </div>
-                <div class="mohs-toggle" onclick="toggleMohs()">📚 Show Mohs Hardness Scale</div>
+                <div class="mohs-toggle" id="mohsToggle" role="button" tabindex="0" aria-label="Toggle Mohs hardness scale display">📚 Show Mohs Hardness Scale</div>
                 <div class="mohs-scale" id="mohsScale">
                     <div class="mohs-item"><span class="mohs-number">1</span><span class="mohs-name">Talc</span><span class="mohs-scratch">easily scratched by fingernail</span></div>
                     <div class="mohs-item"><span class="mohs-number">2</span><span class="mohs-name">Gypsum</span><span class="mohs-scratch">scratched by fingernail</span></div>
@@ -222,9 +226,9 @@
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
-    <script src="theme.js"></script>
+    <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
     <script>
@@ -269,6 +273,8 @@
         document.addEventListener('DOMContentLoaded', () => {
             setupFilterChips();
             setupSearch();
+            setupResetButton();
+            setupMohsToggle();
             applyFilters();
             document.getElementById('currentYear').textContent = new Date().getFullYear();
         });
@@ -277,6 +283,21 @@
             document.getElementById('searchInput').addEventListener('input', (e) => {
                 activeFilters.search = e.target.value;
                 applyFilters();
+            });
+        }
+
+        function setupResetButton() {
+            document.getElementById('resetBtn').addEventListener('click', resetFilters);
+        }
+
+        function setupMohsToggle() {
+            const mohsToggle = document.getElementById('mohsToggle');
+            mohsToggle.addEventListener('click', toggleMohs);
+            mohsToggle.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleMohs();
+                }
             });
         }
 
@@ -295,6 +316,12 @@
                     }
                     applyFilters();
                 });
+                chip.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        chip.click();
+                    }
+                });
             });
         }
 
@@ -302,7 +329,7 @@
             return Boolean(activeFilters.search.trim() || activeFilters.hardness || activeFilters.luster || activeFilters.streak || activeFilters.cleavage || activeFilters.color || activeFilters.special);
         }
 
-        // FIX 1: Mutually exclusive categories based on minimum hardness to prevent overlap
+        // Mutually exclusive categories based on minimum hardness to prevent overlap
         function matchesHardnessFilter(mineral, filterVal) {
             if (!filterVal) return true;
             const { min } = mineral.hardness;
@@ -397,7 +424,7 @@
                 special: { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double ref.' }
             };
             const tags = [];
-            // FIX 2: Escape user input to prevent XSS injection
+            // Escape user input to prevent XSS injection
             if (activeFilters.search.trim()) {
                 tags.push('<span class="active-filter-tag">Search: "' + escapeHtml(activeFilters.search.trim()) + '"</span>');
             }
