@@ -768,56 +768,6 @@
             }).join('');
         }
                 
-                const specialBadges = {
-                    'magnetic': '🧲 Magnetic',
-                    'hcl-reacts': '🧪 Reacts with HCl',
-                    'salty': '🧂 Salty',
-                    'soapy': '🧼 Soapy',
-                    'double-refraction': '🔍 Double refraction'
-                };
-                
-                const specialHtml = mineral.special.map(s => 
-                    `<span class="special-badge">${specialBadges[s]}</span>`
-                ).join(' ');
-                
-                const streakNoteHtml = mineral.streakNote 
-                    ? `<div class="property-note">${mineral.streakNote}</div>` 
-                    : '';
-                
-                return `
-                    <div class="mineral-card matched">
-                        <div class="mineral-header">
-                            <div class="mineral-emoji">${mineral.emoji}</div>
-                            <div>
-                                <div class="mineral-name">${mineral.name}</div>
-                                <div class="mineral-formula">${mineral.formula}</div>
-                            </div>
-                        </div>
-                        <div class="mineral-properties">
-                            <div class="property ${isMatched('hardness', activeFilters.hardness) ? 'matched' : ''}">
-                                <div class="property-label">Hardness</div>
-                                <div class="property-value">${mineral.hardness.min}${mineral.hardness.max !== mineral.hardness.min ? '-' + mineral.hardness.max : ''}</div>
-                            </div>
-                            <div class="property ${isMatched('streak', activeFilters.streak) ? 'matched' : ''}">
-                                <div class="property-label">Streak</div>
-                                <div class="property-value">${mineral.streak.join(', ')}</div>
-                                ${streakNoteHtml}
-                            </div>
-                            <div class="property ${isMatched('cleavage', activeFilters.cleavage) ? 'matched' : ''}">
-                                <div class="property-label">Cleavage</div>
-                                <div class="property-value">${mineral.cleavageDesc}</div>
-                            </div>
-                            <div class="property ${isMatched('luster', activeFilters.luster) ? 'matched' : ''}">
-                                <div class="property-label">Luster</div>
-                                <div class="property-value">${mineral.luster.join(', ')}</div>
-                            </div>
-                        </div>
-                        ${specialHtml}
-                        <div class="mineral-description">${mineral.description}</div>
-                    </div>
-                `;
-            }).join('');
-        }
 
         function updateActiveFiltersDisplay() {
             const container = document.getElementById('activeFilters');
