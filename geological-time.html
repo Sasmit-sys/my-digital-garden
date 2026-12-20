@@ -7,6 +7,10 @@
     <meta name="description" content="Interactive geological time scale explorer, deep time calculator, radiometric dating tool, and era comparator. 100% offline.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- THEME SCRIPT - Moved to head to prevent flashing and ensure instant theme load -->
+    <script src="theme.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -95,7 +99,7 @@
         .compare-select { margin-bottom: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
         .compare-select select { flex: 1; min-width: 200px; padding: 0.75rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); }
 
-        /* Quiz - EXPLICIT FALLBACKS ADDED TO PREVENT BLACK BOX */
+        /* Quiz */
         .quiz-container { max-width: 600px; margin: 0 auto; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; text-align: center; color: var(--text-primary); }
         .quiz-question { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.5rem; }
         .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
@@ -126,8 +130,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -146,18 +150,18 @@
         </div>
 
         <div class="search-box">
-            <input type="text" id="globalSearch" class="search-input" placeholder="🔍 Search periods, events, or press '/' to focus...">
+            <input type="text" id="globalSearch" class="search-input" placeholder="🔍 Search periods, events, or press '/' to focus..." aria-label="Search geological periods">
         </div>
 
-        <div class="tool-tabs">
-            <button class="tool-tab active" data-tab="explorer">📜 Explorer</button>
-            <button class="tool-tab" data-tab="calculators">🧮 Calculators</button>
-            <button class="tool-tab" data-tab="compare">⚖️ Compare Eras</button>
-            <button class="tool-tab" data-tab="quiz">🧠 Quiz Mode</button>
+        <div class="tool-tabs" role="tablist">
+            <button class="tool-tab active" data-tab="explorer" role="tab" aria-label="Explorer Tab">📜 Explorer</button>
+            <button class="tool-tab" data-tab="calculators" role="tab" aria-label="Calculators Tab">🧮 Calculators</button>
+            <button class="tool-tab" data-tab="compare" role="tab" aria-label="Compare Eras Tab">⚖️ Compare Eras</button>
+            <button class="tool-tab" data-tab="quiz" role="tab" aria-label="Quiz Mode Tab">🧠 Quiz Mode</button>
         </div>
 
         <!-- EXPLORER TAB -->
-        <div class="tab-panel active" id="panel-explorer">
+        <div class="tab-panel active" id="panel-explorer" role="tabpanel">
             <div class="timeline-wrapper">
                 <div class="sparkline-container">
                     <span class="sparkline-label" style="top: 0; left: 0;">High O₂</span>
@@ -179,7 +183,7 @@
                         <h2 class="info-title" id="infoName">Select a Period</h2>
                         <div class="info-subtitle" id="infoEra">Click on the timeline above to explore</div>
                     </div>
-                    <button class="copy-btn" id="copyBtn" style="display:none;">📋 Copy Summary</button>
+                    <button class="copy-btn" id="copyBtn" style="display:none;" aria-label="Copy period summary to clipboard">📋 Copy Summary</button>
                 </div>
                 <div class="info-grid" id="infoGrid">
                     <div class="info-card"><div class="label">Duration</div><div class="value" id="infoDuration">-</div></div>
@@ -192,16 +196,16 @@
         </div>
 
         <!-- CALCULATORS TAB -->
-        <div class="tab-panel" id="panel-calculators">
+        <div class="tab-panel" id="panel-calculators" role="tabpanel">
             <div class="calc-grid">
                 <div class="calc-card">
                     <h3>⏱️ Age-to-Age Gap Calculator</h3>
                     <div class="form-group">
-                        <label>Start Point</label>
+                        <label for="gapStart">Start Point</label>
                         <select id="gapStart"></select>
                     </div>
                     <div class="form-group">
-                        <label>End Point</label>
+                        <label for="gapEnd">End Point</label>
                         <select id="gapEnd"></select>
                     </div>
                     <button class="btn btn-primary" onclick="calcGap()" style="width:100%; justify-content:center;">Calculate Gap</button>
@@ -214,7 +218,7 @@
                 <div class="calc-card">
                     <h3>☢️ Radiometric Dating Calculator</h3>
                     <div class="form-group">
-                        <label>Isotope</label>
+                        <label for="radIsotope">Isotope</label>
                         <select id="radIsotope">
                             <option value="5730">Carbon-14 (Half-life: 5,730 yrs)</option>
                             <option value="1250000000">Potassium-40 (Half-life: 1.25 Billion yrs)</option>
@@ -222,7 +226,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Parent Atoms Remaining (%)</label>
+                        <label for="radPercent">Parent Atoms Remaining (%)</label>
                         <input type="number" id="radPercent" min="0.1" max="100" value="25" step="0.1">
                     </div>
                     <button class="btn btn-primary" onclick="calcRadiometric()" style="width:100%; justify-content:center;">Calculate Age</button>
@@ -235,17 +239,17 @@
         </div>
 
         <!-- COMPARE TAB -->
-        <div class="tab-panel" id="panel-compare">
+        <div class="tab-panel" id="panel-compare" role="tabpanel">
             <div class="compare-select">
-                <select id="compareA"></select>
-                <select id="compareB"></select>
+                <select id="compareA" aria-label="Select first period to compare"></select>
+                <select id="compareB" aria-label="Select second period to compare"></select>
                 <button class="btn btn-primary" onclick="renderCompare()">Compare</button>
             </div>
             <div class="compare-grid" id="compareGrid"></div>
         </div>
 
         <!-- QUIZ TAB -->
-        <div class="tab-panel" id="panel-quiz">
+        <div class="tab-panel" id="panel-quiz" role="tabpanel">
             <div class="quiz-container" id="quizContainer">
                 <h3 style="color:var(--accent); margin-top:0;">🧠 Deep Time Quiz</h3>
                 <p style="color:var(--text-secondary); margin-bottom:1.5rem;">Test your knowledge of Earth's history!</p>
@@ -254,13 +258,16 @@
         </div>
     </div>
 
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <script src="theme.js"></script>
+    <!-- SCRIPTS -->
+    <!-- FIX: Added footer.js so the footer actually populates! -->
+    <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
     <script>
@@ -305,7 +312,7 @@
             bar.innerHTML = GEO_DATA.map((p, i) => {
                 const widthPct = ((p.start - p.end) / totalDuration) * 100;
                 const extMarker = p.extinction ? '<div class="extinction-marker" title="Mass Extinction"></div>' : '';
-                return `<div class="time-segment" style="flex-grow: ${widthPct}; background-color: ${p.color};" onclick="selectPeriod(${i})" id="seg-${i}">
+                return `<div class="time-segment" style="flex-grow: ${widthPct}; background-color: ${p.color};" onclick="selectPeriod(${i})" id="seg-${i}" role="button" tabindex="0" aria-label="Select ${p.name} period">
                     ${p.name} ${extMarker}
                 </div>`;
             }).join('');
