@@ -12,6 +12,7 @@ const TOOLS_LIST = [
     'image-compressor.html',
     'image-resizer-converter.html',
     'youtube-thumbnail-downloader.html',
+    'strike-dip-converter.html',
     'color-picker.md',
     'color-blender.md'
 ];
@@ -71,6 +72,12 @@ const HTML_TOOLS_META = {
         icon: '📺',
         description: 'Download high-quality thumbnails from any YouTube video instantly. Get Max, HD, SD, and MQ resolutions for free. No signup required.',
         keywords: ['youtube', 'thumbnail', 'downloader', 'grabber', 'video', 'preview', 'image', 'hd', 'max resolution', 'free', 'save', 'yt', 'cover']
+    },
+    'strike-dip-converter.html': { // <-- Added metadata here
+        title: 'Strike & Dip Converter',
+        icon: '🧭',
+        description: 'Convert geological measurements between Quadrant (N30°E, 45°SE) and Azimuth (030/45) notation. Perfect for field geologists and students.',
+        keywords: ['strike', 'dip', 'converter', 'geology', 'quadrant', 'azimuth', 'right hand rule', 'structural geology', 'field geology', 'compass', 'measurement', 'geological']
     }
 };
 
