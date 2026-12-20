@@ -88,7 +88,7 @@ collections:
             fields:
               - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., my-first-note" }
               - { label: "Title", name: "title", widget: "string" }
-              - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
+              - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
               - label: "Category"
                 name: "category"
                 widget: "relation"
@@ -122,7 +122,7 @@ collections:
               - { label: "Description", name: "description", widget: "text", required: false }
               - { label: "Image", name: "image", widget: "image", required: false, hint: "Thumbnail for photos or video preview" }
               - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "Required if Type is 'video'" }
-              - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
+              - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
 
   # ==========================================
   # 6. TOOLS
