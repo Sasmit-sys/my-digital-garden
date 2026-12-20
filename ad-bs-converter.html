@@ -233,8 +233,8 @@
                     </div>
                 </div>
                 <div class="action-buttons">
-                    <button id="convertBtn" class="btn btn-primary">Convert to AD</button>
-                    <button id="setTodayBtn" class="btn btn-secondary">Use Today / आजको मिति</button>
+                    <button id="convertBtn" class="btn btn-primary" type="button">Convert to AD</button>
+                    <button id="setTodayBtn" class="btn btn-secondary" type="button">Use Today / आजको मिति</button>
                 </div>
             </div>
 
@@ -313,17 +313,41 @@
         const DAYS_NP = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
         const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-        // Helper: Convert English numbers to Devanagari numbers
+        const MS_PER_DAY = 86400000;
+        const REF_UTC_MS = Date.UTC(1943, 3, 14); // 2000-01-01 BS anchor in UTC
+
+        const DEVANAGARI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
         function toDevanagariNum(num) {
-            const devanagariDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
-            return String(num).replace(/[0-9]/g, d => devanagariDigits[parseInt(d, 10)]);
+            return String(num).replace(/[0-9]/g, d => DEVANAGARI_DIGITS[Number(d)]);
+        }
+
+        function isValidGregorianDate(year, month, day) {
+            if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
+            if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+            const dt = new Date(Date.UTC(year, month - 1, day));
+            return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
+        }
+
+        function parseStrictInt(raw) {
+            const trimmed = String(raw ?? '').trim();
+            if (!/^\d+$/.test(trimmed)) return NaN;
+            return Number.parseInt(trimmed, 10);
         }
 
         let mode = 'bs2ad';
         let lastResult = null;
+        let lastInputSnapshot = null;
 
         const AD_MONTH_OPTIONS = MONTHS_AD.map((n, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, '0')} - ${n}</option>`).join('');
         const BS_MONTH_OPTIONS = MONTHS_NP.map((n, i) => `<option value="${i + 1}">${toDevanagariNum(String(i + 1).padStart(2, '0'))} - ${n}</option>`).join('');
+
+        function getCurrentInputSnapshot() {
+            return {
+                day: parseStrictInt(document.getElementById('inDay').value),
+                month: parseStrictInt(document.getElementById('inMonth').value),
+                year: parseStrictInt(document.getElementById('inYear').value)
+            };
+        }
 
         function init() {
             const today = new Date();
@@ -355,10 +379,11 @@
 
         function fillToday() {
             const now = new Date();
+            const d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();
             if (mode === 'ad2bs') {
-                setInputs(now.getDate(), now.getMonth() + 1, now.getFullYear());
+                setInputs(d, m, y);
             } else {
-                const bs = adToBs(now.getDate(), now.getMonth() + 1, now.getFullYear());
+                const bs = adToBs(d, m, y);
                 if (bs) setInputs(bs.day, bs.month, bs.year);
             }
         }
@@ -369,19 +394,18 @@
 
         function renderToday(today) {
             const d = today.getDate(), m = today.getMonth() + 1, y = today.getFullYear();
-            
-            // AD Display
-            document.getElementById('todayDisplayAD').textContent = `${d} ${MONTHS_AD[m - 1]} ${y}`;
-            document.getElementById('todaySubAD').textContent = `${DAYS_EN[today.getDay()]} · ${formatDateDisplay(d, m, y)}`;
+            const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 
-            // BS Display (Fully in Devanagari)
+            document.getElementById('todayDisplayAD').textContent = `${d} ${MONTHS_AD[m - 1]} ${y}`;
+            document.getElementById('todaySubAD').textContent = `${DAYS_EN[weekday]} · ${formatDateDisplay(d, m, y)}`;
+
             const bs = adToBs(d, m, y);
             if (bs) {
                 const bsDayNp = toDevanagariNum(bs.day);
                 const bsMonthNp = MONTHS_NP[bs.month - 1];
                 const bsYearNp = toDevanagariNum(bs.year);
-                const dayNp = DAYS_NP[today.getDay()];
-                
+                const dayNp = DAYS_NP[weekday];
+
                 document.getElementById('todayDisplayBS').textContent = `${bsDayNp} ${bsMonthNp} ${bsYearNp}`;
                 document.getElementById('todaySubBS').textContent = `${dayNp} · ${toDevanagariNum(formatDateDisplay(bs.day, bs.month, bs.year))}`;
             } else {
@@ -391,11 +415,22 @@
         }
 
         function swapMode() {
-            const prev = lastResult;
+            const current = getCurrentInputSnapshot();
+            const inputsEditedAfterConvert =
+                lastResult &&
+                lastInputSnapshot &&
+                (current.day !== lastInputSnapshot.day ||
+                    current.month !== lastInputSnapshot.month ||
+                    current.year !== lastInputSnapshot.year);
+
+            const prev = !inputsEditedAfterConvert ? lastResult : null;
             mode = mode === 'ad2bs' ? 'bs2ad' : 'ad2bs';
             applyMode();
-            if (prev) setInputs(prev.day, prev.month, prev.year);
-            else fillToday();
+            if (prev) {
+                setInputs(prev.day, prev.month, prev.year);
+            } else {
+                fillToday();
+            }
             convert();
         }
 
@@ -412,35 +447,62 @@
             document.getElementById('cardTitle').textContent = isAd ? '🔄 AD (English) → BS (Nepali)' : '🔄 BS (Nepali) → AD (English)';
             document.getElementById('convertBtn').textContent = isAd ? 'BS मा रूपान्तरण गर्नुहोस् (Convert to BS)' : 'AD मा रूपान्तरण गर्नुहोस् (Convert to AD)';
 
-            document.getElementById('bsResult').classList.toggle('hidden', !isAd);
-            document.getElementById('adResult').classList.toggle('hidden', isAd);
+            const bsBox = document.getElementById('bsResult');
+            const adBox = document.getElementById('adResult');
+            bsBox.classList.toggle('hidden', !isAd);
+            adBox.classList.toggle('hidden', isAd);
+            if (isAd) adBox.replaceChildren();
+            else bsBox.replaceChildren();
 
             document.getElementById('swapBtn').classList.toggle('flipped', !isAd);
             document.getElementById('swapMode').innerHTML = `Mode: <strong>${isAd ? 'AD → BS' : 'BS → AD'}</strong>`;
         }
 
+        function renderError(resultBox, message) {
+            const p = document.createElement('p');
+            p.style.color = '#ef4444';
+            p.style.textAlign = 'center';
+            p.textContent = message;
+            resultBox.replaceChildren(p);
+        }
+
+        function buildDetailItem(label, value) {
+            const item = document.createElement('div');
+            item.className = 'detail-item';
+            const lbl = document.createElement('span');
+            lbl.className = 'detail-label';
+            lbl.textContent = label;
+            const val = document.createElement('span');
+            val.className = 'detail-value';
+            val.textContent = value;
+            item.append(lbl, val);
+            return item;
+        }
+
         function convertAdToBs() {
-            const day = parseInt(document.getElementById('inDay').value);
-            const month = parseInt(document.getElementById('inMonth').value);
-            const year = parseInt(document.getElementById('inYear').value);
+            const day = parseStrictInt(document.getElementById('inDay').value);
+            const month = parseStrictInt(document.getElementById('inMonth').value);
+            const year = parseStrictInt(document.getElementById('inYear').value);
             const resultBox = document.getElementById('bsResult');
             lastResult = null;
+            lastInputSnapshot = null;
 
-            if (!day || !month || !year) {
-                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">कृपया पूर्ण AD मिति प्रविष्ट गर्नुहोस् (Please enter complete AD date)</p>';
+            if (Number.isNaN(day) || Number.isNaN(month) || Number.isNaN(year)) {
+                renderError(resultBox, 'कृपया पूर्ण AD मिति प्रविष्ट गर्नुहोस् (Please enter complete AD date)');
                 return;
             }
 
             const bsDate = adToBs(day, month, year);
             if (!bsDate) {
-                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">मिति दायरा बाहिर छ (Date out of range: 1944-2033 AD)</p>';
+                renderError(resultBox, 'मिति दायरा बाहिर छ वा अमान्य मिति (Invalid or out of range: 1944-2033 AD)');
                 return;
             }
 
-            const adDate = new Date(year, month - 1, day);
-            const dayNp = DAYS_NP[adDate.getDay()];
-            const dayEn = DAYS_EN[adDate.getDay()];
+            const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+            const dayNp = DAYS_NP[weekday];
+            const dayEn = DAYS_EN[weekday];
             lastResult = bsDate;
+            lastInputSnapshot = { day, month, year };
 
             const bsDayNp = toDevanagariNum(bsDate.day);
             const bsMonthNp = MONTHS_NP[bsDate.month - 1];
@@ -448,72 +510,100 @@
             const fullDateNp = `${bsDayNp} ${bsMonthNp} ${bsYearNp}`;
             const formattedDateNp = toDevanagariNum(formatDateDisplay(bsDate.day, bsDate.month, bsDate.year));
 
-            resultBox.innerHTML = `
-                <div class="result-main">
-                    <div class="result-nepali">${fullDateNp}</div>
-                    <div class="result-english">${dayNp} / ${dayEn}</div>
-                </div>
-                <div class="result-details">
-                    <div class="detail-item"><span class="detail-label">Year (वर्ष)</span><span class="detail-value">${bsYearNp}</span></div>
-                    <div class="detail-item"><span class="detail-label">Month (महिना)</span><span class="detail-value">${bsMonthNp}</span></div>
-                    <div class="detail-item"><span class="detail-label">Month (EN)</span><span class="detail-value">${MONTHS_EN[bsDate.month-1]}</span></div>
-                    <div class="detail-item"><span class="detail-label">Day (गते)</span><span class="detail-value">${bsDayNp}</span></div>
-                    <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayNp}</span></div>
-                    <div class="detail-item"><span class="detail-label">Full Date</span><span class="detail-value">${fullDateNp}</span></div>
-                </div>
-                <button class="copy-result-btn" onclick="copyText('${formattedDateNp}')">📋 नतिजा प्रतिलिपि गर्नुहोस् (Copy)</button>
-            `;
+            const main = document.createElement('div');
+            main.className = 'result-main';
+            const nepali = document.createElement('div');
+            nepali.className = 'result-nepali';
+            nepali.textContent = fullDateNp;
+            const english = document.createElement('div');
+            english.className = 'result-english';
+            english.textContent = `${dayNp} / ${dayEn}`;
+            main.append(nepali, english);
+
+            const details = document.createElement('div');
+            details.className = 'result-details';
+            details.append(
+                buildDetailItem('Year (वर्ष)', bsYearNp),
+                buildDetailItem('Month (महिना)', bsMonthNp),
+                buildDetailItem('Month (EN)', MONTHS_EN[bsDate.month - 1]),
+                buildDetailItem('Day (गते)', bsDayNp),
+                buildDetailItem('Day of Week', dayNp),
+                buildDetailItem('Full Date', fullDateNp)
+            );
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'copy-result-btn';
+            copyBtn.textContent = '📋 नतिजा प्रतिलिपि गर्नुहोस् (Copy)';
+            copyBtn.addEventListener('click', () => copyText(formattedDateNp));
+
+            resultBox.replaceChildren(main, details, copyBtn);
         }
 
         function convertBsToAd() {
-            const day = parseInt(document.getElementById('inDay').value);
-            const month = parseInt(document.getElementById('inMonth').value);
-            const year = parseInt(document.getElementById('inYear').value);
+            const day = parseStrictInt(document.getElementById('inDay').value);
+            const month = parseStrictInt(document.getElementById('inMonth').value);
+            const year = parseStrictInt(document.getElementById('inYear').value);
             const resultBox = document.getElementById('adResult');
             lastResult = null;
+            lastInputSnapshot = null;
 
-            if (!day || !month || !year) {
-                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">कृपया पूर्ण BS मिति प्रविष्ट गर्नुहोस् (Please enter complete BS date)</p>';
+            if (Number.isNaN(day) || Number.isNaN(month) || Number.isNaN(year)) {
+                renderError(resultBox, 'कृपया पूर्ण BS मिति प्रविष्ट गर्नुहोस् (Please enter complete BS date)');
                 return;
             }
 
             const adDate = bsToAd(day, month, year);
             if (!adDate) {
-                resultBox.innerHTML = '<p style="color:#ef4444;text-align:center;">अमान्य BS मिति (Invalid BS date)</p>';
+                renderError(resultBox, 'अमान्य BS मिति (Invalid BS date)');
                 return;
             }
 
-            const dateObj = new Date(adDate.year, adDate.month - 1, adDate.day);
-            const dayEn = DAYS_EN[dateObj.getDay()];
-            const dayNp = DAYS_NP[dateObj.getDay()];
+            const weekday = new Date(Date.UTC(adDate.year, adDate.month - 1, adDate.day)).getUTCDay();
+            const dayEn = DAYS_EN[weekday];
+            const dayNp = DAYS_NP[weekday];
             lastResult = adDate;
+            lastInputSnapshot = { day, month, year };
 
             const fullDateEn = `${adDate.day} ${MONTHS_AD[adDate.month - 1]} ${adDate.year}`;
             const formattedDateEn = formatDateDisplay(adDate.day, adDate.month, adDate.year);
 
-            resultBox.innerHTML = `
-                <div class="result-main">
-                    <div class="result-nepali">${fullDateEn}</div>
-                    <div class="result-english">${dayEn} / ${dayNp}</div>
-                </div>
-                <div class="result-details">
-                    <div class="detail-item"><span class="detail-label">Year</span><span class="detail-value">${adDate.year}</span></div>
-                    <div class="detail-item"><span class="detail-label">Month</span><span class="detail-value">${adDate.month}</span></div>
-                    <div class="detail-item"><span class="detail-label">Month Name</span><span class="detail-value">${MONTHS_AD[adDate.month - 1]}</span></div>
-                    <div class="detail-item"><span class="detail-label">Day</span><span class="detail-value">${adDate.day}</span></div>
-                    <div class="detail-item"><span class="detail-label">Day of Week</span><span class="detail-value">${dayEn}</span></div>
-                    <div class="detail-item"><span class="detail-label">Full Date</span><span class="detail-value">${fullDateEn}</span></div>
-                </div>
-                <button class="copy-result-btn" onclick="copyText('${formattedDateEn}')">📋 नतिजा प्रतिलिपि गर्नुहोस् (Copy)</button>
-            `;
+            const main = document.createElement('div');
+            main.className = 'result-main';
+            const nepali = document.createElement('div');
+            nepali.className = 'result-nepali';
+            nepali.textContent = fullDateEn;
+            const english = document.createElement('div');
+            english.className = 'result-english';
+            english.textContent = `${dayEn} / ${dayNp}`;
+            main.append(nepali, english);
+
+            const details = document.createElement('div');
+            details.className = 'result-details';
+            details.append(
+                buildDetailItem('Year', String(adDate.year)),
+                buildDetailItem('Month', String(adDate.month)),
+                buildDetailItem('Month Name', MONTHS_AD[adDate.month - 1]),
+                buildDetailItem('Day', String(adDate.day)),
+                buildDetailItem('Day of Week', dayEn),
+                buildDetailItem('Full Date', fullDateEn)
+            );
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'copy-result-btn';
+            copyBtn.textContent = '📋 नतिजा प्रतिलिपि गर्नुहोस् (Copy)';
+            copyBtn.addEventListener('click', () => copyText(formattedDateEn));
+
+            resultBox.replaceChildren(main, details, copyBtn);
         }
 
         function adToBs(adDay, adMonth, adYear) {
-            const refDate = new Date(1943, 3, 14);
-            const targetDate = new Date(adYear, adMonth - 1, adDay);
-            if (targetDate < refDate) return null;
+            if (!isValidGregorianDate(adYear, adMonth, adDay)) return null;
+            const targetUtcMs = Date.UTC(adYear, adMonth - 1, adDay);
+            if (targetUtcMs < REF_UTC_MS) return null;
 
-            const totalDays = Math.round((targetDate - refDate) / (1000 * 60 * 60 * 24));
+            const totalDays = Math.floor((targetUtcMs - REF_UTC_MS) / MS_PER_DAY);
             let bsYear = 2000, bsMonth = 1, bsDay = 1;
             let remainingDays = totalDays;
 
@@ -535,6 +625,7 @@
         }
 
         function bsToAd(bsDay, bsMonth, bsYear) {
+            if (!Number.isInteger(bsDay) || !Number.isInteger(bsMonth) || !Number.isInteger(bsYear)) return null;
             if (bsYear < 2000 || bsYear > 2090) return null;
             if (bsMonth < 1 || bsMonth > 12) return null;
             if (!BS_DATA[bsYear]) return null;
@@ -549,25 +640,43 @@
             }
             totalDays += bsDay - 1;
 
-            const refDate = new Date(1943, 3, 14);
-            const adDate = new Date(refDate);
-            adDate.setDate(adDate.getDate() + totalDays);
-
-            return { year: adDate.getFullYear(), month: adDate.getMonth() + 1, day: adDate.getDate() };
+            const adDate = new Date(REF_UTC_MS + totalDays * MS_PER_DAY);
+            return { year: adDate.getUTCFullYear(), month: adDate.getUTCMonth() + 1, day: adDate.getUTCDate() };
         }
 
         function formatDateDisplay(day, month, year) {
             return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
         }
 
+        function showCopyToast() {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = '✓ Copied! / प्रतिलिपि गरियो!';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
         function copyText(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                const toast = document.createElement('div');
-                toast.className = 'toast';
-                toast.textContent = '✓ Copied! / प्रतिलिपि गरियो!';
-                document.body.appendChild(toast);
-                setTimeout(() => toast.remove(), 2000);
-            });
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(showCopyToast).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showCopyToast();
+            } finally {
+                ta.remove();
+            }
         }
 
         function boot() { applyMode(); init(); }
