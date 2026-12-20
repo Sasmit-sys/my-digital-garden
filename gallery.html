@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,13 +17,16 @@
     <meta property="og:description" content="Photography and visual stories by Sasmit Adhikari.">
     <meta property="og:image" content="https://sasmitadhikari.com.np/favicon.svg">
     
-    <meta name="twitter:card" summary_large_image">
+    <!-- FIX 1: Added missing 'content=' attribute for Twitter card -->
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Gallery | Sasmit Adhikari">
     <meta name="twitter:description" content="Photography and visual stories by Sasmit Adhikari.">
     
     <meta name="theme-color" content="#f59e0b">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- Theme script correctly placed in head -->
     <script src="theme.js"></script>
 </head>
 <body>
@@ -34,8 +37,9 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <!-- UPGRADE: Added aria-label for accessibility -->
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -45,34 +49,31 @@
         </nav>
     </header>
 
-    <section class="gallery-section">
+    <main class="gallery-section">
         <h2 class="page-title">Visual Stories</h2>
         
         <div class="gallery-controls">
-            <button class="filter-btn active" data-filter="all">All</button>
-            <button class="filter-btn" data-filter="photo">Photos</button>
-            <button class="filter-btn" data-filter="video">Videos</button>
+            <button class="filter-btn active" data-filter="all" aria-label="Show all gallery items">All</button>
+            <button class="filter-btn" data-filter="photo" aria-label="Show only photos">Photos</button>
+            <button class="filter-btn" data-filter="video" aria-label="Show only videos">Videos</button>
         </div>
 
-        <div id="galleryGrid" class="gallery-grid"></div>
-    </section>
+        <div id="galleryGrid" class="gallery-grid" role="region" aria-label="Gallery content"></div>
+    </main>
 
-        <div id="lightbox" class="lightbox">
-        <span class="lightbox-close">&times;</span>
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+        <span class="lightbox-close" aria-label="Close image viewer">&times;</span>
         <img id="lightbox-img" class="lightbox-content" src="" alt="Gallery Image">
         <video id="lightbox-video" class="lightbox-content" controls style="display:none;"></video>
         <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
 
-    <!-- STATIC FOOTER (Best for SEO & Accessibility) -->
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
-        <!-- Social Media Icons (Populated by footer.js) -->
         <div class="footer-social" id="footerSocial"></div>
-        
-        <!-- Privacy & Terms Links (Populated by footer.js) -->
         <div class="footer-links" id="footerLinks"></div>
-        
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
     <!-- SCRIPTS -->
