@@ -1,44 +1,10 @@
 {
   "socialMedia": [
     {
-      "name": "Facebook",
-      "url": "https://facebook.com/",
+      "name": "Email",
+      "url": "mailto:your.email@example.com?subject=Feedback for Sasmit Adhikari Website",
       "active": false
     },
-    {
-      "name": "Twitter",
-      "url": "https://twitter.com/",
-      "active": false
-    },
-    {
-      "name": "Instagram",
-      "url": "https://instagram.com/",
-      "active": false
-    },
-    {
-      "name": "LinkedIn",
-      "url": "https://linkedin.com/in/",
-      "active": false
-    },
-    {
-      "name": "GitHub",
-      "url": "https://github.com/Sasmit-sys",
-      "active": false
-    }
-  ],
-   "footerLinks": [
-    {
-      "name": "Privacy Policy",
-      "url": "legal.html?page=privacy",
-      "active": true
-    },
-    {
-      "name": "Terms of Use",
-      "url": "legal.html?page=terms",
-      "active": true
-    }
-     {
-  "socialMedia": [
     {
       "name": "Facebook",
       "url": "https://facebook.com/",
@@ -62,10 +28,10 @@
     {
       "name": "GitHub",
       "url": "https://github.com/Sasmit-sys",
-      "active": false
+      "active": true
     }
   ],
-   "footerLinks": [
+  "footerLinks": [
     {
       "name": "Privacy Policy",
       "url": "legal.html?page=privacy",
@@ -75,10 +41,10 @@
       "name": "Terms of Use",
       "url": "legal.html?page=terms",
       "active": true
-    }
-     {
+    },
+    {
       "name": "Send Feedback",
-      "url": "contact@sasmitadhikari.com.np",
+      "url": "mailto:your.email@example.com?subject=Website Feedback",
       "active": true
     }
   ]
