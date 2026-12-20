@@ -1,65 +1,160 @@
-// Configuration
-const REPO_OWNER = 'Sasmit-sys';
-const REPO_NAME = 'my-digital-garden';
-const BRANCH = 'main';
+// ========================================
+// NOTES.JS (Production-Ready)
+// ========================================
+// Handles loading, filtering, and rendering the notes list.
 
-// Global variables
+const CONFIG = {
+    REPO_OWNER: 'Sasmit-sys',
+    REPO_NAME: 'my-digital-garden',
+    BRANCH: 'main',
+    NOTES_JSON_PATH: '/content/notes.json'
+};
+
 let allNotes = [];
+let searchDebounceTimer;
 
-// Initialize when page loads
-document.addEventListener('DOMContentLoaded', async () => {
-    await loadNotes();
-    setupEventListeners();
+// ========================================
+// INITIALIZATION
+// ========================================
+document.addEventListener('DOMContentLoaded', () => {
+    showLoadingState();
+    loadNotes()
+        .then(() => setupEventListeners())
+        .catch(err => console.error('Notes init failed:', err));
 });
 
-// Load notes from the single, fast JSON file
+// ========================================
+// DATA LOADING
+// ========================================
 async function loadNotes() {
+    const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_JSON_PATH}?t=${Date.now()}`;
+    
     try {
-        const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/notes.json?t=${Date.now()}`);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         
-        if (!response.ok) {
-            throw new Error('Failed to load notes.json');
-        }
-
         const data = await response.json();
+        allNotes = parseNotesData(data);
         
-        // Handle Sveltia CMS list widget structure: [{ "notes": [...] }, { "notes": [...] }]
-        let extractedNotes = [];
+        // Sort by date (newest first), handle invalid dates gracefully
+        allNotes.sort((a, b) => {
+            const dateA = new Date(a.date || 0).getTime();
+            const dateB = new Date(b.date || 0).getTime();
+            return dateB - dateA;
+        });
         
-        if (Array.isArray(data)) {
-            // Flatten: collect notes from ALL objects in the outer array
-            data.forEach(item => {
-                if (item.notes && Array.isArray(item.notes)) {
-                    extractedNotes = extractedNotes.concat(item.notes);
-                } else if (item.slug) {
-                    extractedNotes.push(item);
-                }
-            });
-        } else if (data && data.notes) {
-            extractedNotes = data.notes;
-        }
-        
-        allNotes = extractedNotes;
-        
-        // Sort notes by date (newest first)
-        allNotes.sort((a, b) => new Date(b.date) - new Date(a.date));
-        
-        renderNotes(allNotes);
         populateCategoryFilter();
+        renderNotes(allNotes);
         
     } catch (error) {
         console.error('Error loading notes:', error);
-        document.getElementById('notesGrid').innerHTML = '<p class="no-results" style="text-align: center; grid-column: 1/-1; padding: 2rem; color: var(--text-secondary);">Unable to load notes. Please check your connection.</p>';
+        showErrorState('Unable to load notes. Please check your connection.');
     }
 }
 
-// Populate category filter dropdown dynamically from the loaded notes
+// Robust parser for Sveltia CMS and standard JSON structures
+function parseNotesData(data) {
+    let extracted = [];
+    
+    if (Array.isArray(data)) {
+        data.forEach(item => {
+            // Sveltia list widget structure: [{ notes: [...] }, { notes: [...] }]
+            if (item.notes && Array.isArray(item.notes)) {
+                extracted = extracted.concat(item.notes);
+            } 
+            // Standard flat array: [{ title: '...', slug: '...' }]
+            else if (item.slug) {
+                extracted.push(item);
+            }
+        });
+    } 
+    // Object with notes key: { notes: [...] }
+    else if (data && Array.isArray(data.notes)) {
+        extracted = data.notes;
+    }
+    
+    return extracted;
+}
+
+// ========================================
+// RENDERING
+// ========================================
+function showLoadingState() {
+    const grid = document.getElementById('notesGrid');
+    if (grid) {
+        grid.innerHTML = '<div class="notes-loading"><div class="spinner"></div><p>Loading notes...</p></div>';
+    }
+}
+
+function showErrorState(msg) {
+    const grid = document.getElementById('notesGrid');
+    if (grid) {
+        grid.innerHTML = `<p class="no-results">${msg}</p>`;
+    }
+}
+
+function renderNotes(notes) {
+    const grid = document.getElementById('notesGrid');
+    if (!grid) return;
+    
+    grid.innerHTML = '';
+    
+    if (notes.length === 0) {
+        grid.innerHTML = '<p class="no-results">No notes found matching your search.</p>';
+        return;
+    }
+    
+    notes.forEach((note, index) => {
+        const card = document.createElement('article');
+        // First note gets 'featured' class for special styling
+        card.className = `note-card ${index === 0 ? 'featured' : ''}`;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `Read note: ${note.title}`);
+        
+        // Image handling
+        const imageHtml = note.image 
+            ? `<img src="${escapeHtml(note.image)}" alt="${escapeHtml(note.title)}" class="note-card-img" loading="lazy">`
+            : `<div class="note-card-img-placeholder"></div>`;
+        
+        card.innerHTML = `
+            ${imageHtml}
+            <div class="note-card-content">
+                <div class="note-card-meta">
+                    <span class="note-date">${formatDate(note.date)}</span>
+                    <span class="note-category">${escapeHtml(note.category || 'General')}</span>
+                </div>
+                <h3 class="note-title">${escapeHtml(note.title || 'Untitled')}</h3>
+                <p class="note-excerpt">${escapeHtml(note.excerpt || '')}</p>
+            </div>
+        `;
+        
+        // Navigation
+        const goToNote = () => {
+            window.location.href = `note.html?slug=${encodeURIComponent(note.slug)}`;
+        };
+        
+        card.addEventListener('click', goToNote);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                goToNote();
+            }
+        });
+        
+        grid.appendChild(card);
+    });
+}
+
 function populateCategoryFilter() {
     const filter = document.getElementById('categoryFilter');
     if (!filter) return;
     
-    // Get unique categories from the notes
-    const categories = ['all', ...new Set(allNotes.map(note => note.category).filter(Boolean))];
+    // Get unique categories, sort them alphabetically
+    const categories = ['all', ...new Set(allNotes.map(n => n.category).filter(Boolean))].sort();
+    
+    // Clear existing options (except the first one if it's hardcoded)
+    filter.innerHTML = '';
     
     categories.forEach(cat => {
         const option = document.createElement('option');
@@ -69,71 +164,26 @@ function populateCategoryFilter() {
     });
 }
 
-// Render notes grid
-function renderNotes(notes) {
-    const grid = document.getElementById('notesGrid');
-    grid.innerHTML = '';
-    
-    if (notes.length === 0) {
-        grid.innerHTML = '<p class="no-results" style="text-align: center; grid-column: 1/-1; padding: 2rem; color: var(--text-secondary);">No notes found matching your search.</p>';
-        return;
-    }
-    
-    notes.forEach((note, index) => {
-        const card = document.createElement('article');
-        card.className = `note-card ${index === 0 ? 'featured' : ''}`;
-        card.style.cursor = 'pointer';
-        card.style.background = 'var(--bg-secondary)';
-        card.style.border = '1px solid var(--border)';
-        card.style.borderRadius = '12px';
-        card.style.overflow = 'hidden';
-        card.style.transition = 'transform 0.2s, box-shadow 0.2s';
-        
-        card.onmouseenter = () => { card.style.transform = 'translateY(-4px)'; card.style.boxShadow = 'var(--shadow)'; };
-        card.onmouseleave = () => { card.style.transform = 'translateY(0)'; card.style.boxShadow = 'none'; };
-        
-        const imageHtml = note.image 
-            ? `<img src="${note.image}" alt="${note.title}" style="width: 100%; height: 200px; object-fit: cover;">`
-            : `<div style="width: 100%; height: 200px; background: var(--bg-primary);"></div>`;
-        
-        card.innerHTML = `
-            ${imageHtml}
-            <div style="padding: 1.5rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                    <span style="font-size: 0.85rem; color: var(--text-secondary);">${formatDate(note.date)}</span>
-                    <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--accent); background: var(--accent-light, rgba(245,158,11,0.1)); padding: 0.25rem 0.5rem; border-radius: 4px;">${note.category || 'Uncategorized'}</span>
-                </div>
-                <h3 style="margin: 0 0 0.75rem 0; font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">${note.title}</h3>
-                <p style="margin: 0; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">${note.excerpt || ''}</p>
-            </div>
-        `;
-        
-        // Clicking the card goes to the note reader page
-        card.addEventListener('click', () => {
-            window.location.href = `note.html?slug=${encodeURIComponent(note.slug)}`;
-        });
-        
-        grid.appendChild(card);
-    });
-}
-
-// Format date
-function formatDate(dateString) {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-}
-
-// Setup event listeners
+// ========================================
+// FILTERING & SEARCH
+// ========================================
 function setupEventListeners() {
     const searchInput = document.getElementById('searchInput');
     const categoryFilter = document.getElementById('categoryFilter');
     
-    if (searchInput) searchInput.addEventListener('input', filterNotes);
-    if (categoryFilter) categoryFilter.addEventListener('change', filterNotes);
+    if (searchInput) {
+        // Debounce search for better performance
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => filterNotes(), 300);
+        });
+    }
+    
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', filterNotes);
+    }
 }
 
-// Filter notes based on search and category
 function filterNotes() {
     const searchInput = document.getElementById('searchInput');
     const categoryFilter = document.getElementById('categoryFilter');
@@ -142,15 +192,32 @@ function filterNotes() {
     const selectedCategory = categoryFilter ? categoryFilter.value : 'all';
     
     const filtered = allNotes.filter(note => {
-        const matchesSearch = !searchTerm || 
-            (note.title && note.title.toLowerCase().includes(searchTerm)) ||
-            (note.excerpt && note.excerpt.toLowerCase().includes(searchTerm));
+        const title = (note.title || '').toLowerCase();
+        const excerpt = (note.excerpt || '').toLowerCase();
+        const category = note.category || '';
         
-        const matchesCategory = selectedCategory === 'all' || 
-            note.category === selectedCategory;
+        const matchesSearch = !searchTerm || title.includes(searchTerm) || excerpt.includes(searchTerm);
+        const matchesCategory = selectedCategory === 'all' || category === selectedCategory;
         
         return matchesSearch && matchesCategory;
     });
     
     renderNotes(filtered);
+}
+
+// ========================================
+// UTILITIES
+// ========================================
+function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return dateString; // Fallback if invalid
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
 }
