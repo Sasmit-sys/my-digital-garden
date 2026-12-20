@@ -3,13 +3,46 @@ backend:
   repo: Sasmit-sys/my-digital-garden
   branch: main
   base_url: https://sveltia-cms-auth.floral-tree-b219.workers.dev
+  # Optional: Enable draft/publish workflow (uncomment to use)
+  # publish_mode: editorial_workflow
 
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 collections:
+  # ==========================================
+  # 1. SITE SETTINGS (Manage Footer & Socials)
+  # ==========================================
+  - name: "settings"
+    label: "⚙️ Site Settings"
+    files:
+      - name: "general"
+        label: "General Settings"
+        file: "settings.json"
+        fields:
+          - label: "Social Media Links"
+            name: "socialMedia"
+            widget: "list"
+            summary: "{{fields.name}} ({{fields.url}})"
+            fields:
+              - { label: "Platform Name", name: "name", widget: "string", hint: "e.g., GitHub, Twitter, LinkedIn, Email" }
+              - { label: "URL", name: "url", widget: "string", hint: "e.g., https://github.com/username or mailto:..." }
+              - { label: "Active", name: "active", widget: "boolean", default: true }
+          
+          - label: "Footer Links"
+            name: "footerLinks"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - { label: "Link Text", name: "name", widget: "string", hint: "e.g., Privacy Policy, Terms of Use" }
+              - { label: "URL", name: "url", widget: "string", hint: "e.g., /legal.html?page=privacy" }
+              - { label: "Active", name: "active", widget: "boolean", default: true }
+
+  # ==========================================
+  # 2. HOMEPAGE
+  # ==========================================
   - name: "home"
-    label: "Homepage"
+    label: "🏠 Homepage"
     files:
       - name: "hero"
         label: "Homepage Content"
@@ -20,58 +53,95 @@ collections:
           - { label: "Hero Title", name: "hero_title", widget: "string" }
           - { label: "Hero Introduction", name: "hero_intro", widget: "text" }
           - { label: "About Heading", name: "about_heading", widget: "string" }
-          - { label: "About Text", name: "about_text", widget: "text" }
-          - { label: "Profile Photo", name: "profile_photo", widget: "image", required: false }
+          - { label: "About Text", name: "about_text", widget: "markdown", hint: "You can use **bold**, *italics*, and [links](url) here." }
+          - { label: "Profile Photo", name: "profile_photo", widget: "image", required: false, hint: "Upload an image or paste a URL" }
 
+  # ==========================================
+  # 3. CATEGORIES (For Notes)
+  # ==========================================
   - name: "categories"
-    label: "Categories"
+    label: "🏷️ Categories"
+    label_singular: "Category"
     folder: "content/categories"
     create: true
     slug: "{{slug}}"
     fields:
-      - { label: "Category Name", name: "title", widget: "string" }
+      - { label: "Category Name", name: "title", widget: "string", hint: "e.g., Philosophy, Geology, Tech" }
       - { label: "Description", name: "description", widget: "text", required: false }
 
+  # ==========================================
+  # 4. NOTES
+  # ==========================================
   - name: "notes"
-    label: "Notes"
+    label: "📝 Notes"
     label_singular: "Note"
     file: "content/notes.json"
     fields:
-      - {label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., eesha-upanishad"}
-      - {label: "Title", name: "title", widget: "string"}
-      - {label: "Date", name: "date", widget: "datetime"}
-      - label: "Category"
-        name: "category"
-        widget: "relation"
-        collection: "categories"
-        value_field: "title"
-        display_fields: ["title"]
-        search_fields: ["title"]
-        hint: "Select a category from the dropdown"
-      - {label: "Excerpt", name: "excerpt", widget: "text"}
-      - {label: "Featured Image", name: "image", widget: "image", required: false}
-      - {label: "Content", name: "body", widget: "markdown"}
+      - label: "Notes List"
+        name: "notes"
+        widget: "list"
+        summary: "{{fields.title}} ({{fields.category}})"
+        fields:
+          - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., my-first-note" }
+          - { label: "Title", name: "title", widget: "string" }
+          - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
+          - label: "Category"
+            name: "category"
+            widget: "relation"
+            collection: "categories"
+            value_field: "title"
+            display_fields: ["title"]
+            search_fields: ["title"]
+            hint: "Select a category from the dropdown"
+          - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "Short summary for the notes grid" }
+          - { label: "Featured Image", name: "image", widget: "image", required: false }
+          - { label: "Content", name: "body", widget: "markdown" }
 
+  # ==========================================
+  # 5. GALLERY
+  # ==========================================
   - name: "gallery"
-    label: "Gallery"
+    label: "🖼️ Gallery"
+    label_singular: "Gallery Item"
     file: "content/gallery.json"
     fields:
-      - { label: "Title", name: "title", widget: "string" }
-      - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
-      - { label: "Description", name: "description", widget: "text" }
-      - { label: "Image", name: "image", widget: "image", required: false }
-      - { label: "YouTube URL", name: "video_url", widget: "string", required: false }
-      - { label: "Date", name: "date", widget: "datetime" }
+      - label: "Gallery Items"
+        name: "items"
+        widget: "list"
+        summary: "{{fields.title}} ({{fields.type}})"
+        fields:
+          - { label: "Title", name: "title", widget: "string" }
+          - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
+          - { label: "Description", name: "description", widget: "text", required: false }
+          - { label: "Image", name: "image", widget: "image", required: false, hint: "Thumbnail for photos or video preview" }
+          - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "Required if Type is 'video'" }
+          - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
 
+  # ==========================================
+  # 6. TOOLS
+  # ==========================================
   - name: "tools"
-    label: "Tools"
+    label: "🛠️ Tools"
+    label_singular: "Tool"
     folder: "content/tools"
     create: true
     slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
     fields:
       - { label: "Tool Name", name: "title", widget: "string" }
       - { label: "Icon (Emoji)", name: "icon", widget: "string", hint: "Use an emoji like 🎨 or 🔧" }
       - { label: "Description", name: "description", widget: "text" }
       - { label: "HTML Content", name: "body", widget: "markdown", hint: "Write the HTML for your tool's interface" }
-      - { label: "JavaScript Code", name: "js_content", widget: "text", required: false, hint: "JavaScript logic for your tool (optional)" }
-      - { label: "Custom CSS", name: "css_content", widget: "text", required: false, hint: "Custom styling for your tool (optional)" }
+      - label: "JavaScript Code"
+        name: "js_content"
+        widget: "code"
+        code: { default_language: "javascript" }
+        required: false
+        hint: "JavaScript logic for your tool (optional)"
+      - label: "Custom CSS"
+        name: "css_content"
+        widget: "code"
+        code: { default_language: "css" }
+        required: false
+        hint: "Custom styling for your tool (optional)"
