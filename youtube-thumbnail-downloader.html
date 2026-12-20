@@ -9,6 +9,9 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     
+    <!-- THEME SCRIPT - Moved to head to prevent flashing and ensure instant theme load -->
+    <script src="theme.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -151,8 +154,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -177,10 +180,10 @@
             <!-- URL Input -->
             <div class="url-input-section">
                 <div class="url-input-row">
-                    <input type="text" id="urlInput" class="url-input" placeholder="Paste YouTube URL here (e.g., https://youtube.com/watch?v=...)" autocomplete="off">
-                    <button id="fetchBtn" class="btn btn-primary">🔍 Get Thumbnails</button>
+                    <input type="text" id="urlInput" class="url-input" placeholder="Paste YouTube URL here (e.g., https://youtube.com/watch?v=...)" autocomplete="off" aria-label="YouTube video URL">
+                    <button id="fetchBtn" class="btn btn-primary" aria-label="Fetch thumbnails">🔍 Get Thumbnails</button>
                 </div>
-                <div id="statusMsg" class="status-msg"></div>
+                <div id="statusMsg" class="status-msg" role="alert"></div>
             </div>
 
             <!-- Video Info -->
@@ -189,7 +192,7 @@
                     <div class="video-id-label">Video ID Detected:</div>
                     <div class="video-id-value" id="videoIdDisplay">-</div>
                 </div>
-                <a id="videoLink" class="btn btn-secondary btn-small video-link" href="#" target="_blank" rel="noopener">↗ Open Video</a>
+                <a id="videoLink" class="btn btn-secondary btn-small video-link" href="#" target="_blank" rel="noopener" aria-label="Open YouTube video in new tab">↗ Open Video</a>
             </div>
 
             <!-- Thumbnails Grid -->
@@ -216,13 +219,15 @@
         </div>
     </div>
 
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <script src="theme.js"></script>
+    <!-- SCRIPTS -->
+    <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 
@@ -257,17 +262,11 @@
             }
             
             const patterns = [
-                // Standard watch URLs
                 /(?:youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/,
-                // Short URLs (youtu.be)
                 /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
-                // Embed URLs
                 /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-                // Shorts URLs
                 /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-                // Live URLs
                 /(?:youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
-                // Mobile URLs
                 /(?:m\.youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/
             ];
             
@@ -281,7 +280,6 @@
             return null;
         }
 
-        // Show status message
         function showStatus(message, type) {
             statusMsg.textContent = message;
             statusMsg.className = `status-msg show ${type}`;
@@ -291,7 +289,6 @@
             statusMsg.className = 'status-msg';
         }
 
-        // Download image as file
         async function downloadThumbnail(url, filename) {
             try {
                 showStatus('⏳ Preparing download...', 'info');
@@ -313,13 +310,11 @@
                 setTimeout(hideStatus, 2500);
             } catch (error) {
                 console.error('Download error:', error);
-                // Fallback: open in new tab
                 window.open(url, '_blank');
                 showStatus('⚠️ Direct download blocked by browser. Opening in new tab — right-click and "Save image as..."', 'info');
             }
         }
 
-        // Copy URL to clipboard
         async function copyUrl(url, button) {
             try {
                 await navigator.clipboard.writeText(url);
@@ -331,7 +326,6 @@
                     button.style.background = '';
                 }, 1500);
             } catch (error) {
-                // Fallback for older browsers
                 const tempInput = document.createElement('input');
                 tempInput.value = url;
                 document.body.appendChild(tempInput);
@@ -343,7 +337,6 @@
             }
         }
 
-        // Create thumbnail card
         function createThumbnailCard(videoId, quality) {
             const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/${quality.key}.jpg`;
             
@@ -359,14 +352,14 @@
                     ${badgeHtml}
                     <div class="loading-placeholder">⏳ Loading...</div>
                     <div class="error-placeholder">❌ Not available for this video</div>
-                    <img src="${thumbnailUrl}" alt="${quality.label}" crossorigin="anonymous">
+                    <img src="${thumbnailUrl}" alt="${quality.label} thumbnail" crossorigin="anonymous">
                 </div>
                 <div class="thumbnail-info">
                     <div class="thumbnail-title">${quality.label}</div>
                     <div class="thumbnail-resolution">${quality.resolution}</div>
                     <div class="thumbnail-actions">
-                        <button class="btn btn-primary btn-small download-btn">📥 Download</button>
-                        <button class="btn btn-secondary btn-small copy-btn">🔗 Copy URL</button>
+                        <button class="btn btn-primary btn-small download-btn" aria-label="Download ${quality.label} thumbnail">📥 Download</button>
+                        <button class="btn btn-secondary btn-small copy-btn" aria-label="Copy ${quality.label} thumbnail URL">🔗 Copy URL</button>
                     </div>
                 </div>
             `;
@@ -377,7 +370,6 @@
             
             img.onload = () => {
                 loadingPlaceholder.style.display = 'none';
-                // Check if image is the default "no thumbnail" placeholder (120x90 gray image)
                 if (img.naturalWidth === 120 && img.naturalHeight === 90 && quality.key !== 'default') {
                     imageWrap.classList.add('error');
                 }
@@ -387,13 +379,11 @@
                 imageWrap.classList.add('error');
             };
             
-            // Download button
             card.querySelector('.download-btn').addEventListener('click', () => {
                 const filename = `youtube-thumbnail-${videoId}-${quality.key}.jpg`;
                 downloadThumbnail(thumbnailUrl, filename);
             });
             
-            // Copy URL button
             card.querySelector('.copy-btn').addEventListener('click', (e) => {
                 copyUrl(thumbnailUrl, e.currentTarget);
             });
@@ -401,7 +391,6 @@
             return card;
         }
 
-        // Main fetch function
         function fetchThumbnails() {
             const url = urlInput.value.trim();
             
@@ -421,15 +410,12 @@
             
             hideStatus();
             
-            // Show video info
             videoIdDisplay.textContent = videoId;
             videoLink.href = `https://www.youtube.com/watch?v=${videoId}`;
             videoInfo.classList.add('show');
             
-            // Clear previous thumbnails
             thumbnailsGrid.innerHTML = '';
             
-            // Create thumbnail cards for all qualities
             THUMBNAIL_QUALITIES.forEach(quality => {
                 const card = createThumbnailCard(videoId, quality);
                 thumbnailsGrid.appendChild(card);
@@ -440,7 +426,6 @@
             setTimeout(hideStatus, 3000);
         }
 
-        // Event listeners
         fetchBtn.addEventListener('click', fetchThumbnails);
         
         urlInput.addEventListener('keydown', (e) => {
@@ -449,7 +434,6 @@
             }
         });
         
-        // Auto-paste detection
         urlInput.addEventListener('paste', () => {
             setTimeout(() => {
                 if (extractVideoId(urlInput.value)) {
@@ -458,7 +442,6 @@
             }, 100);
         });
 
-        // Initialize year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
     </script>
 </body>
