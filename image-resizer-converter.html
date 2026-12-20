@@ -371,23 +371,6 @@
             originalImage = null;
             if (resultBlobUrl) { URL.revokeObjectURL(resultBlobUrl); resultBlobUrl = null; }
             dropZone.style.display = 'block';
-        }); (e) => {
-            const q = qualitySlider.value;
-            qualityValue.textContent = q + '%';
-            if (originalFile) processImage();
-        });
-        formatSelect.addEventListener('change', () => {
-            if (originalFile) processImage();
-        });
-
-        resetBtn.addEventListener('click', () => {
-            resultsArea.classList.remove('show');
-            controlsSection.classList.remove('show');
-            fileInput.value = '';
-            originalFile = null;
-            originalImage = null;
-            if (resultBlobUrl) { URL.revokeObjectURL(resultBlobUrl); resultBlobUrl = null; }
-            dropZone.style.display = 'block';
         });
 
         function formatSize(bytes) {
