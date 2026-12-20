@@ -9,6 +9,9 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     
+    <!-- THEME SCRIPT - Moved to head to prevent flashing and ensure instant theme load -->
+    <script src="theme.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -37,6 +40,7 @@
             text-align: center; transition: all 0.3s; cursor: pointer; background: var(--bg-primary);
         }
         .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(245, 158, 11, 0.05); }
+        .drop-zone.processing { pointer-events: none; opacity: 0.7; }
         .drop-zone-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.7; }
         .drop-zone-text { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; }
         .drop-zone-sub { font-size: 0.9rem; color: var(--text-secondary); }
@@ -127,6 +131,17 @@
         }
         .info-note strong { color: var(--text-primary); }
 
+        /* Toast Notification */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+            background: var(--accent); color: #fff; padding: 0.85rem 1.5rem;
+            border-radius: 50px; font-weight: 700; z-index: 10000;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+            animation: slideUp 0.3s ease;
+        }
+        .toast.error { background: #ef4444; }
+        @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
         @media (max-width: 768px) {
             .preview-grid { grid-template-columns: 1fr; }
             .control-row { grid-template-columns: 1fr; }
@@ -143,8 +158,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -167,27 +182,27 @@
 
         <div class="tool-card">
             <!-- Drop Zone -->
-            <div class="drop-zone" id="dropZone">
+            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload image by clicking or dragging">
                 <div class="drop-zone-icon">📁</div>
-                <div class="drop-zone-text">Drag & drop your image here</div>
+                <div class="drop-zone-text" id="dropZoneText">Drag & drop your image here</div>
                 <div class="drop-zone-sub">or click to browse (JPG, PNG, WebP — up to 20MB)</div>
-                <input type="file" id="fileInput" class="file-input" accept="image/jpeg,image/png,image/webp">
+                <input type="file" id="fileInput" class="file-input" accept="image/jpeg,image/png,image/webp" aria-label="Select image file">
             </div>
 
             <!-- Controls -->
             <div class="controls-section" id="controlsSection">
                 <div class="control-row">
                     <div class="control-group">
-                        <label>
+                        <label for="qualitySlider">
                             <span>Quality</span>
                             <span class="quality-value" id="qualityValue">80%</span>
                         </label>
-                        <input type="range" id="qualitySlider" min="10" max="100" value="80">
+                        <input type="range" id="qualitySlider" min="10" max="100" value="80" aria-label="Image quality slider">
                         <div class="quality-hint" id="qualityHint">Good balance of quality and size</div>
                     </div>
                     <div class="control-group">
                         <label for="formatSelect">Output Format</label>
-                        <select id="formatSelect">
+                        <select id="formatSelect" aria-label="Select output format">
                             <option value="image/jpeg">JPEG (Smallest)</option>
                             <option value="image/webp">WebP (Modern)</option>
                             <option value="image/png">PNG (Lossless)</option>
@@ -206,7 +221,7 @@
                 <div class="preview-grid">
                     <div class="preview-box">
                         <h4>📸 Original</h4>
-                        <img id="originalPreview" alt="Original">
+                        <img id="originalPreview" alt="Original image preview">
                         <div class="preview-stats">
                             <div><span class="stat-value" id="origSize">-</span><span class="stat-label">Size</span></div>
                             <div><span class="stat-value" id="origDim">-</span><span class="stat-label">Dimensions</span></div>
@@ -215,7 +230,7 @@
                     </div>
                     <div class="preview-box">
                         <h4>✨ Compressed</h4>
-                        <img id="compressedPreview" alt="Compressed">
+                        <img id="compressedPreview" alt="Compressed image preview">
                         <div class="preview-stats">
                             <div><span class="stat-value" id="compSize">-</span><span class="stat-label">Size</span></div>
                             <div><span class="stat-value" id="compDim">-</span><span class="stat-label">Dimensions</span></div>
@@ -225,8 +240,8 @@
                 </div>
 
                 <div class="action-bar">
-                    <a id="downloadBtn" class="btn btn-primary" download>📥 Download Compressed</a>
-                    <button id="resetBtn" class="btn btn-secondary">🔄 Compress Another</button>
+                    <a id="downloadBtn" class="btn btn-primary" download aria-label="Download compressed image">📥 Download Compressed</a>
+                    <button id="resetBtn" class="btn btn-secondary" aria-label="Compress another image">🔄 Compress Another</button>
                 </div>
             </div>
 
@@ -241,18 +256,21 @@
         </div>
     </div>
 
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <script src="theme.js"></script>
+    <!-- SCRIPTS -->
+    <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 
     <script>
         const dropZone = document.getElementById('dropZone');
+        const dropZoneText = document.getElementById('dropZoneText');
         const fileInput = document.getElementById('fileInput');
         const controlsSection = document.getElementById('controlsSection');
         const resultsArea = document.getElementById('resultsArea');
@@ -269,13 +287,21 @@
         let compressionRequestId = 0;
 
         // Drag & Drop
-        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('click', () => {
+            if (!dropZone.classList.contains('processing')) fileInput.click();
+        });
+        dropZone.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!dropZone.classList.contains('processing')) fileInput.click();
+            }
+        });
         dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
         dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
         dropZone.addEventListener('drop', (e) => {
             e.preventDefault();
             dropZone.classList.remove('dragover');
-            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+            if (e.dataTransfer.files.length && !dropZone.classList.contains('processing')) handleFile(e.dataTransfer.files[0]);
         });
         fileInput.addEventListener('change', (e) => {
             if (e.target.files.length) handleFile(e.target.files[0]);
@@ -301,6 +327,8 @@
             originalImage = null;
             if (compressedBlobUrl) { URL.revokeObjectURL(compressedBlobUrl); compressedBlobUrl = null; }
             dropZone.style.display = 'block';
+            dropZone.classList.remove('processing');
+            dropZoneText.textContent = 'Drag & drop your image here';
         });
 
         function getQualityHint(q) {
@@ -316,20 +344,29 @@
             return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
         }
 
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
         function handleFile(file) {
             if (!file.type.match(/^image\/(jpeg|png|webp)$/)) {
-                alert('Please select a JPG, PNG, or WebP image.');
+                showToast('Please select a JPG, PNG, or WebP image.', true);
                 return;
             }
             if (file.size > 20 * 1024 * 1024) {
-                alert('File is too large. Maximum size is 20MB.');
+                showToast('File is too large. Maximum size is 20MB.', true);
                 return;
             }
 
             const fileRequestId = ++compressionRequestId;
             originalFile = file;
-            dropZone.style.display = 'none';
-            controlsSection.classList.add('show');
+            dropZone.classList.add('processing');
+            dropZoneText.textContent = 'Processing image...';
+            dropZone.style.display = 'block';
 
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -344,7 +381,17 @@
                     document.getElementById('origFormat').textContent = file.type.split('/')[1].toUpperCase();
                     compress();
                 };
+                img.onerror = () => {
+                    showToast('Error loading image. The file may be corrupt.', true);
+                    dropZone.classList.remove('processing');
+                    dropZoneText.textContent = 'Drag & drop your image here';
+                };
                 img.src = e.target.result;
+            };
+            reader.onerror = () => {
+                showToast('Error reading file.', true);
+                dropZone.classList.remove('processing');
+                dropZoneText.textContent = 'Drag & drop your image here';
             };
             reader.readAsDataURL(file);
         }
@@ -362,7 +409,7 @@
             canvas.height = img.height;
             const ctx = canvas.getContext('2d');
             if (!ctx) {
-                alert('Your browser could not create an image canvas.');
+                showToast('Your browser could not create an image canvas.', true);
                 return;
             }
 
@@ -379,7 +426,9 @@
             canvas.toBlob((blob) => {
                 if (requestId !== compressionRequestId) return;
                 if (!blob) {
-                    alert('Compression failed. Please try a different format or image.');
+                    showToast('Compression failed. Please try a different format or image.', true);
+                    dropZone.classList.remove('processing');
+                    dropZoneText.textContent = 'Drag & drop your image here';
                     return;
                 }
 
@@ -426,6 +475,8 @@
                 downloadBtn.download = `${origName}-compressed.${ext}`;
 
                 resultsArea.classList.add('show');
+                dropZone.classList.remove('processing');
+                dropZoneText.textContent = 'Drag & drop another image here';
             }, format, qualityParam);
         }
 
