@@ -14,6 +14,7 @@ const TOOLS_LIST = [
     'youtube-thumbnail-downloader.html',
     'strike-dip-converter.html',
     'mineral-identifier.html',
+    'geological-time.html',
     'color-picker.md',
     'color-blender.md'
 ];
@@ -68,23 +69,29 @@ const HTML_TOOLS_META = {
         description: 'Resize images to exact dimensions and convert between JPG, PNG, WebP formats in one step. Perfect for social media and websites.',
         keywords: ['image', 'resizer', 'converter', 'resize', 'convert', 'dimensions', 'jpg to png', 'png to webp', 'webp to jpg', 'format', 'size', 'pixels']
     },
-    'youtube-thumbnail-downloader.html': { // <-- Added metadata here
+    'youtube-thumbnail-downloader.html': { 
         title: 'YouTube Thumbnail Downloader',
         icon: '📺',
         description: 'Download high-quality thumbnails from any YouTube video instantly. Get Max, HD, SD, and MQ resolutions for free. No signup required.',
         keywords: ['youtube', 'thumbnail', 'downloader', 'grabber', 'video', 'preview', 'image', 'hd', 'max resolution', 'free', 'save', 'yt', 'cover']
     },
-    'strike-dip-converter.html': { // <-- Added metadata here
+    'strike-dip-converter.html': { 
         title: 'Strike & Dip Converter',
         icon: '🧭',
         description: 'Convert geological measurements between Quadrant (N30°E, 45°SE) and Azimuth (030/45) notation. Perfect for field geologists and students.',
         keywords: ['strike', 'dip', 'converter', 'geology', 'quadrant', 'azimuth', 'right hand rule', 'structural geology', 'field geology', 'compass', 'measurement', 'geological']
     },
-    'mineral-identifier.html': { // <-- Added metadata here
+    'mineral-identifier.html': { 
         title: 'Mineral Identification Helper',
         icon: '🔬',
         description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, luster, and special properties to identify 22 common rock-forming minerals.',
         keywords: ['mineral', 'identification', 'ID', 'geology', 'rock forming', 'mohs', 'hardness', 'streak', 'cleavage', 'luster', 'quartz', 'feldspar', 'mica', 'mineral properties']
+    },
+    'geological-time.html': {
+        title: 'Geological Time Scale Explorer',
+        icon: '🌍',
+        description: 'Interactive geological time scale with deep time calculator, radiometric dating tool, era comparator, and quiz mode. Explore Earth\'s 4.54 billion-year history.',
+        keywords: ['geological', 'time', 'scale', 'explorer', 'calculator', 'radiometric', 'dating', 'deep time', 'era', 'period', 'epoch', 'eon', 'fossil', 'extinction', 'jurassic', 'cretaceous', 'cambrian', 'earth history', 'million years']
     }
 };
 
