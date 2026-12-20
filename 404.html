@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page Not Found | Sasmit Adhikari</title>
+    
+    <!-- SEO: Tell search engines NOT to index 404 pages -->
+    <meta name="robots" content="noindex, follow">
+    
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- Theme script MUST be in head to prevent "flashing" wrong theme -->
     <script src="theme.js"></script>
 </head>
 <body>
@@ -16,8 +22,9 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <!-- Added aria-label for better accessibility -->
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -37,17 +44,15 @@
         <a href="index.html" class="not-found-btn">← Return Home</a>
     </main>
 
-       <!-- 1. STATIC FOOTER HTML (Best for SEO & prevents layout jumping) -->
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- 2. THE MAGIC SCRIPT (Loads settings.json and fills the footer) -->
+    <!-- SCRIPTS -->
     <script src="footer.js"></script>
-    
-    <!-- Your other scripts go here -->
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
