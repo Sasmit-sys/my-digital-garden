@@ -8,6 +8,10 @@
     <meta name="keywords" content="siwalik, churia, himalayan geology, thrust dip, apparent dip, MBT, MCT, MFT, STDS, nepal geology, sediment classifier, field log, structural geology, tribhuvan university">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- THEME SCRIPT - Moved to head to prevent flashing and ensure instant theme load -->
+    <script src="theme.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -121,8 +125,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -140,22 +144,22 @@
             <div style="margin-top: 1rem;"><span class="privacy-badge">🔒 100% Offline. Works in remote field areas.</span></div>
         </div>
 
-        <div class="tool-tabs">
-            <button class="tool-tab active" data-tab="siwalik">🪨 Siwalik Classifier</button>
-            <button class="tool-tab" data-tab="thrust">📐 Thrust Dip Calc</button>
-            <button class="tool-tab" data-tab="fieldlog">📋 Field Log</button>
+        <div class="tool-tabs" role="tablist">
+            <button class="tool-tab active" data-tab="siwalik" role="tab" aria-label="Siwalik Classifier Tab">🪨 Siwalik Classifier</button>
+            <button class="tool-tab" data-tab="thrust" role="tab" aria-label="Thrust Dip Calculator Tab">📐 Thrust Dip Calc</button>
+            <button class="tool-tab" data-tab="fieldlog" role="tab" aria-label="Field Log Tab">📋 Field Log</button>
         </div>
 
         <!-- ============ SIWALIK CLASSIFIER ============ -->
-        <div class="tab-panel active" id="panel-siwalik">
+        <div class="tab-panel active" id="panel-siwalik" role="tabpanel">
             <div class="card">
                 <h3>🪨 Siwalik Sediment Classifier</h3>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0;">Select observed field characteristics to classify the rock unit.</p>
 
                 <div class="form-grid" style="margin-top: 1rem;">
                     <div class="form-group">
-                        <label>Grain Size</label>
-                        <select id="siw_grain">
+                        <label for="siw_grain">Grain Size</label>
+                        <select id="siw_grain" aria-label="Select grain size">
                             <option value="">— Select —</option>
                             <option value="clay">Clay / Silt (Mudstone)</option>
                             <option value="fine">Fine Sand</option>
@@ -165,8 +169,8 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Color</label>
-                        <select id="siw_color">
+                        <label for="siw_color">Color</label>
+                        <select id="siw_color" aria-label="Select color">
                             <option value="">— Select —</option>
                             <option value="gray">Gray</option>
                             <option value="brown">Buff / Brown</option>
@@ -176,8 +180,8 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Sorting</label>
-                        <select id="siw_sorting">
+                        <label for="siw_sorting">Sorting</label>
+                        <select id="siw_sorting" aria-label="Select sorting">
                             <option value="">— Select —</option>
                             <option value="well">Well-sorted</option>
                             <option value="moderate">Moderately sorted</option>
@@ -185,8 +189,8 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Clast Roundness</label>
-                        <select id="siw_round">
+                        <label for="siw_round">Clast Roundness</label>
+                        <select id="siw_round" aria-label="Select clast roundness">
                             <option value="">— Select —</option>
                             <option value="angular">Angular</option>
                             <option value="subangular">Sub-angular</option>
@@ -195,8 +199,8 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Fabric (if conglomerate)</label>
-                        <select id="siw_fabric">
+                        <label for="siw_fabric">Fabric (if conglomerate)</label>
+                        <select id="siw_fabric" aria-label="Select fabric type">
                             <option value="">— Select / N/A —</option>
                             <option value="mud">Mud-supported (matrix-supported)</option>
                             <option value="clast">Clast-supported</option>
@@ -207,21 +211,21 @@
                 <div style="margin-top: 1.25rem;">
                     <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.5rem;">Diagnostic Textures & Structures (check all that apply)</label>
                     <div class="checkbox-grid" id="siw_checks">
-                        <label class="checkbox-item"><input type="checkbox" value="salt_pepper"> Salt-and-pepper texture (bt+qtz+fdsp)</label>
-                        <label class="checkbox-item"><input type="checkbox" value="calcareous"> Calcareous nodules</label>
-                        <label class="checkbox-item"><input type="checkbox" value="paleosol"> Paleosol / soil horizon</label>
-                        <label class="checkbox-item"><input type="checkbox" value="crossbed"> Trough cross-bedding</label>
-                        <label class="checkbox-item"><input type="checkbox" value="ripple"> Ripple marks / wave ripples</label>
-                        <label class="checkbox-item"><input type="checkbox" value="imbrication"> Pebble imbrication</label>
-                        <label class="checkbox-item"><input type="checkbox" value="bioturbation"> Bioturbation / burrows</label>
-                        <label class="checkbox-item"><input type="checkbox" value="channel"> Channel scour / erosional base</label>
+                        <label class="checkbox-item"><input type="checkbox" value="salt_pepper" aria-label="Salt-and-pepper texture"> Salt-and-pepper texture (bt+qtz+fdsp)</label>
+                        <label class="checkbox-item"><input type="checkbox" value="calcareous" aria-label="Calcareous nodules"> Calcareous nodules</label>
+                        <label class="checkbox-item"><input type="checkbox" value="paleosol" aria-label="Paleosol"> Paleosol / soil horizon</label>
+                        <label class="checkbox-item"><input type="checkbox" value="crossbed" aria-label="Trough cross-bedding"> Trough cross-bedding</label>
+                        <label class="checkbox-item"><input type="checkbox" value="ripple" aria-label="Ripple marks"> Ripple marks / wave ripples</label>
+                        <label class="checkbox-item"><input type="checkbox" value="imbrication" aria-label="Pebble imbrication"> Pebble imbrication</label>
+                        <label class="checkbox-item"><input type="checkbox" value="bioturbation" aria-label="Bioturbation"> Bioturbation / burrows</label>
+                        <label class="checkbox-item"><input type="checkbox" value="channel" aria-label="Channel scour"> Channel scour / erosional base</label>
                     </div>
                 </div>
 
                 <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                    <button class="btn btn-primary" onclick="classifySiwalik()">🔍 Classify Rock Unit</button>
-                    <button class="btn btn-secondary" onclick="resetSiwalik()">🗑️ Reset</button>
-                    <button class="btn btn-secondary" onclick="saveSiwalikToLog()">💾 Save to Field Log</button>
+                    <button class="btn btn-primary" onclick="classifySiwalik()" aria-label="Classify rock unit">🔍 Classify Rock Unit</button>
+                    <button class="btn btn-secondary" onclick="resetSiwalik()" aria-label="Reset classifier">🗑️ Reset</button>
+                    <button class="btn btn-secondary" onclick="saveSiwalikToLog()" aria-label="Save to field log">💾 Save to Field Log</button>
                 </div>
 
                 <!-- Result -->
@@ -250,43 +254,43 @@
         </div>
 
         <!-- ============ THRUST DIP CALCULATOR ============ -->
-        <div class="tab-panel" id="panel-thrust">
+        <div class="tab-panel" id="panel-thrust" role="tabpanel">
             <div class="card">
                 <h3>📐 Himalayan Thrust Dip Calculator</h3>
 
                 <div style="margin-bottom: 1rem;">
                     <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.5rem;">Quick Preset (Major Thrusts)</label>
                     <div class="preset-grid">
-                        <button class="preset-btn" onclick="loadThrustPreset('MFT')">MFT<small>Main Frontal</small></button>
-                        <button class="preset-btn" onclick="loadThrustPreset('MBT')">MBT<small>Main Boundary</small></button>
-                        <button class="preset-btn" onclick="loadThrustPreset('MCT')">MCT<small>Main Central</small></button>
-                        <button class="preset-btn" onclick="loadThrustPreset('STDS')">STDS<small>S. Tibetan Detach.</small></button>
+                        <button class="preset-btn" onclick="loadThrustPreset('MFT', this)" aria-label="Load Main Frontal Thrust preset">MFT<small>Main Frontal</small></button>
+                        <button class="preset-btn" onclick="loadThrustPreset('MBT', this)" aria-label="Load Main Boundary Thrust preset">MBT<small>Main Boundary</small></button>
+                        <button class="preset-btn" onclick="loadThrustPreset('MCT', this)" aria-label="Load Main Central Thrust preset">MCT<small>Main Central</small></button>
+                        <button class="preset-btn" onclick="loadThrustPreset('STDS', this)" aria-label="Load South Tibetan Detachment System preset">STDS<small>S. Tibetan Detach.</small></button>
                     </div>
                 </div>
 
-                <div class="calc-mode-tabs">
-                    <button class="calc-mode-tab active" data-calc="forward">Forward: True → Apparent</button>
-                    <button class="calc-mode-tab" data-calc="reverse">Reverse: 2 Apparent → True</button>
-                    <button class="calc-mode-tab" data-calc="thickness">True Thickness</button>
+                <div class="calc-mode-tabs" role="tablist">
+                    <button class="calc-mode-tab active" data-calc="forward" role="tab" aria-label="Forward calculation mode">Forward: True → Apparent</button>
+                    <button class="calc-mode-tab" data-calc="reverse" role="tab" aria-label="Reverse calculation mode">Reverse: 2 Apparent → True</button>
+                    <button class="calc-mode-tab" data-calc="thickness" role="tab" aria-label="Thickness calculation mode">True Thickness</button>
                 </div>
 
                 <!-- Forward Mode -->
-                <div class="calc-panel active" id="calc-forward">
+                <div class="calc-panel active" id="calc-forward" role="tabpanel">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>True Dip Direction (°)</label>
-                            <input type="number" id="f_dipDir" min="0" max="360" value="10" placeholder="0-360">
+                            <label for="f_dipDir">True Dip Direction (°)</label>
+                            <input type="number" id="f_dipDir" min="0" max="360" value="10" placeholder="0-360" aria-label="True dip direction in degrees">
                         </div>
                         <div class="form-group">
-                            <label>True Dip Angle (°)</label>
-                            <input type="number" id="f_dipAngle" min="0" max="90" value="45" placeholder="0-90">
+                            <label for="f_dipAngle">True Dip Angle (°)</label>
+                            <input type="number" id="f_dipAngle" min="0" max="90" value="45" placeholder="0-90" aria-label="True dip angle in degrees">
                         </div>
                         <div class="form-group">
-                            <label>Cross-Section / Road Cut Trend (°)</label>
-                            <input type="number" id="f_trend" min="0" max="360" value="0" placeholder="0-360">
+                            <label for="f_trend">Cross-Section / Road Cut Trend (°)</label>
+                            <input type="number" id="f_trend" min="0" max="360" value="0" placeholder="0-360" aria-label="Cross-section trend in degrees">
                         </div>
                     </div>
-                    <button class="btn btn-primary" onclick="calcForward()" style="margin-top: 1rem;">🧮 Calculate Apparent Dip</button>
+                    <button class="btn btn-primary" onclick="calcForward()" style="margin-top: 1rem;" aria-label="Calculate apparent dip">🧮 Calculate Apparent Dip</button>
                     <div class="result-banner hidden" id="f_result">
                         <div class="result-title" id="f_appDip">—</div>
                         <div class="result-confidence" id="f_explain">—</div>
@@ -294,26 +298,26 @@
                 </div>
 
                 <!-- Reverse Mode -->
-                <div class="calc-panel" id="calc-reverse" style="display:none;">
+                <div class="calc-panel" id="calc-reverse" style="display:none;" role="tabpanel">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>Face 1 Trend (°)</label>
-                            <input type="number" id="r_t1" min="0" max="360" value="0">
+                            <label for="r_t1">Face 1 Trend (°)</label>
+                            <input type="number" id="r_t1" min="0" max="360" value="0" aria-label="Face 1 trend in degrees">
                         </div>
                         <div class="form-group">
-                            <label>Face 1 Apparent Dip (°)</label>
-                            <input type="number" id="r_a1" min="0" max="90" value="30">
+                            <label for="r_a1">Face 1 Apparent Dip (°)</label>
+                            <input type="number" id="r_a1" min="0" max="90" value="30" aria-label="Face 1 apparent dip in degrees">
                         </div>
                         <div class="form-group">
-                            <label>Face 2 Trend (°)</label>
-                            <input type="number" id="r_t2" min="0" max="360" value="90">
+                            <label for="r_t2">Face 2 Trend (°)</label>
+                            <input type="number" id="r_t2" min="0" max="360" value="90" aria-label="Face 2 trend in degrees">
                         </div>
                         <div class="form-group">
-                            <label>Face 2 Apparent Dip (°)</label>
-                            <input type="number" id="r_a2" min="0" max="90" value="20">
+                            <label for="r_a2">Face 2 Apparent Dip (°)</label>
+                            <input type="number" id="r_a2" min="0" max="90" value="20" aria-label="Face 2 apparent dip in degrees">
                         </div>
                     </div>
-                    <button class="btn btn-primary" onclick="calcReverse()" style="margin-top: 1rem;">🧮 Calculate True Orientation</button>
+                    <button class="btn btn-primary" onclick="calcReverse()" style="margin-top: 1rem;" aria-label="Calculate true orientation">🧮 Calculate True Orientation</button>
                     <div class="result-banner hidden" id="r_result">
                         <div class="result-title" id="r_true">—</div>
                         <div class="result-confidence" id="r_explain">—</div>
@@ -321,22 +325,22 @@
                 </div>
 
                 <!-- Thickness Mode -->
-                <div class="calc-panel" id="calc-thickness" style="display:none;">
+                <div class="calc-panel" id="calc-thickness" style="display:none;" role="tabpanel">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>True Dip Angle (°)</label>
-                            <input type="number" id="t_dip" min="0" max="90" value="45">
+                            <label for="t_dip">True Dip Angle (°)</label>
+                            <input type="number" id="t_dip" min="0" max="90" value="45" aria-label="True dip angle in degrees">
                         </div>
                         <div class="form-group">
-                            <label>Outcrop Width on Ground (m)</label>
-                            <input type="number" id="t_width" min="0" value="100" step="0.1">
+                            <label for="t_width">Outcrop Width on Ground (m)</label>
+                            <input type="number" id="t_width" min="0" value="100" step="0.1" aria-label="Outcrop width in meters">
                         </div>
                         <div class="form-group">
-                            <label>Ground Slope (°, + = same dir as dip)</label>
-                            <input type="number" id="t_slope" min="-90" max="90" value="0">
+                            <label for="t_slope">Ground Slope (°, + = same dir as dip)</label>
+                            <input type="number" id="t_slope" min="-90" max="90" value="0" aria-label="Ground slope in degrees">
                         </div>
                     </div>
-                    <button class="btn btn-primary" onclick="calcThickness()" style="margin-top: 1rem;">🧮 Calculate True Thickness</button>
+                    <button class="btn btn-primary" onclick="calcThickness()" style="margin-top: 1rem;" aria-label="Calculate true thickness">🧮 Calculate True Thickness</button>
                     <div class="result-banner hidden" id="t_result">
                         <div class="result-title" id="t_thick">—</div>
                         <div class="result-confidence" id="t_explain">—</div>
@@ -347,11 +351,11 @@
                 <div class="viz-grid" id="thrust_viz" style="display:none;">
                     <div class="viz-box">
                         <h4>📊 Cross-Section Diagram</h4>
-                        <svg id="crossSectionSvg" viewBox="0 0 300 200"></svg>
+                        <svg id="crossSectionSvg" viewBox="0 0 300 200" role="img" aria-label="Cross-section diagram showing true and apparent dip"></svg>
                     </div>
                     <div class="viz-box">
                         <h4>🧭 Compass Rose</h4>
-                        <svg id="compassSvg" viewBox="0 0 200 200"></svg>
+                        <svg id="compassSvg" viewBox="0 0 200 200" role="img" aria-label="Compass rose showing dip direction and cut trend"></svg>
                     </div>
                 </div>
 
@@ -367,47 +371,47 @@
         </div>
 
         <!-- ============ FIELD LOG ============ -->
-        <div class="tab-panel" id="panel-fieldlog">
+        <div class="tab-panel" id="panel-fieldlog" role="tabpanel">
             <div class="card">
                 <h3>📋 Offline Field Station Log</h3>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0;">Save observations locally on this device. Data persists across sessions and works without internet.</p>
 
                 <div class="form-grid" style="margin-top: 1rem;">
                     <div class="form-group">
-                        <label>Station ID</label>
-                        <input type="text" id="log_id" placeholder="e.g., NPS-01">
+                        <label for="log_id">Station ID</label>
+                        <input type="text" id="log_id" placeholder="e.g., NPS-01" aria-label="Station ID">
                     </div>
                     <div class="form-group">
-                        <label>Location Description</label>
-                        <input type="text" id="log_location" placeholder="e.g., Surai Khola section">
+                        <label for="log_location">Location Description</label>
+                        <input type="text" id="log_location" placeholder="e.g., Surai Khola section" aria-label="Location description">
                     </div>
                     <div class="form-group">
-                        <label>GPS Coordinates (optional)</label>
-                        <input type="text" id="log_gps" placeholder="Click button below →">
-                        <button class="btn btn-secondary" onclick="getGPS()" style="margin-top: 0.4rem; padding: 0.4rem 0.8rem; font-size: 0.8rem;">📍 Get GPS</button>
+                        <label for="log_gps">GPS Coordinates (optional)</label>
+                        <input type="text" id="log_gps" placeholder="Click button below →" aria-label="GPS coordinates">
+                        <button class="btn btn-secondary" onclick="getGPS()" style="margin-top: 0.4rem; padding: 0.4rem 0.8rem; font-size: 0.8rem;" aria-label="Get GPS location">📍 Get GPS</button>
                     </div>
                     <div class="form-group">
-                        <label>Observation Type</label>
-                        <select id="log_type">
+                        <label for="log_type">Observation Type</label>
+                        <select id="log_type" aria-label="Observation type">
                             <option value="siwalik">Siwalik Classification</option>
                             <option value="dip">Dip Measurement</option>
                             <option value="general">General Observation</option>
                         </select>
                     </div>
                     <div class="form-group" style="grid-column: 1/-1;">
-                        <label>Field Notes</label>
-                        <textarea id="log_notes" placeholder="Describe lithology, structures, fossils, etc."></textarea>
+                        <label for="log_notes">Field Notes</label>
+                        <textarea id="log_notes" placeholder="Describe lithology, structures, fossils, etc." aria-label="Field notes"></textarea>
                     </div>
                     <div class="form-group" style="grid-column: 1/-1;">
-                        <label>Result Summary (auto-filled from tools)</label>
-                        <input type="text" id="log_result" placeholder="Will auto-fill when saving from classifier/calculator">
+                        <label for="log_result">Result Summary (auto-filled from tools)</label>
+                        <input type="text" id="log_result" placeholder="Will auto-fill when saving from classifier/calculator" aria-label="Result summary">
                     </div>
                 </div>
 
                 <div style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                    <button class="btn btn-primary" onclick="saveStation()">💾 Save Station</button>
-                    <button class="btn btn-secondary" onclick="exportCSV()">📥 Export All as CSV</button>
-                    <button class="btn btn-danger" onclick="clearAllStations()">🗑️ Clear All</button>
+                    <button class="btn btn-primary" onclick="saveStation()" aria-label="Save station">💾 Save Station</button>
+                    <button class="btn btn-secondary" onclick="exportCSV()" aria-label="Export as CSV">📥 Export All as CSV</button>
+                    <button class="btn btn-danger" onclick="clearAllStations()" aria-label="Clear all stations">🗑️ Clear All</button>
                 </div>
             </div>
 
@@ -420,13 +424,16 @@
         </div>
     </div>
 
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <script src="theme.js"></script>
+    <!-- SCRIPTS -->
+    <!-- FIX: Added footer.js so the footer actually populates! -->
+    <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 
@@ -589,7 +596,7 @@
             });
 
             if (totalPossible === 0) {
-                alert('Please select at least one observation to classify.');
+                showToast('Please select at least one observation to classify.');
                 return;
             }
 
@@ -634,7 +641,7 @@
 
         function saveSiwalikToLog() {
             if (!window._lastSiwalikResult) {
-                alert('Please classify a rock first.');
+                showToast('Please classify a rock first.');
                 return;
             }
             document.getElementById('log_type').value = 'siwalik';
@@ -645,10 +652,11 @@
         }
 
         // ============ THRUST DIP CALCULATOR ============
-        function loadThrustPreset(key) {
+        // FIX: Changed from using global 'event' to passing 'btn' parameter
+        function loadThrustPreset(key, btn) {
             const p = THRUST_PRESETS[key];
             document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-            event.target.closest('.preset-btn').classList.add('active');
+            if (btn) btn.classList.add('active');
 
             document.getElementById('f_dipDir').value = p.dipDir;
             document.getElementById('f_dipAngle').value = p.dip;
@@ -672,7 +680,7 @@
             const trend = parseFloat(document.getElementById('f_trend').value);
 
             if (isNaN(dipDir) || isNaN(dipAngle) || isNaN(trend)) {
-                alert('Please enter all values.');
+                showToast('Please enter all values.');
                 return;
             }
 
@@ -702,11 +710,11 @@
             const a2 = parseFloat(document.getElementById('r_a2').value);
 
             if ([t1, a1, t2, a2].some(isNaN)) {
-                alert('Please enter all four values.');
+                showToast('Please enter all four values.');
                 return;
             }
             if (a1 === 0 || a2 === 0) {
-                alert('Apparent dips must be greater than 0.');
+                showToast('Apparent dips must be greater than 0.');
                 return;
             }
 
@@ -718,7 +726,7 @@
             const cosB = Math.cos(beta);
 
             if (Math.abs(sinB) < 0.001) {
-                alert('The two faces must have different trends (not parallel).');
+                showToast('The two faces must have different trends (not parallel).');
                 return;
             }
 
@@ -747,7 +755,7 @@
             const slope = parseFloat(document.getElementById('t_slope').value);
 
             if ([dip, width, slope].some(isNaN)) {
-                alert('Please enter all values.');
+                showToast('Please enter all values.');
                 return;
             }
 
@@ -841,7 +849,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(stations));
             } catch (e) {
-                alert('Could not save to localStorage. Storage may be full.');
+                showToast('Could not save to localStorage. Storage may be full.');
             }
         }
 
@@ -854,7 +862,7 @@
             const result = document.getElementById('log_result').value.trim();
 
             if (!id) {
-                alert('Please enter a Station ID.');
+                showToast('Please enter a Station ID.');
                 return;
             }
 
@@ -902,7 +910,7 @@
                         <div class="meta">${new Date(s.timestamp).toLocaleString()}${s.gps ? ' · 📍 ' + s.gps : ''}</div>
                     </div>
                     <div class="station-actions">
-                        <button class="icon-btn" onclick="deleteStation(${i})" title="Delete">🗑️</button>
+                        <button class="icon-btn danger" onclick="deleteStation(${i})" title="Delete" aria-label="Delete station ${s.id}">🗑️</button>
                     </div>
                 </div>
             `).join('');
@@ -926,7 +934,7 @@
         function exportCSV() {
             const stations = getStations();
             if (stations.length === 0) {
-                alert('No stations to export.');
+                showToast('No stations to export.');
                 return;
             }
             const headers = ['Station ID', 'Location', 'GPS', 'Type', 'Notes', 'Result', 'Timestamp'];
@@ -949,7 +957,7 @@
 
         function getGPS() {
             if (!navigator.geolocation) {
-                alert('Geolocation not supported by this browser.');
+                showToast('Geolocation not supported by this browser.');
                 return;
             }
             showToast('📍 Getting GPS location...');
@@ -961,7 +969,7 @@
                     showToast('✓ GPS captured');
                 },
                 (err) => {
-                    alert('GPS error: ' + err.message);
+                    showToast('GPS error: ' + err.message);
                 },
                 { enableHighAccuracy: true, timeout: 10000 }
             );
