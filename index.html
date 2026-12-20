@@ -92,15 +92,18 @@
         </div>
     </section>
 
+        <!-- STATIC FOOTER (Great for SEO & Accessibility) -->
     <footer class="site-footer">
-    <!-- Social Media Icons (Injected via JS) -->
-    <div class="footer-social" id="footerSocial"></div>
-    
-    <!-- Privacy & Terms Links (Injected via JS) -->
-    <div class="footer-links" id="footerLinks"></div>
-    
-    <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-</footer>
+        <!-- Social Media Icons (Populated by footer.js) -->
+        <div class="footer-social" id="footerSocial"></div>
+        
+        <!-- Privacy & Terms Links (Populated by footer.js) -->
+        <div class="footer-links" id="footerLinks"></div>
+        
+        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <!-- SCRIPTS -->
     <script>
         async function loadHomeContent() {
             try {
@@ -181,11 +184,10 @@
         loadHomeContent();
     </script>
        
+    <!-- Footer script automatically populates the social icons, links, and year -->
     <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
-</body>
-</html>
+    
+    <!-- Site-wide utility scripts -->
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
