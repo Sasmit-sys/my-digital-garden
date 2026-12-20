@@ -441,8 +441,8 @@
             const dayEl = document.getElementById('inDay');
             const yearEl = document.getElementById('inYear');
             dayEl.max = isAd ? 31 : 32;
-            yearEl.min = isAd ? 1944 : 2000;
-            yearEl.max = isAd ? 2033 : 2090;
+            yearEl.min = isAd ? 1943 : 2000;
+            yearEl.max = isAd ? 2034 : 2090;
 
             document.getElementById('cardTitle').textContent = isAd ? '🔄 AD (English) → BS (Nepali)' : '🔄 BS (Nepali) → AD (English)';
             document.getElementById('convertBtn').textContent = isAd ? 'BS मा रूपान्तरण गर्नुहोस् (Convert to BS)' : 'AD मा रूपान्तरण गर्नुहोस् (Convert to AD)';
@@ -494,7 +494,7 @@
 
             const bsDate = adToBs(day, month, year);
             if (!bsDate) {
-                renderError(resultBox, 'मिति दायरा बाहिर छ वा अमान्य मिति (Invalid or out of range: 1944-2033 AD)');
+                renderError(resultBox, 'मिति दायरा बाहिर छ वा अमान्य मिति (Invalid or out of range: 1943-2034 AD)');
                 return;
             }
 
@@ -610,6 +610,8 @@
             while (remainingDays > 0) {
                 if (bsYear > 2090 || !BS_DATA[bsYear]) return null;
                 const daysInCurrentMonth = BS_DATA[bsYear][bsMonth - 1];
+
+                if (bsYear === 2090 && bsMonth === 12 && remainingDays >= daysInCurrentMonth) return null;
 
                 if (remainingDays >= daysInCurrentMonth) {
                     remainingDays -= daysInCurrentMonth;
