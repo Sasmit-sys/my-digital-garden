@@ -1,6 +1,39 @@
+# ========================================
+# ROBOTS.TXT (Production-Ready)
+# ========================================
+# Controls how search engines and bots interact with your site.
+
+# 1. AI & LLM SCRAPERS (Opt-out of AI training)
+# Prevents your personal notes and tools from being used to train AI models.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Applebot
+Disallow: /
+
+# 2. STANDARD SEARCH ENGINES
 User-agent: *
 Allow: /
+
+# Protect sensitive/private pages from indexing
 Disallow: /admin/
 Disallow: /analytics.html
 
+# Protect your admin email from being scraped by bots
+Disallow: /settings.json
+
+# 3. SITEMAP
+# Helps Google and Bing find and index your pages faster
 Sitemap: https://sasmitadhikari.com.np/sitemap.xml
