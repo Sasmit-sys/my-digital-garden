@@ -15,10 +15,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Sveltia CMS Dependencies -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+  <!-- Sveltia CMS with a CDN fallback -->
+  <script>
+    window.loadCmsFallback = function () {
+      if (document.querySelector('script[data-cms-fallback]')) return;
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@sveltia/cms/dist/sveltia-cms.js';
+      script.dataset.cmsFallback = 'true';
+      document.head.appendChild(script);
+    };
+  </script>
+  <script
+    src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"
+    onerror="window.loadCmsFallback()"
+  ></script>
 
   <style>
     /* Loading state before React hydrates */
@@ -55,5 +65,19 @@
     <div class="spinner"></div>
     <p>Loading Content Manager...</p>
   </div>
+  <noscript>
+    <p>JavaScript is required to use the content manager.</p>
+  </noscript>
+  <script>
+    setTimeout(() => {
+      const fallback = document.getElementById('loading-fallback');
+      if (!fallback) return;
+      fallback.innerHTML = `
+        <p>Content Manager could not load.</p>
+        <p>Please check your connection and refresh the page.</p>
+        <button type="button" onclick="location.reload()">Retry</button>
+      `;
+    }, 20000);
+  </script>
 </body>
 </html>

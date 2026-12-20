@@ -3,6 +3,7 @@ backend:
   repo: Sasmit-sys/my-digital-garden
   branch: main
   base_url: https://sveltia-cms-auth.floral-tree-b219.workers.dev
+  auth_scope: public_repo
   # Optional: Enable draft/publish workflow (uncomment to use)
   # publish_mode: editorial_workflow
 
@@ -75,27 +76,30 @@ collections:
   - name: "notes"
     label: "📝 Notes"
     label_singular: "Note"
-    file: "content/notes.json"
-    fields:
-      - label: "Notes List"
-        name: "notes"
-        widget: "list"
-        summary: "{{fields.title}} ({{fields.category}})"
+    files:
+      - name: "notes"
+        label: "Notes List"
+        file: "content/notes.json"
         fields:
-          - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., my-first-note" }
-          - { label: "Title", name: "title", widget: "string" }
-          - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
-          - label: "Category"
-            name: "category"
-            widget: "relation"
-            collection: "categories"
-            value_field: "title"
-            display_fields: ["title"]
-            search_fields: ["title"]
-            hint: "Select a category from the dropdown"
-          - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "Short summary for the notes grid" }
-          - { label: "Featured Image", name: "image", widget: "image", required: false }
-          - { label: "Content", name: "body", widget: "markdown" }
+          - label: "Notes List"
+            name: "notes"
+            widget: "list"
+            summary: "{{fields.title}} ({{fields.category}})"
+            fields:
+              - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., my-first-note" }
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+              - label: "Category"
+                name: "category"
+                widget: "relation"
+                collection: "categories"
+                value_field: "title"
+                display_fields: ["title"]
+                search_fields: ["title"]
+                hint: "Select a category from the dropdown"
+              - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "Short summary for the notes grid" }
+              - { label: "Featured Image", name: "image", widget: "image", required: false }
+              - { label: "Content", name: "body", widget: "markdown" }
 
   # ==========================================
   # 5. GALLERY
@@ -103,19 +107,22 @@ collections:
   - name: "gallery"
     label: "🖼️ Gallery"
     label_singular: "Gallery Item"
-    file: "content/gallery.json"
-    fields:
-      - label: "Gallery Items"
-        name: "items"
-        widget: "list"
-        summary: "{{fields.title}} ({{fields.type}})"
+    files:
+      - name: "gallery"
+        label: "Gallery Items"
+        file: "content/gallery.json"
         fields:
-          - { label: "Title", name: "title", widget: "string" }
-          - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
-          - { label: "Description", name: "description", widget: "text", required: false }
-          - { label: "Image", name: "image", widget: "image", required: false, hint: "Thumbnail for photos or video preview" }
-          - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "Required if Type is 'video'" }
-          - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
+          - label: "Gallery Items"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.title}} ({{fields.type}})"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Image", name: "image", widget: "image", required: false, hint: "Thumbnail for photos or video preview" }
+              - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "Required if Type is 'video'" }
+              - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
 
   # ==========================================
   # 6. TOOLS
