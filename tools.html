@@ -79,16 +79,20 @@
         <div id="toolsGrid" class="tools-grid"></div>
     </section>
 
+       <!-- STATIC FOOTER (Best for SEO & Accessibility) -->
     <footer class="site-footer">
-        <!-- Social Media Icons (Injected via JS) -->
+        <!-- Social Media Icons (Populated by footer.js) -->
         <div class="footer-social" id="footerSocial"></div>
         
-        <!-- Privacy & Terms Links (Injected via JS) -->
+        <!-- Privacy & Terms Links (Populated by footer.js) -->
         <div class="footer-links" id="footerLinks"></div>
         
         <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
+    <!-- SCRIPTS -->
+    <!-- footer.js MUST load before or alongside tools.js to populate the footer -->
+    <script src="footer.js"></script>
     <script src="tools.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
