@@ -684,7 +684,7 @@
             return 'medium';
         }
 
-        function renderMinerals(minerals) {
+               function renderMinerals(minerals) {
             const grid = document.getElementById('mineralsGrid');
             document.getElementById('matchCount').textContent = minerals.length;
             
@@ -699,6 +699,9 @@
                 return;
             }
             
+            // Check if any filters are active
+            const hasActiveFilters = Object.values(activeFilters).some(v => v !== null && v !== '');
+            
             grid.innerHTML = minerals.map(mineral => {
                 const isMatched = (filter, value) => {
                     if (!value) return false;
@@ -710,6 +713,60 @@
                     if (filter === 'special') return mineral.special.includes(value);
                     return false;
                 };
+                
+                const specialBadges = {
+                    'magnetic': '🧲 Magnetic',
+                    'hcl-reacts': '🧪 Reacts with HCl',
+                    'salty': '🧂 Salty',
+                    'soapy': '🧼 Soapy',
+                    'double-refraction': '🔍 Double refraction'
+                };
+                
+                const specialHtml = mineral.special.map(s => 
+                    `<span class="special-badge">${specialBadges[s]}</span>`
+                ).join(' ');
+                
+                const streakNoteHtml = mineral.streakNote 
+                    ? `<div class="property-note">${mineral.streakNote}</div>` 
+                    : '';
+                
+                // Only add 'matched' class when filters are active
+                const matchedClass = hasActiveFilters ? 'matched' : '';
+                
+                return `
+                    <div class="mineral-card ${matchedClass}">
+                        <div class="mineral-header">
+                            <div class="mineral-emoji">${mineral.emoji}</div>
+                            <div>
+                                <div class="mineral-name">${mineral.name}</div>
+                                <div class="mineral-formula">${mineral.formula}</div>
+                            </div>
+                        </div>
+                        <div class="mineral-properties">
+                            <div class="property ${isMatched('hardness', activeFilters.hardness) ? 'matched' : ''}">
+                                <div class="property-label">Hardness</div>
+                                <div class="property-value">${mineral.hardness.min}${mineral.hardness.max !== mineral.hardness.min ? '-' + mineral.hardness.max : ''}</div>
+                            </div>
+                            <div class="property ${isMatched('streak', activeFilters.streak) ? 'matched' : ''}">
+                                <div class="property-label">Streak</div>
+                                <div class="property-value">${mineral.streak.join(', ')}</div>
+                                ${streakNoteHtml}
+                            </div>
+                            <div class="property ${isMatched('cleavage', activeFilters.cleavage) ? 'matched' : ''}">
+                                <div class="property-label">Cleavage</div>
+                                <div class="property-value">${mineral.cleavageDesc}</div>
+                            </div>
+                            <div class="property ${isMatched('luster', activeFilters.luster) ? 'matched' : ''}">
+                                <div class="property-label">Luster</div>
+                                <div class="property-value">${mineral.luster.join(', ')}</div>
+                            </div>
+                        </div>
+                        ${specialHtml}
+                        <div class="mineral-description">${mineral.description}</div>
+                    </div>
+                `;
+            }).join('');
+        }
                 
                 const specialBadges = {
                     'magnetic': '🧲 Magnetic',
