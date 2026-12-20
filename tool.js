@@ -1,125 +1,170 @@
-const REPO_OWNER = 'Sasmit-sys';
-const REPO_NAME = 'my-digital-garden';
-const BRANCH = 'main';
+// ========================================
+// TOOL.JS (Production-Ready)
+// ========================================
+// Dynamically loads tools from Markdown files in GitHub.
+// Handles Frontmatter parsing, CSS/JS injection, and error states.
+
+const CONFIG = {
+    REPO_OWNER: 'Sasmit-sys',
+    REPO_NAME: 'my-digital-garden',
+    BRANCH: 'main',
+    TOOLS_PATH: '/content/tools/'
+};
 
 const urlParams = new URLSearchParams(window.location.search);
 const toolSlug = urlParams.get('slug');
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
+    const titleEl = document.getElementById('toolTitle');
+    const containerEl = document.getElementById('toolContainer');
+
     if (!toolSlug) {
-        document.getElementById('toolTitle').textContent = 'Tool not found';
+        if (titleEl) titleEl.textContent = 'Tool not specified';
+        if (containerEl) containerEl.innerHTML = '<p class="tool-error">Please provide a valid tool slug in the URL (e.g., ?slug=my-tool).</p>';
         return;
     }
-    
-    await loadTool(toolSlug);
+
+    showLoadingState(containerEl);
+    loadTool(toolSlug, titleEl, containerEl);
 });
 
-async function loadTool(slug) {
+// ========================================
+// MAIN LOADER
+// ========================================
+async function loadTool(slug, titleEl, containerEl) {
+    // Sanitize slug (allow only alphanumeric, hyphens, underscores)
+    const safeSlug = slug.replace(/[^a-zA-Z0-9_-]/g, '');
+    const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.TOOLS_PATH}${safeSlug}.md?t=${Date.now()}`;
+
     try {
-        const filename = slug + '.md';
-        const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/content/tools/${filename}`);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}: Tool file not found.`);
         
-        if (!response.ok) {
-            throw new Error('Tool not found');
+        const text = await response.text();
+        const { metadata, body } = parseToolMarkdown(text);
+
+        if (!metadata.title) throw new Error('Tool is missing a title in frontmatter.');
+
+        // 1. Update UI
+        if (titleEl) titleEl.textContent = `${metadata.icon || '🔧'} ${metadata.title}`;
+        document.title = `${metadata.title} | Sasmit Adhikari`;
+
+        // 2. Inject CSS (if present)
+        if (metadata.css_content) {
+            const style = document.createElement('style');
+            style.id = `tool-css-${safeSlug}`; // Unique ID for cleanup
+            style.textContent = metadata.css_content;
+            document.head.appendChild(style);
         }
-        
-        const buffer = await response.arrayBuffer();
-        const decoder = new TextDecoder('utf-8');
-        const text = decoder.decode(buffer);
-        
-        // Parse frontmatter
-        const frontmatterMatch = text.match(/^---\s*([\s\S]*?)\s*^---\s*/m);
-        if (!frontmatterMatch) {
-            throw new Error('Invalid tool format');
+
+        // 3. Inject HTML
+        if (containerEl) {
+            containerEl.innerHTML = `<div class="tool-card-internal">${body}</div>`;
         }
-        
-        const frontmatter = frontmatterMatch[1];
-        const data = parseFrontmatter(frontmatter);
-        
-        // Extract body content (everything after the second ---)
-        const bodyStart = text.indexOf('---', text.indexOf('---') + 3) + 3;
-        const bodyContent = text.substring(bodyStart).trim();
-        
-        // Update page title
-        document.getElementById('toolTitle').textContent = `${data.icon || '🔧'} ${data.title || 'Tool'}`;
-        document.title = `${data.title || 'Tool'} | Sasmit Adhikari`;
-        
-        // Inject custom CSS if present
-        if (data.css_content) {
-            const styleElement = document.createElement('style');
-            styleElement.textContent = data.css_content;
-            document.head.appendChild(styleElement);
+
+        // 4. Inject JS (if present)
+        // We use a small timeout to ensure the HTML is fully rendered in the DOM before JS runs
+        if (metadata.js_content) {
+            setTimeout(() => {
+                const script = document.createElement('script');
+                script.id = `tool-js-${safeSlug}`;
+                script.textContent = metadata.js_content;
+                document.body.appendChild(script);
+            }, 50);
         }
-        
-        // Inject HTML content
-        const container = document.getElementById('toolContainer');
-        container.innerHTML = `<div class="tool-card-internal">${bodyContent}</div>`;
-        
-        // Execute JavaScript if present
-        if (data.js_content) {
-            const scriptElement = document.createElement('script');
-            scriptElement.textContent = data.js_content;
-            document.body.appendChild(scriptElement);
-        }
-        
+
     } catch (error) {
         console.error('Error loading tool:', error);
-        document.getElementById('toolTitle').textContent = 'Error loading tool';
-        document.getElementById('toolContainer').innerHTML = `<p>Could not load the tool. ${error.message}</p>`;
+        if (titleEl) titleEl.textContent = 'Error loading tool';
+        if (containerEl) {
+            containerEl.innerHTML = `
+                <div class="tool-error">
+                    <h3>⚠️ Could not load tool</h3>
+                    <p>${error.message}</p>
+                    <a href="tools.html" class="btn btn-secondary" style="margin-top: 1rem; display: inline-block;">← Back to Tools</a>
+                </div>
+            `;
+        }
     }
 }
 
-function parseFrontmatter(frontmatter) {
-    const data = {};
-    const lines = frontmatter.split('\n');
+// ========================================
+// MARKDOWN & FRONTMATTER PARSER
+// ========================================
+function parseToolMarkdown(text) {
+    const result = { metadata: {}, body: '' };
     
-    let currentKey = null;
-    let currentValue = [];
-    let isMultiLine = false;
-    
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const colonIndex = line.indexOf(':');
-        
-        if (colonIndex > 0 && line.charAt(0) !== ' ' && line.charAt(0) !== '\t') {
-            if (currentKey) {
-                if (isMultiLine) {
-                    data[currentKey] = currentValue.join('\n').trim();
-                } else {
-                    let value = currentValue.join(' ').trim();
-                    if (value.charAt(0) === '"' && value.charAt(value.length - 1) === '"') {
-                        value = value.slice(1, -1);
-                    }
-                    data[currentKey] = value;
-                }
-            }
-            
-            currentKey = line.substring(0, colonIndex).trim();
-            const valuePart = line.substring(colonIndex + 1).trim();
-            
-            if (valuePart === '|-' || valuePart === '|' || valuePart === '>') {
-                isMultiLine = true;
-                currentValue = [];
-            } else {
-                isMultiLine = false;
-                currentValue = [valuePart];
-            }
-        } else if (currentKey && isMultiLine) {
-            currentValue.push(line);
-        }
+    // Robust regex to find frontmatter between the first two ---
+    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---/;
+    const match = text.match(frontmatterRegex);
+
+    if (!match) {
+        // No frontmatter found, treat entire file as body
+        result.body = text;
+        return result;
     }
-    
-    if (currentKey) {
-        if (isMultiLine) {
-            data[currentKey] = currentValue.join('\n').trim();
-        } else {
-            let value = currentValue.join(' ').trim();
-            if (value.charAt(0) === '"' && value.charAt(value.length - 1) === '"') {
+
+    const frontmatterStr = match[1];
+    result.body = text.substring(match[0].length).trim();
+
+    // Parse YAML-like frontmatter line by line
+    const lines = frontmatterStr.split('\n');
+    let currentKey = null;
+    let isMultiline = false;
+    let multilineBuffer = [];
+
+    const saveCurrentKey = () => {
+        if (currentKey) {
+            let value = isMultiline ? multilineBuffer.join('\n').trim() : multilineBuffer.join(' ').trim();
+            // Remove surrounding quotes if present
+            if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
                 value = value.slice(1, -1);
             }
-            data[currentKey] = value;
+            result.metadata[currentKey] = value;
+        }
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        // Check for key: value pair (must start at beginning of line, no indentation)
+        const keyMatch = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
+        
+        if (keyMatch) {
+            saveCurrentKey(); // Save previous key
+            currentKey = keyMatch[1];
+            const val = keyMatch[2].trim();
+
+            // Check for multiline indicators (|, |-, >, >-)
+            if (val === '|' || val === '|-' || val === '>' || val === '>-') {
+                isMultiline = true;
+                multilineBuffer = [];
+            } else {
+                isMultiline = false;
+                multilineBuffer = [val];
+            }
+        } else if (currentKey && isMultiline) {
+            // Continue multiline block
+            multilineBuffer.push(line);
+        } else if (currentKey && !isMultiline && line.trim() !== '') {
+            // Handle edge case where a value might wrap without indentation (rare in standard YAML but possible here)
+             multilineBuffer.push(line);
         }
     }
     
-    return data;
+    saveCurrentKey(); // Save the last key
+    return result;
+}
+
+// ========================================
+// UI HELPERS
+// ========================================
+function showLoadingState(containerEl) {
+    if (containerEl) {
+        containerEl.innerHTML = `
+            <div class="tool-loading">
+                <div class="spinner"></div>
+                <p>Loading tool environment...</p>
+            </div>
+        `;
+    }
 }
