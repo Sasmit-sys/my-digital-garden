@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Legal | Sasmit Adhikari</title>
+    <meta name="robots" content="noindex, follow"> <!-- Prevents duplicate content SEO issues -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
-    <script src="theme.js?v=3"></script>
+    <script src="theme.js"></script>
 </head>
 <body>
 
@@ -36,6 +37,7 @@
     </div>
 </main>
 
+<!-- STATIC FOOTER STRUCTURE (Required for footer.js to populate) -->
 <footer class="site-footer">
     <div class="footer-social" id="footerSocial"></div>
     <div class="footer-links" id="footerLinks"></div>
@@ -84,27 +86,23 @@
         }
         
         try {
+            // Added cache-busting to ensure fresh content
             const response = await fetch(filePath + '?t=' + new Date().getTime());
             if (!response.ok) throw new Error(`HTTP ${response.status}: File not found`);
             
             const text = await response.text();
             const { metadata, html } = parseMarkdown(text);
             
-            // Set browser tab title
             if (metadata.title) {
                 document.title = `${metadata.title} | Sasmit Adhikari`;
             }
             
             let htmlContent = '';
-            
-            // Add "Last Updated" meta if it exists
             if (metadata.last_updated) {
                 htmlContent += `<div class="legal-meta">Last updated: ${metadata.last_updated}</div>`;
             }
             
-            // Append the parsed markdown (which already contains the single <h1> from your # heading)
             htmlContent += html;
-            
             contentEl.innerHTML = htmlContent;
             window.scrollTo({ top: 0, behavior: 'smooth' });
             
@@ -113,8 +111,8 @@
             contentEl.innerHTML = `
                 <div class="legal-not-found">
                     <h2>Unable to Load Document</h2>
-                    <p>Sorry, we couldn't load this document.</p>
-                    <a href="index.html" style="color: var(--accent); display: inline-block; margin-top: 1.5rem;">← Return Home</a>
+                    <p>Sorry, we couldn't load this document. Please check your internet connection.</p>
+                    <a href="index.html" style="color: var(--accent); display: inline-block; margin-top: 1.5rem; font-weight: 600;">← Return Home</a>
                 </div>
             `;
         }
@@ -132,7 +130,11 @@
                 const colonIndex = cleanLine.indexOf(':');
                 if (colonIndex > 0) {
                     const key = cleanLine.substring(0, colonIndex).trim();
-                    const value = cleanLine.substring(colonIndex + 1).trim();
+                    let value = cleanLine.substring(colonIndex + 1).trim();
+                    // Remove quotes if present
+                    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+                        value = value.slice(1, -1);
+                    }
                     metadata[key] = value;
                 }
             });
@@ -143,28 +145,28 @@
         let html = content
             .replace(/^### (.*$)/gim, '<h3>$1</h3>')
             .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-            .replace(/^# (.*$)/gim, '<h1>$1</h1>') // This creates the ONE heading from your markdown file
+            .replace(/^# (.*$)/gim, '<h1>$1</h1>')
             .replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>')
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
             .replace(/\*(.*?)\*/g, '<em>$1</em>')
             .replace(/^---$/gim, '<hr>')
-            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" style="color: var(--accent);">$1</a>')
+            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" style="color: var(--accent); text-decoration: underline;">$1</a>')
             .replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>')
-            .replace(/^\s*\d+\.\s+(.*$)/gim, '<li>$1</li>')
-            .replace(/\n\n+/g, '</p><p>')
-            .replace(/\n/g, '<br>');
+            .replace(/^\s*\d+\.\s+(.*$)/gim, '<li>$1</li>');
         
         // Wrap consecutive <li> items in <ul>
-        html = html.replace(/(<li>.*?<\/li>(\s*<br>)*)+/g, match => '<ul>' + match.replace(/<br>/g, '') + '</ul>');
+        html = html.replace(/(<li>.*?<\/li>\s*)+/g, match => '<ul>' + match + '</ul>');
         
-        // Wrap in paragraph tags and clean up
-        html = '<p>' + html + '</p>';
-        html = html.replace(/<p>\s*<\/p>/g, '');
-        html = html.replace(/<p>\s*(<h[1-6]>)/g, '$1');
-        html = html.replace(/(<\/h[1-6]>)\s*<\/p>/g, '$1');
-        html = html.replace(/<p>\s*(<ul>)/g, '$1');
-        html = html.replace(/(<\/ul>)\s*<\/p>/g, '$1');
-        html = html.replace(/<p>\s*(<hr>)\s*<\/p>/g, '$1');
+        // Split by double newlines to create paragraphs, but skip if it's already a block element
+        const blocks = html.split(/\n\n+/);
+        html = blocks.map(block => {
+            block = block.trim();
+            if (!block) return '';
+            if (block.startsWith('<h1>') || block.startsWith('<h2>') || block.startsWith('<h3>') || block.startsWith('<ul>') || block.startsWith('<hr>')) {
+                return block;
+            }
+            return `<p>${block.replace(/\n/g, '<br>')}</p>`;
+        }).join('\n');
         
         return { metadata, html };
     }
@@ -172,6 +174,8 @@
     document.addEventListener('DOMContentLoaded', loadLegalPage);
 </script>
 
+<!-- THIS IS THE MISSING PIECE THAT MAKES THE FOOTER WORK -->
+<script src="footer.js"></script>
 <script src="analytics.js"></script>
 <script src="protection.js"></script>
 </body>
