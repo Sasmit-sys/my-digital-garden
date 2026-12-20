@@ -269,7 +269,7 @@
                         <button class="copy-btn" onclick="copyResult('azimuthResult')">📋 Copy</button>
                         <div class="result-label">Azimuth / Right-Hand Rule</div>
                         <div class="result-value" id="azimuthResult">030 / 45</div>
-                        <div class="result-sub" id="azimuthExplanation">Strike 030°, Dip 45° towards 120°</div>
+                        <div class="result-sub" id="azimuthExplanation">Strike 030°, Dip 45° towards SE</div>
                     </div>
 
                     <div class="details-grid">
@@ -437,9 +437,10 @@
             // Convert azimuth to quadrant notation
             azimuth = ((azimuth % 360) + 360) % 360;
             
-            if (azimuth >= 0 && azimuth <= 90) {
+            // BUG FIX #1: Changed <= 90 to < 90 to handle 90° correctly
+            if (azimuth >= 0 && azimuth < 90) {
                 return { dir1: 'N', angle: azimuth, dir2: 'E' };
-            } else if (azimuth > 90 && azimuth <= 180) {
+            } else if (azimuth >= 90 && azimuth <= 180) {
                 return { dir1: 'S', angle: 180 - azimuth, dir2: 'E' };
             } else if (azimuth > 180 && azimuth <= 270) {
                 return { dir1: 'S', angle: azimuth - 180, dir2: 'W' };
@@ -497,8 +498,10 @@
             // Display results
             document.getElementById('azimuthResult').textContent = 
                 `${String(Math.round(strikeAzimuth)).padStart(3, '0')} / ${Math.round(dipAngle)}`;
+            
+            // BUG FIX #3: Use dipDirectionName instead of numeric degrees
             document.getElementById('azimuthExplanation').textContent = 
-                `Strike ${Math.round(strikeAzimuth)}°, Dip ${Math.round(dipAngle)}° towards ${Math.round(dipDirectionAzimuth)}°`;
+                `Strike ${Math.round(strikeAzimuth)}°, Dip ${Math.round(dipAngle)}° towards ${dipDirectionName}`;
             
             document.getElementById('strikeAzimuth').textContent = `${String(Math.round(strikeAzimuth)).padStart(3, '0')}°`;
             document.getElementById('dipAngleResult').textContent = `${Math.round(dipAngle)}°`;
