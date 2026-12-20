@@ -109,7 +109,7 @@
         }
         .mineral-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
         
-        /* VERIFIED: Strict compound selectors, ZERO spaces */
+        /* STRICT COMPOUND SELECTORS: ZERO SPACES */
         .mineral-card.matched::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
             background: linear-gradient(90deg, var(--accent), #fbbf24);
@@ -144,6 +144,7 @@
             border-radius: 50px; font-size: 0.7rem; font-weight: 700;
         }
 
+        /* PROPER CSS EMPTY STATE RULES */
         .empty-state {
             text-align: center; padding: 3rem 1.5rem; background: var(--bg-secondary);
             border: 1px solid var(--border); border-radius: 14px;
@@ -443,7 +444,13 @@
             document.getElementById('matchCount').textContent = minerals.length;
             
             if (minerals.length === 0) {
-                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;"><div class="empty-state-icon">🔍</div><div class="empty-state-title">No minerals match your filters</div><div class="empty-state-text">Try removing some filters or check your observations.</div></div>`;
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-title">No minerals match your filters</div>
+                        <div class="empty-state-text">Try removing some filters or check your observations.</div>
+                    </div>
+                `;
                 return;
             }
             
