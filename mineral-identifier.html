@@ -294,10 +294,11 @@
         function matchesHardnessFilter(mineral, filterVal) {
             if (!filterVal) return true;
             const { min, max } = mineral.hardness;
-            if (filterVal === 'soft') return min <= 2.5;
-            if (filterVal === 'medium') return min <= 5.5 && max >= 3;
-            if (filterVal === 'hard') return min <= 6.5 && max >= 5.5;
-            if (filterVal === 'very-hard') return max >= 7;
+            const representative = (min + max) / 2;
+            if (filterVal === 'soft') return representative <= 2.5;
+            if (filterVal === 'medium') return representative > 2.5 && representative <= 5.5;
+            if (filterVal === 'hard') return representative > 5.5 && representative <= 6.5;
+            if (filterVal === 'very-hard') return representative > 6.5;
             return false;
         }
 
@@ -384,14 +385,21 @@
                 color: { 'colorless': 'Colorless', 'white': 'White', 'black': 'Black', 'red': 'Red', 'green': 'Green', 'pink': 'Pink', 'yellow': 'Yellow', 'gray': 'Gray', 'brown': 'Brown', 'blue': 'Blue', 'purple': 'Purple' },
                 special: { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double ref.' }
             };
-            const tags = [];
-            if (activeFilters.search.trim()) tags.push('<span class="active-filter-tag">Search: "' + activeFilters.search.trim() + '"</span>');
+            container.replaceChildren();
+
+            function addTag(text) {
+                const tag = document.createElement('span');
+                tag.className = 'active-filter-tag';
+                tag.textContent = text;
+                container.appendChild(tag);
+            }
+
+            if (activeFilters.search.trim()) addTag('Search: "' + activeFilters.search.trim() + '"');
             for (const [key, value] of Object.entries(activeFilters)) {
                 if (key === 'search' || !value) continue;
                 const friendly = (labels[key] && labels[key][value]) || value;
-                tags.push('<span class="active-filter-tag">' + friendly + '</span>');
+                addTag(friendly);
             }
-            container.innerHTML = tags.join('');
         }
 
         function resetFilters() {
