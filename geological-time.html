@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
- a<head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Geological Time Scale Explorer & Calculator | Sasmit Adhikari</title>
@@ -298,7 +298,7 @@
             document.getElementById(`seg-${index}`).classList.add('active');
             
             document.getElementById('infoName').textContent = p.name + ' Period';
-            document.getElementById('infoEra').textContent = p.era + ' Eon';
+            document.getElementById('infoEra').textContent = p.era + ' Era';
             document.getElementById('infoDuration').textContent = (p.start - p.end).toFixed(1) + ' Million Years';
             document.getElementById('infoSpan').textContent = `${p.start} Ma to ${p.end} Ma`;
             document.getElementById('infoEvents').textContent = p.events;
@@ -315,7 +315,7 @@
 
         document.getElementById('copyBtn').addEventListener('click', () => {
             const p = GEO_DATA[currentIndex];
-            const text = `${p.name} Period (${p.era} Eon)\nTime: ${p.start} Ma to ${p.end} Ma (Duration: ${(p.start - p.end).toFixed(1)} Myr)\nEvents: ${p.events}\nLife: ${p.life}${p.regional ? '\nRegional: ' + p.regional : ''}`;
+            const text = `${p.name} Period (${p.era} Era)\nTime: ${p.start} Ma to ${p.end} Ma (Duration: ${(p.start - p.end).toFixed(1)} Myr)\nEvents: ${p.events}\nLife: ${p.life}${p.regional ? '\nRegional: ' + p.regional : ''}`;
             navigator.clipboard.writeText(text).then(() => {
                 const btn = document.getElementById('copyBtn');
                 const orig = btn.innerHTML;
