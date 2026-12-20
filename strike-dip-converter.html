@@ -9,6 +9,9 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     
+    <!-- THEME SCRIPT - Moved to head to prevent flashing and ensure instant theme load -->
+    <script src="theme.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -182,8 +185,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -206,28 +209,28 @@
 
         <div class="tool-card">
             <!-- Mode Tabs -->
-            <div class="mode-tabs">
-                <button class="mode-tab active" data-mode="quadrant-to-azimuth">📐 Quadrant → Azimuth</button>
-                <button class="mode-tab" data-mode="azimuth-to-quadrant">🧭 Azimuth → Quadrant</button>
+            <div class="mode-tabs" role="tablist">
+                <button class="mode-tab active" data-mode="quadrant-to-azimuth" role="tab" aria-label="Convert Quadrant to Azimuth">📐 Quadrant → Azimuth</button>
+                <button class="mode-tab" data-mode="azimuth-to-quadrant" role="tab" aria-label="Convert Azimuth to Quadrant">🧭 Azimuth → Quadrant</button>
             </div>
 
             <!-- Error Message -->
-            <div class="error-msg" id="errorMsg"></div>
+            <div class="error-msg" id="errorMsg" role="alert"></div>
 
             <!-- Mode 1: Quadrant to Azimuth -->
-            <div class="mode-panel active" id="panel-quadrant-to-azimuth">
+            <div class="mode-panel active" id="panel-quadrant-to-azimuth" role="tabpanel">
                 <div class="input-section">
                     <h3>Enter Quadrant Notation <span class="badge">INPUT</span></h3>
                     
                     <div style="margin-bottom: 1rem;">
-                        <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.5rem;">Strike Direction</label>
+                        <label for="strikeAngle" style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.5rem;">Strike Direction</label>
                         <div class="quadrant-inputs">
-                            <select id="strikeDir1">
+                            <select id="strikeDir1" aria-label="Strike first direction (N or S)">
                                 <option value="N">N</option>
                                 <option value="S">S</option>
                             </select>
-                            <input type="number" id="strikeAngle" min="0" max="90" value="30" placeholder="Angle">
-                            <select id="strikeDir2">
+                            <input type="number" id="strikeAngle" min="0" max="90" value="30" placeholder="Angle" aria-label="Strike angle in degrees">
+                            <select id="strikeDir2" aria-label="Strike second direction (E or W)">
                                 <option value="E">E</option>
                                 <option value="W">W</option>
                             </select>
@@ -238,11 +241,11 @@
                     <div class="input-row">
                         <div class="input-group">
                             <label for="dipAngle">Dip Angle (°)</label>
-                            <input type="number" id="dipAngle" min="0" max="90" value="45" placeholder="0-90">
+                            <input type="number" id="dipAngle" min="0" max="90" value="45" placeholder="0-90" aria-label="Dip angle in degrees">
                         </div>
                         <div class="input-group">
                             <label for="dipDirection">Dip Direction</label>
-                            <select id="dipDirection">
+                            <select id="dipDirection" aria-label="Dip direction quadrant">
                                 <option value="NE">NE</option>
                                 <option value="SE">SE</option>
                                 <option value="SW">SW</option>
@@ -257,8 +260,8 @@
                 </div>
 
                 <div class="action-bar" style="margin-bottom: 1.5rem;">
-                    <button class="btn btn-primary" onclick="convertQuadrantToAzimuth()">🔄 Convert to Azimuth</button>
-                    <button class="btn btn-secondary" onclick="resetQuadrant()">🗑️ Reset</button>
+                    <button class="btn btn-primary" id="convertQtoA" aria-label="Convert quadrant to azimuth">🔄 Convert to Azimuth</button>
+                    <button class="btn btn-secondary" id="resetQ" aria-label="Reset quadrant inputs">🗑️ Reset</button>
                 </div>
 
                 <!-- Results -->
@@ -266,7 +269,7 @@
                     <div class="results-title">📊 Azimuth Notation Result</div>
                     
                     <div class="result-display">
-                        <button class="copy-btn" onclick="copyResult('azimuthResult')">📋 Copy</button>
+                        <button class="copy-btn" id="copyAzimuth" aria-label="Copy azimuth result">📋 Copy</button>
                         <div class="result-label">Azimuth / Right-Hand Rule</div>
                         <div class="result-value" id="azimuthResult">030 / 45</div>
                         <div class="result-sub" id="azimuthExplanation">Strike 030°, Dip 45° towards SE</div>
@@ -296,7 +299,7 @@
                 <div class="compass-section" id="azimuthCompass" style="display: none;">
                     <div class="compass-wrap">
                         <h4>Strike & Dip Visualization</h4>
-                        <svg id="compassSvg1" class="compass-svg" viewBox="0 0 200 200"></svg>
+                        <svg id="compassSvg1" class="compass-svg" viewBox="0 0 200 200" role="img" aria-label="Compass showing strike and dip directions"></svg>
                     </div>
                     <div class="info-text">
                         <strong>📖 How to read this:</strong>
@@ -311,27 +314,27 @@
             </div>
 
             <!-- Mode 2: Azimuth to Quadrant -->
-            <div class="mode-panel" id="panel-azimuth-to-quadrant">
+            <div class="mode-panel" id="panel-azimuth-to-quadrant" role="tabpanel">
                 <div class="input-section">
                     <h3>Enter Azimuth Notation <span class="badge">INPUT</span></h3>
                     
                     <div class="input-row">
                         <div class="input-group">
                             <label for="azimuthStrike">Strike (0-360°)</label>
-                            <input type="number" id="azimuthStrike" min="0" max="360" value="30" placeholder="0-360">
+                            <input type="number" id="azimuthStrike" min="0" max="360" value="30" placeholder="0-360" aria-label="Strike azimuth in degrees">
                             <div class="hint">Azimuth from North</div>
                         </div>
                         <div class="input-group">
                             <label for="azimuthDip">Dip Angle (0-90°)</label>
-                            <input type="number" id="azimuthDip" min="0" max="90" value="45" placeholder="0-90">
+                            <input type="number" id="azimuthDip" min="0" max="90" value="45" placeholder="0-90" aria-label="Dip angle in degrees">
                             <div class="hint">Angle from horizontal</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="action-bar" style="margin-bottom: 1.5rem;">
-                    <button class="btn btn-primary" onclick="convertAzimuthToQuadrant()">🔄 Convert to Quadrant</button>
-                    <button class="btn btn-secondary" onclick="resetAzimuth()">🗑️ Reset</button>
+                    <button class="btn btn-primary" id="convertAtoQ" aria-label="Convert azimuth to quadrant">🔄 Convert to Quadrant</button>
+                    <button class="btn btn-secondary" id="resetA" aria-label="Reset azimuth inputs">🗑️ Reset</button>
                 </div>
 
                 <!-- Results -->
@@ -339,7 +342,7 @@
                     <div class="results-title">📊 Quadrant Notation Result</div>
                     
                     <div class="result-display">
-                        <button class="copy-btn" onclick="copyResult('quadrantResult')">📋 Copy</button>
+                        <button class="copy-btn" id="copyQuadrant" aria-label="Copy quadrant result">📋 Copy</button>
                         <div class="result-label">Quadrant Notation</div>
                         <div class="result-value" id="quadrantResult">N30°E, 45°SE</div>
                         <div class="result-sub" id="quadrantExplanation">Strike N30°E, Dip 45° towards SE</div>
@@ -369,7 +372,7 @@
                 <div class="compass-section" id="quadrantCompass" style="display: none;">
                     <div class="compass-wrap">
                         <h4>Strike & Dip Visualization</h4>
-                        <svg id="compassSvg2" class="compass-svg" viewBox="0 0 200 200"></svg>
+                        <svg id="compassSvg2" class="compass-svg" viewBox="0 0 200 200" role="img" aria-label="Compass showing strike and dip directions"></svg>
                     </div>
                     <div class="info-text">
                         <strong>📖 Quadrant Notation:</strong>
@@ -387,27 +390,29 @@
             <!-- Presets -->
             <div class="presets-section">
                 <div class="presets-title">💡 Try these common geological measurements:</div>
-                <div class="presets-grid">
-                    <button class="preset-btn" onclick="loadPreset('q', 'N', 30, 'E', 45, 'SE')">N30°E, 45°SE</button>
-                    <button class="preset-btn" onclick="loadPreset('q', 'S', 45, 'W', 30, 'NE')">S45°W, 30°NE</button>
-                    <button class="preset-btn" onclick="loadPreset('q', 'N', 0, 'E', 90, 'E')">N00°E, 90°E (Vertical)</button>
-                    <button class="preset-btn" onclick="loadPreset('q', 'N', 60, 'W', 15, 'SW')">N60°W, 15°SW</button>
-                    <button class="preset-btn" onclick="loadPreset('a', 120, 60)">120°/60°</button>
-                    <button class="preset-btn" onclick="loadPreset('a', 270, 45)">270°/45°</button>
-                    <button class="preset-btn" onclick="loadPreset('a', 0, 90)">000°/90° (Vertical)</button>
-                    <button class="preset-btn" onclick="loadPreset('a', 180, 10)">180°/10° (Gentle)</button>
+                <div class="presets-grid" id="presetsGrid">
+                    <button class="preset-btn" data-preset="q-N-30-E-45-SE" aria-label="Load preset N30°E, 45°SE">N30°E, 45°SE</button>
+                    <button class="preset-btn" data-preset="q-S-45-W-30-NE" aria-label="Load preset S45°W, 30°NE">S45°W, 30°NE</button>
+                    <button class="preset-btn" data-preset="q-N-0-E-90-E" aria-label="Load preset N00°E, 90°E Vertical">N00°E, 90°E (Vertical)</button>
+                    <button class="preset-btn" data-preset="q-N-60-W-15-SW" aria-label="Load preset N60°W, 15°SW">N60°W, 15°SW</button>
+                    <button class="preset-btn" data-preset="a-120-60" aria-label="Load preset 120°/60°">120°/60°</button>
+                    <button class="preset-btn" data-preset="a-270-45" aria-label="Load preset 270°/45°">270°/45°</button>
+                    <button class="preset-btn" data-preset="a-0-90" aria-label="Load preset 000°/90° Vertical">000°/90° (Vertical)</button>
+                    <button class="preset-btn" data-preset="a-180-10" aria-label="Load preset 180°/10° Gentle">180°/10° (Gentle)</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
-        <p>&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <script src="theme.js"></script>
+    <!-- SCRIPTS -->
+    <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 
@@ -425,7 +430,6 @@
 
         // Quadrant to Azimuth conversion
         function quadrantToAzimuthStrike(dir1, angle, dir2) {
-            // Convert quadrant strike to azimuth (0-360)
             if (dir1 === 'N' && dir2 === 'E') return angle;
             if (dir1 === 'S' && dir2 === 'E') return 180 - angle;
             if (dir1 === 'S' && dir2 === 'W') return 180 + angle;
@@ -434,10 +438,7 @@
         }
 
         function azimuthToQuadrantStrike(azimuth) {
-            // Convert azimuth to quadrant notation
             azimuth = ((azimuth % 360) + 360) % 360;
-            
-            // BUG FIX #1: Changed <= 90 to < 90 to handle 90° correctly
             if (azimuth >= 0 && azimuth < 90) {
                 return { dir1: 'N', angle: azimuth, dir2: 'E' };
             } else if (azimuth >= 90 && azimuth <= 180) {
@@ -480,7 +481,6 @@
             const dipAngle = parseFloat(document.getElementById('dipAngle').value);
             const dipDir = document.getElementById('dipDirection').value;
 
-            // Validation
             if (isNaN(angle) || angle < 0 || angle > 90) {
                 showError('Strike angle must be between 0° and 90°');
                 return;
@@ -490,16 +490,13 @@
                 return;
             }
 
-            // Convert
             const strikeAzimuth = quadrantToAzimuthStrike(dir1, angle, dir2);
             const dipDirectionAzimuth = (strikeAzimuth + 90) % 360;
             const dipDirectionName = azimuthToDirectionName(dipDirectionAzimuth);
 
-            // Display results
             document.getElementById('azimuthResult').textContent = 
                 `${String(Math.round(strikeAzimuth)).padStart(3, '0')} / ${Math.round(dipAngle)}`;
             
-            // BUG FIX #3: Use dipDirectionName instead of numeric degrees
             document.getElementById('azimuthExplanation').textContent = 
                 `Strike ${Math.round(strikeAzimuth)}°, Dip ${Math.round(dipAngle)}° towards ${dipDirectionName}`;
             
@@ -511,7 +508,6 @@
             document.getElementById('azimuthResults').style.display = 'block';
             document.getElementById('azimuthCompass').style.display = 'grid';
 
-            // Draw compass
             drawCompass('compassSvg1', strikeAzimuth, dipDirectionAzimuth, dipAngle);
         }
 
@@ -521,7 +517,6 @@
             const strikeAzimuth = parseFloat(document.getElementById('azimuthStrike').value);
             const dipAngle = parseFloat(document.getElementById('azimuthDip').value);
 
-            // Validation
             if (isNaN(strikeAzimuth) || strikeAzimuth < 0 || strikeAzimuth >= 360) {
                 showError('Strike azimuth must be between 0° and 359°');
                 return;
@@ -531,12 +526,10 @@
                 return;
             }
 
-            // Convert
             const quadrantStrike = azimuthToQuadrantStrike(strikeAzimuth);
             const dipDirectionAzimuth = (strikeAzimuth + 90) % 360;
             const dipDirectionName = azimuthToDirectionName(dipDirectionAzimuth);
 
-            // Display results
             document.getElementById('quadrantResult').textContent = 
                 `${quadrantStrike.dir1}${Math.round(quadrantStrike.angle)}°${quadrantStrike.dir2}, ${Math.round(dipAngle)}°${dipDirectionName}`;
             document.getElementById('quadrantExplanation').textContent = 
@@ -551,7 +544,6 @@
             document.getElementById('quadrantResults').style.display = 'block';
             document.getElementById('quadrantCompass').style.display = 'grid';
 
-            // Draw compass
             drawCompass('compassSvg2', strikeAzimuth, dipDirectionAzimuth, dipAngle);
         }
 
@@ -559,21 +551,17 @@
             const svg = document.getElementById(svgId);
             const cx = 100, cy = 100, r = 80;
             
-            // Convert azimuth to SVG angle (0° = North = top, clockwise)
             const strikeRad = (strikeAz - 90) * Math.PI / 180;
             const dipRad = (dipAz - 90) * Math.PI / 180;
             
-            // Strike line endpoints
             const strikeX1 = cx + r * Math.cos(strikeRad);
             const strikeY1 = cy + r * Math.sin(strikeRad);
             const strikeX2 = cx - r * Math.cos(strikeRad);
             const strikeY2 = cy - r * Math.sin(strikeRad);
             
-            // Dip direction endpoint (shorter line with tick)
             const dipX = cx + (r * 0.7) * Math.cos(dipRad);
             const dipY = cy + (r * 0.7) * Math.sin(dipRad);
             
-            // Tick mark perpendicular to dip direction
             const tickLen = 8;
             const tickRad = dipRad + Math.PI / 2;
             const tickX1 = dipX + tickLen * Math.cos(tickRad);
@@ -582,17 +570,12 @@
             const tickY2 = dipY - tickLen * Math.sin(tickRad);
 
             svg.innerHTML = `
-                <!-- Compass circle -->
                 <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="2"/>
                 <circle cx="${cx}" cy="${cy}" r="${r-10}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,4"/>
-                
-                <!-- Cardinal directions -->
                 <text x="${cx}" y="${cy - r - 8}" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="700">N</text>
                 <text x="${cx + r + 10}" y="${cy + 5}" text-anchor="middle" fill="var(--text-secondary)" font-size="12" font-weight="600">E</text>
                 <text x="${cx}" y="${cy + r + 15}" text-anchor="middle" fill="var(--text-secondary)" font-size="12" font-weight="600">S</text>
                 <text x="${cx - r - 10}" y="${cy + 5}" text-anchor="middle" fill="var(--text-secondary)" font-size="12" font-weight="600">W</text>
-                
-                <!-- Tick marks every 30° -->
                 ${[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(deg => {
                     const rad = (deg - 90) * Math.PI / 180;
                     const x1 = cx + (r - 5) * Math.cos(rad);
@@ -601,24 +584,10 @@
                     const y2 = cy + r * Math.sin(rad);
                     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--border)" stroke-width="1.5"/>`;
                 }).join('')}
-                
-                <!-- Strike line (orange) -->
-                <line x1="${strikeX1}" y1="${strikeY1}" x2="${strikeX2}" y2="${strikeY2}" 
-                      stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
-                
-                <!-- Dip direction line (blue) -->
-                <line x1="${cx}" y1="${cy}" x2="${dipX}" y2="${dipY}" 
-                      stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
-                
-                <!-- Tick mark on dip line -->
-                <line x1="${tickX1}" y1="${tickY1}" x2="${tickX2}" y2="${tickY2}" 
-                      stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
-                
-                <!-- Dip angle text -->
-                <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--text-primary)" 
-                      font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">${Math.round(dipAngle)}°</text>
-                
-                <!-- Center dot -->
+                <line x1="${strikeX1}" y1="${strikeY1}" x2="${strikeX2}" y2="${strikeY2}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+                <line x1="${cx}" y1="${cy}" x2="${dipX}" y2="${dipY}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="${tickX1}" y1="${tickY1}" x2="${tickX2}" y2="${tickY2}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">${Math.round(dipAngle)}°</text>
                 <circle cx="${cx}" cy="${cy}" r="3" fill="var(--accent)"/>
             `;
         }
@@ -626,7 +595,7 @@
         function copyResult(elementId) {
             const text = document.getElementById(elementId).textContent;
             navigator.clipboard.writeText(text).then(() => {
-                const btn = document.querySelector(`[onclick="copyResult('${elementId}')"]`);
+                const btn = document.getElementById(elementId === 'azimuthResult' ? 'copyAzimuth' : 'copyQuadrant');
                 const originalText = btn.innerHTML;
                 btn.innerHTML = '✓ Copied!';
                 btn.classList.add('copied');
@@ -672,6 +641,28 @@
                 convertAzimuthToQuadrant();
             }
         }
+
+        // Event Listeners for buttons (replacing inline onclick)
+        document.getElementById('convertQtoA').addEventListener('click', convertQuadrantToAzimuth);
+        document.getElementById('resetQ').addEventListener('click', resetQuadrant);
+        document.getElementById('convertAtoQ').addEventListener('click', convertAzimuthToQuadrant);
+        document.getElementById('resetA').addEventListener('click', resetAzimuth);
+        document.getElementById('copyAzimuth').addEventListener('click', () => copyResult('azimuthResult'));
+        document.getElementById('copyQuadrant').addEventListener('click', () => copyResult('quadrantResult'));
+
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const preset = btn.dataset.preset;
+                const parts = preset.split('-');
+                const type = parts[0];
+                if (type === 'q') {
+                    loadPreset('q', parts[1], parseInt(parts[2]), parts[3], parseInt(parts[4]), parts[5]);
+                } else {
+                    loadPreset('a', parseInt(parts[1]), parseInt(parts[2]));
+                }
+            });
+        });
 
         // Initialize year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
