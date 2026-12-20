@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ne" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
     <meta name="description" content="Convert dates between AD (English) and BS (Nepali) calendars with 100% accurate data.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-    <!-- Fallback theme variables -->
+    <!-- Fallback theme variables (prevents flash of wrong theme) -->
     <style>
         :root, [data-theme="light"] {
             --bg-primary: #fffbf2;
@@ -40,6 +40,9 @@
         }
     </style>
     <link rel="stylesheet" href="style.css">
+    
+    <!-- THEME SCRIPT - MUST be in head to prevent flash -->
+    <script src="theme.js"></script>
 
     <!-- Optimized Font Loading for English + Devanagari -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -169,8 +172,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -247,17 +250,15 @@
         </div>
     </div>
 
-        <!-- 1. STATIC FOOTER HTML (Best for SEO & prevents layout jumping) -->
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- 2. THE MAGIC SCRIPT (Loads settings.json and fills the footer) -->
+    <!-- SCRIPTS -->
     <script src="footer.js"></script>
-    
-    <!-- Your other scripts go here -->
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
     <script>
@@ -318,7 +319,7 @@
         const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
         const MS_PER_DAY = 86400000;
-        const REF_UTC_MS = Date.UTC(1943, 3, 14); // 2000-01-01 BS anchor in UTC
+        const REF_UTC_MS = Date.UTC(1943, 3, 14);
 
         const DEVANAGARI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
         function toDevanagariNum(num) {
