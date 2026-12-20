@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Himalayan Geology Field Tools | Siwalik Classifier & Thrust Calculator | Sasmit Adhikari</title>
-    <meta name="description" content="Specialized geology tools for the Himalayas: Siwalik sediment classifier (Lower/Middle/Upper), thrust dip calculator (MFT/MBT/MCT/STDS), apparent dip solver, and offline field log with CSV export.">
+    <meta name="description" content="Field geology aids for the Himalayas: a heuristic Siwalik subgroup scorer, thrust dip calculations, apparent dip solver, and local station log with CSV export.">
     <meta name="keywords" content="siwalik, churia, himalayan geology, thrust dip, apparent dip, MBT, MCT, MFT, STDS, nepal geology, sediment classifier, field log, structural geology, tribhuvan university">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
@@ -62,8 +62,6 @@
         .result-banner.hidden { display: none; }
         .result-title { font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-bottom: 0.25rem; }
         .result-confidence { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; }
-        .confidence-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 0.25rem; }
-        .confidence-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #fbbf24); transition: width 0.5s ease; }
 
         .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
         .info-card { background: var(--bg-primary); padding: 0.85rem; border-radius: 8px; border-left: 3px solid var(--accent); }
@@ -107,6 +105,7 @@
 
         .info-note { margin-top: 1.5rem; padding: 1rem; background: rgba(245, 158, 11, 0.05); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
         .info-note strong { color: var(--text-primary); }
+        .form-hint { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; margin: 0.75rem 0 0; }
 
         .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; padding: 0.85rem 1.5rem; border-radius: 50px; font-weight: 700; z-index: 10000; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4); animation: slideUp 0.3s ease; }
         @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -140,8 +139,8 @@
         <a href="tools.html" class="back-link">← Back to Tools</a>
         <div class="page-header">
             <h1>🏔️ Himalayan Geology Field Tools</h1>
-            <p>Specialized tools for Nepal geology: classify Siwalik sediments, calculate thrust dips (MFT/MBT/MCT/STDS), and log field stations offline with CSV export.</p>
-            <div style="margin-top: 1rem;"><span class="privacy-badge">🔒 100% Offline. Works in remote field areas.</span></div>
+            <p>Field aids for describing Siwalik sediments, exploring structural dip geometry, and recording station observations.</p>
+            <div style="margin-top: 1rem;"><span class="privacy-badge">📱 Field log saved locally on this device</span></div>
         </div>
 
         <div class="tool-tabs" role="tablist">
@@ -232,14 +231,13 @@
                 <div class="result-banner hidden" id="siw_result">
                     <div class="result-title" id="siw_unit">—</div>
                     <div class="result-confidence">
-                        Match confidence: <strong id="siw_conf">0%</strong>
-                        <div class="confidence-bar"><div class="confidence-fill" id="siw_conf_bar" style="width:0%"></div></div>
+                        Top weighted score: <strong id="siw_score">0 / 0 points</strong>
                     </div>
                     <div class="info-grid">
                         <div class="info-card"><div class="label">Age</div><div class="value" id="siw_age">—</div></div>
                         <div class="info-card"><div class="label">Depositional Environment</div><div class="value" id="siw_env">—</div></div>
                         <div class="info-card"><div class="label">Common Fossils</div><div class="value" id="siw_fossils">—</div></div>
-                        <div class="info-card"><div class="label">Nepal Type Sections</div><div class="value" id="siw_refs">—</div></div>
+                        <div class="info-card"><div class="label">Example Nepal Exposures</div><div class="value" id="siw_refs">—</div></div>
                     </div>
                     <div class="warning-card" id="siw_hazard_box">
                         <div class="label">⚠️ Geohazard / Engineering Note</div>
@@ -249,7 +247,7 @@
             </div>
 
             <div class="info-note">
-                <strong>💡 Classification Logic:</strong> Based on diagnostic criteria from Dhakal & Khanal (2017) and standard Siwalik stratigraphy. The classifier uses a weighted scoring system — each observation adds points to Lower/Middle/Upper Siwalik. The highest score wins, with a confidence percentage showing how decisive the evidence is.
+                <strong>💡 Classification limits:</strong> This is an unvalidated, educational scoring heuristic, not a stratigraphic identification. Grain size, color, sorting, and structures alone cannot reliably determine a Siwalik subgroup. The displayed score is a share of the available weighted points, not a probability or confidence estimate. The age bands are broad estimates; boundaries vary between sections. Hazard notes are generic, not site-specific risk assessments. Confirm interpretations with local stratigraphic position, fossils, and published section-specific age data.
             </div>
         </div>
 
@@ -259,13 +257,14 @@
                 <h3>📐 Himalayan Thrust Dip Calculator</h3>
 
                 <div style="margin-bottom: 1rem;">
-                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.5rem;">Quick Preset (Major Thrusts)</label>
+                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.5rem;">Illustrative Presets (not regional measurements)</label>
                     <div class="preset-grid">
                         <button class="preset-btn" onclick="loadThrustPreset('MFT', this)" aria-label="Load Main Frontal Thrust preset">MFT<small>Main Frontal</small></button>
                         <button class="preset-btn" onclick="loadThrustPreset('MBT', this)" aria-label="Load Main Boundary Thrust preset">MBT<small>Main Boundary</small></button>
                         <button class="preset-btn" onclick="loadThrustPreset('MCT', this)" aria-label="Load Main Central Thrust preset">MCT<small>Main Central</small></button>
                         <button class="preset-btn" onclick="loadThrustPreset('STDS', this)" aria-label="Load South Tibetan Detachment System preset">STDS<small>S. Tibetan Detach.</small></button>
                     </div>
+                    <p class="form-hint">Preset dips and directions are simplified examples only. Actual fault geometry varies by segment, depth, and local structure; use measured data for field interpretation.</p>
                 </div>
 
                 <div class="calc-mode-tabs" role="tablist">
@@ -290,6 +289,7 @@
                             <input type="number" id="f_trend" min="0" max="360" value="0" placeholder="0-360" aria-label="Cross-section trend in degrees">
                         </div>
                     </div>
+                    <p class="form-hint">Section trend is a directional azimuth (0–360°). Positive apparent dip is down in that direction; a negative result means the plane dips down the opposite way.</p>
                     <button class="btn btn-primary" onclick="calcForward()" style="margin-top: 1rem;" aria-label="Calculate apparent dip">🧮 Calculate Apparent Dip</button>
                     <div class="result-banner hidden" id="f_result">
                         <div class="result-title" id="f_appDip">—</div>
@@ -305,18 +305,19 @@
                             <input type="number" id="r_t1" min="0" max="360" value="0" aria-label="Face 1 trend in degrees">
                         </div>
                         <div class="form-group">
-                            <label for="r_a1">Face 1 Apparent Dip (°)</label>
-                            <input type="number" id="r_a1" min="0" max="90" value="30" aria-label="Face 1 apparent dip in degrees">
+                            <label for="r_a1">Face 1 Signed Apparent Dip (°)</label>
+                            <input type="number" id="r_a1" min="-89.9" max="89.9" step="0.1" value="30" aria-label="Face 1 signed apparent dip in degrees">
                         </div>
                         <div class="form-group">
                             <label for="r_t2">Face 2 Trend (°)</label>
                             <input type="number" id="r_t2" min="0" max="360" value="90" aria-label="Face 2 trend in degrees">
                         </div>
                         <div class="form-group">
-                            <label for="r_a2">Face 2 Apparent Dip (°)</label>
-                            <input type="number" id="r_a2" min="0" max="90" value="20" aria-label="Face 2 apparent dip in degrees">
+                            <label for="r_a2">Face 2 Signed Apparent Dip (°)</label>
+                            <input type="number" id="r_a2" min="-89.9" max="89.9" step="0.1" value="20" aria-label="Face 2 signed apparent dip in degrees">
                         </div>
                     </div>
+                    <p class="form-hint">Sign convention: positive means the plane dips down in the direction of the face trend; negative means it dips down opposite that trend. A zero apparent dip is valid.</p>
                     <button class="btn btn-primary" onclick="calcReverse()" style="margin-top: 1rem;" aria-label="Calculate true orientation">🧮 Calculate True Orientation</button>
                     <div class="result-banner hidden" id="r_result">
                         <div class="result-title" id="r_true">—</div>
@@ -340,6 +341,7 @@
                             <input type="number" id="t_slope" min="-90" max="90" value="0" aria-label="Ground slope in degrees">
                         </div>
                     </div>
+                    <p class="form-hint">Measure width along the sloping ground in a section perpendicular to strike. Enter slope as positive when the ground descends in the dip direction, negative when it descends opposite.</p>
                     <button class="btn btn-primary" onclick="calcThickness()" style="margin-top: 1rem;" aria-label="Calculate true thickness">🧮 Calculate True Thickness</button>
                     <div class="result-banner hidden" id="t_result">
                         <div class="result-title" id="t_thick">—</div>
@@ -364,17 +366,17 @@
 
             <div class="info-note">
                 <strong>💡 Math Reference:</strong><br>
-                • <strong>Forward:</strong> tan(apparent dip) = tan(true dip) × cos(angle between dip direction and cut trend)<br>
-                • <strong>Reverse:</strong> Solves simultaneous equations from two apparent dips on different faces<br>
-                • <strong>Thickness:</strong> t = w × sin(dip ± slope), sign depends on slope direction relative to dip
+                • <strong>Forward:</strong> tan(signed apparent dip) = tan(true dip) × cos(dip direction − section trend); sign is measured along the stated trend.<br>
+                • <strong>Reverse:</strong> Solves two signed apparent dips on distinct, non-parallel section trends; unsigned measurements do not uniquely define dip direction.<br>
+                • <strong>Thickness:</strong> t = |w × sin(dip − slope)|, assuming width is measured along sloping ground in a section perpendicular to strike.
             </div>
         </div>
 
         <!-- ============ FIELD LOG ============ -->
         <div class="tab-panel" id="panel-fieldlog" role="tabpanel">
             <div class="card">
-                <h3>📋 Offline Field Station Log</h3>
-                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0;">Save observations locally on this device. Data persists across sessions and works without internet.</p>
+                <h3>📋 Local Field Station Log</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0;">Station data is stored in this browser. The in-page tools can continue working after they load, but the page, fonts, footer content, and analytics use network resources and may not load offline.</p>
 
                 <div class="form-grid" style="margin-top: 1rem;">
                     <div class="form-group">
@@ -449,7 +451,7 @@
             MFT: { name: 'Main Frontal Thrust', dipDir: 10, dip: 15, hanging: 'Siwalik Group (Churia)', footwall: 'Gangetic alluvium / Terai', note: 'Active fault. Shallow north-dipping. Surface expression in Sub-Himalaya.' },
             MBT: { name: 'Main Boundary Thrust', dipDir: 15, dip: 45, hanging: 'Siwalik Group', footwall: 'Lesser Himalayan Sequence', note: 'Major thrust. Separates Siwaliks from Lesser Himalaya. Moderate dip.' },
             MCT: { name: 'Main Central Thrust', dipDir: 20, dip: 30, hanging: 'Greater Himalayan Sequence (GHS)', footwall: 'Lesser Himalayan Sequence', note: 'Major metamorphic boundary. Top-to-south shearing. High-grade rocks above low-grade.' },
-            STDS: { name: 'South Tibetan Detachment System', dipDir: 180, dip: 20, hanging: 'Tethyan Sedimentary Sequence', footwall: 'Greater Himalayan Sequence', note: 'Normal fault / extensional. Top-to-north. Marks top of high-grade Himalayan core.' }
+            STDS: { name: 'South Tibetan Detachment System', dipDir: 0, dip: 20, hanging: 'Tethyan Sedimentary Sequence', footwall: 'Greater Himalayan Sequence', note: 'North-dipping extensional detachment; top-to-north shear sense. Geometry varies by segment.' }
         };
 
         // Siwalik classification scoring rules
@@ -498,21 +500,21 @@
 
         const SIWALIK_INFO = {
             Lower: {
-                age: '~11 to 5 Ma (Late Miocene)',
+                age: '~16 to 10 Ma (approximate; Miocene)',
                 env: 'Floodplain / overbank deposits of a meandering river system. Fine-grained suspension settling.',
                 fossils: 'Freshwater mollusks, vertebrate fragments, plant leaf impressions, occasional mammal teeth (e.g., early proboscideans).',
                 refs: 'Classic sections: Surai Khola (western Nepal), Tinau Khola, Hetauda–Amlekhganj (central Nepal).',
                 hazard: 'Moderate landslide risk. Fine-grained units are weak and prone to slope failure during monsoon. Gully erosion is common.'
             },
             Middle: {
-                age: '~11 to 5.3 Ma (Middle to Late Miocene)',
+                age: '~10 to 5 Ma (approximate; Miocene)',
                 env: 'Braided river channel deposits. Coarser sandstones with occasional mudstone interbeds. High-energy flow.',
                 fossils: 'Fish remains, freshwater bivalves, mammal teeth (Hexaprotodon, Stegodon), crocodile scutes.',
                 refs: 'Well-exposed along Surai Khola, Rapti River, and many east-west flowing rivers across the Siwaliks.',
                 hazard: 'Lower landslide risk than Lower Siwalik due to competent sandstone. However, differential weathering creates steep cliffs prone to rockfall.'
             },
             Upper: {
-                age: '~5.3 to ~0.1 Ma (Pliocene to Early Pleistocene)',
+                age: '~5 to 1 Ma (approximate; Pliocene to Early Pleistocene)',
                 env: 'Alluvial fan / braided river deposits. Massive, poorly sorted conglomerates with boulder beds. Proximal to rising Himalaya.',
                 fossils: 'Rare. Occasional large mammal bones (Elephas, Equus), but mostly barren due to high-energy deposition.',
                 refs: 'Exposed in northernmost Siwalik belt, e.g., Dang Deukhuri valley margins, Chatara–Barahakshetra section (eastern Nepal).',
@@ -549,6 +551,8 @@
         // ============ SIWALIK CLASSIFIER ============
         function classifySiwalik() {
             const scores = { Lower: 0, Middle: 0, Upper: 0 };
+            window._lastSiwalikResult = null;
+            document.getElementById('siw_result').classList.add('hidden');
             let totalPossible = 0;
 
             // Grain
@@ -600,17 +604,21 @@
                 return;
             }
 
-            // Find winner
-            const winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            const highestScore = Math.max(...Object.values(scores));
+            const leaders = Object.keys(scores).filter(unit => scores[unit] === highestScore);
+            if (leaders.length !== 1) {
+                showToast('Evidence is tied between ' + leaders.join(' and ') + '. Add observations or use independent stratigraphic evidence.');
+                return;
+            }
+
+            const winner = leaders[0];
             const winnerScore = scores[winner];
-            const totalScore = scores.Lower + scores.Middle + scores.Upper;
-            const confidence = Math.round((winnerScore / totalScore) * 100);
+            const topScore = winnerScore + ' / ' + totalPossible + ' points';
 
             // Display result
             const info = SIWALIK_INFO[winner];
-            document.getElementById('siw_unit').textContent = winner + ' Siwalik Subgroup';
-            document.getElementById('siw_conf').textContent = confidence + '%';
-            document.getElementById('siw_conf_bar').style.width = confidence + '%';
+            document.getElementById('siw_unit').textContent = 'Candidate: ' + winner + ' Siwalik Subgroup';
+            document.getElementById('siw_score').textContent = topScore;
             document.getElementById('siw_age').textContent = info.age;
             document.getElementById('siw_env').textContent = info.env;
             document.getElementById('siw_fossils').textContent = info.fossils;
@@ -621,8 +629,8 @@
             // Store for field log
             window._lastSiwalikResult = {
                 unit: winner + ' Siwalik',
-                confidence: confidence + '%',
-                summary: winner + ' Siwalik (' + confidence + '% confidence) — ' + info.age
+                score: topScore,
+                summary: 'Candidate ' + winner + ' Siwalik (' + topScore + ') — ' + info.age
             };
         }
 
@@ -637,6 +645,7 @@
                 cb.parentElement.classList.remove('checked');
             });
             document.getElementById('siw_result').classList.add('hidden');
+            window._lastSiwalikResult = null;
         }
 
         function saveSiwalikToLog() {
@@ -679,8 +688,12 @@
             const dipAngle = parseFloat(document.getElementById('f_dipAngle').value);
             const trend = parseFloat(document.getElementById('f_trend').value);
 
-            if (isNaN(dipDir) || isNaN(dipAngle) || isNaN(trend)) {
+            if (![dipDir, dipAngle, trend].every(Number.isFinite)) {
                 showToast('Please enter all values.');
+                return;
+            }
+            if (dipDir < 0 || dipDir > 360 || trend < 0 || trend > 360 || dipAngle < 0 || dipAngle > 90) {
+                showToast('Dip direction and trend must be 0–360°, and true dip must be 0–90°.');
                 return;
             }
 
@@ -709,12 +722,13 @@
             const t2 = parseFloat(document.getElementById('r_t2').value);
             const a2 = parseFloat(document.getElementById('r_a2').value);
 
-            if ([t1, a1, t2, a2].some(isNaN)) {
+            if (![t1, a1, t2, a2].every(Number.isFinite)) {
                 showToast('Please enter all four values.');
                 return;
             }
-            if (a1 === 0 || a2 === 0) {
-                showToast('Apparent dips must be greater than 0.');
+            if ([t1, t2].some(trend => trend < 0 || trend > 360) ||
+                [a1, a2].some(dip => dip <= -90 || dip >= 90)) {
+                showToast('Trends must be 0–360° and signed apparent dips must be between −90° and +90°.');
                 return;
             }
 
@@ -732,6 +746,10 @@
 
             // tan(true dip)
             const tanDelta = Math.sqrt((a * a * sinB * sinB + (b - a * cosB) * (b - a * cosB)) / (sinB * sinB));
+            if (tanDelta < 1e-12) {
+                showToast('Both measurements indicate a horizontal plane; dip direction is undefined.');
+                return;
+            }
             const trueDip = Math.atan(tanDelta) * 180 / Math.PI;
 
             // Dip direction: angle from face 1 trend
@@ -741,11 +759,11 @@
             let trueDipDir = (t1 + theta1 + 360) % 360;
 
             document.getElementById('r_true').textContent = `True Dip: ${trueDip.toFixed(1)}° / ${trueDipDir.toFixed(0)}°`;
-            document.getElementById('r_explain').textContent = `From apparent dips ${a1}°@${t1}° and ${a2}°@${t2}° → true orientation is ${trueDip.toFixed(1)}° dipping toward ${trueDipDir.toFixed(0)}°.`;
+            document.getElementById('r_explain').textContent = `From signed apparent dips ${a1}°@${t1}° and ${a2}°@${t2}° → true orientation is ${trueDip.toFixed(1)}° dipping toward ${trueDipDir.toFixed(0)}°.`;
             document.getElementById('r_result').classList.remove('hidden');
 
-            drawCrossSection(trueDip, a1, t2, trueDipDir);
-            drawCompass(trueDipDir, t1);
+            drawCrossSection(trueDip, a2, t2, trueDipDir);
+            drawCompass(trueDipDir, t2);
             document.getElementById('thrust_viz').style.display = 'grid';
         }
 
@@ -754,8 +772,12 @@
             const width = parseFloat(document.getElementById('t_width').value);
             const slope = parseFloat(document.getElementById('t_slope').value);
 
-            if ([dip, width, slope].some(isNaN)) {
+            if (![dip, width, slope].every(Number.isFinite)) {
                 showToast('Please enter all values.');
+                return;
+            }
+            if (dip < 0 || dip > 90 || width < 0 || slope < -90 || slope > 90) {
+                showToast('Dip must be 0–90°, width must be non-negative, and slope must be −90–90°.');
                 return;
             }
 
