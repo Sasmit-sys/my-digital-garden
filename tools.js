@@ -13,6 +13,7 @@ const TOOLS_LIST = [
     'image-resizer-converter.html',
     'youtube-thumbnail-downloader.html',
     'strike-dip-converter.html',
+    'mineral-identifier.html',
     'color-picker.md',
     'color-blender.md'
 ];
@@ -78,6 +79,12 @@ const HTML_TOOLS_META = {
         icon: '🧭',
         description: 'Convert geological measurements between Quadrant (N30°E, 45°SE) and Azimuth (030/45) notation. Perfect for field geologists and students.',
         keywords: ['strike', 'dip', 'converter', 'geology', 'quadrant', 'azimuth', 'right hand rule', 'structural geology', 'field geology', 'compass', 'measurement', 'geological']
+    },
+    'mineral-identifier.html': { // <-- Added metadata here
+        title: 'Mineral Identification Helper',
+        icon: '🔬',
+        description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, luster, and special properties to identify 22 common rock-forming minerals.',
+        keywords: ['mineral', 'identification', 'ID', 'geology', 'rock forming', 'mohs', 'hardness', 'streak', 'cleavage', 'luster', 'quartz', 'feldspar', 'mica', 'mineral properties']
     }
 };
 
