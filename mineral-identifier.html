@@ -92,6 +92,7 @@
         }
         .results-count { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
         .results-count span { color: var(--accent); font-size: 1.5rem; margin-right: 0.25rem; }
+        .results-count .near-match-note { color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; font-style: italic; }
         .active-filters { display: flex; flex-wrap: wrap; gap: 0.35rem; }
         .active-filter-tag {
             padding: 0.25rem 0.6rem; background: rgba(245, 158, 11, 0.1);
@@ -109,12 +110,11 @@
         }
         .mineral-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
         
-        /* STRICT COMPOUND SELECTORS: ZERO SPACES */
         .mineral-card.matched::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
             background: linear-gradient(90deg, var(--accent), #fbbf24);
         }
-        .mineral-card.near-match { opacity: 0.7; }
+        .mineral-card.near-match { opacity: 0.85; border-style: dashed; }
         .mineral-card.near-match::after {
             content: 'Near match'; position: absolute; top: 0.75rem; right: 0.75rem;
             background: var(--text-secondary); color: #fff; padding: 0.2rem 0.5rem;
@@ -123,8 +123,19 @@
 
         .mineral-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
         .mineral-emoji { font-size: 2rem; }
-        .mineral-name { font-size: 1.15rem; font-weight: 800; color: var(--text-primary); }
+        .mineral-header-text { flex: 1; }
+        .mineral-name { font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin: 0; }
         .mineral-formula { font-size: 0.8rem; color: var(--text-secondary); font-style: italic; font-family: 'Georgia', serif; }
+        .mineral-badges { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-end; }
+        .hardness-badge {
+            padding: 0.2rem 0.5rem; background: var(--bg-primary); border: 1px solid var(--border);
+            border-radius: 50px; font-size: 0.7rem; font-weight: 700; color: var(--text-primary);
+            font-family: monospace;
+        }
+        .match-score {
+            padding: 0.2rem 0.5rem; background: var(--accent); color: #fff;
+            border-radius: 50px; font-size: 0.7rem; font-weight: 700; font-family: monospace;
+        }
 
         .mineral-properties { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem; }
         .property {
@@ -139,12 +150,11 @@
         .mineral-description { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
 
         .special-badge {
-            display: inline-block; padding: 0.2rem 0.5rem; margin-top: 0.5rem;
+            display: inline-block; padding: 0.2rem 0.5rem; margin-top: 0.5rem; margin-right: 0.25rem;
             background: rgba(245, 158, 11, 0.15); color: var(--accent);
             border-radius: 50px; font-size: 0.7rem; font-weight: 700;
         }
 
-        /* PROPER CSS EMPTY STATE RULES */
         .empty-state {
             text-align: center; padding: 3rem 1.5rem; background: var(--bg-secondary);
             border: 1px solid var(--border); border-radius: 14px;
@@ -236,7 +246,7 @@
                     <div class="filter-group-label"><span class="icon">💪</span> Hardness (Mohs)</div>
                     <div class="filter-chips" id="hardnessChips">
                         <div class="filter-chip" data-filter="hardness" data-value="soft">Soft (≤2.5)</div>
-                        <div class="filter-chip" data-filter="hardness" data-value="medium">Medium (3-5)</div>
+                        <div class="filter-chip" data-filter="hardness" data-value="medium">Medium (3-5.5)</div>
                         <div class="filter-chip" data-filter="hardness" data-value="hard">Hard (5.5-6.5)</div>
                         <div class="filter-chip" data-filter="hardness" data-value="very-hard">Very Hard (≥7)</div>
                     </div>
@@ -324,7 +334,7 @@
 
             <div class="results-section">
                 <div class="results-header">
-                    <div class="results-count"><span id="matchCount">22</span> minerals match</div>
+                    <div class="results-count" id="matchCount">22 minerals match</div>
                     <div class="active-filters" id="activeFilters"></div>
                 </div>
                 <div class="minerals-grid" id="mineralsGrid"></div>
@@ -340,6 +350,7 @@
             <br>• <strong>Luster</strong>: How the surface reflects light. Metallic = like metal; Vitreous = like glass.
             <br>• <strong>Color</strong>: ⚠️ Highly variable and unreliable alone. Use only as supporting evidence.
             <br>• <strong>Special</strong>: Unique tests like magnetism, HCl reaction, taste, etc.
+            <br>• <strong>Smart matching</strong>: If no exact matches are found, the tool shows the 6 closest matches as "Near matches".
         </div>
     </div>
 
@@ -384,13 +395,13 @@
         document.addEventListener('DOMContentLoaded', () => {
             setupFilterChips();
             setupSearch();
-            renderMinerals(MINERALS);
+            applyFilters();
             document.getElementById('currentYear').textContent = new Date().getFullYear();
         });
 
         function setupSearch() {
             document.getElementById('searchInput').addEventListener('input', (e) => {
-                activeFilters.search = e.target.value.toLowerCase().trim();
+                activeFilters.search = e.target.value;
                 applyFilters();
             });
         }
@@ -400,103 +411,207 @@
                 chip.addEventListener('click', () => {
                     const filterType = chip.dataset.filter;
                     const value = chip.dataset.value;
-                    if (chip.classList.contains('active')) {
-                        chip.classList.remove('active');
+                    const isSame = activeFilters[filterType] === value;
+                    chip.parentElement.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                    if (isSame) {
                         activeFilters[filterType] = null;
                     } else {
-                        chip.parentElement.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-                        chip.classList.add('active');
                         activeFilters[filterType] = value;
+                        chip.classList.add('active');
                     }
                     applyFilters();
                 });
             });
         }
 
-        function applyFilters() {
-            const filtered = MINERALS.filter(mineral => {
-                if (activeFilters.search && !mineral.name.toLowerCase().includes(activeFilters.search) && !mineral.formula.toLowerCase().includes(activeFilters.search)) return false;
-                if (activeFilters.hardness && getHardnessCategory(mineral.hardness.min, mineral.hardness.max) !== activeFilters.hardness) return false;
-                if (activeFilters.streak && !mineral.streak.includes(activeFilters.streak)) return false;
-                if (activeFilters.cleavage && mineral.cleavage !== activeFilters.cleavage) return false;
-                if (activeFilters.luster && !mineral.luster.includes(activeFilters.luster)) return false;
-                if (activeFilters.color && !mineral.colors.some(c => c.toLowerCase().includes(activeFilters.color))) return false;
-                if (activeFilters.special && !mineral.special.includes(activeFilters.special)) return false;
-                return true;
-            });
-            renderMinerals(filtered);
-            updateActiveFiltersDisplay();
+        function isAnyFilterActive() {
+            return Boolean(
+                activeFilters.search.trim() ||
+                activeFilters.hardness ||
+                activeFilters.luster ||
+                activeFilters.streak ||
+                activeFilters.cleavage ||
+                activeFilters.color ||
+                activeFilters.special
+            );
         }
 
-        function getHardnessCategory(min, max) {
-            if (max <= 2.5) return 'soft';
-            if (min >= 3 && max <= 5) return 'medium';
-            if (min >= 5.5 && max <= 6.5) return 'hard';
-            if (min >= 7) return 'very-hard';
-            if (min <= 2.5 && max >= 3) return 'soft';
-            if (min <= 5 && max >= 5.5) return 'medium';
-            if (min <= 6.5 && max >= 7) return 'hard';
-            return 'medium';
+        // Range-aware hardness matching (handles minerals that span boundaries)
+        function matchesHardnessFilter(mineral, filterVal) {
+            if (!filterVal) return true;
+            const { min, max } = mineral.hardness;
+            switch (filterVal) {
+                case 'soft': return min <= 2.5;
+                case 'medium': return min <= 5.5 && max >= 3;
+                case 'hard': return min <= 6.5 && max >= 5.5;
+                case 'very-hard': return max >= 7;
+                default: return false;
+            }
+        }
+
+        function matchesColorFilter(mineral, colorVal) {
+            if (!colorVal) return true;
+            const needle = colorVal.toLowerCase();
+            return (mineral.colors || []).some(c => c.toLowerCase().includes(needle));
+        }
+
+        // Score each mineral based on how many active filters it matches
+        function scoreMineral(mineral) {
+            let score = 0;
+            let total = 0;
+
+            if (activeFilters.search.trim()) {
+                total += 1;
+                const q = activeFilters.search.trim().toLowerCase();
+                const hit = mineral.name.toLowerCase().includes(q) ||
+                    (mineral.formula || '').toLowerCase().includes(q) ||
+                    (mineral.description || '').toLowerCase().includes(q);
+                if (hit) score += 1;
+            }
+            if (activeFilters.hardness) {
+                total += 1;
+                if (matchesHardnessFilter(mineral, activeFilters.hardness)) score += 1;
+            }
+            if (activeFilters.luster) {
+                total += 1;
+                if (mineral.luster.includes(activeFilters.luster)) score += 1;
+            }
+            if (activeFilters.streak) {
+                total += 1;
+                if (mineral.streak.some(s => s.toLowerCase().includes(activeFilters.streak.toLowerCase()))) score += 1;
+            }
+            if (activeFilters.cleavage) {
+                total += 1;
+                if (mineral.cleavage === activeFilters.cleavage) score += 1;
+            }
+            if (activeFilters.color) {
+                total += 1;
+                if (matchesColorFilter(mineral, activeFilters.color)) score += 1;
+            }
+            if (activeFilters.special) {
+                total += 1;
+                if ((mineral.special || []).includes(activeFilters.special)) score += 1;
+            }
+
+            return { score, total };
+        }
+
+        function applyFilters() {
+            if (!isAnyFilterActive()) {
+                renderMinerals(MINERALS.map(m => ({ ...m, _isNearMatch: false })));
+                updateActiveFiltersDisplay();
+                return;
+            }
+
+            const scored = MINERALS.map(mineral => {
+                const { score, total } = scoreMineral(mineral);
+                return { ...mineral, _score: score, _total: total };
+            });
+
+            const exactMatches = scored
+                .filter(m => m._score === m._total && m._total > 0)
+                .map(m => ({ ...m, _isNearMatch: false }));
+
+            if (exactMatches.length > 0) {
+                renderMinerals(exactMatches);
+            } else {
+                // No exact matches — show top 6 closest
+                const nearMatches = scored
+                    .filter(m => m._score > 0)
+                    .sort((a, b) => b._score - a._score || a.name.localeCompare(b.name))
+                    .slice(0, 6)
+                    .map(m => ({ ...m, _isNearMatch: true }));
+                renderMinerals(nearMatches);
+            }
+
+            updateActiveFiltersDisplay();
         }
 
         function renderMinerals(minerals) {
             const grid = document.getElementById('mineralsGrid');
-            document.getElementById('matchCount').textContent = minerals.length;
-            
-            if (minerals.length === 0) {
+            const countEl = document.getElementById('matchCount');
+            const hasActiveFilters = isAnyFilterActive();
+
+            if (!minerals || minerals.length === 0) {
+                if (countEl) countEl.innerHTML = '<span>0</span> minerals match';
                 grid.innerHTML = `
                     <div class="empty-state" style="grid-column: 1/-1;">
                         <div class="empty-state-icon">🔍</div>
                         <div class="empty-state-title">No minerals match your filters</div>
-                        <div class="empty-state-text">Try removing some filters or check your observations.</div>
+                        <div class="empty-state-text">Try removing some filters or check your observations. Real minerals may have variable properties!</div>
                     </div>
                 `;
                 return;
             }
-            
-            const hasActiveFilters = Object.values(activeFilters).some(v => v !== null && v !== '');
-            
+
+            const isNearMatchList = Boolean(minerals[0]._isNearMatch);
+            if (countEl) {
+                if (isNearMatchList) {
+                    countEl.innerHTML = `<span>0</span> exact matches · <span class="near-match-note">showing ${minerals.length} closest</span>`;
+                } else {
+                    countEl.innerHTML = `<span>${minerals.length}</span> ${minerals.length === 1 ? 'mineral' : 'minerals'} match`;
+                }
+            }
+
+            const specialBadges = {
+                'magnetic': '🧲 Magnetic',
+                'hcl-reacts': '🧪 Reacts with HCl',
+                'salty': '🧂 Salty',
+                'soapy': '🧼 Soapy',
+                'double-refraction': '🔍 Double refraction'
+            };
+
             grid.innerHTML = minerals.map(mineral => {
-                const isMatched = (filter, value) => {
-                    if (!value) return false;
-                    if (filter === 'hardness') return getHardnessCategory(mineral.hardness.min, mineral.hardness.max) === value;
-                    if (filter === 'streak') return mineral.streak.includes(value);
-                    if (filter === 'cleavage') return mineral.cleavage === value;
-                    if (filter === 'luster') return mineral.luster.includes(value);
-                    if (filter === 'color') return mineral.colors.some(c => c.toLowerCase().includes(value));
-                    if (filter === 'special') return mineral.special.includes(value);
-                    return false;
-                };
-                
-                const specialBadges = { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 Reacts with HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double refraction' };
-                const specialHtml = mineral.special.map(s => `<span class="special-badge">${specialBadges[s]}</span>`).join(' ');
-                const streakNoteHtml = mineral.streakNote ? `<div class="property-note">${mineral.streakNote}</div>` : '';
-                const matchedClass = hasActiveFilters ? 'matched' : '';
-                
+                const isNearMatch = Boolean(mineral._isNearMatch);
+                const cardClasses = ['mineral-card'];
+                if (hasActiveFilters && !isNearMatch) cardClasses.push('matched');
+                if (isNearMatch) cardClasses.push('near-match');
+
+                const lusterMatched = activeFilters.luster && mineral.luster.includes(activeFilters.luster);
+                const streakMatched = activeFilters.streak && mineral.streak.some(s => s.toLowerCase().includes(activeFilters.streak.toLowerCase()));
+                const cleavageMatched = activeFilters.cleavage && mineral.cleavage === activeFilters.cleavage;
+                const hardnessMatched = activeFilters.hardness && matchesHardnessFilter(mineral, activeFilters.hardness);
+
+                const specialHtml = (mineral.special || [])
+                    .map(key => `<span class="special-badge">${specialBadges[key] || key}</span>`)
+                    .join('');
+
+                const streakNoteHtml = mineral.streakNote
+                    ? `<div class="property-note">${mineral.streakNote}</div>`
+                    : '';
+
+                const scoreBadgeHtml = hasActiveFilters && typeof mineral._score === 'number'
+                    ? `<span class="match-score">${mineral._score}/${mineral._total}</span>`
+                    : '';
+
                 return `
-                    <div class="mineral-card ${matchedClass}">
+                    <div class="${cardClasses.join(' ')}">
                         <div class="mineral-header">
                             <div class="mineral-emoji">${mineral.emoji}</div>
-                            <div>
+                            <div class="mineral-header-text">
                                 <div class="mineral-name">${mineral.name}</div>
                                 <div class="mineral-formula">${mineral.formula}</div>
                             </div>
+                            <div class="mineral-badges">
+                                ${scoreBadgeHtml}
+                                <span class="hardness-badge">Mohs ${mineral.hardness.min}${mineral.hardness.max !== mineral.hardness.min ? '–' + mineral.hardness.max : ''}</span>
+                            </div>
                         </div>
                         <div class="mineral-properties">
-                            <div class="property ${isMatched('hardness', activeFilters.hardness) ? 'matched' : ''}">
+                            <div class="property ${hardnessMatched ? 'matched' : ''}">
                                 <div class="property-label">Hardness</div>
                                 <div class="property-value">${mineral.hardness.min}${mineral.hardness.max !== mineral.hardness.min ? '-' + mineral.hardness.max : ''}</div>
                             </div>
-                            <div class="property ${isMatched('streak', activeFilters.streak) ? 'matched' : ''}">
+                            <div class="property ${streakMatched ? 'matched' : ''}">
                                 <div class="property-label">Streak</div>
                                 <div class="property-value">${mineral.streak.join(', ')}</div>
                                 ${streakNoteHtml}
                             </div>
-                            <div class="property ${isMatched('cleavage', activeFilters.cleavage) ? 'matched' : ''}">
+                            <div class="property ${cleavageMatched ? 'matched' : ''}">
                                 <div class="property-label">Cleavage</div>
                                 <div class="property-value">${mineral.cleavageDesc}</div>
                             </div>
-                            <div class="property ${isMatched('luster', activeFilters.luster) ? 'matched' : ''}">
+                            <div class="property ${lusterMatched ? 'matched' : ''}">
                                 <div class="property-label">Luster</div>
                                 <div class="property-value">${mineral.luster.join(', ')}</div>
                             </div>
@@ -511,7 +626,7 @@
         function updateActiveFiltersDisplay() {
             const container = document.getElementById('activeFilters');
             const labels = {
-                hardness: { 'soft': 'Soft', 'medium': 'Medium', 'hard': 'Hard', 'very-hard': 'Very Hard' },
+                hardness: { 'soft': 'Soft (≤2.5)', 'medium': 'Medium (3-5.5)', 'hard': 'Hard (5.5-6.5)', 'very-hard': 'Very Hard (≥7)' },
                 streak: { 'white': 'White streak', 'black': 'Black streak', 'red-brown': 'Red-brown streak', 'gray': 'Gray streak' },
                 cleavage: { 'none': 'No cleavage', '1-direction': '1 direction', '2-direction-90': '2@90°', '2-direction-60': '2@60°', '3-direction-cubic': '3 (cubic)', '3-direction-rhombohedral': '3 (rhombo)', '4-direction': '4 (octa)' },
                 luster: { 'metallic': 'Metallic', 'vitreous': 'Vitreous', 'pearly': 'Pearly', 'earthy': 'Earthy', 'resinous': 'Resinous' },
@@ -519,8 +634,13 @@
                 special: { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double ref.' }
             };
             const tags = [];
+            if (activeFilters.search.trim()) {
+                tags.push(`<span class="active-filter-tag">Search: "${activeFilters.search.trim()}"</span>`);
+            }
             for (const [key, value] of Object.entries(activeFilters)) {
-                if (value && key !== 'search') tags.push(`<span class="active-filter-tag">${labels[key][value]}</span>`);
+                if (key === 'search' || !value) continue;
+                const friendly = (labels[key] && labels[key][value]) || value;
+                tags.push(`<span class="active-filter-tag">${friendly}</span>`);
             }
             container.innerHTML = tags.join('');
         }
@@ -529,8 +649,7 @@
             document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
             document.getElementById('searchInput').value = '';
             for (const key in activeFilters) activeFilters[key] = key === 'search' ? '' : null;
-            renderMinerals(MINERALS);
-            updateActiveFiltersDisplay();
+            applyFilters();
         }
 
         function toggleMohs() {
