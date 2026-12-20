@@ -1,88 +1,108 @@
 // ========================================
-// GLOBAL COPY PROTECTION
+// PROTECTION.JS (Professional & Smart)
 // ========================================
+// Protects your content without breaking the user's browser or your own tools.
+// Features: Smart Copy (Citation appending), Image Protection, and Console Deterrent.
 
-// Block right-click context menu
-document.addEventListener('contextmenu', function(e) {
-    e.preventDefault();
-    console.log('Right-click disabled');
-});
+(function () {
+    'use strict';
 
-// Block copy shortcuts (Ctrl+C, Cmd+C, Ctrl+X, etc.)
-document.addEventListener('keydown', function(e) {
-    // Block Ctrl+C / Cmd+C (Copy)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
-        e.preventDefault();
-        console.log('Copy disabled');
-    }
-    
-    // Block Ctrl+X / Cmd+X (Cut)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'x') {
-        e.preventDefault();
-        console.log('Cut disabled');
-    }
-    
-    // Block Ctrl+A / Cmd+A (Select All)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
-        e.preventDefault();
-        console.log('Select all disabled');
-    }
-    
-    // Block Ctrl+S / Cmd+S (Save)
-    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault();
-        console.log('Save disabled');
-    }
-    
-    // Block Ctrl+P / Cmd+P (Print)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
-        e.preventDefault();
-        console.log('Print disabled');
-    }
-    
-    // Block F12 (Developer Tools)
-    if (e.key === 'F12') {
-        e.preventDefault();
-        console.log('Developer tools disabled');
-    }
-    
-    // Block Ctrl+Shift+I / Cmd+Option+I (Inspect)
-    if ((e.ctrlKey && e.shiftKey && e.key === 'I') || (e.metaKey && e.altKey && e.key === 'i')) {
-        e.preventDefault();
-        console.log('Inspect disabled');
-    }
-    
-    // Block Ctrl+Shift+J / Cmd+Option+J (Console)
-    if ((e.ctrlKey && e.shiftKey && e.key === 'J') || (e.metaKey && e.altKey && e.key === 'j')) {
-        e.preventDefault();
-        console.log('Console disabled');
-    }
-});
+    // ========================================
+    // CONFIGURATION
+    // ========================================
+    const CONFIG = {
+        // Your site URL for the clipboard citation
+        siteUrl: window.location.origin,
+        siteName: 'Sasmit Adhikari',
+        // Enable the "Console Warning" (The big red "STOP!" message)
+        enableConsoleWarning: true,
+        // Strictness: 'smart' (allows inputs) or 'strict' (blocks everything)
+        mode: 'smart' 
+    };
 
-// Block copy event
-document.addEventListener('copy', function(e) {
-    e.preventDefault();
-    console.log('Copy event blocked');
-});
+    // ========================================
+    // 1. SMART COPY PROTECTION (The "Pro" Move)
+    // ========================================
+    // Instead of blocking copy, we append a "Read more" citation to the clipboard.
+    document.addEventListener('copy', function (e) {
+        // If in strict mode, or if they are copying from a protected text area
+        const selection = window.getSelection();
+        const selectedText = selection.toString().trim();
 
-// Block cut event
-document.addEventListener('cut', function(e) {
-    e.preventDefault();
-    console.log('Cut event blocked');
-});
+        if (!selectedText) return;
 
-// Block drag and drop (prevents dragging images)
-document.addEventListener('dragstart', function(e) {
-    e.preventDefault();
-    console.log('Drag disabled');
-});
+        // Don't block copying inside form inputs (your tools need this!)
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+            return; 
+        }
 
-// Block image dragging
-document.addEventListener('drag', function(e) {
-    e.preventDefault();
-});
+        // Create the citation text
+        const citation = `\n\n---------------------------------\nRead more at ${CONFIG.siteUrl} | © ${CONFIG.siteName}`;
+        
+        // Create a new text payload
+        const newPayload = selectedText + citation;
+        
+        // Overwrite the clipboard data
+        e.clipboardData.setData('text/plain', newPayload);
+        e.preventDefault();
+    });
 
-// Optional: Show a message when someone tries to copy
-document.addEventListener('copy', function(e) {
-    alert('Content is protected and cannot be copied.');
-});
+    // ========================================
+    // 2. IMAGE PROTECTION (Targeted)
+    // ========================================
+    // Only protect images, don't break the rest of the site.
+    document.addEventListener('DOMContentLoaded', () => {
+        const images = document.querySelectorAll('img');
+        
+        images.forEach(img => {
+            // Prevent right-click on images
+            img.addEventListener('contextmenu', e => e.preventDefault());
+            
+            // Prevent dragging images (stops "Save Image As" via drag)
+            img.addEventListener('dragstart', e => e.preventDefault());
+            
+            // Add a subtle title to deter casual savers
+            if (!img.title) img.title = '© ' + CONFIG.siteName;
+        });
+    });
+
+    // ========================================
+    // 3. KEYBOARD SHORTCUT BLOCKING
+    // ========================================
+    document.addEventListener('keydown', function (e) {
+        const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+        const ctrlOrCmd = isMac ? e.metaKey : e.ctrlKey;
+
+        // Block View Source (Ctrl+U / Cmd+U)
+        if (ctrlOrCmd && e.key === 'u') {
+            e.preventDefault();
+            return;
+        }
+
+        // Block Developer Tools (F12, Ctrl+Shift+I/J/C)
+        if (e.key === 'F12') {
+            e.preventDefault();
+            return;
+        }
+        if (ctrlOrCmd && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) {
+            e.preventDefault();
+            return;
+        }
+    });
+
+    // ========================================
+    // 4. CONSOLE WARNING (Psychological Deterrent)
+    // ========================================
+    // If they manage to open the console, show them a scary warning.
+    if (CONFIG.enableConsoleWarning) {
+        const styleTitle = 'font-size: 40px; font-weight: bold; color: #ef4444; text-shadow: 2px 2px 0 #000;';
+        const styleBody = 'font-size: 16px; color: #fff; background: #1e293b; padding: 10px; border-radius: 5px;';
+        
+        console.log('%c⚠️ STOP!', styleTitle);
+        console.log(
+            '%cThis browser feature is intended for developers. If someone told you to copy-paste something here, it is a scam and will give them access to your account or steal your data.',
+            styleBody
+        );
+    }
+
+})();
