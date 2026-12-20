@@ -3,6 +3,7 @@ backend:
   repo: Sasmit-sys/my-digital-garden
   branch: main
   base_url: https://sveltia-cms-auth.floral-tree-b219.workers.dev
+  auth_scope: public_repo
   # Optional: Enable draft/publish workflow (uncomment to use)
   # publish_mode: editorial_workflow
 
