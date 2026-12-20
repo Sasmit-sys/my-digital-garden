@@ -106,7 +106,7 @@
             display: inline-flex; align-items: center; gap: 0.25rem;
         }
 
-        /* Mineral Cards */
+        /* Mineral Cards - FIXED CSS selectors (compound classes, no spaces) */
         .minerals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
         
         .mineral-card {
@@ -115,6 +115,8 @@
             position: relative; overflow: hidden;
         }
         .mineral-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
+        
+        /* FIXED: Removed spaces - now compound selectors */
         .mineral-card.matched::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
             background: linear-gradient(90deg, var(--accent), #fbbf24);
@@ -139,6 +141,7 @@
         .property.matched { border-left-color: var(--accent); background: rgba(245, 158, 11, 0.08); }
         .property-label { font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
         .property-value { font-size: 0.85rem; color: var(--text-primary); font-weight: 600; margin-top: 0.1rem; }
+        .property-note { font-size: 0.7rem; color: var(--text-secondary); font-style: italic; margin-top: 0.15rem; }
 
         .mineral-description { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
 
@@ -288,7 +291,7 @@
                     </div>
                 </div>
 
-                <!-- Color -->
+                <!-- Color - EXPANDED with more chips -->
                 <div class="filter-group">
                     <div class="filter-group-label">
                         <span class="icon">🌈</span> Color
@@ -303,6 +306,9 @@
                         <div class="filter-chip color-chip" data-filter="color" data-value="pink"><span class="color-dot" style="background:#ec4899"></span>Pink</div>
                         <div class="filter-chip color-chip" data-filter="color" data-value="yellow"><span class="color-dot" style="background:#eab308"></span>Yellow</div>
                         <div class="filter-chip color-chip" data-filter="color" data-value="gray"><span class="color-dot" style="background:#6b7280"></span>Gray</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="brown"><span class="color-dot" style="background:#92400e"></span>Brown</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="blue"><span class="color-dot" style="background:#2563eb"></span>Blue</div>
+                        <div class="filter-chip color-chip" data-filter="color" data-value="purple"><span class="color-dot" style="background:#9333ea"></span>Purple</div>
                     </div>
                 </div>
 
@@ -318,19 +324,19 @@
                     </div>
                 </div>
 
-                <!-- Mohs Scale Reference -->
+                <!-- Mohs Scale Reference - IMPROVED wording -->
                 <div class="mohs-toggle" onclick="toggleMohs()">📚 Show Mohs Hardness Scale</div>
                 <div class="mohs-scale" id="mohsScale">
-                    <div class="mohs-item"><span class="mohs-number">1</span><span class="mohs-name">Talc</span><span class="mohs-scratch">fingernail (2.5)</span></div>
-                    <div class="mohs-item"><span class="mohs-number">2</span><span class="mohs-name">Gypsum</span><span class="mohs-scratch">fingernail</span></div>
-                    <div class="mohs-item"><span class="mohs-number">3</span><span class="mohs-name">Calcite</span><span class="mohs-scratch">copper coin (3.5)</span></div>
-                    <div class="mohs-item"><span class="mohs-number">4</span><span class="mohs-name">Fluorite</span><span class="mohs-scratch">iron nail (4.5)</span></div>
-                    <div class="mohs-item"><span class="mohs-number">5</span><span class="mohs-name">Apatite</span><span class="mohs-scratch">knife/glass (5.5)</span></div>
-                    <div class="mohs-item"><span class="mohs-number">6</span><span class="mohs-name">Orthoclase</span><span class="mohs-scratch">steel file (6.5)</span></div>
+                    <div class="mohs-item"><span class="mohs-number">1</span><span class="mohs-name">Talc</span><span class="mohs-scratch">easily scratched by fingernail</span></div>
+                    <div class="mohs-item"><span class="mohs-number">2</span><span class="mohs-name">Gypsum</span><span class="mohs-scratch">scratched by fingernail</span></div>
+                    <div class="mohs-item"><span class="mohs-number">3</span><span class="mohs-name">Calcite</span><span class="mohs-scratch">scratched by copper coin (~3.5)</span></div>
+                    <div class="mohs-item"><span class="mohs-number">4</span><span class="mohs-name">Fluorite</span><span class="mohs-scratch">scratched by iron nail (~4.5)</span></div>
+                    <div class="mohs-item"><span class="mohs-number">5</span><span class="mohs-name">Apatite</span><span class="mohs-scratch">scratched by knife/glass (~5.5)</span></div>
+                    <div class="mohs-item"><span class="mohs-number">6</span><span class="mohs-name">Orthoclase</span><span class="mohs-scratch">scratched by steel file (~6.5)</span></div>
                     <div class="mohs-item"><span class="mohs-number">7</span><span class="mohs-name">Quartz</span><span class="mohs-scratch">scratches glass easily</span></div>
                     <div class="mohs-item"><span class="mohs-number">8</span><span class="mohs-name">Topaz</span><span class="mohs-scratch">scratches quartz</span></div>
                     <div class="mohs-item"><span class="mohs-number">9</span><span class="mohs-name">Corundum</span><span class="mohs-scratch">scratches topaz</span></div>
-                    <div class="mohs-item"><span class="mohs-number">10</span><span class="mohs-name">Diamond</span><span class="mohs-scratch">hardest natural</span></div>
+                    <div class="mohs-item"><span class="mohs-number">10</span><span class="mohs-name">Diamond</span><span class="mohs-scratch">hardest natural mineral</span></div>
                 </div>
             </div>
 
@@ -351,7 +357,7 @@
             <strong>💡 How to use this tool:</strong>
             <br>• <strong>Search</strong>: Type mineral name or formula to filter instantly.
             <br>• <strong>Hardness</strong>: Test with fingernail (~2.5), copper coin (~3.5), steel knife (~5.5), or glass plate (~5.5-6).
-            <br>• <strong>Streak</strong>: Rub mineral on unglazed porcelain plate. More reliable than color. Minerals harder than ~6.5 may not leave a streak.
+            <br>• <strong>Streak</strong>: Rub mineral on unglazed porcelain plate. More reliable than color. Minerals harder than ~6.5 may scratch the plate instead of leaving a streak.
             <br>• <strong>Cleavage</strong>: Look for flat, planar breakage surfaces. Count directions and measure angles.
             <br>• <strong>Luster</strong>: How the surface reflects light. Metallic = like metal; Vitreous = like glass.
             <br>• <strong>Color</strong>: ⚠️ Highly variable and unreliable alone. Use only as supporting evidence.
@@ -370,202 +376,202 @@
     <script src="protection.js"></script>
 
     <script>
-        // Mineral Database with corrected hardness categories
+        // Mineral Database - REMOVED dead 'category' field, normalized colors, added streakNote
         const MINERALS = [
             {
                 id: 'quartz', name: 'Quartz', formula: 'SiO₂', emoji: '💎',
-                hardness: { min: 7, max: 7, category: 'very-hard' },
-                streak: ['white', 'colorless'], cleavage: 'none',
-                cleavageDesc: 'None — conchoidal fracture',
+                hardness: { min: 7, max: 7 },
+                streak: ['white', 'colorless'], streakNote: 'Harder than streak plate; may scratch porcelain',
+                cleavage: 'none', cleavageDesc: 'None — conchoidal fracture',
                 luster: ['vitreous'], colors: ['colorless', 'white', 'pink', 'purple', 'gray'],
                 special: [],
                 description: 'Most abundant mineral in Earth\'s crust. No cleavage, glassy luster, conchoidal fracture. Very common in igneous, metamorphic, and sedimentary rocks.'
             },
             {
                 id: 'orthoclase', name: 'Orthoclase (K-Feldspar)', formula: 'KAlSi₃O₈', emoji: '🌸',
-                hardness: { min: 6, max: 6, category: 'hard' },
-                streak: ['white'], cleavage: '2-direction-90',
-                cleavageDesc: '2 directions at 90°',
-                luster: ['vitreous', 'pearly'], colors: ['pink', 'white', 'cream'],
+                hardness: { min: 6, max: 6 },
+                streak: ['white'],
+                cleavage: '2-direction-90', cleavageDesc: '2 directions at 90°',
+                luster: ['vitreous', 'pearly'], colors: ['pink', 'white', 'yellow'],
                 special: [],
                 description: 'Potassium feldspar with two cleavages at right angles. Common in granite and other felsic igneous rocks. Often pink or flesh-colored.'
             },
             {
                 id: 'plagioclase', name: 'Plagioclase Feldspar', formula: 'NaAlSi₃O₈ – CaAl₂Si₂O₈', emoji: '⚪',
-                hardness: { min: 6, max: 6.5, category: 'hard' },
-                streak: ['white'], cleavage: '2-direction-90',
-                cleavageDesc: '2 directions at ~86° (not quite 90°)',
+                hardness: { min: 6, max: 6.5 },
+                streak: ['white'],
+                cleavage: '2-direction-90', cleavageDesc: '2 directions at ~86° (not quite 90°)',
                 luster: ['vitreous'], colors: ['white', 'gray'],
                 special: [],
                 description: 'Most common feldspar. Distinguished from orthoclase by striations on cleavage surfaces and twinning. Dominant in basalt and gabbro.'
             },
             {
                 id: 'biotite', name: 'Biotite (Black Mica)', formula: 'K(Mg,Fe)₃AlSi₃O₁₀(OH)₂', emoji: '⚫',
-                hardness: { min: 2.5, max: 3, category: 'medium' },
-                streak: ['white'], cleavage: '1-direction',
-                cleavageDesc: '1 direction (basal), perfect',
-                luster: ['vitreous', 'pearly'], colors: ['black', 'dark brown'],
+                hardness: { min: 2.5, max: 3 },
+                streak: ['white'],
+                cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect',
+                luster: ['vitreous', 'pearly'], colors: ['black', 'brown'],
                 special: [],
                 description: 'Black mica with perfect basal cleavage. Forms elastic, flexible sheets. Common in igneous and metamorphic rocks.'
             },
             {
                 id: 'muscovite', name: 'Muscovite (White Mica)', formula: 'KAl₂(AlSi₃O₁₀)(OH)₂', emoji: '✨',
-                hardness: { min: 2, max: 2.5, category: 'soft' },
-                streak: ['white'], cleavage: '1-direction',
-                cleavageDesc: '1 direction (basal), perfect',
-                luster: ['pearly', 'vitreous'], colors: ['colorless', 'silvery', 'pale'],
+                hardness: { min: 2, max: 2.5 },
+                streak: ['white'],
+                cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect',
+                luster: ['pearly', 'vitreous'], colors: ['colorless', 'white', 'gray'],
                 special: [],
                 description: 'White/clear mica with perfect basal cleavage. Forms thin, elastic, transparent sheets. Common in granite, schist, and pegmatite.'
             },
             {
                 id: 'augite', name: 'Augite (Pyroxene)', formula: '(Ca,Na)(Mg,Fe,Al,Ti)(Si,Al)₂O₆', emoji: '🖤',
-                hardness: { min: 5, max: 6, category: 'hard' },
-                streak: ['gray', 'white'], cleavage: '2-direction-90',
-                cleavageDesc: '2 directions at ~87° and 93° (nearly 90°)',
-                luster: ['vitreous'], colors: ['black', 'dark green'],
+                hardness: { min: 5, max: 6 },
+                streak: ['gray', 'white'],
+                cleavage: '2-direction-90', cleavageDesc: '2 directions at ~87° and 93° (nearly 90°)',
+                luster: ['vitreous'], colors: ['black', 'green'],
                 special: [],
                 description: 'Common rock-forming pyroxene. Two cleavages at nearly 90° (distinguishes from amphibole). Common in basalt and gabbro.'
             },
             {
                 id: 'hornblende', name: 'Hornblende (Amphibole)', formula: 'Ca₂(Mg,Fe)₄Al(AlSi₇O₂₂)(OH)₂', emoji: '🌑',
-                hardness: { min: 5, max: 6, category: 'hard' },
-                streak: ['gray', 'white'], cleavage: '2-direction-60',
-                cleavageDesc: '2 directions at 56° and 124°',
-                luster: ['vitreous'], colors: ['black', 'dark green'],
+                hardness: { min: 5, max: 6 },
+                streak: ['gray', 'white'],
+                cleavage: '2-direction-60', cleavageDesc: '2 directions at 56° and 124°',
+                luster: ['vitreous'], colors: ['black', 'green'],
                 special: [],
                 description: 'Common amphibole with two cleavages at 60°/120° angles (distinguishes from pyroxene). Common in igneous and metamorphic rocks.'
             },
             {
                 id: 'olivine', name: 'Olivine', formula: '(Mg,Fe)₂SiO₄', emoji: '💚',
-                hardness: { min: 6.5, max: 7, category: 'very-hard' },
-                streak: ['white'], cleavage: 'none',
-                cleavageDesc: 'Poor — irregular fracture',
-                luster: ['vitreous'], colors: ['green', 'yellow-green'],
+                hardness: { min: 6.5, max: 7 },
+                streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+                cleavage: 'none', cleavageDesc: 'Poor — irregular fracture',
+                luster: ['vitreous'], colors: ['green', 'yellow'],
                 special: [],
                 description: 'Glassy green mineral common in mafic and ultramafic rocks. High-temperature mineral that weathers easily. Gem variety is peridot.'
             },
             {
                 id: 'calcite', name: 'Calcite', formula: 'CaCO₃', emoji: '🤍',
-                hardness: { min: 3, max: 3, category: 'medium' },
-                streak: ['white'], cleavage: '3-direction-rhombohedral',
-                cleavageDesc: '3 directions (rhombohedral)',
-                luster: ['vitreous'], colors: ['colorless', 'white', 'pale'],
+                hardness: { min: 3, max: 3 },
+                streak: ['white'],
+                cleavage: '3-direction-rhombohedral', cleavageDesc: '3 directions (rhombohedral)',
+                luster: ['vitreous'], colors: ['colorless', 'white'],
                 special: ['hcl-reacts', 'double-refraction'],
                 description: 'Vigorously reacts with dilute HCl (fizzes). Shows double refraction in clear crystals. Main component of limestone and marble.'
             },
             {
                 id: 'dolomite', name: 'Dolomite', formula: 'CaMg(CO₃)₂', emoji: '🩷',
-                hardness: { min: 3.5, max: 4, category: 'medium' },
-                streak: ['white'], cleavage: '3-direction-rhombohedral',
-                cleavageDesc: '3 directions (rhombohedral)',
+                hardness: { min: 3.5, max: 4 },
+                streak: ['white'],
+                cleavage: '3-direction-rhombohedral', cleavageDesc: '3 directions (rhombohedral)',
                 luster: ['vitreous', 'pearly'], colors: ['white', 'pink', 'gray'],
                 special: ['hcl-reacts'],
                 description: 'Similar to calcite but reacts weakly with HCl (only when powdered). Often pinkish. Main component of dolostone.'
             },
             {
                 id: 'gypsum', name: 'Gypsum', formula: 'CaSO₄·2H₂O', emoji: '🫧',
-                hardness: { min: 2, max: 2, category: 'soft' },
-                streak: ['white'], cleavage: '1-direction',
-                cleavageDesc: '1 direction, perfect',
-                luster: ['vitreous', 'pearly', 'silky'], colors: ['white', 'colorless', 'gray'],
+                hardness: { min: 2, max: 2 },
+                streak: ['white'],
+                cleavage: '1-direction', cleavageDesc: '1 direction, perfect',
+                luster: ['vitreous', 'pearly'], colors: ['white', 'colorless', 'gray'],
                 special: [],
                 description: 'Very soft — can be scratched by fingernail. Common evaporite mineral. Used to make plaster and drywall.'
             },
             {
                 id: 'halite', name: 'Halite (Rock Salt)', formula: 'NaCl', emoji: '🧂',
-                hardness: { min: 2.5, max: 2.5, category: 'soft' },
-                streak: ['white'], cleavage: '3-direction-cubic',
-                cleavageDesc: '3 directions at 90° (cubic)',
+                hardness: { min: 2.5, max: 2.5 },
+                streak: ['white'],
+                cleavage: '3-direction-cubic', cleavageDesc: '3 directions at 90° (cubic)',
                 luster: ['vitreous'], colors: ['colorless', 'white'],
                 special: ['salty'],
                 description: 'Tastes salty! Perfect cubic cleavage. Common evaporite mineral. Forms in drying lakes and seas.'
             },
             {
                 id: 'talc', name: 'Talc', formula: 'Mg₃Si₄O₁₀(OH)₂', emoji: '🧼',
-                hardness: { min: 1, max: 1, category: 'soft' },
-                streak: ['white'], cleavage: '1-direction',
-                cleavageDesc: '1 direction, perfect',
-                luster: ['pearly'], colors: ['white', 'pale green'],
+                hardness: { min: 1, max: 1 },
+                streak: ['white'],
+                cleavage: '1-direction', cleavageDesc: '1 direction, perfect',
+                luster: ['pearly'], colors: ['white', 'green'],
                 special: ['soapy'],
                 description: 'Softest mineral (Mohs 1). Distinctive soapy/greasy feel. Used in talcum powder and as a lubricant.'
             },
             {
                 id: 'magnetite', name: 'Magnetite', formula: 'Fe₃O₄', emoji: '🧲',
-                hardness: { min: 5.5, max: 6.5, category: 'hard' },
-                streak: ['black'], cleavage: 'none',
-                cleavageDesc: 'None — irregular fracture',
+                hardness: { min: 5.5, max: 6.5 },
+                streak: ['black'],
+                cleavage: 'none', cleavageDesc: 'None — irregular fracture',
                 luster: ['metallic'], colors: ['black'],
                 special: ['magnetic'],
                 description: 'Strongly magnetic! Black, opaque, metallic luster. Important iron ore mineral. Common in many igneous and metamorphic rocks.'
             },
             {
                 id: 'hematite', name: 'Hematite', formula: 'Fe₂O₃', emoji: '🔴',
-                hardness: { min: 5, max: 6.5, category: 'hard' },
-                streak: ['red-brown'], cleavage: 'none',
-                cleavageDesc: 'None',
-                luster: ['metallic', 'earthy'], colors: ['black', 'silver', 'red', 'earthy red'],
+                hardness: { min: 5, max: 6.5 },
+                streak: ['red-brown'],
+                cleavage: 'none', cleavageDesc: 'None',
+                luster: ['metallic', 'earthy'], colors: ['black', 'gray', 'red'],
                 special: [],
                 description: 'Diagnostic red-brown streak (even when specimen looks black or silver). Most important iron ore. Gives red color to many sedimentary rocks.'
             },
             {
                 id: 'garnet', name: 'Garnet', formula: 'X₃Y₂(SiO₄)₃', emoji: '🔶',
-                hardness: { min: 6.5, max: 7.5, category: 'very-hard' },
-                streak: ['white'], cleavage: 'none',
-                cleavageDesc: 'None — irregular fracture',
+                hardness: { min: 6.5, max: 7.5 },
+                streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+                cleavage: 'none', cleavageDesc: 'None — irregular fracture',
                 luster: ['vitreous', 'resinous'], colors: ['red', 'brown', 'green', 'black'],
                 special: [],
                 description: 'No cleavage, glassy to resinous luster. Often forms dodecahedral crystals. Common in metamorphic rocks and as a gemstone.'
             },
             {
                 id: 'fluorite', name: 'Fluorite', formula: 'CaF₂', emoji: '🟣',
-                hardness: { min: 4, max: 4, category: 'medium' },
-                streak: ['white'], cleavage: '4-direction',
-                cleavageDesc: '4 directions (octahedral)',
+                hardness: { min: 4, max: 4 },
+                streak: ['white'],
+                cleavage: '4-direction', cleavageDesc: '4 directions (octahedral)',
                 luster: ['vitreous'], colors: ['purple', 'green', 'yellow', 'blue'],
                 special: [],
                 description: 'Perfect octahedral cleavage (4 directions). Often purple, green, or blue. Fluoresces under UV light. Used in steel and chemical industries.'
             },
             {
                 id: 'apatite', name: 'Apatite', formula: 'Ca₅(PO₄)₃(F,Cl,OH)', emoji: '🟢',
-                hardness: { min: 5, max: 5, category: 'hard' },
-                streak: ['white'], cleavage: 'none',
-                cleavageDesc: 'Poor — not easily seen',
+                hardness: { min: 5, max: 5 },
+                streak: ['white'],
+                cleavage: 'none', cleavageDesc: 'Poor — not easily seen',
                 luster: ['vitreous'], colors: ['green', 'brown', 'purple'],
                 special: [],
                 description: 'Hardness 5 — can just scratch glass. Common phosphate mineral. Main component of bones and teeth. Often green or brown.'
             },
             {
                 id: 'pyrite', name: 'Pyrite (Fool\'s Gold)', formula: 'FeS₂', emoji: '🟡',
-                hardness: { min: 6, max: 6.5, category: 'hard' },
-                streak: ['black', 'greenish-black'], cleavage: 'none',
-                cleavageDesc: 'Poor — irregular fracture',
-                luster: ['metallic'], colors: ['brass-yellow'],
+                hardness: { min: 6, max: 6.5 },
+                streak: ['black'],
+                cleavage: 'none', cleavageDesc: 'Poor — irregular fracture',
+                luster: ['metallic'], colors: ['yellow'],
                 special: [],
                 description: 'Brass-yellow color with metallic luster. Harder than gold (which is soft). Often forms perfect cubic crystals. Most common sulfide mineral.'
             },
             {
                 id: 'galena', name: 'Galena', formula: 'PbS', emoji: '⬛',
-                hardness: { min: 2.5, max: 2.5, category: 'soft' },
-                streak: ['gray'], cleavage: '3-direction-cubic',
-                cleavageDesc: '3 directions at 90° (cubic)',
-                luster: ['metallic'], colors: ['lead-gray'],
+                hardness: { min: 2.5, max: 2.5 },
+                streak: ['gray'],
+                cleavage: '3-direction-cubic', cleavageDesc: '3 directions at 90° (cubic)',
+                luster: ['metallic'], colors: ['gray'],
                 special: [],
                 description: 'Perfect cubic cleavage, metallic luster, lead-gray color. Very heavy (high specific gravity). Most important lead ore.'
             },
             {
                 id: 'topaz', name: 'Topaz', formula: 'Al₂SiO₄(F,OH)₂', emoji: '💛',
-                hardness: { min: 8, max: 8, category: 'very-hard' },
-                streak: ['white'], cleavage: '1-direction',
-                cleavageDesc: '1 direction (basal), perfect',
+                hardness: { min: 8, max: 8 },
+                streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+                cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect',
                 luster: ['vitreous'], colors: ['colorless', 'blue', 'yellow', 'pink'],
                 special: [],
                 description: 'Very hard (Mohs 8) with one direction of perfect basal cleavage. Popular gemstone. Often found in granitic pegmatites.'
             },
             {
                 id: 'corundum', name: 'Corundum', formula: 'Al₂O₃', emoji: '💠',
-                hardness: { min: 9, max: 9, category: 'very-hard' },
-                streak: ['white'], cleavage: 'none',
-                cleavageDesc: 'None — conchoidal fracture',
+                hardness: { min: 9, max: 9 },
+                streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+                cleavage: 'none', cleavageDesc: 'None — conchoidal fracture',
                 luster: ['vitreous'], colors: ['red', 'blue', 'gray'],
                 special: [],
                 description: 'Second hardest natural mineral (Mohs 9). Red variety = ruby, blue variety = sapphire. No cleavage, very durable.'
@@ -636,7 +642,7 @@
                     if (category !== activeFilters.hardness) return false;
                 }
                 
-                // Streak filter (FIXED: now checks streak, not cleavage)
+                // Streak filter
                 if (activeFilters.streak) {
                     if (!mineral.streak.includes(activeFilters.streak)) return false;
                 }
@@ -671,11 +677,11 @@
             if (min >= 7) return 'very-hard';
             
             // Handle boundary cases
-            if (min <= 2.5 && max >= 3) return 'soft'; // crosses soft/medium boundary
-            if (min <= 5 && max >= 5.5) return 'medium'; // crosses medium/hard boundary
-            if (min <= 6.5 && max >= 7) return 'hard'; // crosses hard/very-hard boundary
+            if (min <= 2.5 && max >= 3) return 'soft';
+            if (min <= 5 && max >= 5.5) return 'medium';
+            if (min <= 6.5 && max >= 7) return 'hard';
             
-            return 'medium'; // default
+            return 'medium';
         }
 
         function renderMinerals(minerals) {
@@ -695,7 +701,7 @@
             
             grid.innerHTML = minerals.map(mineral => {
                 const isMatched = (filter, value) => {
-                    if (!activeFilters[filter]) return false;
+                    if (!value) return false;
                     if (filter === 'hardness') return getHardnessCategory(mineral.hardness.min, mineral.hardness.max) === value;
                     if (filter === 'streak') return mineral.streak.includes(value);
                     if (filter === 'cleavage') return mineral.cleavage === value;
@@ -717,6 +723,10 @@
                     `<span class="special-badge">${specialBadges[s]}</span>`
                 ).join(' ');
                 
+                const streakNoteHtml = mineral.streakNote 
+                    ? `<div class="property-note">${mineral.streakNote}</div>` 
+                    : '';
+                
                 return `
                     <div class="mineral-card matched">
                         <div class="mineral-header">
@@ -734,6 +744,7 @@
                             <div class="property ${isMatched('streak', activeFilters.streak) ? 'matched' : ''}">
                                 <div class="property-label">Streak</div>
                                 <div class="property-value">${mineral.streak.join(', ')}</div>
+                                ${streakNoteHtml}
                             </div>
                             <div class="property ${isMatched('cleavage', activeFilters.cleavage) ? 'matched' : ''}">
                                 <div class="property-label">Cleavage</div>
@@ -758,7 +769,7 @@
                 streak: { 'white': 'White streak', 'black': 'Black streak', 'red-brown': 'Red-brown streak', 'gray': 'Gray streak' },
                 cleavage: { 'none': 'No cleavage', '1-direction': '1 direction', '2-direction-90': '2@90°', '2-direction-60': '2@60°', '3-direction-cubic': '3 (cubic)', '3-direction-rhombohedral': '3 (rhombo)', '4-direction': '4 (octa)' },
                 luster: { 'metallic': 'Metallic', 'vitreous': 'Vitreous', 'pearly': 'Pearly', 'earthy': 'Earthy', 'resinous': 'Resinous' },
-                color: { 'colorless': 'Colorless', 'white': 'White', 'black': 'Black', 'red': 'Red', 'green': 'Green', 'pink': 'Pink', 'yellow': 'Yellow', 'gray': 'Gray' },
+                color: { 'colorless': 'Colorless', 'white': 'White', 'black': 'Black', 'red': 'Red', 'green': 'Green', 'pink': 'Pink', 'yellow': 'Yellow', 'gray': 'Gray', 'brown': 'Brown', 'blue': 'Blue', 'purple': 'Purple' },
                 special: { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double ref.' }
             };
             
