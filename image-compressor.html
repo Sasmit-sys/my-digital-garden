@@ -266,6 +266,7 @@
         let originalFile = null;
         let originalImage = null;
         let compressedBlobUrl = null;
+        let compressionRequestId = 0;
 
         // Drag & Drop
         dropZone.addEventListener('click', () => fileInput.click());
@@ -292,6 +293,7 @@
         });
 
         resetBtn.addEventListener('click', () => {
+            compressionRequestId++;
             resultsArea.classList.remove('show');
             controlsSection.classList.remove('show');
             fileInput.value = '';
@@ -324,14 +326,17 @@
                 return;
             }
 
+            const fileRequestId = ++compressionRequestId;
             originalFile = file;
             dropZone.style.display = 'none';
             controlsSection.classList.add('show');
 
             const reader = new FileReader();
             reader.onload = (e) => {
+                if (fileRequestId !== compressionRequestId) return;
                 const img = new Image();
                 img.onload = () => {
+                    if (fileRequestId !== compressionRequestId) return;
                     originalImage = { element: img, dataUrl: e.target.result };
                     document.getElementById('originalPreview').src = e.target.result;
                     document.getElementById('origSize').textContent = formatSize(file.size);
@@ -345,6 +350,9 @@
         }
 
         function compress() {
+            if (!originalFile || !originalImage) return;
+
+            const requestId = ++compressionRequestId;
             const quality = qualitySlider.value / 100;
             const format = formatSelect.value;
             const img = originalImage.element;
@@ -353,6 +361,10 @@
             canvas.width = img.width;
             canvas.height = img.height;
             const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                alert('Your browser could not create an image canvas.');
+                return;
+            }
 
             // For JPEG (no transparency), fill white background
             if (format === 'image/jpeg') {
@@ -365,13 +377,25 @@
             const qualityParam = format === 'image/png' ? undefined : quality;
 
             canvas.toBlob((blob) => {
+                if (requestId !== compressionRequestId) return;
+                if (!blob) {
+                    alert('Compression failed. Please try a different format or image.');
+                    return;
+                }
+
                 if (compressedBlobUrl) URL.revokeObjectURL(compressedBlobUrl);
                 compressedBlobUrl = URL.createObjectURL(blob);
+                const outputFormat = blob.type || format;
+                const formatLabel = outputFormat === 'image/jpeg'
+                    ? 'JPEG'
+                    : outputFormat === 'image/webp'
+                        ? 'WEBP'
+                        : 'PNG';
 
                 document.getElementById('compressedPreview').src = compressedBlobUrl;
                 document.getElementById('compSize').textContent = formatSize(blob.size);
                 document.getElementById('compDim').textContent = `${img.width}×${img.height}`;
-                document.getElementById('compFormat').textContent = format.split('/')[1].toUpperCase();
+                document.getElementById('compFormat').textContent = formatLabel;
 
                 // Calculate savings
                 const savings = ((originalFile.size - blob.size) / originalFile.size) * 100;
@@ -392,10 +416,14 @@
                 }
 
                 // Setup download
-                const ext = format.split('/')[1];
+                const ext = outputFormat === 'image/jpeg'
+                    ? 'jpg'
+                    : outputFormat === 'image/webp'
+                        ? 'webp'
+                        : 'png';
                 const origName = originalFile.name.replace(/\.[^/.]+$/, '');
                 downloadBtn.href = compressedBlobUrl;
-                downloadBtn.download = `${origName}-compressed.${ext === 'jpeg' ? 'jpg' : ext}`;
+                downloadBtn.download = `${origName}-compressed.${ext}`;
 
                 resultsArea.classList.add('show');
             }, format, qualityParam);
