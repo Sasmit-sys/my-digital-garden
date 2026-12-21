@@ -1,42 +1,66 @@
 // ========================================
-// NOTES.JS (Production-Ready)
+// NOTES.JS (Individual Files Version)
 // ========================================
-// Handles loading, filtering, and rendering the notes list.
 
 const CONFIG = {
     REPO_OWNER: 'Sasmit-sys',
     REPO_NAME: 'my-digital-garden',
     BRANCH: 'main',
-    NOTES_JSON_PATH: '/content/notes.json'
+    NOTES_FOLDER: '/content/notes'
 };
 
 let allNotes = [];
 let searchDebounceTimer;
 
-// ========================================
-// INITIALIZATION
-// ========================================
 document.addEventListener('DOMContentLoaded', () => {
     showLoadingState();
     loadNotes()
         .then(() => setupEventListeners())
-        .catch(err => console.error('Notes init failed:', err));
+        .catch(err => {
+            console.error('Notes init failed:', err);
+            showErrorState('Failed to load notes.');
+        });
 });
 
 // ========================================
-// DATA LOADING
+// DATA LOADING (Using GitHub API)
 // ========================================
 async function loadNotes() {
-    const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_JSON_PATH}?t=${Date.now()}`;
-    
     try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        // Step 1: Get list of all note files from GitHub API
+        const listUrl = `https://api.github.com/repos/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/contents${CONFIG.NOTES_FOLDER}?ref=${CONFIG.BRANCH}`;
+        const listResponse = await fetch(listUrl);
         
-        const data = await response.json();
-        allNotes = parseNotesData(data);
+        if (!listResponse.ok) throw new Error(`HTTP ${listResponse.status}`);
         
-        // Sort by date (newest first), handle invalid dates gracefully
+        const files = await listResponse.json();
+        
+        // Step 2: Filter only .md files
+        const mdFiles = files.filter(f => f.name.endsWith('.md'));
+        
+        if (mdFiles.length === 0) {
+            allNotes = [];
+            renderNotes([]);
+            return;
+        }
+        
+        // Step 3: Fetch each note file in parallel
+        const notePromises = mdFiles.map(async (file) => {
+            try {
+                const response = await fetch(file.download_url);
+                if (!response.ok) return null;
+                const text = await response.text();
+                return parseNoteFile(text, file.name);
+            } catch (err) {
+                console.warn(`Failed to load ${file.name}:`, err);
+                return null;
+            }
+        });
+        
+        const notes = await Promise.all(notePromises);
+        allNotes = notes.filter(n => n !== null);
+        
+        // Step 4: Sort by date (newest first)
         allNotes.sort((a, b) => {
             const dateA = new Date(a.date || 0).getTime();
             const dateB = new Date(b.date || 0).getTime();
@@ -52,28 +76,35 @@ async function loadNotes() {
     }
 }
 
-// Robust parser for Sveltia CMS and standard JSON structures
-function parseNotesData(data) {
-    let extracted = [];
+// Parse a single note markdown file
+function parseNoteFile(text, filename) {
+    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
+    const match = text.match(frontmatterRegex);
     
-    if (Array.isArray(data)) {
-        data.forEach(item => {
-            // Sveltia list widget structure: [{ notes: [...] }, { notes: [...] }]
-            if (item.notes && Array.isArray(item.notes)) {
-                extracted = extracted.concat(item.notes);
-            } 
-            // Standard flat array: [{ title: '...', slug: '...' }]
-            else if (item.slug) {
-                extracted.push(item);
+    if (!match) return null;
+    
+    const frontmatter = match[1];
+    const body = text.substring(match[0].length).trim();
+    const data = { body };
+    
+    // Parse frontmatter
+    frontmatter.split('\n').forEach(line => {
+        const colonIndex = line.indexOf(':');
+        if (colonIndex > 0) {
+            const key = line.substring(0, colonIndex).trim();
+            let value = line.substring(colonIndex + 1).trim();
+            if ((value.startsWith('"') && value.endsWith('"')) || 
+                (value.startsWith("'") && value.endsWith("'"))) {
+                value = value.slice(1, -1);
             }
-        });
-    } 
-    // Object with notes key: { notes: [...] }
-    else if (data && Array.isArray(data.notes)) {
-        extracted = data.notes;
-    }
+            data[key] = value;
+        }
+    });
     
-    return extracted;
+    // Derive slug from filename
+    data.slug = filename.replace('.md', '');
+    
+    return data;
 }
 
 // ========================================
@@ -106,13 +137,11 @@ function renderNotes(notes) {
     
     notes.forEach((note, index) => {
         const card = document.createElement('article');
-        // First note gets 'featured' class for special styling
         card.className = `note-card ${index === 0 ? 'featured' : ''}`;
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', `Read note: ${note.title}`);
         
-        // Image handling
         const imageHtml = note.image 
             ? `<img src="${escapeHtml(note.image)}" alt="${escapeHtml(note.title)}" class="note-card-img" loading="lazy">`
             : `<div class="note-card-img-placeholder"></div>`;
@@ -129,7 +158,6 @@ function renderNotes(notes) {
             </div>
         `;
         
-        // Navigation
         const goToNote = () => {
             window.location.href = `note.html?slug=${encodeURIComponent(note.slug)}`;
         };
@@ -150,12 +178,9 @@ function populateCategoryFilter() {
     const filter = document.getElementById('categoryFilter');
     if (!filter) return;
     
-    // Get unique categories, sort them alphabetically
     const categories = ['all', ...new Set(allNotes.map(n => n.category).filter(Boolean))].sort();
     
-    // Clear existing options (except the first one if it's hardcoded)
     filter.innerHTML = '';
-    
     categories.forEach(cat => {
         const option = document.createElement('option');
         option.value = cat;
@@ -172,7 +197,6 @@ function setupEventListeners() {
     const categoryFilter = document.getElementById('categoryFilter');
     
     if (searchInput) {
-        // Debounce search for better performance
         searchInput.addEventListener('input', (e) => {
             clearTimeout(searchDebounceTimer);
             searchDebounceTimer = setTimeout(() => filterNotes(), 300);
@@ -211,7 +235,7 @@ function filterNotes() {
 function formatDate(dateString) {
     if (!dateString) return '';
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString; // Fallback if invalid
+    if (isNaN(date.getTime())) return dateString;
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
