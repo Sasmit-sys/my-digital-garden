@@ -125,18 +125,28 @@ function markdownToHtml(markdown) {
     
     let html = markdown;
     
-    // Headers
+    // 1. IMAGES (MUST come before links, so it doesn't get caught by the link regex)
+    // Matches: ![alt text](image_url) or ![alt text](image_url "title")
+    html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/gim, (match, alt, url) => {
+        // Clean up the URL (removes optional title if the CMS adds one)
+        const cleanUrl = url.split(/\s+/)[0]; 
+        return `<img src="${cleanUrl}" alt="${alt}" class="note-inline-image" loading="lazy">`;
+    });
+
+    // 2. Headers
     html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
     html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
     html = html.replace(/^# (.*$)/gim, '<h2 class="note-subheading">$1</h2>');
     
-    // Inline formatting
+    // 3. Inline formatting
     html = html.replace(/`(.*?)`/g, '<code>$1</code>');
     html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
     html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
+    
+    // 4. Links (Now it will only catch actual text links, not images)
     html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     
-    // Lists
+    // 5. Lists
     const lines = html.split('\n');
     let inList = false;
     let processedLines = [];
@@ -161,12 +171,13 @@ function markdownToHtml(markdown) {
     
     html = processedLines.join('\n');
     
-    // Paragraphs
+    // 6. Paragraphs
     const blocks = html.split(/\n\s*\n/);
     const finalHtml = blocks.map(block => {
         const trimmed = block.trim();
         if (!trimmed) return '';
-        if (trimmed.match(/^<[hulob]/i)) return trimmed;
+        // Don't wrap images, headers, or lists in <p> tags
+        if (trimmed.match(/^<(img|h[1-3]|ul|ol|blockquote)/i)) return trimmed;
         return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
     }).join('');
     
