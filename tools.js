@@ -14,7 +14,7 @@ const CONFIG = {
 // DATA & METADATA
 // ========================================
 const TOOLS_LIST = [
-    'nepali-converter.html', 'age-calculator.html', 'qr-generator.html',
+    'age-calculator.html', 'qr-generator.html',
     'ad-bs-converter.html', 'exif-stripper.html', 'nepali-number-to-words.html',
     'image-compressor.html', 'image-resizer-converter.html', 'youtube-thumbnail-downloader.html',
     'strike-dip-converter.html', 'mineral-identifier.html', 'geological-time.html',
@@ -22,7 +22,6 @@ const TOOLS_LIST = [
 ];
 
 const HTML_TOOLS_META = {
-    'nepali-converter.html': { title: 'Nepali Roman to Unicode Converter', icon: '🇳🇵', description: 'Type in English, get perfect Nepali Unicode instantly. Accurate phonetic conversion.', keywords: ['nepali', 'unicode', 'roman', 'typing', 'converter', 'devanagari'] },
     'age-calculator.html': { title: 'Advanced Age Calculator (AD & BS)', icon: '🎂', description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats.', keywords: ['age', 'calculator', 'nepali', 'bs', 'ad', 'birthday', 'zodiac'] },
     'qr-generator.html': { title: 'Free QR Code Generator', icon: '🔳', description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and WiFi.', keywords: ['qr', 'code', 'generator', 'url', 'text', 'wifi'] },
     'ad-bs-converter.html': { title: 'BS to AD Date Converter', icon: '📅', description: 'Convert dates between AD (English) and BS (Nepali) calendars instantly.', keywords: ['date', 'converter', 'bs', 'ad', 'nepali', 'calendar'] },
