@@ -976,18 +976,17 @@ body.reading-mode-active {
     color: #1a1a1a !important;
 }
 
+/* FIX: Use display:none instead of opacity to remove from layout */
 body.reading-mode-active .site-header,
 body.reading-mode-active .site-footer,
 body.reading-mode-active .note-controls,
 body.reading-mode-active .back-button {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
+    display: none !important;
 }
 
 body.reading-mode-active .note-article {
     max-width: 700px;
-    margin: 4rem auto;
+    margin: 2rem auto; /* FIX: Reduced top margin */
     padding: 0 2rem;
 }
 
