@@ -1,25 +1,19 @@
 // ========================================
-// GALLERY.JS (Production-Ready)
+// GALLERY.JS (Individual Files Version)
 // ========================================
-// Advanced gallery with lazy loading, keyboard navigation,
-// touch/swipe support, and enhanced lightbox features.
 
 const CONFIG = {
     REPO_OWNER: 'Sasmit-sys',
     REPO_NAME: 'my-digital-garden',
     BRANCH: 'main',
-    GALLERY_JSON_PATH: '/content/gallery.json',
-    LAZY_LOADING_THRESHOLD: '200px',
-    LIGHTBOX_ANIMATION_DURATION: 300
+    GALLERY_FOLDER: '/content/gallery',
+    LAZY_LOADING_THRESHOLD: '200px'
 };
 
 let allGalleryItems = [];
-let currentLightboxIndex = -1;
 let filteredItems = [];
+let currentLightboxIndex = -1;
 
-// ========================================
-// INITIALIZATION
-// ========================================
 document.addEventListener('DOMContentLoaded', () => {
     showLoadingState();
     loadGallery()
@@ -31,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .catch(error => {
             console.error('Gallery initialization failed:', error);
-            showErrorState('Failed to load gallery. Please try again later.');
+            showErrorState('Failed to load gallery.');
         });
 });
 
@@ -40,25 +34,42 @@ document.addEventListener('DOMContentLoaded', () => {
 // ========================================
 async function loadGallery() {
     try {
-        const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.GALLERY_JSON_PATH}`;
-        const response = await fetch(url);
+        // Step 1: Get list of all gallery files
+        const listUrl = `https://api.github.com/repos/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/contents${CONFIG.GALLERY_FOLDER}?ref=${CONFIG.BRANCH}`;
+        const listResponse = await fetch(listUrl);
         
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        if (!listResponse.ok) throw new Error(`HTTP ${listResponse.status}`);
+        
+        const files = await listResponse.json();
+        const mdFiles = files.filter(f => f.name.endsWith('.md'));
+        
+        if (mdFiles.length === 0) {
+            allGalleryItems = [];
+            filteredItems = [];
+            renderGallery([]);
+            return;
         }
         
-        const data = await response.json();
+        // Step 2: Fetch each gallery item in parallel
+        const itemPromises = mdFiles.map(async (file) => {
+            try {
+                const response = await fetch(file.download_url);
+                if (!response.ok) return null;
+                const text = await response.text();
+                return parseGalleryFile(text, file.name);
+            } catch (err) {
+                console.warn(`Failed to load ${file.name}:`, err);
+                return null;
+            }
+        });
         
-        // Handle both array and object formats
-        allGalleryItems = Array.isArray(data) ? data : (data.items || []);
-        
-        // Validate and clean data
-        allGalleryItems = allGalleryItems.filter(item => item && item.image);
+        const items = await Promise.all(itemPromises);
+        allGalleryItems = items.filter(i => i !== null);
         
         // Sort by date (newest first)
         allGalleryItems.sort((a, b) => {
-            const dateA = new Date(a.date || 0);
-            const dateB = new Date(b.date || 0);
+            const dateA = new Date(a.date || 0).getTime();
+            const dateB = new Date(b.date || 0).getTime();
             return dateB - dateA;
         });
         
@@ -67,9 +78,35 @@ async function loadGallery() {
         
     } catch (error) {
         console.error('Error loading gallery:', error);
-        showErrorState('Could not load gallery. Please check your connection.');
+        showErrorState('Could not load gallery.');
         throw error;
     }
+}
+
+function parseGalleryFile(text, filename) {
+    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
+    const match = text.match(frontmatterRegex);
+    
+    if (!match) return null;
+    
+    const frontmatter = match[1];
+    const data = {};
+    
+    frontmatter.split('\n').forEach(line => {
+        const colonIndex = line.indexOf(':');
+        if (colonIndex > 0) {
+            const key = line.substring(0, colonIndex).trim();
+            let value = line.substring(colonIndex + 1).trim();
+            if ((value.startsWith('"') && value.endsWith('"')) || 
+                (value.startsWith("'") && value.endsWith("'"))) {
+                value = value.slice(1, -1);
+            }
+            data[key] = value;
+        }
+    });
+    
+    data.slug = filename.replace('.md', '');
+    return data;
 }
 
 // ========================================
@@ -78,12 +115,7 @@ async function loadGallery() {
 function showLoadingState() {
     const grid = document.getElementById('galleryGrid');
     if (grid) {
-        grid.innerHTML = `
-            <div class="loading-state">
-                <div class="spinner"></div>
-                <p>Loading gallery...</p>
-            </div>
-        `;
+        grid.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>Loading gallery...</p></div>';
     }
 }
 
@@ -101,7 +133,7 @@ function renderGallery(items) {
     grid.innerHTML = '';
     
     if (items.length === 0) {
-        grid.innerHTML = '<p class="no-results">No items found matching your filter.</p>';
+        grid.innerHTML = '<p class="no-results">No items found.</p>';
         return;
     }
     
@@ -110,7 +142,6 @@ function renderGallery(items) {
         grid.appendChild(card);
     });
     
-    // Setup lazy loading after rendering
     setupLazyLoading();
 }
 
@@ -144,10 +175,7 @@ function createGalleryCard(item, index) {
         </div>
     `;
     
-    // Click handler
     card.addEventListener('click', () => openLightbox(index));
-    
-    // Keyboard handler (Enter or Space)
     card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -158,12 +186,8 @@ function createGalleryCard(item, index) {
     return card;
 }
 
-// ========================================
-// LAZY LOADING
-// ========================================
 function setupLazyLoading() {
     if (!('IntersectionObserver' in window)) {
-        // Fallback for older browsers
         document.querySelectorAll('.lazy-image').forEach(img => {
             img.src = img.dataset.src;
         });
@@ -179,9 +203,7 @@ function setupLazyLoading() {
                 observer.unobserve(img);
             }
         });
-    }, {
-        rootMargin: CONFIG.LAZY_LOADING_THRESHOLD
-    });
+    }, { rootMargin: CONFIG.LAZY_LOADING_THRESHOLD });
     
     document.querySelectorAll('.lazy-image').forEach(img => {
         imageObserver.observe(img);
@@ -196,17 +218,14 @@ function setupFilters() {
     
     buttons.forEach(btn => {
         btn.addEventListener('click', () => {
-            // Update active state
             buttons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             
-            // Filter items
             const filter = btn.getAttribute('data-filter');
             filteredItems = filter === 'all' 
                 ? [...allGalleryItems] 
                 : allGalleryItems.filter(item => item.type === filter);
             
-            // Re-render with animation
             const grid = document.getElementById('galleryGrid');
             if (grid) {
                 grid.style.opacity = '0';
@@ -228,28 +247,11 @@ function setupLightbox() {
     
     const closeBtn = lightbox.querySelector('.lightbox-close');
     
-    // Close button
-    if (closeBtn) {
-        closeBtn.addEventListener('click', closeLightbox);
-    }
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
     
-    // Click outside to close
     lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) {
-            closeLightbox();
-        }
+        if (e.target === lightbox) closeLightbox();
     });
-    
-    // Prevent image click from closing
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxVideo = document.getElementById('lightbox-video');
-    
-    if (lightboxImg) {
-        lightboxImg.addEventListener('click', (e) => e.stopPropagation());
-    }
-    if (lightboxVideo) {
-        lightboxVideo.addEventListener('click', (e) => e.stopPropagation());
-    }
 }
 
 function openLightbox(index) {
@@ -265,15 +267,10 @@ function openLightbox(index) {
     
     if (!lightbox) return;
     
-    // Set caption
-    const captionText = item.title || '';
-    const descriptionText = item.description || '';
-    caption.textContent = captionText + (descriptionText ? ' - ' + descriptionText : '');
+    caption.textContent = item.title + (item.description ? ' - ' + item.description : '');
     
-    // Handle video vs image
     if (item.type === 'video' && item.video_url) {
         const videoUrl = parseVideoUrl(item.video_url);
-        
         if (lightboxImg) lightboxImg.style.display = 'none';
         if (lightboxVideo) {
             lightboxVideo.style.display = 'block';
@@ -290,15 +287,8 @@ function openLightbox(index) {
         }
     }
     
-    // Show lightbox with animation
     lightbox.style.display = 'flex';
     lightbox.classList.add('active');
-    
-    // Trap focus
-    if (lightbox.contains(document.activeElement)) {
-        const closeBtn = lightbox.querySelector('.lightbox-close');
-        if (closeBtn) closeBtn.focus();
-    }
 }
 
 function closeLightbox() {
@@ -316,7 +306,7 @@ function closeLightbox() {
             lightboxVideo.src = '';
         }
         currentLightboxIndex = -1;
-    }, CONFIG.LIGHTBOX_ANIMATION_DURATION);
+    }, 300);
 }
 
 function navigateLightbox(direction) {
@@ -325,7 +315,6 @@ function navigateLightbox(direction) {
     const newIndex = currentLightboxIndex + direction;
     
     if (newIndex >= 0 && newIndex < filteredItems.length) {
-        // Add transition effect
         const lightboxImg = document.getElementById('lightbox-img');
         const lightboxVideo = document.getElementById('lightbox-video');
         
@@ -340,40 +329,25 @@ function navigateLightbox(direction) {
     }
 }
 
-// ========================================
-// KEYBOARD NAVIGATION
-// ========================================
 function setupKeyboardNavigation() {
     document.addEventListener('keydown', (e) => {
         const lightbox = document.getElementById('lightbox');
         if (!lightbox || lightbox.style.display === 'none') return;
         
         switch (e.key) {
-            case 'Escape':
-                closeLightbox();
-                break;
-            case 'ArrowLeft':
-                e.preventDefault();
-                navigateLightbox(-1);
-                break;
-            case 'ArrowRight':
-                e.preventDefault();
-                navigateLightbox(1);
-                break;
+            case 'Escape': closeLightbox(); break;
+            case 'ArrowLeft': e.preventDefault(); navigateLightbox(-1); break;
+            case 'ArrowRight': e.preventDefault(); navigateLightbox(1); break;
         }
     });
 }
 
-// ========================================
-// TOUCH/SWIPE SUPPORT
-// ========================================
 function setupTouchSupport() {
     const lightbox = document.getElementById('lightbox');
     if (!lightbox) return;
     
     let touchStartX = 0;
     let touchEndX = 0;
-    const minSwipeDistance = 50;
     
     lightbox.addEventListener('touchstart', (e) => {
         touchStartX = e.changedTouches[0].screenX;
@@ -381,58 +355,33 @@ function setupTouchSupport() {
     
     lightbox.addEventListener('touchend', (e) => {
         touchEndX = e.changedTouches[0].screenX;
-        handleSwipe();
-    }, { passive: true });
-    
-    function handleSwipe() {
         const swipeDistance = touchEndX - touchStartX;
         
-        if (Math.abs(swipeDistance) < minSwipeDistance) return;
+        if (Math.abs(swipeDistance) < 50) return;
         
-        if (swipeDistance > 0) {
-            // Swipe right - go to previous
-            navigateLightbox(-1);
-        } else {
-            // Swipe left - go to next
-            navigateLightbox(1);
-        }
-    }
+        if (swipeDistance > 0) navigateLightbox(-1);
+        else navigateLightbox(1);
+    }, { passive: true });
 }
 
-// ========================================
-// UTILITIES
-// ========================================
 function parseVideoUrl(url) {
     if (!url) return '';
     
-    let videoId = '';
-    
-    // Handle various YouTube URL formats
     const patterns = [
         /(?:youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/,
         /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
         /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-        /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-        /(?:youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/
+        /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/
     ];
     
     for (const pattern of patterns) {
         const match = url.match(pattern);
         if (match && match[1]) {
-            videoId = match[1];
-            break;
+            return `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0`;
         }
     }
     
-    // Fallback: try to extract from v= parameter
-    if (!videoId) {
-        const vParam = url.split('v=')[1];
-        if (vParam) {
-            videoId = vParam.split('&')[0];
-        }
-    }
-    
-    return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0` : url;
+    return url;
 }
 
 function escapeHtml(text) {
