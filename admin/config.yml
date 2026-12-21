@@ -75,17 +75,21 @@ collections:
     label_singular: "Note"
     folder: "content/notes"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug}}" # <--- THIS TELLS CMS TO USE THE SLUG FIELD FOR THE FILENAME
     extension: "md"
     format: "frontmatter"
-    summary: "{{title}} — {{category}} ({{date}})"
+    summary: "{{title}} ({{date}})"
     sort:
       field: "date"
       direction: "descending"
     fields:
+      - label: "Slug"
+        name: "slug"
+        widget: "string"
+        hint: "URL-friendly name (English only, lowercase, dashes). Example: gopi-geet"
+        pattern: ['^[a-z0-9-]+$', "Must be lowercase English letters, numbers, or dashes only"]
       - { label: "Title", name: "title", widget: "string" }
-      # FIX: Changed dateFormat to date_format and timeFormat to time_format
-      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
       - label: "Category"
         name: "category"
         widget: "relation"
@@ -94,7 +98,7 @@ collections:
         display_fields: ["title"]
         search_fields: ["title"]
         required: false
-      - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "Short summary for the notes grid" }
+      - { label: "Excerpt", name: "excerpt", widget: "text", required: false }
       - { label: "Featured Image", name: "image", widget: "image", required: false }
       - { label: "Content", name: "body", widget: "markdown" }
 
