@@ -3,16 +3,13 @@ backend:
   repo: Sasmit-sys/my-digital-garden
   branch: main
   base_url: https://sveltia-cms-auth.floral-tree-b219.workers.dev
-  auth_scope: public_repo
-  # Optional: Enable draft/publish workflow (uncomment to use)
-  # publish_mode: editorial_workflow
 
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 collections:
   # ==========================================
-  # 1. SITE SETTINGS (Manage Footer & Socials)
+  # 1. SITE SETTINGS
   # ==========================================
   - name: "settings"
     label: "⚙️ Site Settings"
@@ -24,10 +21,10 @@ collections:
           - label: "Social Media Links"
             name: "socialMedia"
             widget: "list"
-            summary: "{{fields.name}} ({{fields.url}})"
+            summary: "{{fields.name}}"
             fields:
-              - { label: "Platform Name", name: "name", widget: "string", hint: "e.g., GitHub, Twitter, LinkedIn, Email" }
-              - { label: "URL", name: "url", widget: "string", hint: "e.g., https://github.com/username or mailto:..." }
+              - { label: "Platform Name", name: "name", widget: "string" }
+              - { label: "URL", name: "url", widget: "string" }
               - { label: "Active", name: "active", widget: "boolean", default: true }
           
           - label: "Footer Links"
@@ -35,8 +32,8 @@ collections:
             widget: "list"
             summary: "{{fields.name}}"
             fields:
-              - { label: "Link Text", name: "name", widget: "string", hint: "e.g., Privacy Policy, Terms of Use" }
-              - { label: "URL", name: "url", widget: "string", hint: "e.g., /legal.html?page=privacy" }
+              - { label: "Link Text", name: "name", widget: "string" }
+              - { label: "URL", name: "url", widget: "string" }
               - { label: "Active", name: "active", widget: "boolean", default: true }
 
   # ==========================================
@@ -54,11 +51,11 @@ collections:
           - { label: "Hero Title", name: "hero_title", widget: "string" }
           - { label: "Hero Introduction", name: "hero_intro", widget: "text" }
           - { label: "About Heading", name: "about_heading", widget: "string" }
-          - { label: "About Text", name: "about_text", widget: "markdown", hint: "You can use **bold**, *italics*, and [links](url) here." }
-          - { label: "Profile Photo", name: "profile_photo", widget: "image", required: false, hint: "Upload an image or paste a URL" }
+          - { label: "About Text", name: "about_text", widget: "markdown" }
+          - { label: "Profile Photo", name: "profile_photo", widget: "image", required: false }
 
   # ==========================================
-  # 3. CATEGORIES (For Notes)
+  # 3. CATEGORIES
   # ==========================================
   - name: "categories"
     label: "🏷️ Categories"
@@ -67,62 +64,61 @@ collections:
     create: true
     slug: "{{slug}}"
     fields:
-      - { label: "Category Name", name: "title", widget: "string", hint: "e.g., Philosophy, Geology, Tech" }
+      - { label: "Category Name", name: "title", widget: "string" }
       - { label: "Description", name: "description", widget: "text", required: false }
 
   # ==========================================
-  # 4. NOTES
+  # 4. NOTES (NOW INDIVIDUAL FILES!) 🎉
   # ==========================================
   - name: "notes"
     label: "📝 Notes"
     label_singular: "Note"
-    files:
-      - name: "notes"
-        label: "Notes List"
-        file: "content/notes.json"
-        fields:
-          - label: "Notes List"
-            name: "notes"
-            widget: "list"
-            summary: "{{fields.title}} ({{fields.category}})"
-            fields:
-              - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name, e.g., my-first-note" }
-              - { label: "Title", name: "title", widget: "string" }
-              - { label: "Date", name: "date", widget: "datetime" }
-              - label: "Category"
-                name: "category"
-                widget: "relation"
-                collection: "categories"
-                value_field: "title"
-                display_fields: ["title"]
-                search_fields: ["title"]
-                hint: "Select a category from the dropdown"
-              - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "Short summary for the notes grid" }
-              - { label: "Featured Image", name: "image", widget: "image", required: false }
-              - { label: "Content", name: "body", widget: "markdown" }
+    folder: "content/notes"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    summary: "{{title}} — {{category}} ({{date}})"
+    sort:
+      field: "date"
+      direction: "descending"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
+      - label: "Category"
+        name: "category"
+        widget: "relation"
+        collection: "categories"
+        value_field: "title"
+        display_fields: ["title"]
+        search_fields: ["title"]
+        required: false
+      - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "Short summary for the notes grid" }
+      - { label: "Featured Image", name: "image", widget: "image", required: false }
+      - { label: "Content", name: "body", widget: "markdown" }
 
   # ==========================================
-  # 5. GALLERY
+  # 5. GALLERY (NOW INDIVIDUAL FILES!) 🎉
   # ==========================================
   - name: "gallery"
     label: "🖼️ Gallery"
     label_singular: "Gallery Item"
-    files:
-      - name: "gallery"
-        label: "Gallery Items"
-        file: "content/gallery.json"
-        fields:
-          - label: "Gallery Items"
-            name: "items"
-            widget: "list"
-            summary: "{{fields.title}} ({{fields.type}})"
-            fields:
-              - { label: "Title", name: "title", widget: "string" }
-              - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
-              - { label: "Description", name: "description", widget: "text", required: false }
-              - { label: "Image", name: "image", widget: "image", required: false, hint: "Thumbnail for photos or video preview" }
-              - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "Required if Type is 'video'" }
-              - { label: "Date", name: "date", widget: "datetime" }
+    folder: "content/gallery"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    summary: "{{title}} ({{type}})"
+    sort:
+      field: "date"
+      direction: "descending"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
+      - { label: "Description", name: "description", widget: "text", required: false }
+      - { label: "Image", name: "image", widget: "image", required: false }
+      - { label: "YouTube URL", name: "video_url", widget: "string", required: false }
+      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
 
   # ==========================================
   # 6. TOOLS
@@ -135,20 +131,19 @@ collections:
     slug: "{{slug}}"
     extension: "md"
     format: "frontmatter"
+    summary: "{{title}}"
     fields:
       - { label: "Tool Name", name: "title", widget: "string" }
-      - { label: "Icon (Emoji)", name: "icon", widget: "string", hint: "Use an emoji like 🎨 or 🔧" }
+      - { label: "Icon (Emoji)", name: "icon", widget: "string" }
       - { label: "Description", name: "description", widget: "text" }
-      - { label: "HTML Content", name: "body", widget: "markdown", hint: "Write the HTML for your tool's interface" }
+      - { label: "HTML Content", name: "body", widget: "markdown" }
       - label: "JavaScript Code"
         name: "js_content"
         widget: "code"
         code: { default_language: "javascript" }
         required: false
-        hint: "JavaScript logic for your tool (optional)"
       - label: "Custom CSS"
         name: "css_content"
         widget: "code"
         code: { default_language: "css" }
         required: false
-        hint: "Custom styling for your tool (optional)"
