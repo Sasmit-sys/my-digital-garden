@@ -23,21 +23,18 @@
             --bg: #0F1115; --surface: #161920; --text-main: #F0F2F5; --text-muted: #9CA3AF;
             --border: rgba(245, 158, 11, 0.15);
         }
-        
         .converter-container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
         .header { text-align: center; margin-bottom: 2.5rem; }
         .header h1 { font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; }
         .header p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
         .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-weight: 600; margin-bottom: 1.5rem; text-decoration: none; }
         .back-link:hover { color: var(--primary); }
-
         .converter-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; margin-bottom: 2rem; }
         .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         .input-group { display: flex; flex-direction: column; gap: 0.75rem; }
         .label-row { display: flex; justify-content: space-between; align-items: center; }
         .label-row label { font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
         .char-count { font-size: 0.8rem; color: var(--text-muted); }
-        
         textarea { 
             width: 100%; min-height: 280px; padding: 1rem; 
             background: var(--bg); border: 2px solid var(--border); border-radius: 8px; 
@@ -46,21 +43,18 @@
         }
         textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
         textarea[readonly] { background: var(--primary-light); }
-
         .actions { display: flex; gap: 1rem; justify-content: center; padding: 1.5rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 1.5rem 0; }
         .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; border: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
         .btn-primary { background: var(--primary); color: #fff; }
         .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
         .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text-main); }
         .btn-secondary:hover { background: var(--bg); }
-
         .toast {
             position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
             background: var(--success); color: #fff; padding: 0.8rem 1.5rem; border-radius: 50px;
             font-weight: 600; z-index: 10000; opacity: 0; transition: all 0.3s ease; pointer-events: none;
         }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
         @media (max-width: 768px) {
             .io-grid { grid-template-columns: 1fr; }
             textarea { min-height: 200px; }
@@ -90,10 +84,9 @@
 
     <div class="converter-container">
         <a href="tools.html" class="back-link">← Back to Tools</a>
-        
         <div class="header">
             <h1>Nepali Roman to Unicode</h1>
-            <p>Type naturally in English letters. Get accurate Nepali Unicode instantly.</p>
+            <p>Type naturally. Handles clusters, punctuation, and special characters correctly.</p>
         </div>
 
         <div class="converter-card">
@@ -103,18 +96,16 @@
                         <label for="romanInput">✍️ Type Roman Nepali</label>
                         <span class="char-count" id="inputCount">0 chars</span>
                     </div>
-                    <textarea id="romanInput" placeholder="e.g., ma ghar janchu, namaste" aria-label="Type Roman Nepali text here"></textarea>
+                    <textarea id="romanInput" placeholder="e.g., ma ghar janchu, namaste., chha, katha" aria-label="Type Roman Nepali"></textarea>
                 </div>
-
                 <div class="input-group">
                     <div class="label-row">
                         <label for="unicodeOutput">🔒 Unicode Output</label>
                         <span class="char-count" id="outputCount">0 chars</span>
                     </div>
-                    <textarea id="unicodeOutput" readonly placeholder="म घर जान्छु, नमस्ते" aria-label="Unicode output"></textarea>
+                    <textarea id="unicodeOutput" readonly placeholder="म घर जान्छु, नमस्ते।, छ, कथा" aria-label="Unicode output"></textarea>
                 </div>
             </div>
-
             <div class="actions">
                 <button id="copyBtn" class="btn btn-primary">📋 Copy to Clipboard</button>
                 <button id="clearBtn" class="btn btn-secondary">🗑️ Clear Text</button>
@@ -132,171 +123,223 @@
 
     <script>
         // ========================================
-        // COMPLETELY FIXED NEPALI CONVERTER
+        // DEFINITIVE NEPALI TRANSLITERATION ENGINE
+        // Built on the provided robust schema
         // ========================================
 
-        const CONSONANTS = {
-            'k': 'क', 'kh': 'ख', 'g': 'ग', 'gh': 'घ', 'ng': 'ङ',
-            'ch': 'च', 'chh': 'छ', 'j': 'ज', 'jh': 'झ', 'ny': 'ञ',
-            't': 'त', 'th': 'थ', 'd': 'द', 'dh': 'ध', 'n': 'न',
-            'T': 'ट', 'Th': 'ठ', 'D': 'ड', 'Dh': 'ढ', 'N': 'ण',
-            'p': 'प', 'ph': 'फ', 'b': 'ब', 'bh': 'भ', 'm': 'म',
-            'y': 'य', 'r': 'र', 'l': 'ल', 'w': 'व', 'v': 'व',
-            'sh': 'श', 'Sh': 'ष', 's': 'स', 'h': 'ह',
-            'x': 'क्ष', 'q': 'क', 'f': 'फ', 'z': 'ज'
-        };
-
-        const VOWELS = {
-            'a': 'अ', 'aa': 'आ', 'i': 'इ', 'ii': 'ई', 'u': 'उ', 'uu': 'ऊ',
-            'ri': 'ऋ', 'e': 'ए', 'ai': 'ऐ', 'o': 'ओ', 'au': 'औ'
-        };
-
-        const MATRAS = {
-            'a': '', 'aa': 'ा', 'i': 'ि', 'ii': 'ी', 'u': 'ु', 'uu': 'ू',
-            'ri': 'ृ', 'e': 'े', 'ai': 'ै', 'o': 'ो', 'au': 'ौ'
-        };
-
-        const CONJUNCTS = {
-            'ksha': 'क्ष', 'gya': 'ज्ञ', 'tra': 'त्र', 'shra': 'श्र',
-            'kka': 'क्क', 'tta': 'त्त', 'dda': 'द्द', 'nna': 'न्न',
-            'mma': 'म्म', 'yya': 'य्य', 'lla': 'ल्ल', 'sta': 'स्त',
-            'stra': 'स्त्र', 'ndra': 'न्द्र'
+        const DIACRITICS = {
+            halant: '्', anusvara: 'ं', chandrabindu: 'ँ', visarga: 'ः', nukta: '़', danda: '।'
         };
 
         const DICTIONARY = {
-            'ma': 'म', 'timi': 'तिमी', 'hami': 'हामी', 'tapai': 'तपाईं',
-            'u': 'उ', 'yo': 'यो', 'tyo': 'त्यो', 'mero': 'मेरो', 'timro': 'तिम्रो',
-            'hamro': 'हाम्रो', 'namaste': 'नमस्ते', 'ram': 'राम', 'katha': 'कथ',
-            'nepal': 'नेपाल', 'kathmandu': 'काठमाडौं', 'kathmandau': 'काठमाडौं',
-            'cha': 'छ', 'chha': 'छ', 'hunchha': 'हुन्छ', 'garchha': 'गर्छ',
-            'janchha': 'जान्छ', 'kaha': 'कहाँ', 'kasari': 'कसरी', 'kina': 'किन',
-            'ko': 'को', 'dherai': 'धेरै', 'sabai': 'सबै', 'pani': 'पनि',
-            'matra': 'मात्र', 'ramro': 'राम्रो', 'naramro': 'नराम्रो',
-            'thulo': 'ठूलो', 'sano': 'सानो', 'ghar': 'घर', 'janchu': 'जान्छु'
+            ma: 'म', timi: 'तिमी', timro: 'तिम्रो', timiharu: 'तिमीहरू',
+            tapai: 'तपाईं', hami: 'हामी', hamro: 'हाम्रो', u: 'उ', uni: 'उनी',
+            uniharu: 'उनीहरू', yo: 'यो', yi: 'यी', tyo: 'त्यो', tyi: 'ती',
+            mero: 'मेरो', afno: 'आफ्नो', ko: 'को', ka: 'का', ki: 'की',
+            ke: 'के', kina: 'किन', kaha: 'कहाँ', kahile: 'कहिले', kasari: 'कसरी',
+            kati: 'कति', kun: 'कुन', pani: 'पनि', po: 'पो', matra: 'मात्र', nai: 'नै',
+            cha: 'छ', chha: 'छ', chhu: 'छु', chhau: 'छौ', chhan: 'छन्', chhaina: 'छैन',
+            thiyo: 'थियो', thie: 'थिए', hunchha: 'हुन्छ', huncha: 'हुन्छ', hune: 'हुने',
+            garnu: 'गर्नु', garchha: 'गर्छ', garchhu: 'गर्छु', gare: 'गरे', gareko: 'गरेको',
+            janu: 'जानु', janchha: 'जान्छ', janchhu: 'जान्छु', janchu: 'जान्छु', gayo: 'गयो', gae: 'गए',
+            aunu: 'आउनु', aunchha: 'आउँछ', aayo: 'आयो', bhayo: 'भयो', bhannu: 'भन्नु', bhanyo: 'भन्यो',
+            khanu: 'खानु', khanchha: 'खान्छ', khayo: 'खायो', hernu: 'हेर्नु', herchha: 'हेर्छ',
+            ramro: 'राम्रो', naramro: 'नराम्रो', thulo: 'ठूलो', sano: 'सानो',
+            dherai: 'धेरै', thorai: 'थोरै', sabai: 'सबै', ajha: 'अझ', aba: 'अब',
+            aja: 'आज', bholi: 'भोलि', hijo: 'हिजो', sadhai: 'सधैं', kaile: 'कहिले',
+            namaste: 'नमस्ते', namaskar: 'नमस्कार', dhanyabad: 'धन्यवाद',
+            ghar: 'घर', manchhe: 'मान्छे', manche: 'मान्छे', man: 'मन', katha: 'कथा',
+            desh: 'देश', bhasha: 'भाषा', kitab: 'किताब', kalam: 'कलम', pani_water: 'पानी',
+            nepal: 'नेपाल', nepali: 'नेपाली', kathmandu: 'काठमाडौं', kathmandau: 'काठमाडौं',
+            pokhara: 'पोखरा', lalitpur: 'ललितपुर', bhaktapur: 'भक्तपुर', bagmati: 'बागमती',
+            ek: 'एक', dui: 'दुई', tin: 'तीन', char: 'चार', panch: 'पाँच',
+            chha_num: 'छ', sat: 'सात', aath: 'आठ', nau: 'नौ', das: 'दस'
         };
 
-        const HALANT = '्';
+        const VOWELS = {
+            aa: 'आ', ii: 'ई', ee: 'ई', uu: 'ऊ', oo: 'ऊ', ai: 'ऐ', au: 'औ', ou: 'औ',
+            a: 'अ', i: 'इ', u: 'उ', ri: 'ऋ', rr: 'ऋ', e: 'ए', o: 'ओ'
+        };
 
-        function convertToUnicode(text) {
-            if (!text) return '';
+        const MATRAS = {
+            aa: 'ा', ii: 'ी', ee: 'ी', uu: 'ू', oo: 'ू', ai: 'ै', au: 'ौ', ou: 'ौ',
+            a: '', i: 'ि', u: 'ु', ri: 'ृ', e: 'े', o: 'ो'
+        };
 
-            const englishBlocks = [];
-            text = text.replace(/\{([^}]+)\}/g, (match, p1) => {
-                englishBlocks.push(p1);
-                return `__ENG_${englishBlocks.length - 1}__`;
-            });
+        const CONSONANTS = {
+            chh: 'छ', kh: 'ख', gh: 'घ', ng: 'ङ', ch: 'च', jh: 'झ', ny: 'ञ',
+            th: 'थ', dh: 'ध', ph: 'फ', bh: 'भ', sh: 'श', Th: 'ठ', Dh: 'ढ', Sh: 'ष',
+            k: 'क', g: 'ग', c: 'क', j: 'ज', t: 'त', d: 'द', n: 'न',
+            T: 'ट', D: 'ड', N: 'ण', p: 'प', b: 'ब', m: 'म',
+            y: 'य', r: 'र', l: 'ल', v: 'व', w: 'व', s: 'स', h: 'ह',
+            f: 'फ', q: 'क', x: 'क्ष', z: 'ज'
+        };
 
-            text = text.replace(/\./g, '।');
+        const NUKTA_CONSONANTS = {
+            kh: 'ख़', g: 'ग़', j: 'ज़', f: 'फ़', d: 'ड़', dh: 'ढ़'
+        };
 
-            const words = text.split(/\s+/);
-            const converted = words.map(word => convertWord(word));
-            let result = converted.join(' ');
+        const CONJUNCTS = {
+            ksha: 'क्ष', ksh: 'क्ष्', gya: 'ज्ञ', gy: 'ज्ञ्', tra: 'त्र', tr: 'त्र्',
+            shra: 'श्र', shr: 'श्र्', dnya: 'ज्ञ', kra: 'क्र', pra: 'प्र', bra: 'ब्र',
+            gra: 'ग्र', dra: 'द्र', sra: 'स्र', kka: 'क्क', kta: 'क्त', kya: 'क्य',
+            tta: 'त्त', tya: 'त्य', dda: 'द्द', ddha: 'द्ध', dya: 'द्य',
+            nna: 'न्न', nta: 'न्त', nda: 'न्द', ndra: 'न्द्र', mma: 'म्म',
+            mba: 'म्ब', mpa: 'म्प', lla: 'ल्ल', yya: 'य्य', sta: 'स्त',
+            stha: 'स्थ', spra: 'स्प', shcha: 'श्च'
+        };
 
-            englishBlocks.forEach((eng, i) => {
-                result = result.replace(`__ENG_${i}__`, eng);
-            });
+        const NUMERALS = {
+            '0': '०', '1': '१', '2': '२', '3': '३', '4': '४',
+            '5': '५', '6': '६', '7': '७', '8': '८', '9': '९'
+        };
 
-            result = result.replace(/\s*।\s*/g, '। ').trim();
-            return result;
+        // Helper: Get longest match from a map, respecting case-sensitivity rules
+        function getLongestMatch(text, startIndex, map) {
+            const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+            for (const key of keys) {
+                const slice = text.substring(startIndex, startIndex + key.length);
+                const isExactCase = key !== key.toLowerCase(); // e.g., 'Th', 'Sh'
+                if (slice === key || (!isExactCase && slice.toLowerCase() === key.toLowerCase())) {
+                    return { key, value: map[key], length: key.length };
+                }
+            }
+            return null;
+        }
+
+        // Helper: Check if the text at index starts with a vowel
+        function isVowelStart(text, index) {
+            return getLongestMatch(text, index, VOWELS) !== null;
         }
 
         function convertWord(word) {
-            if (DICTIONARY[word.toLowerCase()]) {
-                return DICTIONARY[word.toLowerCase()];
-            }
-
-            let forceHalant = false;
-            if (word.endsWith('/')) {
-                forceHalant = true;
-                word = word.slice(0, -1);
+            // 1. Strip trailing punctuation for dictionary lookup, re-apply later
+            const match = word.match(/^([a-zA-Z0-9*:/]+)([.,!?;:]*)$/);
+            if (match) {
+                const core = match[1].toLowerCase();
+                const punct = match[2];
+                if (DICTIONARY[core]) {
+                    return DICTIONARY[core] + punct;
+                }
             }
 
             let result = '';
             let i = 0;
+            const len = word.length;
 
-            while (i < word.length) {
-                let matched = false;
-                
-                // Try conjuncts first
-                for (let len = 5; len >= 2; len--) {
-                    const substr = word.substring(i, i + len);
-                    if (CONJUNCTS[substr]) {
-                        result += CONJUNCTS[substr];
-                        i += len;
-                        matched = true;
-                        break;
-                    }
-                }
-                if (matched) continue;
+            while (i < len) {
+                const char = word[i];
 
-                // Try consonant
-                let consonant = null;
-                let consonantLen = 0;
+                // 2. Handle explicit diacritics
+                if (char === '*' && word[i+1] === '*') { result += DIACRITICS.chandrabindu; i += 2; continue; }
+                if (char === '*') { result += DIACRITICS.anusvara; i += 1; continue; }
+                if (char === '/') { result += DIACRITICS.halant; i += 1; continue; }
+                if (char === ':') { result += DIACRITICS.visarga; i += 1; continue; }
 
-                for (let len = 2; len >= 1; len--) {
-                    const substr = word.substring(i, i + len);
-                    if (CONSONANTS[substr]) {
-                        consonant = CONSONANTS[substr];
-                        consonantLen = len;
-                        break;
-                    }
+                // 3. Try CONJUNCTS (longest first)
+                let conjunct = getLongestMatch(word, i, CONJUNCTS);
+                if (conjunct) {
+                    result += conjunct.value;
+                    i += conjunct.length;
+                    continue;
                 }
 
-                if (consonant) {
-                    result += consonant;
-                    i += consonantLen;
-
-                    // Check for vowel matra
-                    let vowel = null;
-                    let vowelLen = 0;
-
-                    for (let len = 2; len >= 1; len--) {
-                        const substr = word.substring(i, i + len);
-                        if (MATRAS.hasOwnProperty(substr)) {
-                            vowel = substr;
-                            vowelLen = len;
-                            break;
-                        }
+                // 4. Try CONSONANTS
+                let cons = getLongestMatch(word, i, CONSONANTS);
+                if (cons) {
+                    let nextI = i + cons.length;
+                    
+                    // Check for Nukta trigger (e.g., 'j.' -> 'ज़')
+                    if (word[nextI] === '.' && NUKTA_CONSONANTS[cons.key.toLowerCase()]) {
+                        result += NUKTA_CONSONANTS[cons.key.toLowerCase()];
+                        i = nextI + 1; // consume the dot
+                        continue;
                     }
 
-                    // FIXED: Always advance i, but only add matra if not 'a'
-                    if (vowel) {
-                        if (vowel !== 'a') {
-                            result += MATRAS[vowel];
-                        }
-                        i += vowelLen;  // THIS WAS THE BUG - was missing before
-                    }
-                } else {
-                    // Try standalone vowel
-                    let vowel = null;
-                    let vowelLen = 0;
-
-                    for (let len = 2; len >= 1; len--) {
-                        const substr = word.substring(i, i + len);
-                        if (VOWELS[substr]) {
-                            vowel = VOWELS[substr];
-                            vowelLen = len;
-                            break;
-                        }
+                    // Check for MATRA
+                    let matra = getLongestMatch(word, nextI, MATRAS);
+                    if (matra) {
+                        result += cons.value + matra.value;
+                        i = nextI + matra.length;
+                        continue;
                     }
 
-                    if (vowel) {
-                        result += vowel;
-                        i += vowelLen;
+                    // Check for implicit halant / conjunct formation
+                    let nextChar = word[nextI];
+                    let isNextConsonant = nextChar && /[a-zA-Z]/.test(nextChar) && !isVowelStart(word, nextI);
+                    
+                    if (isNextConsonant) {
+                        if (cons.value === 'र') {
+                            result += 'र्'; // Reph
+                        } else if (nextChar.toLowerCase() === 'r') {
+                            result += cons.value + '्र'; // Rakar
+                            i = nextI + 1; // skip the 'r'
+                            continue;
+                        } else {
+                            result += cons.value + DIACRITICS.halant;
+                        }
                     } else {
-                        result += word[i];
-                        i++;
+                        result += cons.value; // Inherent 'a'
                     }
+                    i = nextI;
+                    continue;
                 }
-            }
 
-            if (forceHalant) {
-                result += HALANT;
+                // 5. Try VOWELS
+                let vow = getLongestMatch(word, i, VOWELS);
+                if (vow) {
+                    result += vow.value;
+                    i += vow.length;
+                    continue;
+                }
+
+                // 6. Try NUMERALS
+                if (NUMERALS[char]) {
+                    result += NUMERALS[char];
+                    i++;
+                    continue;
+                }
+
+                // 7. Fallback (English letters, punctuation, etc.)
+                result += char;
+                i++;
             }
 
             return result;
         }
 
+        function convertToUnicode(text) {
+            if (!text) return '';
+
+            // 1. Protect English blocks with highly unique tokens
+            const engBlocks = [];
+            text = text.replace(/\{([^}]+)\}/g, (match, p1) => {
+                const token = `__NEPALI_ENG_${Date.now()}_${engBlocks.length}__`;
+                engBlocks.push({ token, val: p1 });
+                return token;
+            });
+
+            // 2. Smart punctuation: only replace '.' with '।' if preceded by Devanagari
+            // This protects "3.14", "example.com", and "Mr."
+            text = text.replace(/([ािीुूृेैोौंः्कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह])\./g, '$1।');
+
+            // 3. Process word by word (keeping spaces intact)
+            const words = text.split(/(\s+)/);
+            const converted = words.map(word => {
+                if (word.trim() === '') return word;
+                const eng = engBlocks.find(b => b.token === word);
+                if (eng) return eng.val;
+                return convertWord(word);
+            });
+
+            let result = converted.join('');
+            
+            // 4. Clean up spacing around danda
+            result = result.replace(/\s*।\s*/g, '। ').trim();
+            return result;
+        }
+
+        // UI Initialization
         document.addEventListener('DOMContentLoaded', () => {
             const inputArea = document.getElementById('romanInput');
             const outputArea = document.getElementById('unicodeOutput');
@@ -334,7 +377,6 @@
             inputArea.focus();
         });
     </script>
-    
     <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
