@@ -1,4 +1,5 @@
 ---
+slug: gopi-geet
 title: गोपी गीत - Gopi Geet (संस्कृत)
 date: 2026-12-21
 category: Stotra
