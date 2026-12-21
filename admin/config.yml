@@ -68,7 +68,7 @@ collections:
       - { label: "Description", name: "description", widget: "text", required: false }
 
   # ==========================================
-  # 4. NOTES (NOW INDIVIDUAL FILES!) 🎉
+  # 4. NOTES (Individual Files)
   # ==========================================
   - name: "notes"
     label: "📝 Notes"
@@ -84,7 +84,8 @@ collections:
       direction: "descending"
     fields:
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
+      # FIX: Changed dateFormat to date_format and timeFormat to time_format
+      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
       - label: "Category"
         name: "category"
         widget: "relation"
@@ -98,7 +99,7 @@ collections:
       - { label: "Content", name: "body", widget: "markdown" }
 
   # ==========================================
-  # 5. GALLERY (NOW INDIVIDUAL FILES!) 🎉
+  # 5. GALLERY (Individual Files)
   # ==========================================
   - name: "gallery"
     label: "🖼️ Gallery"
@@ -118,7 +119,8 @@ collections:
       - { label: "Description", name: "description", widget: "text", required: false }
       - { label: "Image", name: "image", widget: "image", required: false }
       - { label: "YouTube URL", name: "video_url", widget: "string", required: false }
-      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", dateFormat: "YYYY-MM-DD", timeFormat: false }
+      # FIX: Changed dateFormat to date_format and timeFormat to time_format
+      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
 
   # ==========================================
   # 6. TOOLS
