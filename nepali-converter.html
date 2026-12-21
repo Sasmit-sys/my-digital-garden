@@ -10,7 +10,7 @@
     <!-- THEME SCRIPT - MUST be in head to prevent flashing and enable toggle -->
     <script src="theme.js"></script>
     
-    <!-- Global Site Styles (Fixes Header/Footer Layout) -->
+    <!-- Global Site Styles -->
     <link rel="stylesheet" href="style.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,6 +84,29 @@
         .char-item .roman { font-family: monospace; color: var(--primary); font-size: 0.85rem; font-weight: 700; }
         .char-item .unicode { font-size: 1.25rem; color: var(--text-main); margin-top: 0.25rem; }
 
+        /* Status Indicator */
+        .status-indicator {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            background: var(--success);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        .status-indicator.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         @media (max-width: 768px) {
             .io-grid { grid-template-columns: 1fr; }
             textarea { min-height: 200px; }
@@ -134,7 +157,7 @@
 
                 <div class="input-group">
                     <div class="label-row">
-                        <label for="unicodeOutput">🔒 Unicode Output (Protected)</label>
+                        <label for="unicodeOutput">🔒 Unicode Output</label>
                         <span class="char-count" id="outputCount">0 chars</span>
                     </div>
                     <textarea id="unicodeOutput" readonly placeholder="नमस्ते, अधिकारी, काठमाडौं, तिम्रो हल्लाखबर" aria-label="Unicode output (read-only)"></textarea>
@@ -200,6 +223,9 @@
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
+
+    <!-- Visual Status Indicator -->
+    <div id="statusIndicator" class="status-indicator">✓ Copied Successfully!</div>
 
     <!-- CONVERTER JAVASCRIPT -->
     <script>
@@ -311,7 +337,6 @@
 
             if (!result) {
                 let temp = word;
-
                 while (temp.length > 0) {
                     let matched = false;
                     let keys = Object.keys(uD).sort((a, b) => b.length - a.length);
@@ -386,6 +411,7 @@
             const clearBtn = document.getElementById('clearBtn');
             const inputCount = document.getElementById('inputCount');
             const outputCount = document.getElementById('outputCount');
+            const statusIndicator = document.getElementById('statusIndicator');
 
             function updateOutput() {
                 const converted = convertToUnicode(inputArea.value);
@@ -402,10 +428,17 @@
                     const originalHTML = copyBtn.innerHTML;
                     copyBtn.innerHTML = '✓ Copied Successfully!';
                     copyBtn.style.background = 'var(--success)';
+                    
+                    // Show floating status indicator
+                    statusIndicator.classList.add('show');
+                    
                     setTimeout(() => {
                         copyBtn.innerHTML = originalHTML;
                         copyBtn.style.background = '';
+                        statusIndicator.classList.remove('show');
                     }, 2000);
+                }).catch(err => {
+                    console.error('Copy failed:', err);
                 });
             });
 
@@ -417,7 +450,10 @@
                 inputArea.focus();
             });
 
+            // Initial focus
             inputArea.focus();
+            
+            console.log('✅ Nepali Converter Script Loaded Successfully');
         });
     </script>
     
