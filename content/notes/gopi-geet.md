@@ -7,6 +7,8 @@ excerpt: Gopi Geet is a 19-verse devotional hymn in Chapter 31 of the 10th Canto
 image: /images/uploads/radha_krishan1.jpg
 ---
 
+![Shree Krishna Chandra and Radha Rani](/images/uploads/radha_krishan1.jpg "Radha Krishna")
+
 अथैकत्रिंशोऽध्याय:
 
 गोप्य ऊचु:
@@ -49,6 +51,4 @@ image: /images/uploads/radha_krishan1.jpg
 
 यत्ते सुजातचरणाम्बुरुहं स्तनेषु भीताः शनैः प्रिय दधीमहि कर्कशेषु। तेनाटवीमटसि तद् व्यथते न किंस्वित् कूर्पादिभिर्भ्रमति धीर्भवदायुषां नः ।१९।
 
-इति श्रीमद्भागवते महापुराणे पारमहंस्यां संहितायां दशमस्कन्धे पूर्वार्धे रासक्रीडायां गोपीगीतं नामैकत्रिंशोऽध्यायः ।३१।![गोपी गीत - Gopi Geet (संस्कृत)](/images/uploads/radha_krishan1.jpg "Shree Krishna Chandra and Radha Rani")
-
-    }
+इति श्रीमद्भागवते महापुराणे पारमहंस्यां संहितायां दशमस्कन्धे पूर्वार्धे रासक्रीडायां गोपीगीतं नामैकत्रिंशोऽध्यायः ।३१।
