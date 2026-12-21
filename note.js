@@ -1,15 +1,13 @@
 // ========================================
-// NOTE.JS (Fixed JSON Parsing)
+// NOTE.JS (Bulletproof: Supports BOTH Individual Files and JSON)
 // ========================================
 
 const CONFIG = {
     REPO_OWNER: 'Sasmit-sys',
     REPO_NAME: 'my-digital-garden',
     BRANCH: 'main',
-    NOTES_JSON_PATH: '/content/notes.json',
-    DEFAULT_FONT_SIZE: 1.15,
-    MIN_FONT_SIZE: 0.9,
-    MAX_FONT_SIZE: 1.8
+    NOTES_FOLDER: '/content/notes',
+    NOTES_JSON_PATH: '/content/notes.json' // Fallback
 };
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -27,15 +25,35 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function loadNote(slug) {
-    const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_JSON_PATH}?t=${Date.now()}`;
+    // Sanitize slug to prevent directory traversal attacks
+    const safeSlug = slug.replace(/[^a-zA-Z0-9_-]/g, '');
+    
+    // 1. Try fetching the new individual Markdown file first
+    const mdUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_FOLDER}/${safeSlug}.md?t=${Date.now()}`;
     
     try {
-        const response = await fetch(url);
+        const response = await fetch(mdUrl);
+        
+        if (response.ok) {
+            // SUCCESS: It's an individual file!
+            const text = await response.text();
+            const { metadata, body } = parseMarkdownFile(text);
+            renderNote({ ...metadata, body });
+            return;
+        }
+    } catch (err) {
+        console.log('Individual file not found, trying JSON fallback...', err);
+    }
+
+    // 2. FALLBACK: Try the old notes.json method
+    try {
+        const jsonUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_JSON_PATH}?t=${Date.now()}`;
+        const response = await fetch(jsonUrl);
+        
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         
         const data = await response.json();
         
-        // FIX: Handle both JSON structures (array or object with notes property)
         let notesArray = [];
         if (Array.isArray(data)) {
             notesArray = data;
@@ -45,16 +63,43 @@ async function loadNote(slug) {
             throw new Error('Invalid notes.json structure');
         }
         
-        const note = notesArray.find(n => n.slug === slug);
-        
+        const note = notesArray.find(n => n.slug === safeSlug);
         if (!note) throw new Error('Note not found in database');
         
         renderNote(note);
         
     } catch (error) {
         console.error('Error loading note:', error);
-        showErrorState(error.message);
+        showErrorState(`Could not load the note "${safeSlug}". Please check if the file exists.`);
     }
+}
+
+function parseMarkdownFile(text) {
+    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
+    const match = text.match(frontmatterRegex);
+    
+    if (!match) {
+        return { metadata: {}, body: text };
+    }
+    
+    const frontmatter = match[1];
+    const body = text.substring(match[0].length).trim();
+    const metadata = {};
+    
+    frontmatter.split('\n').forEach(line => {
+        const colonIndex = line.indexOf(':');
+        if (colonIndex > 0) {
+            const key = line.substring(0, colonIndex).trim();
+            let value = line.substring(colonIndex + 1).trim();
+            if ((value.startsWith('"') && value.endsWith('"')) || 
+                (value.startsWith("'") && value.endsWith("'"))) {
+                value = value.slice(1, -1);
+            }
+            metadata[key] = value;
+        }
+    });
+    
+    return { metadata, body };
 }
 
 function renderNote(note) {
@@ -138,7 +183,7 @@ function formatDate(dateString) {
 function showLoadingState() {
     const contentEl = document.getElementById('noteContent');
     if (contentEl) {
-        contentEl.innerHTML = '<div class="loading-spinner">Loading note...</div>';
+        contentEl.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading note...</p></div>';
     }
 }
 
@@ -153,14 +198,14 @@ function showErrorState(msg) {
     const titleEl = document.getElementById('noteTitle');
     const contentEl = document.getElementById('noteContent');
     if (titleEl) titleEl.textContent = 'Error';
-    if (contentEl) contentEl.innerHTML = `<p>Could not load the note.</p><p class="error-detail">${msg}</p>`;
+    if (contentEl) contentEl.innerHTML = `<div class="error-state"><p>Could not load the note.</p><p class="error-detail">${msg}</p></div>`;
 }
 
 function initializeControls() {
     const contentElement = document.getElementById('noteContent');
     if (!contentElement) return;
     
-    let currentFontSize = parseFloat(localStorage.getItem('noteFontSize')) || CONFIG.DEFAULT_FONT_SIZE;
+    let currentFontSize = parseFloat(localStorage.getItem('noteFontSize')) || 1.15;
     contentElement.style.fontSize = currentFontSize + 'rem';
     
     const fontDecreaseBtn = document.getElementById('fontDecrease');
@@ -168,7 +213,7 @@ function initializeControls() {
     
     if (fontDecreaseBtn) {
         fontDecreaseBtn.addEventListener('click', () => {
-            if (currentFontSize > CONFIG.MIN_FONT_SIZE) {
+            if (currentFontSize > 0.9) {
                 currentFontSize = parseFloat((currentFontSize - 0.1).toFixed(1));
                 contentElement.style.fontSize = currentFontSize + 'rem';
                 localStorage.setItem('noteFontSize', currentFontSize);
@@ -178,7 +223,7 @@ function initializeControls() {
     
     if (fontIncreaseBtn) {
         fontIncreaseBtn.addEventListener('click', () => {
-            if (currentFontSize < CONFIG.MAX_FONT_SIZE) {
+            if (currentFontSize < 1.8) {
                 currentFontSize = parseFloat((currentFontSize + 0.1).toFixed(1));
                 contentElement.style.fontSize = currentFontSize + 'rem';
                 localStorage.setItem('noteFontSize', currentFontSize);
@@ -194,9 +239,7 @@ function initializeControls() {
             isReadingMode = !isReadingMode;
             document.body.classList.toggle('reading-mode-active', isReadingMode);
             readingModeBtn.textContent = isReadingMode ? '✕ Exit Reading Mode' : '📖 Reading Mode';
-            readingModeBtn.setAttribute('aria-pressed', isReadingMode);
             
-            // FIX: Scroll to top when entering reading mode
             if (isReadingMode) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
@@ -207,10 +250,7 @@ function initializeControls() {
         if (e.key === 'Escape' && isReadingMode) {
             isReadingMode = false;
             document.body.classList.remove('reading-mode-active');
-            if (readingModeBtn) {
-                readingModeBtn.textContent = '📖 Reading Mode';
-                readingModeBtn.setAttribute('aria-pressed', 'false');
-            }
+            if (readingModeBtn) readingModeBtn.textContent = '📖 Reading Mode';
         }
     });
     
