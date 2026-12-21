@@ -1,7 +1,8 @@
 // ========================================
-// TOOLS.JS (Production-Ready)
+// TOOL.JS (Production-Ready with Multiline Support)
 // ========================================
-// Loads, parses, and renders the tools grid with high-performance fetching.
+// Dynamically loads tools from Markdown files in GitHub.
+// Handles Frontmatter parsing (including multiline JS/CSS), CSS/JS injection, and error states.
 
 const CONFIG = {
     REPO_OWNER: 'Sasmit-sys',
@@ -10,234 +11,171 @@ const CONFIG = {
     TOOLS_PATH: '/content/tools/'
 };
 
-// ========================================
-// DATA & METADATA
-// ========================================
-const TOOLS_LIST = [
-    'nepali-converter.html', 'age-calculator.html', 'qr-generator.html',
-    'ad-bs-converter.html', 'exif-stripper.html', 'nepali-number-to-words.html',
-    'image-compressor.html', 'image-resizer-converter.html', 'youtube-thumbnail-downloader.html',
-    'strike-dip-converter.html', 'mineral-identifier.html', 'geological-time.html',
-    'himalayan-geology-tools.html', 'color-picker.md', 'color-blender.md'
-];
+const urlParams = new URLSearchParams(window.location.search);
+const toolSlug = urlParams.get('slug');
 
-const HTML_TOOLS_META = {
-    'nepali-converter.html': { title: 'Nepali Roman to Unicode Converter', icon: '🇳🇵', description: 'Type in English, get perfect Nepali Unicode instantly. Accurate phonetic conversion.', keywords: ['nepali', 'unicode', 'roman', 'typing', 'converter', 'devanagari'] },
-    'age-calculator.html': { title: 'Advanced Age Calculator (AD & BS)', icon: '🎂', description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats.', keywords: ['age', 'calculator', 'nepali', 'bs', 'ad', 'birthday', 'zodiac'] },
-    'qr-generator.html': { title: 'Free QR Code Generator', icon: '🔳', description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and WiFi.', keywords: ['qr', 'code', 'generator', 'url', 'text', 'wifi'] },
-    'ad-bs-converter.html': { title: 'BS to AD Date Converter', icon: '📅', description: 'Convert dates between AD (English) and BS (Nepali) calendars instantly.', keywords: ['date', 'converter', 'bs', 'ad', 'nepali', 'calendar'] },
-    'exif-stripper.html': { title: 'EXIF Data Stripper', icon: '🛡️', description: 'Remove hidden metadata, GPS location, and camera details from your photos.', keywords: ['exif', 'metadata', 'remover', 'gps', 'privacy', 'photo'] },
-    'nepali-number-to-words.html': { title: 'Nepali Number to Words', icon: '🔢', description: 'Convert numbers to words in English and Nepali. Supports Lakh, Crore, Arba.', keywords: ['number', 'words', 'nepali', 'cheque', 'lakh', 'crore'] },
-    'image-compressor.html': { title: 'Free Image Compressor', icon: '🗜️', description: 'Reduce image file size by up to 90% without losing visible quality.', keywords: ['image', 'compressor', 'reduce', 'size', 'jpg', 'png'] },
-    'image-resizer-converter.html': { title: 'Image Resizer & Converter', icon: '📐', description: 'Resize images and convert between JPG, PNG, WebP formats in one step.', keywords: ['image', 'resizer', 'convert', 'resize', 'dimensions'] },
-    'youtube-thumbnail-downloader.html': { title: 'YouTube Thumbnail Downloader', icon: '📺', description: 'Download high-quality thumbnails from any YouTube video instantly.', keywords: ['youtube', 'thumbnail', 'downloader', 'video', 'image'] },
-    'strike-dip-converter.html': { title: 'Strike & Dip Converter', icon: '🧭', description: 'Convert geological measurements between Quadrant and Azimuth notation.', keywords: ['strike', 'dip', 'geology', 'converter', 'azimuth'] },
-    'mineral-identifier.html': { title: 'Mineral Identification Helper', icon: '🔬', description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, and luster.', keywords: ['mineral', 'identification', 'geology', 'rock', 'mohs'] },
-    'geological-time.html': { title: 'Geological Time Scale Explorer', icon: '🌍', description: 'Interactive time scale with deep time calculator, radiometric dating, and quiz.', keywords: ['geological', 'time', 'scale', 'explorer', 'dating', 'history'] },
-    'himalayan-geology-tools.html': { title: 'Himalayan Geology Field Tools', icon: '🏔️', description: 'Siwalik classifier, thrust dip calculator, and offline field log.', keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log'] }
-};
-
-let allTools = [];
-let searchDebounceTimer;
-
-// ========================================
-// INITIALIZATION
-// ========================================
 document.addEventListener('DOMContentLoaded', () => {
-    showLoadingState();
-    loadTools()
-        .then(() => setupSearch())
-        .catch(err => console.error('Tools init failed:', err));
+    const titleEl = document.getElementById('toolTitle');
+    const containerEl = document.getElementById('toolContainer');
+
+    if (!toolSlug) {
+        if (titleEl) titleEl.textContent = 'Tool not specified';
+        if (containerEl) containerEl.innerHTML = '<p class="tool-error">Please provide a valid tool slug in the URL (e.g., ?slug=my-tool).</p>';
+        return;
+    }
+
+    showLoadingState(containerEl);
+    loadTool(toolSlug, titleEl, containerEl);
 });
 
 // ========================================
-// HIGH-PERFORMANCE LOADING
+// MAIN LOADER
 // ========================================
-async function loadTools() {
-    const grid = document.getElementById('toolsGrid');
-    if (!grid) return;
+async function loadTool(slug, titleEl, containerEl) {
+    // Sanitize slug (allow only alphanumeric, hyphens, underscores)
+    const safeSlug = slug.replace(/[^a-zA-Z0-9_-]/g, '');
+    const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.TOOLS_PATH}${safeSlug}.md?t=${Date.now()}`;
 
     try {
-        // 1. Synchronously load HTML tools (Instant)
-        TOOLS_LIST.filter(f => f.endsWith('.html')).forEach(filename => {
-            const meta = HTML_TOOLS_META[filename] || {};
-            allTools.push({
-                filename,
-                slug: filename.replace('.html', ''),
-                title: meta.title || filename,
-                icon: meta.icon || '🔧',
-                description: meta.description || '',
-                keywords: meta.keywords || [],
-                isHtml: true
-            });
-        });
-
-        // 2. Asynchronously load Markdown tools (Concurrent fetching for speed)
-        const mdFiles = TOOLS_LIST.filter(f => f.endsWith('.md'));
-        const fetchPromises = mdFiles.map(async (filename) => {
-            try {
-                const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.TOOLS_PATH}${filename}`;
-                const response = await fetch(url);
-                if (!response.ok) return null;
-                
-                const text = await response.text();
-                const data = parseFrontmatter(text);
-                
-                return {
-                    filename,
-                    slug: filename.replace('.md', ''),
-                    title: data.title || filename,
-                    icon: data.icon || '📄',
-                    description: data.description || '',
-                    keywords: data.keywords ? data.keywords.split(',').map(k => k.trim().toLowerCase()) : [],
-                    isHtml: false,
-                    css_content: data.css_content,
-                    js_content: data.js_content
-                };
-            } catch (error) {
-                console.warn(`Failed to load ${filename}:`, error);
-                return null;
-            }
-        });
-
-        // Wait for all MD files to finish fetching simultaneously
-        const mdResults = await Promise.all(fetchPromises);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}: Tool file not found.`);
         
-        // Add successful MD tools to the main list
-        mdResults.forEach(tool => {
-            if (tool && tool.title) allTools.push(tool);
-        });
+        const text = await response.text();
+        const { metadata, html } = parseMarkdown(text);
 
-        renderTools(allTools);
+        if (!metadata.title) throw new Error('Tool is missing a title in frontmatter.');
+
+        // 1. Update UI
+        if (titleEl) titleEl.textContent = `${metadata.icon || '🔧'} ${metadata.title}`;
+        document.title = `${metadata.title} | Sasmit Adhikari`;
+
+        // 2. Inject CSS (if present)
+        if (metadata.css_content && metadata.css_content.trim() !== '|' && metadata.css_content.trim() !== '') {
+            const style = document.createElement('style');
+            style.id = `tool-css-${safeSlug}`;
+            style.textContent = metadata.css_content;
+            document.head.appendChild(style);
+        }
+
+        // 3. Inject HTML
+        if (containerEl) {
+            containerEl.innerHTML = `<div class="tool-card-internal">${html}</div>`;
+        }
+
+        // 4. Inject JS (if present)
+        // We use a small timeout to ensure the HTML is fully rendered in the DOM before JS runs
+        if (metadata.js_content && metadata.js_content.trim() !== '|' && metadata.js_content.trim() !== '') {
+            setTimeout(() => {
+                try {
+                    const script = document.createElement('script');
+                    script.id = `tool-js-${safeSlug}`;
+                    script.textContent = metadata.js_content;
+                    document.body.appendChild(script);
+                } catch (err) {
+                    console.error('Error executing tool JS:', err);
+                }
+            }, 50);
+        }
 
     } catch (error) {
-        console.error('Critical error loading tools:', error);
-        grid.innerHTML = '<p class="no-results">Could not load tools. Please check your connection.</p>';
+        console.error('Error loading tool:', error);
+        if (titleEl) titleEl.textContent = 'Error loading tool';
+        if (containerEl) {
+            containerEl.innerHTML = `
+                <div class="tool-error">
+                    <h3>⚠️ Could not load tool</h3>
+                    <p>${error.message}</p>
+                    <a href="tools.html" class="btn btn-secondary" style="margin-top: 1rem; display: inline-block;">← Back to Tools</a>
+                </div>
+            `;
+        }
     }
 }
 
 // ========================================
-// RENDERING
+// ROBUST MARKDOWN & FRONTMATTER PARSER
 // ========================================
-function showLoadingState() {
-    const grid = document.getElementById('toolsGrid');
-    if (grid) {
-        grid.innerHTML = `
-            <div class="tools-loading" style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+// This parser correctly handles YAML multiline strings (|, |-, >, >-)
+function parseMarkdown(text) {
+    const metadata = {};
+    let content = text;
+    
+    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
+    const match = text.match(frontmatterRegex);
+
+    if (match) {
+        const frontmatter = match[1];
+        const lines = frontmatter.split('\n');
+        
+        let currentKey = null;
+        let isMultiline = false;
+        let multilineBuffer = [];
+        
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            // Check for key: value (must not be indented)
+            const keyMatch = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
+            
+            if (keyMatch) {
+                // Save previous key if it was multiline
+                if (currentKey && isMultiline) {
+                    metadata[currentKey] = multilineBuffer.join('\n').trim();
+                } else if (currentKey) {
+                    let val = multilineBuffer.join(' ').trim();
+                    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                        val = val.slice(1, -1);
+                    }
+                    metadata[currentKey] = val;
+                }
+                
+                currentKey = keyMatch[1];
+                const val = keyMatch[2].trim();
+                
+                if (val === '|' || val === '|-' || val === '>' || val === '>-') {
+                    isMultiline = true;
+                    multilineBuffer = [];
+                } else {
+                    isMultiline = false;
+                    multilineBuffer = [val];
+                }
+            } else if (currentKey && isMultiline) {
+                // It's a continuation of a multiline block (like JS or CSS code)
+                multilineBuffer.push(line);
+            } else if (currentKey && !isMultiline && line.trim() !== '') {
+                // Fallback for wrapped lines
+                multilineBuffer.push(line.trim());
+            }
+        }
+        
+        // Save the last key
+        if (currentKey) {
+            if (isMultiline) {
+                metadata[currentKey] = multilineBuffer.join('\n').trim();
+            } else {
+                let val = multilineBuffer.join(' ').trim();
+                if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                    val = val.slice(1, -1);
+                }
+                metadata[currentKey] = val;
+            }
+        }
+        
+        content = text.substring(match[0].length).trim();
+    }
+    
+    return { metadata, html: content };
+}
+
+// ========================================
+// UI HELPERS
+// ========================================
+function showLoadingState(containerEl) {
+    if (containerEl) {
+        containerEl.innerHTML = `
+            <div class="tool-loading">
                 <div class="spinner"></div>
-                <p>Loading tools...</p>
+                <p>Loading tool environment...</p>
             </div>
         `;
     }
-}
-
-function renderTools(tools) {
-    const grid = document.getElementById('toolsGrid');
-    if (!grid) return;
-    
-    grid.innerHTML = '';
-    
-    if (tools.length === 0) {
-        grid.innerHTML = '<p class="no-results" style="text-align:center; grid-column: 1/-1; padding: 2rem; color: var(--text-secondary);">No tools found matching your search.</p>';
-        return;
-    }
-    
-    tools.forEach(tool => {
-        const card = document.createElement('a');
-        card.className = 'tool-card';
-        card.href = tool.isHtml ? tool.filename : `tool.html?slug=${tool.slug}`;
-        card.setAttribute('aria-label', `Open ${tool.title}`);
-
-        const icon = document.createElement('div');
-        icon.className = 'tool-icon';
-        icon.textContent = tool.icon || '🔧';
-        icon.setAttribute('aria-hidden', 'true');
-
-        const title = document.createElement('h3');
-        title.className = 'tool-title';
-        title.textContent = tool.title;
-
-        const description = document.createElement('p');
-        description.className = 'tool-desc';
-        description.textContent = tool.description;
-
-        card.append(icon, title, description);
-        grid.appendChild(card);
-    });
-}
-
-// ========================================
-// SEARCH (Debounced)
-// ========================================
-function setupSearch() {
-    const searchInput = document.getElementById('toolsSearch');
-    if (!searchInput) return;
-
-    searchInput.addEventListener('input', (e) => {
-        clearTimeout(searchDebounceTimer);
-        searchDebounceTimer = setTimeout(() => {
-            const searchTerm = e.target.value.toLowerCase().trim();
-            
-            const filtered = allTools.filter(tool => {
-                const title = (tool.title || '').toLowerCase();
-                const desc = (tool.description || '').toLowerCase();
-                const keywords = Array.isArray(tool.keywords) ? tool.keywords.join(' ').toLowerCase() : '';
-                
-                return title.includes(searchTerm) || desc.includes(searchTerm) || keywords.includes(searchTerm);
-            });
-            
-            renderTools(filtered);
-        }, 200); // 200ms debounce
-    });
-}
-
-// ========================================
-// ROBUST FRONTMATTER PARSER
-// ========================================
-function parseFrontmatter(text) {
-    const result = {};
-    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---/;
-    const match = text.match(frontmatterRegex);
-
-    if (!match) return result;
-
-    const frontmatterStr = match[1];
-    const lines = frontmatterStr.split('\n');
-    let currentKey = null;
-    let isMultiline = false;
-    let multilineBuffer = [];
-
-    const saveCurrentKey = () => {
-        if (currentKey) {
-            let value = isMultiline ? multilineBuffer.join('\n').trim() : multilineBuffer.join(' ').trim();
-            if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-                value = value.slice(1, -1);
-            }
-            result[currentKey] = value;
-        }
-    };
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const keyMatch = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
-        
-        if (keyMatch) {
-            saveCurrentKey();
-            currentKey = keyMatch[1];
-            const val = keyMatch[2].trim();
-
-            if (val === '|' || val === '|-' || val === '>' || val === '>-') {
-                isMultiline = true;
-                multilineBuffer = [];
-            } else {
-                isMultiline = false;
-                multilineBuffer = [val];
-            }
-        } else if (currentKey && isMultiline) {
-            multilineBuffer.push(line);
-        }
-    }
-    
-    saveCurrentKey();
-    return result;
 }
