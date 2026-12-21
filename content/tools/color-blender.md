@@ -1,294 +1,33 @@
 ---
-title: "Advanced Color Blender"
-icon: "🌈"
-description: "Professional color picker with OKLCH, harmonies, palettes, gradients, and contrast."
+title: "Advanced Color Studio"
+icon: "🎨"
+description: "Professional color picker with OKLCH, harmonies, palettes, gradients, WCAG 2.1 + APCA contrast, and color blindness simulation."
 js_content: |
-  console.log('✅ Color Blender JS is executing...');
   'use strict';
 
-  const State = {
-      colors: ['#f59e0b', '#3b82f6'],
-      blendMode: 'rgb',
-      steps: 10,
-      history: [],
-      maxHistory: 20,
-      lastBlend: [],
-      presets: {
-          complementary: ['#f59e0b', '#3b82f6'],
-          analogous: ['#f59e0b', '#ef4444', '#84cc16'],
-          triadic: ['#f59e0b', '#3b82f6', '#10b981'],
-          tetradic: ['#f59e0b', '#ef4444', '#3b82f6', '#10b981'],
-          warm: ['#ef4444', '#f97316', '#eab308', '#84cc16'],
-          cool: ['#06b6d4', '#3b82f6', '#6366f1', '#a855f7'],
-          pastel: ['#fca5a5', '#fdba74', '#fde047', '#86efac', '#93c5fd', '#c4b5fd'],
-          neon: ['#ff006e', '#fb5607', '#ffbe0b', '#8338ec', '#3a86ff']
+  const safeStorage = {
+      get(key, fallback) {
+          try {
+              const raw = localStorage.getItem(key);
+              if (!raw) return fallback;
+              return JSON.parse(raw);
+          } catch (e) { return fallback; }
+      },
+      set(key, value) {
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
       }
   };
 
-  function initColorStudio() {
-      console.log('🔧 Initializing Color Studio...');
-      setupButtons();
-      setupInputs();
-      renderColorInputs();
-      updateBlend();
-  }
+  const State = {
+      currentColor: { h: 38, s: 92, l: 50 },
+      palette: [...new Set(safeStorage.get('studio_palette', []).filter(c => /^#[0-9a-f]{6}$/i.test(c)))],
+      lockedSlots: safeStorage.get('studio_locked', {}),
+      history: safeStorage.get('studio_history', []).slice(0, 24),
+      gradient: safeStorage.get('studio_gradient', { colors: ['#f59e0b', '#3b82f6'], angle: 90, type: 'linear' }),
+      contrast: safeStorage.get('studio_contrast', { fg: '#ffffff', bg: '#1a1a1a' }),
+      colorBlindness: 'normal'
+  };
 
-  function setupButtons() {
-      const btns = {
-          'addColorBtn': () => {
-              if (State.colors.length >= 8) return showToast('Maximum 8 colors', 'warning');
-              saveHistory();
-              State.colors.push(generateHarmoniousColor());
-              renderColorInputs();
-              updateBlend();
-          },
-          'shuffleBtn': () => {
-              saveHistory();
-              State.colors.sort(() => Math.random() - 0.5);
-              renderColorInputs();
-              updateBlend();
-              showToast('🔀 Colors shuffled', 'success');
-          },
-          'resetBtn': () => {
-              saveHistory();
-              State.colors = ['#f59e0b', '#3b82f6'];
-              renderColorInputs();
-              updateBlend();
-              showToast('🔄 Palette reset', 'success');
-          },
-          'savePaletteBtn': () => {
-              try {
-                  const saved = JSON.parse(localStorage.getItem('savedPalettes') || '[]');
-                  saved.push({ name: `Palette ${saved.length + 1}`, colors: [...State.colors], date: new Date().toISOString() });
-                  localStorage.setItem('savedPalettes', JSON.stringify(saved));
-                  showToast('💾 Palette saved!', 'success');
-              } catch (e) { showToast('Failed to save', 'error'); }
-          },
-          'copyPaletteBtn': () => copyToClipboard(State.colors.map(c => c.toUpperCase()).join(', '), 'Colors'),
-          'copyCSSBtn': () => copyToClipboard(getCSSCode(), 'CSS'),
-          'copyExportBtn': () => {
-              const code = document.getElementById('exportCode');
-              if (code) copyToClipboard(code.textContent, 'Export code');
-          }
-      };
-
-      for (const [id, handler] of Object.entries(btns)) {
-          const btn = document.getElementById(id);
-          if (btn) btn.addEventListener('click', handler);
-      }
-
-      document.querySelectorAll('.preset-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-              const preset = State.presets[btn.dataset.preset];
-              if (preset && Array.isArray(preset)) {
-                  saveHistory();
-                  State.colors = [...preset];
-                  renderColorInputs();
-                  updateBlend();
-                  showToast(`✨ Applied ${btn.dataset.preset}`, 'success');
-              }
-          });
-      });
-  }
-
-  function setupInputs() {
-      const modeSelect = document.getElementById('blendMode');
-      const stepsSlider = document.getElementById('stepsSlider');
-      const stepsValue = document.getElementById('stepsValue');
-      const exportFormat = document.getElementById('exportFormat');
-
-      if (modeSelect) modeSelect.addEventListener('change', (e) => { State.blendMode = e.target.value; updateBlend(); });
-      if (stepsSlider) {
-          stepsSlider.addEventListener('input', (e) => {
-              State.steps = parseInt(e.target.value);
-              if (stepsValue) stepsValue.textContent = State.steps;
-              updateBlend();
-          });
-      }
-      if (exportFormat) exportFormat.addEventListener('change', updateExportPreview);
-  }
-
-  function renderColorInputs() {
-      const container = document.getElementById('colorInputsContainer');
-      if (!container) return;
-      container.innerHTML = '';
-
-      State.colors.forEach((color, index) => {
-          const box = document.createElement('div');
-          box.className = 'color-input-box';
-          box.draggable = true;
-          box.dataset.index = index;
-
-          const picker = document.createElement('input');
-          picker.type = 'color';
-          picker.value = color;
-          picker.className = 'color-picker-input';
-          picker.addEventListener('input', (e) => {
-              saveHistory();
-              State.colors[index] = e.target.value.toLowerCase();
-              const hexInput = box.querySelector('.hex-text-input');
-              if (hexInput) hexInput.value = State.colors[index].toUpperCase();
-              updateColorName(box, State.colors[index]);
-              updateBlend();
-          });
-
-          const hexInput = document.createElement('input');
-          hexInput.type = 'text';
-          hexInput.value = color.toUpperCase();
-          hexInput.className = 'hex-text-input';
-          hexInput.maxLength = 7;
-          hexInput.addEventListener('input', (e) => {
-              let val = e.target.value;
-              if (!val.startsWith('#')) val = '#' + val;
-              if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
-                  saveHistory();
-                  State.colors[index] = val.toLowerCase();
-                  picker.value = val;
-                  updateColorName(box, val);
-                  updateBlend();
-              }
-          });
-
-          const colorName = document.createElement('div');
-          colorName.className = 'color-name';
-          colorName.textContent = getNearestColorName(color);
-
-          const removeBtn = document.createElement('button');
-          removeBtn.className = 'remove-color';
-          removeBtn.innerHTML = '×';
-          removeBtn.title = 'Remove';
-          removeBtn.addEventListener('click', () => {
-              if (State.colors.length <= 2) return showToast('Minimum 2 colors', 'warning');
-              saveHistory();
-              State.colors.splice(index, 1);
-              renderColorInputs();
-              updateBlend();
-          });
-
-          box.appendChild(picker);
-          box.appendChild(hexInput);
-          box.appendChild(colorName);
-          if (State.colors.length > 2) box.appendChild(removeBtn);
-          container.appendChild(box);
-      });
-  }
-
-  function updateColorName(box, hex) {
-      const nameEl = box.querySelector('.color-name');
-      if (nameEl) nameEl.textContent = getNearestColorName(hex);
-  }
-
-  function updateBlend() {
-      const blended = generateBlend(State.colors, State.steps, State.blendMode);
-      State.lastBlend = blended;
-      renderPalette(blended);
-      renderGradient(blended);
-      updateExportPreview();
-  }
-
-  function generateBlend(colors, steps, mode) {
-      const result = [];
-      const segments = colors.length - 1;
-      if (segments === 0) return [colors[0]];
-      const stepsPerSegment = Math.max(1, Math.floor(steps / segments));
-
-      for (let i = 0; i < segments; i++) {
-          const isLast = i === segments - 1;
-          const segmentSteps = isLast ? stepsPerSegment + 1 : stepsPerSegment;
-          for (let j = 0; j < segmentSteps; j++) {
-              const t = isLast ? (segmentSteps > 1 ? j / (segmentSteps - 1) : 1) : (j / segmentSteps);
-              const c1 = colors[i], c2 = colors[i + 1];
-              let blended;
-              if (mode === 'rgb') blended = blendRgb(hexToRgb(c1), hexToRgb(c2), t);
-              else if (mode === 'hsl') blended = blendHsl(c1, c2, t);
-              else if (mode === 'lab') blended = blendLab(hexToRgb(c1), hexToRgb(c2), t);
-              else blended = blendOklab(hexToRgb(c1), hexToRgb(c2), t);
-              result.push(rgbToHex(blended));
-          }
-      }
-      return result;
-  }
-
-  function renderPalette(blended) {
-      const container = document.getElementById('paletteResult');
-      if (!container) return;
-      container.innerHTML = '';
-      blended.forEach(hex => {
-          const swatch = document.createElement('div');
-          swatch.className = 'palette-swatch-item';
-          swatch.style.background = hex;
-          swatch.textContent = hex.substring(1).toUpperCase();
-          swatch.style.color = getRelativeLuminance(hexToRgb(hex)) > 0.5 ? '#000' : '#fff';
-          swatch.addEventListener('click', () => {
-              copyToClipboard(hex.toUpperCase(), 'Color');
-              swatch.textContent = '✓';
-              setTimeout(() => { swatch.textContent = hex.substring(1).toUpperCase(); }, 1000);
-          });
-          container.appendChild(swatch);
-      });
-  }
-
-  function renderGradient(blended) {
-      const preview = document.getElementById('gradientResult');
-      const output = document.getElementById('cssCode');
-      const gradient = `linear-gradient(90deg, ${blended.join(', ')})`;
-      if (preview) preview.style.background = gradient;
-      if (output) output.textContent = `background: ${gradient};`;
-  }
-
-  function updateExportPreview() {
-      const format = document.getElementById('exportFormat')?.value || 'css';
-      const output = document.getElementById('exportCode');
-      if (!output) return;
-      if (format === 'css') output.textContent = getCSSCode();
-      else if (format === 'variables') output.textContent = State.colors.map((c, i) => `--color-${i + 1}: ${c.toUpperCase()};`).join('\n');
-      else if (format === 'tailwind') output.textContent = `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: ${JSON.stringify(State.colors.reduce((acc, c, i) => { acc[`custom-${i + 1}`] = c.toUpperCase(); return acc; }, {}), null, 6).replace(/\n/g, '\n      ')}\n    }\n  }\n}`;
-      else if (format === 'scss') output.textContent = State.colors.map((c, i) => `$color-${i + 1}: ${c.toUpperCase()};`).join('\n');
-      else output.textContent = JSON.stringify({ colors: State.colors, blendMode: State.blendMode, steps: State.steps }, null, 2);
-  }
-
-  function getCSSCode() {
-      const blended = State.lastBlend.length > 0 ? State.lastBlend : generateBlend(State.colors, State.steps, State.blendMode);
-      return `background: linear-gradient(90deg, ${blended.join(', ')});`;
-  }
-
-  function saveHistory() {
-      State.history.push([...State.colors]);
-      if (State.history.length > State.maxHistory) State.history.shift();
-  }
-
-  function generateHarmoniousColor() {
-      const hsl = hexToHsl(State.colors[State.colors.length - 1]);
-      return hslToHex((hsl.h + 30 + Math.random() * 60) % 360, 60 + Math.random() * 30, 50 + Math.random() * 20);
-  }
-
-  function copyToClipboard(text, label) {
-      navigator.clipboard.writeText(text).then(() => showToast(`✓ ${label} copied!`, 'success'))
-      .catch(() => {
-          const ta = document.createElement('textarea');
-          ta.value = text; document.body.appendChild(ta); ta.select();
-          document.execCommand('copy'); document.body.removeChild(ta);
-          showToast(`✓ ${label} copied!`, 'success');
-      });
-  }
-
-  let toastTimer;
-  function showToast(message, type = 'info') {
-      const existing = document.querySelector('.blender-toast');
-      if (existing) existing.remove();
-      if (toastTimer) clearTimeout(toastTimer);
-      const toast = document.createElement('div');
-      toast.className = `blender-toast blender-toast-${type}`;
-      toast.textContent = message;
-      document.body.appendChild(toast);
-      requestAnimationFrame(() => toast.classList.add('show'));
-      toastTimer = setTimeout(() => {
-          toast.classList.remove('show');
-          setTimeout(() => toast.remove(), 300);
-      }, 2000);
-  }
-
-  // --- Color Math Utilities ---
   function hexToRgb(hex) {
       hex = hex.replace('#', '');
       if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
@@ -334,91 +73,501 @@ js_content: |
       return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
   }
   function hslToHex(h, s, l) { return rgbToHex(hslToRgb(h, s, l)); }
-  function blendRgb(c1, c2, t) {
-      return { r: Math.round(c1.r + (c2.r - c1.r) * t), g: Math.round(c1.g + (c2.g - c1.g) * t), b: Math.round(c1.b + (c2.b - c1.b) * t) };
+  
+  function rgbToCmyk(rgb) {
+      const r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
+      const k = 1 - Math.max(r, g, b);
+      if (k === 1) return { c: 0, m: 0, y: 0, k: 100 };
+      return {
+          c: Math.round((1 - r - k) / (1 - k) * 100),
+          m: Math.round((1 - g - k) / (1 - k) * 100),
+          y: Math.round((1 - b - k) / (1 - k) * 100),
+          k: Math.round(k * 100)
+      };
   }
-  function blendHsl(hex1, hex2, t) {
-      const hsl1 = hexToHsl(hex1), hsl2 = hexToHsl(hex2);
-      let h1 = hsl1.h, h2 = hsl2.h;
-      if (Math.abs(h2 - h1) > 180) { if (h1 < h2) h1 += 360; else h2 += 360; }
-      const h = ((h1 + (h2 - h1) * t) % 360 + 360) % 360;
-      return hslToRgb(h, hsl1.s + (hsl2.s - hsl1.s) * t, hsl1.l + (hsl2.l - hsl1.l) * t);
-  }
-  function blendLab(rgb1, rgb2, t) {
-      const lab1 = rgbToLab(rgb1), lab2 = rgbToLab(rgb2);
-      return labToRgb({ L: lab1.L + (lab2.L - lab1.L) * t, a: lab1.a + (lab2.a - lab1.a) * t, b: lab1.b + (lab2.b - lab1.b) * t });
-  }
-  function blendOklab(rgb1, rgb2, t) {
-      const ok1 = rgbToOklab(rgb1), ok2 = rgbToOklab(rgb2);
-      return oklabToRgb({ L: ok1.L + (ok2.L - ok1.L) * t, a: ok1.a + (ok2.a - ok1.a) * t, b: ok1.b + (ok2.b - ok1.b) * t });
-  }
-  function rgbToLab(rgb) {
-      let r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
-      r = r > 0.04045 ? Math.pow((r + 0.055) / 1.055, 2.4) : r / 12.92;
-      g = g > 0.04045 ? Math.pow((g + 0.055) / 1.055, 2.4) : g / 12.92;
-      b = b > 0.04045 ? Math.pow((b + 0.055) / 1.055, 2.4) : b / 12.92;
-      let x = (r * 0.4124564 + g * 0.3575761 + b * 0.1804375) / 0.95047;
-      let y = (r * 0.2126729 + g * 0.7151522 + b * 0.0721750) / 1.00000;
-      let z = (r * 0.0193339 + g * 0.1191920 + b * 0.9503041) / 1.08883;
-      x = x > 0.008856 ? Math.pow(x, 1/3) : (7.787 * x) + 16/116;
-      y = y > 0.008856 ? Math.pow(y, 1/3) : (7.787 * y) + 16/116;
-      z = z > 0.008856 ? Math.pow(z, 1/3) : (7.787 * z) + 16/116;
-      return { L: (116 * y) - 16, a: 500 * (x - y), b: 200 * (y - z) };
-  }
-  function labToRgb(lab) {
-      let y = (lab.L + 16) / 116, x = lab.a / 500 + y, z = y - lab.b / 200;
-      const x3 = Math.pow(x, 3), y3 = Math.pow(y, 3), z3 = Math.pow(z, 3);
-      x = x3 > 0.008856 ? x3 : (x - 16/116) / 7.787;
-      y = y3 > 0.008856 ? y3 : (y - 16/116) / 7.787;
-      z = z3 > 0.008856 ? z3 : (z - 16/116) / 7.787;
-      x *= 0.95047; y *= 1.00000; z *= 1.08883;
-      let r = x * 3.2404542 + y * -1.5371385 + z * -0.4985314;
-      let g = x * -0.9692660 + y * 1.8760108 + z * 0.0415560;
-      let b = x * 0.0556434 + y * -0.2040259 + z * 1.0572252;
-      r = r > 0.0031308 ? 1.055 * Math.pow(r, 1/2.4) - 0.055 : 12.92 * r;
-      g = g > 0.0031308 ? 1.055 * Math.pow(g, 1/2.4) - 0.055 : 12.92 * g;
-      b = b > 0.0031308 ? 1.055 * Math.pow(b, 1/2.4) - 0.055 : 12.92 * b;
-      return { r: Math.max(0, Math.min(255, Math.round(r * 255))), g: Math.max(0, Math.min(255, Math.round(g * 255))), b: Math.max(0, Math.min(255, Math.round(b * 255))) };
-  }
-  function rgbToOklab(rgb) {
-      let r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
-      r = r > 0.04045 ? Math.pow((r + 0.055) / 1.055, 2.4) : r / 12.92;
-      g = g > 0.04045 ? Math.pow((g + 0.055) / 1.055, 2.4) : g / 12.92;
-      b = b > 0.04045 ? Math.pow((b + 0.055) / 1.055, 2.4) : b / 12.92;
-      const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-      const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-      const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-      return { L: 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, a: 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, b: 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s };
-  }
-  function oklabToRgb(lab) {
-      const l_ = lab.L + 0.3963377774 * lab.a + 0.2158037573 * lab.b;
-      const m_ = lab.L - 0.1055613458 * lab.a - 0.0638541728 * lab.b;
-      const s_ = lab.L - 0.0894841775 * lab.a - 1.2914855480 * lab.b;
-      const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
-      let r = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-      let g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-      let b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
-      r = r > 0.0031308 ? 1.055 * Math.pow(r, 1/2.4) - 0.055 : 12.92 * r;
-      g = g > 0.0031308 ? 1.055 * Math.pow(g, 1/2.4) - 0.055 : 12.92 * g;
-      b = b > 0.0031308 ? 1.055 * Math.pow(b, 1/2.4) - 0.055 : 12.92 * b;
-      return { r: Math.max(0, Math.min(255, Math.round(r * 255))), g: Math.max(0, Math.min(255, Math.round(g * 255))), b: Math.max(0, Math.min(255, Math.round(b * 255))) };
-  }
+
   function getRelativeLuminance(rgb) {
-      const [rs, gs, bs] = [rgb.r, rgb.g, rgb.b].map(c => { c = c / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+      const [rs, gs, bs] = [rgb.r, rgb.g, rgb.b].map(c => {
+          c = c / 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
       return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
   }
+
+  function calculateAPCA(fgRgb, bgRgb) {
+      const sRGBtoY = (c) => { c = c / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      const Ys = 0.2126729 * sRGBtoY(fgRgb.r) + 0.7151522 * sRGBtoY(fgRgb.g) + 0.0721750 * sRGBtoY(fgRgb.b);
+      const Yb = 0.2126729 * sRGBtoY(bgRgb.r) + 0.7151522 * sRGBtoY(bgRgb.g) + 0.0721750 * sRGBtoY(bgRgb.b);
+      const Sapc = Yb > Ys ? (Math.pow(Yb, 0.56) - Math.pow(Ys, 0.57)) * 1.14 : (Math.pow(Yb, 0.65) - Math.pow(Ys, 0.62)) * 1.14;
+      return Math.abs(Sapc) < 0.1 ? Sapc * 25 : Sapc * 100;
+  }
+
+  const CB_MATRICES = {
+      normal: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+      protanopia: [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758],
+      deuteranopia: [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7],
+      tritanopia: [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525],
+      achromatopsia: [0.299, 0.587, 0.114, 0.299, 0.587, 0.114, 0.299, 0.587, 0.114]
+  };
+  function simulateColorBlindness(rgb, type) {
+      const m = CB_MATRICES[type] || CB_MATRICES.normal;
+      return {
+          r: Math.max(0, Math.min(255, Math.round(m[0] * rgb.r + m[1] * rgb.g + m[2] * rgb.b))),
+          g: Math.max(0, Math.min(255, Math.round(m[3] * rgb.r + m[4] * rgb.g + m[5] * rgb.b))),
+          b: Math.max(0, Math.min(255, Math.round(m[6] * rgb.r + m[7] * rgb.g + m[8] * rgb.b)))
+      };
+  }
+  function applyCB(hex) {
+      if (State.colorBlindness === 'normal') return hex;
+      return rgbToHex(simulateColorBlindness(hexToRgb(hex), State.colorBlindness));
+  }
+
+  const NAMED_COLORS = { '#ff0000': 'Red', '#00ff00': 'Lime', '#0000ff': 'Blue', '#ffff00': 'Yellow', '#00ffff': 'Cyan', '#ff00ff': 'Magenta', '#ffffff': 'White', '#000000': 'Black', '#808080': 'Gray', '#ffa500': 'Orange', '#800080': 'Purple', '#008000': 'Green', '#f59e0b': 'Amber', '#3b82f6': 'Blue', '#ef4444': 'Red', '#10b981': 'Emerald', '#8b5cf6': 'Violet', '#ec4899': 'Pink' };
   function getNearestColorName(hex) {
-      const named = { '#ff0000': 'Red', '#00ff00': 'Lime', '#0000ff': 'Blue', '#ffff00': 'Yellow', '#00ffff': 'Cyan', '#ff00ff': 'Magenta', '#ffffff': 'White', '#000000': 'Black', '#808080': 'Gray', '#ffa500': 'Orange', '#800080': 'Purple', '#008000': 'Green', '#f59e0b': 'Amber', '#3b82f6': 'Blue', '#ef4444': 'Red', '#10b981': 'Emerald', '#8b5cf6': 'Violet', '#ec4899': 'Pink' };
       const lower = hex.toLowerCase();
-      if (named[lower]) return named[lower];
+      if (NAMED_COLORS[lower]) return NAMED_COLORS[lower];
       const target = hexToRgb(hex);
       let nearest = null, minDist = Infinity;
-      Object.entries(named).forEach(([colorHex, name]) => {
+      Object.entries(NAMED_COLORS).forEach(([colorHex, name]) => {
           const rgb = hexToRgb(colorHex);
           const dist = Math.sqrt(Math.pow(target.r - rgb.r, 2) + Math.pow(target.g - rgb.g, 2) + Math.pow(target.b - rgb.b, 2));
           if (dist < minDist) { minDist = dist; nearest = name; }
       });
       return minDist < 100 ? `~${nearest}` : '';
+  }
+  function getColorTemperature(h) { return ((h >= 0 && h < 60) || (h >= 270 && h < 360)) ? '🔥 Warm' : '❄️ Cool'; }
+
+  let toastTimer;
+  function showToast(message, type = 'info') {
+      const existing = document.querySelector('.studio-toast');
+      if (existing) existing.remove();
+      if (toastTimer) clearTimeout(toastTimer);
+      const toast = document.createElement('div');
+      toast.className = `studio-toast studio-toast-${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => toast.remove(), 300);
+      }, 2000);
+  }
+
+  async function copyToClipboard(text, label) {
+      try {
+          await navigator.clipboard.writeText(text);
+          showToast(`✓ ${label} copied!`, 'success');
+      } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+          document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          showToast(`✓ ${label} copied!`, 'success');
+      }
+  }
+
+  function initMainPicker() {
+      const picker = document.getElementById('mainPicker');
+      const hexInput = document.getElementById('hexInput');
+      if (picker) picker.addEventListener('input', (e) => { State.currentColor = hexToHsl(e.target.value); updateAllDisplays(); });
+      if (hexInput) {
+          hexInput.addEventListener('input', (e) => {
+              let hex = e.target.value.trim();
+              if (!hex.startsWith('#')) hex = '#' + hex;
+              if (/^#[0-9A-Fa-f]{6}$/.test(hex)) { picker.value = hex; State.currentColor = hexToHsl(hex); updateAllDisplays(); }
+          });
+          hexInput.addEventListener('blur', (e) => { e.target.value = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l).toUpperCase(); });
+      }
+      const randomBtn = document.getElementById('randomColorBtn');
+      if (randomBtn) randomBtn.addEventListener('click', () => {
+          State.currentColor = { h: Math.random() * 360, s: 60 + Math.random() * 35, l: 45 + Math.random() * 20 };
+          if (picker) picker.value = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+          updateAllDisplays(); showToast('🎲 Random color', 'success');
+      });
+      updateAllDisplays();
+  }
+
+  function updateAllDisplays() {
+      const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+      const rgb = hslToRgb(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+      const cmyk = rgbToCmyk(rgb);
+      const picker = document.getElementById('mainPicker');
+      const hexInput = document.getElementById('hexInput');
+      if (picker) picker.value = hex;
+      if (hexInput && document.activeElement !== hexInput) hexInput.value = hex.toUpperCase();
+      setText('hexDisplay', hex.toUpperCase());
+      setText('rgbDisplay', `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`);
+      setText('hslDisplay', `hsl(${Math.round(State.currentColor.h)}, ${Math.round(State.currentColor.s)}%, ${Math.round(State.currentColor.l)}%)`);
+      setText('cmykDisplay', `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`);
+      setText('colorNameDisplay', getNearestColorName(hex));
+      setText('temperatureDisplay', getColorTemperature(State.currentColor.h));
+      const preview = document.getElementById('colorPreview');
+      if (preview) preview.style.background = applyCB(hex);
+      updateHarmonies();
+      addToHistory(hex);
+      updateColorBlindnessPreviews(); // <-- FIX: Update CB previews on every color change
+      saveState();
+  }
+
+  function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+
+  function initHarmonies() {
+      const harmonyType = document.getElementById('harmonyType');
+      if (harmonyType) harmonyType.addEventListener('change', updateHarmonies);
+  }
+
+  function updateHarmonies() {
+      const harmonyType = document.getElementById('harmonyType');
+      const container = document.getElementById('harmonyColors');
+      if (!harmonyType || !container) return;
+      const type = harmonyType.value;
+      const h = State.currentColor.h, s = State.currentColor.s, l = State.currentColor.l;
+      container.innerHTML = '';
+      let harmonies = [];
+      switch (type) {
+          case 'complementary': harmonies = [h, (h + 180) % 360]; break;
+          case 'analogous': harmonies = [(h - 30 + 360) % 360, h, (h + 30) % 360]; break;
+          case 'triadic': harmonies = [h, (h + 120) % 360, (h + 240) % 360]; break;
+          case 'tetradic': harmonies = [h, (h + 60) % 360, (h + 180) % 360, (h + 240) % 360]; break;
+          case 'square': harmonies = [h, (h + 90) % 360, (h + 180) % 360, (h + 270) % 360]; break;
+          case 'split': harmonies = [h, (h + 150) % 360, (h + 210) % 360]; break;
+          case 'monochromatic':
+              for (let i = 0; i < 6; i++) addHarmonySwatch(hslToHex(h, s, 15 + i * 14), container, `L:${15 + i * 14}%`);
+              return;
+          case 'shades':
+              for (let i = 0; i < 10; i++) addHarmonySwatch(hslToHex(h, s, 10 + i * 9), container, `${10 + i * 9}%`);
+              return;
+          case 'tints':
+              for (let i = 0; i < 10; i++) addHarmonySwatch(hslToHex(h, Math.max(20, s - i * 8), 50 + i * 5), container, `${Math.round(s - i * 8)}%`);
+              return;
+      }
+      harmonies.forEach(hue => addHarmonySwatch(hslToHex(hue, s, l), container, `${Math.round(hue)}°`));
+  }
+
+  function addHarmonySwatch(hex, container, label) {
+      const swatch = document.createElement('div');
+      swatch.className = 'harmony-swatch';
+      swatch.style.background = applyCB(hex);
+      swatch.setAttribute('role', 'button'); swatch.setAttribute('tabindex', '0');
+      swatch.title = `${hex.toUpperCase()} (click to copy)`;
+      const rgb = hexToRgb(hex);
+      swatch.style.color = getRelativeLuminance(rgb) > 0.5 ? '#000' : '#fff';
+      swatch.innerHTML = `<span class="swatch-label">${label}</span>`;
+      const copyHandler = () => {
+          copyToClipboard(hex.toUpperCase(), 'Color');
+          swatch.classList.add('copied');
+          setTimeout(() => swatch.classList.remove('copied'), 1000);
+      };
+      swatch.addEventListener('click', copyHandler);
+      swatch.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyHandler(); } });
+      container.appendChild(swatch);
+  }
+
+  function initPalette() {
+      document.getElementById('addToPalette')?.addEventListener('click', () => {
+          const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+          if (State.palette.includes(hex)) return showToast('Already in palette', 'warning');
+          State.palette.push(hex); renderPalette(); saveState(); showToast('✓ Added', 'success');
+      });
+      document.getElementById('generatePalette')?.addEventListener('click', () => {
+          const baseH = State.currentColor.h; State.palette = []; State.lockedSlots = {};
+          for (let i = 0; i < 6; i++) State.palette.push(hslToHex((baseH + (i * 60)) % 360, 60 + Math.random() * 30, 45 + Math.random() * 20));
+          renderPalette(); saveState(); showToast('🎨 Palette generated', 'success');
+      });
+      document.getElementById('clearPalette')?.addEventListener('click', () => {
+          if (State.palette.length === 0) return showToast('Empty', 'warning');
+          State.palette = []; State.lockedSlots = {}; renderPalette(); saveState(); showToast('🗑️ Cleared', 'success');
+      });
+      document.getElementById('exportPalette')?.addEventListener('click', () => exportPalette(document.getElementById('paletteExportFormat')?.value || 'css'));
+      renderPalette();
+  }
+
+  function renderPalette() {
+      const container = document.getElementById('paletteColors');
+      if (!container) return; container.innerHTML = '';
+      if (State.palette.length === 0) { container.innerHTML = '<p class="palette-empty">Click "Add" or "Generate"</p>'; return; }
+      State.palette.forEach((hex, index) => {
+          const swatch = document.createElement('div');
+          swatch.className = 'palette-swatch'; swatch.style.background = applyCB(hex);
+          const rgb = hexToRgb(hex); swatch.style.color = getRelativeLuminance(rgb) > 0.5 ? '#000' : '#fff';
+          const isLocked = State.lockedSlots[index];
+          swatch.innerHTML = `<button class="lock-btn ${isLocked ? 'locked' : ''}" title="${isLocked ? 'Unlock' : 'Lock'}">${isLocked ? '🔒' : '🔓'}</button><span class="swatch-label">${hex.toUpperCase()}</span><button class="remove-btn">×</button>`;
+          swatch.addEventListener('click', (e) => {
+              if (e.target.closest('.lock-btn') || e.target.closest('.remove-btn')) return;
+              const picker = document.getElementById('mainPicker');
+              if (picker) { picker.value = hex; State.currentColor = hexToHsl(hex); updateAllDisplays(); }
+          });
+          swatch.querySelector('.lock-btn').addEventListener('click', (e) => {
+              e.stopPropagation(); State.lockedSlots[index] = !State.lockedSlots[index];
+              if (!State.lockedSlots[index]) delete State.lockedSlots[index];
+              renderPalette(); saveState();
+          });
+          swatch.querySelector('.remove-btn').addEventListener('click', (e) => {
+              e.stopPropagation(); State.palette.splice(index, 1);
+              const newLocked = {};
+              Object.keys(State.lockedSlots).forEach(k => {
+                  const ki = parseInt(k);
+                  if (ki < index) newLocked[ki] = true;
+                  else if (ki > index) newLocked[ki - 1] = true;
+              });
+              State.lockedSlots = newLocked; renderPalette(); saveState();
+          });
+          container.appendChild(swatch);
+      });
+  }
+
+  function exportPalette(format) {
+      if (State.palette.length === 0) return showToast('Palette empty', 'warning');
+      let content = '', filename = '', mime = '';
+      if (format === 'css') {
+          content = ':root {\n' + State.palette.map((hex, i) => `  --color-${i + 1}: ${hex.toUpperCase()};`).join('\n') + '\n}';
+          filename = 'palette.css'; mime = 'text/css';
+      } else if (format === 'scss') {
+          content = State.palette.map((hex, i) => `$color-${i + 1}: ${hex.toUpperCase()};`).join('\n');
+          filename = '_palette.scss'; mime = 'text/x-scss';
+      } else if (format === 'tailwind') {
+          const colors = State.palette.reduce((acc, hex, i) => { acc[`custom-${i + 1}`] = hex.toUpperCase(); return acc; }, {});
+          content = `module.exports = { theme: { extend: { colors: ${JSON.stringify(colors, null, 4)} } } }`;
+          filename = 'tailwind.config.js'; mime = 'text/javascript';
+      } else if (format === 'json') {
+          content = JSON.stringify({ palette: State.palette.map((hex, i) => ({ name: `Color ${i + 1}`, hex: hex.toUpperCase() })), generated: new Date().toISOString() }, null, 2);
+          filename = 'palette.json'; mime = 'application/json';
+      }
+      if (content) downloadFile(content, filename, mime);
+  }
+
+  function initGradient() {
+      document.getElementById('addGradientColor')?.addEventListener('click', () => {
+          if (State.gradient.colors.length >= 6) return showToast('Max 6 stops', 'warning');
+          State.gradient.colors.push(hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l));
+          renderGradient(); saveState();
+      });
+      const angleSlider = document.getElementById('gradientAngle');
+      if (angleSlider) {
+          angleSlider.value = State.gradient.angle;
+          const angleDisplay = document.getElementById('angleDisplay');
+          if (angleDisplay) angleDisplay.textContent = State.gradient.angle + '°';
+          angleSlider.addEventListener('input', (e) => {
+              State.gradient.angle = parseInt(e.target.value);
+              if (angleDisplay) angleDisplay.textContent = e.target.value + '°';
+              renderGradient(); saveState();
+          });
+      }
+      const typeSelect = document.getElementById('gradientType');
+      if (typeSelect) {
+          typeSelect.value = State.gradient.type;
+          typeSelect.addEventListener('change', (e) => { State.gradient.type = e.target.value; renderGradient(); saveState(); });
+      }
+      document.getElementById('copyGradient')?.addEventListener('click', () => {
+          const css = document.getElementById('gradientCSS');
+          if (css) copyToClipboard(css.textContent, 'Gradient CSS');
+      });
+      document.getElementById('exportGradient')?.addEventListener('click', () => {
+          const css = document.getElementById('gradientCSS');
+          if (css) downloadFile(css.textContent, 'gradient.css', 'text/css');
+      });
+      renderGradient();
+  }
+
+  function renderGradient() {
+      const preview = document.getElementById('gradientPreview');
+      const cssOutput = document.getElementById('gradientCSS');
+      const stopsContainer = document.getElementById('gradientStops');
+      if (!preview || !cssOutput || !stopsContainer) return;
+      const colors = State.gradient.colors.map(applyCB);
+      let gradient;
+      if (State.gradient.type === 'linear') gradient = `linear-gradient(${State.gradient.angle}deg, ${colors.join(', ')})`;
+      else if (State.gradient.type === 'radial') gradient = `radial-gradient(circle, ${colors.join(', ')})`;
+      else gradient = `conic-gradient(from ${State.gradient.angle}deg, ${colors.join(', ')})`;
+      preview.style.background = gradient;
+      cssOutput.textContent = `background: ${gradient};`;
+      stopsContainer.innerHTML = '';
+      State.gradient.colors.forEach((color, index) => {
+          const stop = document.createElement('div');
+          stop.className = 'gradient-stop';
+          stop.innerHTML = `<input type="color" value="${color}" aria-label="Gradient color ${index + 1}"><button class="remove-stop" aria-label="Remove stop">×</button>`;
+          stop.querySelector('input').addEventListener('input', (e) => {
+              State.gradient.colors[index] = e.target.value; renderGradient(); saveState();
+          });
+          stop.querySelector('button').addEventListener('click', () => {
+              if (State.gradient.colors.length <= 2) return showToast('Min 2 colors', 'warning');
+              State.gradient.colors.splice(index, 1); renderGradient(); saveState();
+          });
+          stopsContainer.appendChild(stop);
+      });
+  }
+
+  function initContrast() {
+      const fgPicker = document.getElementById('contrastFg');
+      const bgPicker = document.getElementById('contrastBg');
+      const fgInput = document.getElementById('contrastFgHex');
+      const bgInput = document.getElementById('contrastBgHex');
+      if (fgPicker) {
+          fgPicker.value = State.contrast.fg;
+          fgPicker.addEventListener('input', (e) => {
+              State.contrast.fg = e.target.value;
+              if (fgInput) fgInput.value = e.target.value.toUpperCase();
+              updateContrast(); saveState();
+          });
+      }
+      if (bgPicker) {
+          bgPicker.value = State.contrast.bg;
+          bgPicker.addEventListener('input', (e) => {
+              State.contrast.bg = e.target.value;
+              if (bgInput) bgInput.value = e.target.value.toUpperCase();
+              updateContrast(); saveState();
+          });
+      }
+      if (fgInput) {
+          fgInput.value = State.contrast.fg.toUpperCase();
+          fgInput.addEventListener('input', (e) => {
+              let hex = e.target.value.trim();
+              if (!hex.startsWith('#')) hex = '#' + hex;
+              if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+                  State.contrast.fg = hex.toLowerCase();
+                  if (fgPicker) fgPicker.value = hex;
+                  updateContrast(); saveState();
+              }
+          });
+      }
+      if (bgInput) {
+          bgInput.value = State.contrast.bg.toUpperCase();
+          bgInput.addEventListener('input', (e) => {
+              let hex = e.target.value.trim();
+              if (!hex.startsWith('#')) hex = '#' + hex;
+              if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+                  State.contrast.bg = hex.toLowerCase();
+                  if (bgPicker) bgPicker.value = hex;
+                  updateContrast(); saveState();
+              }
+          });
+      }
+      document.getElementById('swapContrast')?.addEventListener('click', () => {
+          [State.contrast.fg, State.contrast.bg] = [State.contrast.bg, State.contrast.fg];
+          if (fgPicker) fgPicker.value = State.contrast.fg;
+          if (bgPicker) bgPicker.value = State.contrast.bg;
+          if (fgInput) fgInput.value = State.contrast.fg.toUpperCase();
+          if (bgInput) bgInput.value = State.contrast.bg.toUpperCase();
+          updateContrast(); saveState(); showToast('🔄 Swapped', 'success');
+      });
+      document.getElementById('suggestAccessible')?.addEventListener('click', () => {
+          const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+          const rgb = hexToRgb(hex); const lum = getRelativeLuminance(rgb);
+          const suggestedBg = lum > 0.5 ? hslToHex(State.currentColor.h, 10, 15) : hslToHex(State.currentColor.h, 10, 95);
+          State.contrast.fg = hex; State.contrast.bg = suggestedBg;
+          if (fgPicker) fgPicker.value = hex; if (bgPicker) bgPicker.value = suggestedBg;
+          if (fgInput) fgInput.value = hex.toUpperCase(); if (bgInput) bgInput.value = suggestedBg.toUpperCase();
+          updateContrast(); saveState(); showToast('💡 Suggested accessible pair', 'success');
+      });
+      updateContrast();
+  }
+
+  function updateContrast() {
+      const preview = document.getElementById('contrastPreview');
+      const ratioDisplay = document.getElementById('contrastRatio');
+      const apcaDisplay = document.getElementById('apcaRatio');
+      const polarityDisplay = document.getElementById('polarityDisplay');
+      if (!preview || !ratioDisplay) return;
+      const fg = State.contrast.fg, bg = State.contrast.bg;
+      const fgRgb = hexToRgb(fg), bgRgb = hexToRgb(bg);
+      const fgLum = getRelativeLuminance(fgRgb), bgLum = getRelativeLuminance(bgRgb);
+      const lighter = Math.max(fgLum, bgLum), darker = Math.min(fgLum, bgLum);
+      const ratio = (lighter + 0.05) / (darker + 0.05);
+      const apca = calculateAPCA(fgRgb, bgRgb);
+      preview.style.color = fg; preview.style.background = bg;
+      ratioDisplay.textContent = ratio.toFixed(2) + ':1';
+      if (apcaDisplay) apcaDisplay.textContent = Math.abs(apca).toFixed(0) + ' Lc';
+      if (polarityDisplay) polarityDisplay.textContent = fgLum < bgLum ? '🌙 Dark on Light' : '☀️ Light on Dark';
+      ratioDisplay.className = 'contrast-ratio ' + (ratio >= 7 ? 'pass-aaa' : ratio >= 4.5 ? 'pass-aa' : ratio >= 3 ? 'pass-aa-large' : 'fail');
+      const results = { 'AA-normal': ratio >= 4.5, 'AA-large': ratio >= 3, 'AAA-normal': ratio >= 7, 'AAA-large': ratio >= 4.5 };
+      Object.keys(results).forEach(key => {
+          const el = document.getElementById(`wcag-${key}`);
+          if (el) { el.className = 'wcag-badge ' + (results[key] ? 'pass' : 'fail'); el.textContent = results[key] ? '✓ Pass' : '✗ Fail'; }
+      });
+  }
+
+  function initColorBlindness() {
+      document.querySelectorAll('.colorblind-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+              document.querySelectorAll('.colorblind-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              State.colorBlindness = btn.dataset.type;
+              updateAllDisplays(); 
+              renderPalette(); 
+              renderGradient();
+              showToast(`👁️ ${btn.textContent}`, 'info');
+          });
+      });
+      updateColorBlindnessPreviews(); // Initialize previews
+  }
+
+  // FIX: New function to explicitly update the dedicated CB preview boxes
+  function updateColorBlindnessPreviews() {
+      const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+      const mainPreview = document.getElementById('cb-preview-main');
+      if (mainPreview) {
+          mainPreview.style.background = applyCB(hex);
+      }
+      
+      const palettePreview = document.getElementById('cb-preview-palette');
+      if (palettePreview) {
+          const colors = ['#f59e0b', '#3b82f6', '#10b981'];
+          const cbColors = colors.map(c => applyCB(c));
+          palettePreview.style.background = `linear-gradient(90deg, ${cbColors.join(', ')})`;
+      }
+  }
+
+  let historyDebounce;
+  function addToHistory(hex) {
+      clearTimeout(historyDebounce);
+      historyDebounce = setTimeout(() => {
+          hex = hex.toUpperCase();
+          State.history = State.history.filter(c => c !== hex);
+          State.history.unshift(hex);
+          if (State.history.length > 24) State.history = State.history.slice(0, 24);
+          saveState(); renderHistory();
+      }, 300);
+  }
+
+  function renderHistory() {
+      const container = document.getElementById('historyColors');
+      if (!container) return; container.innerHTML = '';
+      if (State.history.length === 0) { container.innerHTML = '<p class="history-empty">No history yet</p>'; return; }
+      State.history.forEach(hex => {
+          const swatch = document.createElement('div');
+          swatch.className = 'history-swatch'; swatch.style.background = applyCB(hex); swatch.title = hex;
+          swatch.setAttribute('role', 'button'); swatch.setAttribute('tabindex', '0');
+          swatch.addEventListener('click', () => {
+              const picker = document.getElementById('mainPicker');
+              if (picker) { picker.value = hex; State.currentColor = hexToHsl(hex); updateAllDisplays(); }
+          });
+          container.appendChild(swatch);
+      });
+  }
+
+  function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+          const tag = e.target.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.key === ' ') { e.preventDefault(); document.getElementById('randomColorBtn')?.click(); }
+          else if (e.key === 'a' || e.key === 'A') { document.getElementById('addToPalette')?.click(); }
+          else if (e.key === 'g' || e.key === 'G') { document.getElementById('generatePalette')?.click(); }
+      });
+  }
+
+  function saveState() {
+      safeStorage.set('studio_palette', State.palette);
+      safeStorage.set('studio_locked', State.lockedSlots);
+      safeStorage.set('studio_history', State.history);
+      safeStorage.set('studio_gradient', State.gradient);
+      safeStorage.set('studio_contrast', State.contrast);
+  }
+
+  function initColorStudio() {
+      initMainPicker(); initHarmonies(); initPalette(); initGradient();
+      initContrast(); initColorBlindness(); renderHistory();
+      setupKeyboardShortcuts();
   }
 
   if (document.readyState === 'loading') {
@@ -427,129 +576,298 @@ js_content: |
       initColorStudio();
   }
 css_content: |
-  .color-blender-container { max-width: 1100px; margin: 0 auto; }
-  .blender-section { background: var(--bg-secondary); padding: 2rem; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 1.5rem; box-shadow: var(--shadow); }
-  .section-heading { font-size: 1.3rem; color: var(--accent); margin: 0 0 1.5rem 0; padding-bottom: 0.75rem; border-bottom: 2px solid var(--border); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
-  .color-inputs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-  .color-input-box { position: relative; display: flex; flex-direction: column; gap: 0.5rem; background: var(--bg-primary); padding: 1rem; border-radius: 12px; border: 2px solid var(--border); transition: all 0.2s ease; cursor: grab; }
-  .color-input-box:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 20px var(--accent-glow); }
-  .color-picker-input { width: 100%; height: 80px; border: none; border-radius: 8px; cursor: pointer; background: none; padding: 0; }
-  .color-picker-input::-webkit-color-swatch-wrapper { padding: 0; }
-  .color-picker-input::-webkit-color-swatch { border: 2px solid var(--border); border-radius: 8px; }
-  .hex-text-input { width: 100%; padding: 0.5rem; background: var(--bg-secondary); border: 2px solid var(--border); border-radius: 6px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; text-align: center; font-size: 0.85rem; font-weight: 600; }
-  .hex-text-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
-  .color-name { font-size: 0.7rem; color: var(--text-secondary); text-align: center; font-style: italic; min-height: 1rem; }
-  .remove-color { position: absolute; top: 0.4rem; right: 0.4rem; background: rgba(239, 68, 68, 0.9); color: white; border: none; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; line-height: 1; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-weight: bold; opacity: 1; }
-  .remove-color:hover { transform: scale(1.2) rotate(90deg); background: #dc2626; }
-  .presets-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-  .preset-btn { padding: 0.5rem 1rem; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 20px; color: var(--text-primary); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; }
-  .preset-btn:hover { background: var(--accent); color: var(--bg-primary); border-color: var(--accent); transform: translateY(-2px); }
+  .color-studio { display: grid; gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
+  .studio-section { background: var(--bg-secondary); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .section-heading { font-size: 1.25rem; color: var(--accent); margin: 0 0 1.25rem 0; padding-bottom: 0.75rem; border-bottom: 2px solid var(--border); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+  .main-picker-area { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; }
+  .picker-controls { display: flex; flex-direction: column; gap: 0.75rem; }
+  .picker-inputs { display: flex; gap: 0.5rem; align-items: center; }
+  #mainPicker { width: 120px; height: 120px; border: 3px solid var(--border); border-radius: 12px; cursor: pointer; background: none; padding: 4px; }
+  #mainPicker::-webkit-color-swatch-wrapper { padding: 0; }
+  #mainPicker::-webkit-color-swatch { border: none; border-radius: 8px; }
+  #hexInput { flex: 1; padding: 0.75rem 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; }
+  #hexInput:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+  .icon-btn { background: var(--bg-primary); border: 2px solid var(--border); color: var(--text-primary); width: 44px; height: 44px; border-radius: 8px; cursor: pointer; font-size: 1.3rem; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { background: var(--accent); color: var(--bg-primary); border-color: var(--accent); transform: translateY(-2px); }
+  .color-preview-large { height: 80px; border-radius: 12px; border: 2px solid var(--border); transition: background 0.3s; margin-top: 0.75rem; }
+  .color-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+  .format-box { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-primary); border-radius: 8px; border: 1px solid var(--border); }
+  .format-label { color: var(--accent); font-weight: 700; min-width: 50px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .format-value { flex: 1; font-family: 'JetBrains Mono', monospace; color: var(--text-primary); font-size: 0.9rem; font-weight: 600; }
+  .copy-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 0.3rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all 0.2s; font-family: inherit; }
+  .copy-btn:hover { background: var(--accent); color: var(--bg-primary); }
+  .harmony-controls { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  .harmony-controls select { padding: 0.6rem 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; cursor: pointer; }
+  .harmony-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 0.75rem; }
+  .harmony-swatch { aspect-ratio: 1; border-radius: 10px; cursor: pointer; transition: all 0.2s; border: 3px solid transparent; position: relative; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; }
+  .harmony-swatch:hover { transform: scale(1.1); border-color: var(--accent); box-shadow: 0 8px 20px rgba(0,0,0,0.3); z-index: 10; }
+  .harmony-swatch.copied { border-color: #22c55e; }
+  .harmony-swatch.copied::after { content: '✓'; position: absolute; font-size: 1.5rem; color: #22c55e; text-shadow: 0 0 4px rgba(0,0,0,0.5); }
+  .swatch-label { background: rgba(0,0,0,0.6); color: white; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.65rem; }
+  .palette-actions { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .btn { padding: 0.65rem 1.25rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; border: 2px solid transparent; font-size: 0.9rem; font-family: inherit; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .btn-primary { background: var(--accent); color: var(--bg-primary); }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+  .btn-secondary { background: transparent; border-color: var(--border); color: var(--text-primary); }
+  .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); color: var(--accent); }
+  .btn-small { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+  .palette-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.75rem; min-height: 100px; }
+  .palette-swatch { aspect-ratio: 1; border-radius: 10px; cursor: grab; position: relative; transition: all 0.2s; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.5rem; overflow: hidden; border: 2px solid transparent; }
+  .palette-swatch:hover { transform: scale(1.05); border-color: var(--accent); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+  .lock-btn { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.5); border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .lock-btn:hover { background: rgba(0,0,0,0.8); transform: scale(1.1); }
+  .remove-btn { position: absolute; top: 4px; right: 4px; background: rgba(239, 68, 68, 0.9); color: white; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 1rem; line-height: 1; display: flex; align-items: center; justify-content: center; transition: all 0.2s; opacity: 0; }
+  .palette-swatch:hover .remove-btn { opacity: 1; }
+  .remove-btn:hover { background: #dc2626; transform: scale(1.2) rotate(90deg); }
+  .palette-empty { grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 2rem; border: 2px dashed var(--border); border-radius: 10px; font-style: italic; }
   .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
   .control-box { display: flex; flex-direction: column; gap: 0.5rem; }
   .control-box label { color: var(--text-primary); font-size: 0.95rem; font-weight: 600; }
   .control-box select, .control-box input[type="range"] { padding: 0.7rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; }
   .control-box input[type="range"] { padding: 0; accent-color: var(--accent); cursor: pointer; }
   .steps-value { color: var(--accent); font-weight: 700; font-size: 1.1rem; font-family: 'JetBrains Mono', monospace; }
-  .button-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
-  .btn { padding: 0.75rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s; border: 2px solid transparent; font-size: 0.95rem; font-family: inherit; display: inline-flex; align-items: center; gap: 0.4rem; }
-  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .btn-primary { background: var(--accent); color: var(--bg-primary); }
-  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
-  .btn-secondary { background: transparent; border-color: var(--border); color: var(--text-primary); }
-  .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); color: var(--accent); }
-  .btn-small { padding: 0.5rem 1rem; font-size: 0.85rem; }
-  .palette-result { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 0.5rem; margin-bottom: 1.5rem; }
-  .palette-swatch-item { aspect-ratio: 1; border-radius: 10px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.65rem; font-family: 'JetBrains Mono', monospace; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
-  .palette-swatch-item:hover { transform: scale(1.15); border-color: var(--accent); z-index: 10; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
   .gradient-result { height: 140px; border-radius: 12px; margin-bottom: 1rem; border: 2px solid var(--border); transition: background 0.3s; }
+  .gradient-stops { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; padding: 1rem; background: var(--bg-primary); border-radius: 10px; border: 1px solid var(--border); }
+  .gradient-stop { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+  .gradient-stop input[type="color"] { width: 60px; height: 60px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; background: none; padding: 2px; }
+  .gradient-stop input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .gradient-stop input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
+  .remove-stop { background: rgba(239, 68, 68, 0.9); color: white; border: none; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; line-height: 1; transition: all 0.2s; }
+  .remove-stop:hover { background: #dc2626; transform: scale(1.2); }
   .css-code, .export-code { background: var(--bg-primary); padding: 1rem; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--accent); word-break: break-all; border-left: 4px solid var(--accent); white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
-  .blender-toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg-primary); padding: 0.75rem 1.5rem; border-radius: 50px; font-weight: 600; font-size: 0.9rem; z-index: 10000; box-shadow: 0 10px 30px var(--accent-glow); opacity: 0; transition: all 0.3s ease; pointer-events: none; }
-  .blender-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .blender-toast-success { background: #10b981; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4); }
-  .blender-toast-warning { background: #f59e0b; color: #000; }
-  .blender-toast-error { background: #ef4444; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4); }
+  .contrast-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; margin-bottom: 1rem; align-items: end; }
+  .contrast-controls label { display: block; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.4rem; font-weight: 600; }
+  .contrast-controls input[type="color"] { width: 100%; height: 60px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; background: none; padding: 2px; }
+  .swap-btn { background: var(--bg-primary); border: 2px solid var(--border); color: var(--text-primary); width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 1.3rem; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+  .swap-btn:hover { background: var(--accent); color: var(--bg-primary); border-color: var(--accent); transform: rotate(180deg); }
+  .contrast-preview-box { padding: 2rem; border-radius: 12px; text-align: center; margin-bottom: 1rem; border: 2px solid var(--border); transition: all 0.3s; }
+  .contrast-preview-box h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .contrast-ratios { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+  .ratio-box { background: var(--bg-primary); padding: 1rem; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
+  .ratio-label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .ratio-value { font-size: 2rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+  .ratio-value.pass-aaa { color: #22c55e; }
+  .ratio-value.pass-aa { color: #f59e0b; }
+  .ratio-value.pass-aa-large { color: #eab308; }
+  .ratio-value.fail { color: #ef4444; }
+  .wcag-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
+  .wcag-item { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.75rem; background: var(--bg-primary); border-radius: 8px; border: 1px solid var(--border); }
+  .wcag-label { font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; }
+  .wcag-badge { padding: 0.4rem 0.75rem; border-radius: 6px; font-weight: 700; font-size: 0.9rem; text-align: center; transition: all 0.3s; }
+  .wcag-badge.pass { background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid #22c55e; }
+  .wcag-badge.fail { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444; }
+  .colorblind-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .colorblind-btn { padding: 0.5rem 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .colorblind-btn:hover, .colorblind-btn.active { background: var(--accent); color: var(--bg-primary); border-color: var(--accent); }
+  .history-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 0.5rem; }
+  .history-swatch { aspect-ratio: 1; border-radius: 8px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+  .history-swatch:hover { transform: scale(1.15); border-color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .history-empty { grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 1.5rem; font-style: italic; }
+  .studio-toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: var(--bg-primary); padding: 0.75rem 1.5rem; border-radius: 50px; font-weight: 600; font-size: 0.9rem; z-index: 10000; box-shadow: 0 10px 30px var(--accent-glow); opacity: 0; transition: all 0.3s ease; pointer-events: none; }
+  .studio-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .studio-toast-success { background: #10b981; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4); }
+  .studio-toast-warning { background: #f59e0b; color: #000; }
+  .studio-toast-error { background: #ef4444; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4); }
   @media (max-width: 768px) {
-      .blender-section { padding: 1.25rem; }
-      .controls-grid { grid-template-columns: 1fr; }
-      .color-inputs-grid { grid-template-columns: repeat(2, 1fr); }
-      .palette-result { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); }
-      .button-row { flex-direction: column; align-items: stretch; }
+      .main-picker-area { grid-template-columns: 1fr; }
+      .controls-grid, .contrast-controls { grid-template-columns: 1fr; }
+      .contrast-ratios { grid-template-columns: 1fr; }
+      .palette-actions, .button-row { flex-direction: column; align-items: stretch; }
       .btn { justify-content: center; }
   }
-  @media (max-width: 480px) {
-      .color-inputs-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-      .color-picker-input { height: 60px; }
-  }
 ---
-<div class="color-blender-container">
-  <div class="blender-section">
-    <h3 class="section-heading">🎨 Your Colors (2-8)</h3>
-    <div class="presets-row">
-      <button class="preset-btn" data-preset="complementary">Complementary</button>
-      <button class="preset-btn" data-preset="analogous">Analogous</button>
-      <button class="preset-btn" data-preset="triadic">Triadic</button>
-      <button class="preset-btn" data-preset="tetradic">Tetradic</button>
-      <button class="preset-btn" data-preset="warm">Warm</button>
-      <button class="preset-btn" data-preset="cool">Cool</button>
-      <button class="preset-btn" data-preset="pastel">Pastel</button>
-      <button class="preset-btn" data-preset="neon">Neon</button>
-    </div>
-    <div id="colorInputsContainer" class="color-inputs-grid"></div>
-    <div class="button-row">
-      <button id="addColorBtn" class="btn btn-primary">➕ Add Color</button>
-      <button id="shuffleBtn" class="btn btn-secondary">🔀 Shuffle</button>
-      <button id="resetBtn" class="btn btn-secondary">🔄 Reset</button>
-      <button id="savePaletteBtn" class="btn btn-secondary">💾 Save</button>
+<div class="color-studio">
+
+  <div class="studio-section">
+    <h3 class="section-heading">🎯 Color Picker</h3>
+    <div class="main-picker-area">
+      <div class="picker-controls">
+        <input type="color" id="mainPicker" value="#f59e0b" aria-label="Color picker">
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="randomColorBtn" class="icon-btn" title="Random color (Space)" aria-label="Generate random color">🎲</button>
+        </div>
+      </div>
+      <div>
+        <div class="picker-inputs">
+          <input type="text" id="hexInput" value="#F59E0B" maxlength="7" placeholder="#HEX" aria-label="Hex color input">
+        </div>
+        <div class="color-preview-large" id="colorPreview" style="background: #f59e0b;"></div>
+        <div class="color-info-grid">
+          <div class="format-box">
+            <span class="format-label">HEX</span>
+            <span class="format-value" id="hexDisplay">#F59E0B</span>
+            <button class="copy-btn" data-copy="hexDisplay">Copy</button>
+          </div>
+          <div class="format-box">
+            <span class="format-label">RGB</span>
+            <span class="format-value" id="rgbDisplay">rgb(245, 158, 11)</span>
+            <button class="copy-btn" data-copy="rgbDisplay">Copy</button>
+          </div>
+          <div class="format-box">
+            <span class="format-label">HSL</span>
+            <span class="format-value" id="hslDisplay">hsl(38, 92%, 50%)</span>
+            <button class="copy-btn" data-copy="hslDisplay">Copy</button>
+          </div>
+          <div class="format-box">
+            <span class="format-label">CMYK</span>
+            <span class="format-value" id="cmykDisplay">cmyk(0%, 36%, 96%, 4%)</span>
+            <button class="copy-btn" data-copy="cmykDisplay">Copy</button>
+          </div>
+          <div class="format-box">
+            <span class="format-label">Name</span>
+            <span class="format-value" id="colorNameDisplay">~Amber</span>
+          </div>
+          <div class="format-box">
+            <span class="format-label">Temp</span>
+            <span class="format-value" id="temperatureDisplay">🔥 Warm</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="blender-section">
-    <h3 class="section-heading">⚙️ Blend Settings</h3>
+  <div class="studio-section">
+    <h3 class="section-heading">🎭 Color Harmonies</h3>
+    <div class="harmony-controls">
+      <select id="harmonyType" aria-label="Harmony type">
+        <option value="complementary">Complementary</option>
+        <option value="analogous">Analogous</option>
+        <option value="triadic">Triadic</option>
+        <option value="tetradic">Tetradic (Rectangle)</option>
+        <option value="square">Square</option>
+        <option value="split">Split-Complementary</option>
+        <option value="monochromatic">Monochromatic</option>
+        <option value="shades">Shades</option>
+        <option value="tints">Tints</option>
+      </select>
+    </div>
+    <div id="harmonyColors" class="harmony-colors"></div>
+  </div>
+
+  <div class="studio-section">
+    <h3 class="section-heading">🎨 Palette Builder</h3>
+    <div class="palette-actions">
+      <button id="addToPalette" class="btn btn-primary">➕ Add Current</button>
+      <button id="generatePalette" class="btn btn-secondary">🎲 Generate</button>
+      <button id="clearPalette" class="btn btn-secondary btn-small">🗑️ Clear</button>
+      <select id="paletteExportFormat" style="padding: 0.4rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 6px; color: var(--text-primary); font-family: inherit;">
+        <option value="css">CSS</option>
+        <option value="scss">SCSS</option>
+        <option value="tailwind">Tailwind</option>
+        <option value="json">JSON</option>
+      </select>
+      <button id="exportPalette" class="btn btn-secondary btn-small">⬇️ Download</button>
+    </div>
+    <div id="paletteColors" class="palette-colors"></div>
+  </div>
+
+  <div class="studio-section">
+    <h3 class="section-heading">🌈 Gradient Generator</h3>
+    <div class="gradient-result" id="gradientPreview"></div>
     <div class="controls-grid">
       <div class="control-box">
-        <label for="blendMode">Color Space</label>
-        <select id="blendMode">
-          <option value="rgb">RGB (Standard Linear)</option>
-          <option value="hsl">HSL (Hue-based)</option>
-          <option value="lab">CIELAB (Perceptual)</option>
-          <option value="oklab">OKLAB (Modern Perceptual) ✨</option>
+        <label for="gradientType">Type</label>
+        <select id="gradientType">
+          <option value="linear">Linear</option>
+          <option value="radial">Radial</option>
+          <option value="conic">Conic</option>
         </select>
       </div>
       <div class="control-box">
-        <label for="stepsSlider">Steps: <span id="stepsValue" class="steps-value">10</span></label>
-        <input type="range" id="stepsSlider" min="5" max="50" value="10">
+        <label for="gradientAngle">Angle: <span id="angleDisplay" class="steps-value">90°</span></label>
+        <input type="range" id="gradientAngle" min="0" max="360" value="90" aria-label="Gradient angle">
+      </div>
+    </div>
+    <div id="gradientStops" class="gradient-stops"></div>
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+      <button id="addGradientColor" class="btn btn-secondary btn-small">➕ Add Stop</button>
+      <button id="copyGradient" class="btn btn-secondary btn-small">📋 Copy CSS</button>
+      <button id="exportGradient" class="btn btn-secondary btn-small">⬇️ Download CSS</button>
+    </div>
+    <div id="gradientCSS" class="css-code">background: linear-gradient(...);</div>
+  </div>
+
+  <div class="studio-section">
+    <h3 class="section-heading">♿ Contrast Checker (WCAG 2.1 + APCA)</h3>
+    <div class="contrast-controls">
+      <div>
+        <label for="contrastFg">Foreground (Text)</label>
+        <input type="color" id="contrastFg" value="#ffffff" aria-label="Foreground color">
+        <input type="text" id="contrastFgHex" value="#FFFFFF" maxlength="7" style="width: 100%; margin-top: 0.5rem; padding: 0.5rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 6px; color: var(--text-primary); font-family: monospace; text-align: center;">
+      </div>
+      <div>
+        <label for="contrastBg">Background</label>
+        <input type="color" id="contrastBg" value="#1a1a1a" aria-label="Background color">
+        <input type="text" id="contrastBgHex" value="#1A1A1A" maxlength="7" style="width: 100%; margin-top: 0.5rem; padding: 0.5rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 6px; color: var(--text-primary); font-family: monospace; text-align: center;">
+      </div>
+      <button id="swapContrast" class="swap-btn" title="Swap colors" aria-label="Swap foreground and background">🔄</button>
+    </div>
+    <div class="contrast-preview-box" id="contrastPreview" style="background: #1a1a1a; color: #ffffff;">
+      <h3>Sample Text</h3>
+      <p>The quick brown fox jumps over the lazy dog.</p>
+    </div>
+    <div class="contrast-ratios">
+      <div class="ratio-box">
+        <div class="ratio-label">WCAG 2.1 Ratio</div>
+        <div class="ratio-value" id="contrastRatio">21.00:1</div>
+      </div>
+      <div class="ratio-box">
+        <div class="ratio-label">APCA (WCAG 3.0)</div>
+        <div class="ratio-value" id="apcaRatio" style="color: var(--accent);">106 Lc</div>
+        <div id="polarityDisplay" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">🌙 Dark on Light</div>
+      </div>
+    </div>
+    <div class="wcag-results">
+      <div class="wcag-item">
+        <span class="wcag-label">AA Normal (≥4.5:1)</span>
+        <span id="wcag-AA-normal" class="wcag-badge pass">✓ Pass</span>
+      </div>
+      <div class="wcag-item">
+        <span class="wcag-label">AA Large (≥3:1)</span>
+        <span id="wcag-AA-large" class="wcag-badge pass">✓ Pass</span>
+      </div>
+      <div class="wcag-item">
+        <span class="wcag-label">AAA Normal (≥7:1)</span>
+        <span id="wcag-AAA-normal" class="wcag-badge pass">✓ Pass</span>
+      </div>
+      <div class="wcag-item">
+        <span class="wcag-label">AAA Large (≥4.5:1)</span>
+        <span id="wcag-AAA-large" class="wcag-badge pass">✓ Pass</span>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 1rem;">
+      <button id="suggestAccessible" class="btn btn-secondary btn-small">💡 Suggest Accessible Pair</button>
+    </div>
+  </div>
+
+  <div class="studio-section">
+    <h3 class="section-heading">👁️ Color Blindness Simulator</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">See how your current color and palette appear to people with different types of color vision deficiency. This also updates the main previews above.</p>
+    
+    <div class="colorblind-controls">
+      <button class="colorblind-btn active" data-type="normal">Normal Vision</button>
+      <button class="colorblind-btn" data-type="protanopia">Protanopia (Red-blind)</button>
+      <button class="colorblind-btn" data-type="deuteranopia">Deuteranopia (Green-blind)</button>
+      <button class="colorblind-btn" data-type="tritanopia">Tritanopia (Blue-blind)</button>
+      <button class="colorblind-btn" data-type="achromatopsia">Achromatopsia (Total)</button>
+    </div>
+
+    <!-- FIX: Added dedicated preview boxes so the effect is instantly visible -->
+    <div style="margin-top: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem;">
+      <div style="text-align: center;">
+        <div id="cb-preview-main" style="height: 80px; border-radius: 8px; border: 2px solid var(--border); margin-bottom: 0.5rem;"></div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Current Color</span>
+      </div>
+      <div style="text-align: center;">
+        <div id="cb-preview-palette" style="height: 80px; border-radius: 8px; border: 2px solid var(--border); margin-bottom: 0.5rem; background: linear-gradient(90deg, #f59e0b, #3b82f6, #10b981);"></div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Sample Palette</span>
       </div>
     </div>
   </div>
 
-  <div class="blender-section">
-    <h3 class="section-heading">✨ Blended Palette</h3>
-    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Click any swatch to copy its hex code</p>
-    <div id="paletteResult" class="palette-result"></div>
-    <div class="button-row">
-      <button id="copyPaletteBtn" class="btn btn-secondary">📋 Copy Colors</button>
-      <button id="copyCSSBtn" class="btn btn-secondary">🎨 Copy CSS</button>
-    </div>
+  <div class="studio-section">
+    <h3 class="section-heading">🕐 Recently Used</h3>
+    <div id="historyColors" class="history-colors"></div>
   </div>
 
-  <div class="blender-section">
-    <h3 class="section-heading">🌈 Gradient Preview</h3>
-    <div id="gradientResult" class="gradient-result"></div>
-    <div id="cssCode" class="css-code">background: linear-gradient(...);</div>
-  </div>
-
-  <div class="blender-section">
-    <h3 class="section-heading">📦 Export Palette</h3>
-    <select id="exportFormat" style="width: 100%; padding: 0.6rem 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.9rem; margin-bottom: 0.75rem; font-family: inherit;">
-      <option value="css">CSS Gradient</option>
-      <option value="variables">CSS Variables</option>
-      <option value="tailwind">Tailwind Config</option>
-      <option value="scss">SCSS Variables</option>
-      <option value="json">JSON</option>
-    </select>
-    <div id="exportCode" class="export-code"></div>
-    <div class="button-row" style="margin-top: 1rem;">
-      <button id="copyExportBtn" class="btn btn-secondary btn-small">📋 Copy Export</button>
-    </div>
-  </div>
 </div>
