@@ -103,7 +103,7 @@
                         <label for="romanInput">✍️ Type Roman Nepali</label>
                         <span class="char-count" id="inputCount">0 chars</span>
                     </div>
-                    <textarea id="romanInput" placeholder="e.g., namaste, timi, ram, katha" aria-label="Type Roman Nepali text here"></textarea>
+                    <textarea id="romanInput" placeholder="e.g., ma ghar janchu, namaste" aria-label="Type Roman Nepali text here"></textarea>
                 </div>
 
                 <div class="input-group">
@@ -111,7 +111,7 @@
                         <label for="unicodeOutput">🔒 Unicode Output</label>
                         <span class="char-count" id="outputCount">0 chars</span>
                     </div>
-                    <textarea id="unicodeOutput" readonly placeholder="नमस्ते, तिमी, राम, कथ" aria-label="Unicode output"></textarea>
+                    <textarea id="unicodeOutput" readonly placeholder="म घर जान्छु, नमस्ते" aria-label="Unicode output"></textarea>
                 </div>
             </div>
 
@@ -132,11 +132,9 @@
 
     <script>
         // ========================================
-        // COMPLETELY REWRITTEN NEPALI CONVERTER
-        // Based on proper Devanagari phonetic rules
+        // COMPLETELY FIXED NEPALI CONVERTER
         // ========================================
 
-        // CONSONANTS - WITHOUT halant (inherent 'a' is automatic)
         const CONSONANTS = {
             'k': 'क', 'kh': 'ख', 'g': 'ग', 'gh': 'घ', 'ng': 'ङ',
             'ch': 'च', 'chh': 'छ', 'j': 'ज', 'jh': 'झ', 'ny': 'ञ',
@@ -148,105 +146,65 @@
             'x': 'क्ष', 'q': 'क', 'f': 'फ', 'z': 'ज'
         };
 
-        // VOWELS (independent form)
         const VOWELS = {
             'a': 'अ', 'aa': 'आ', 'i': 'इ', 'ii': 'ई', 'u': 'उ', 'uu': 'ऊ',
-            'ri': 'ऋ', 'e': 'ए', 'ai': 'ऐ', 'o': 'ओ', 'au': 'औ', 'am': 'अं', 'ah': 'अः'
+            'ri': 'ऋ', 'e': 'ए', 'ai': 'ऐ', 'o': 'ओ', 'au': 'औ'
         };
 
-        // VOWEL MATRAS (dependent form - replaces inherent 'a')
         const MATRAS = {
-            'a': '',      // inherent, no matra needed
-            'aa': 'ा',    // long a
-            'i': 'ि',     // short i
-            'ii': 'ी',    // long i
-            'u': 'ु',     // short u
-            'uu': 'ू',    // long u
-            'ri': 'ृ',    // vocalic r
-            'e': 'े',     // e
-            'ai': 'ै',    // ai
-            'o': 'ो',     // o
-            'au': 'ौ',    // au
-            'am': 'ं',    // anusvara (bindu)
-            'ah': 'ः'     // visarga
+            'a': '', 'aa': 'ा', 'i': 'ि', 'ii': 'ी', 'u': 'ु', 'uu': 'ू',
+            'ri': 'ृ', 'e': 'े', 'ai': 'ै', 'o': 'ो', 'au': 'ौ'
         };
 
-        // SPECIAL CONJUNCTS (multi-consonant combinations)
         const CONJUNCTS = {
             'ksha': 'क्ष', 'gya': 'ज्ञ', 'tra': 'त्र', 'shra': 'श्र',
             'kka': 'क्क', 'tta': 'त्त', 'dda': 'द्द', 'nna': 'न्न',
             'mma': 'म्म', 'yya': 'य्य', 'lla': 'ल्ल', 'sta': 'स्त',
-            'stra': 'स्त्र', 'stya': 'स्त्य', 'ndra': 'न्द्र', 'ndra': 'न्द्र'
+            'stra': 'स्त्र', 'ndra': 'न्द्र'
         };
 
-        // COMPREHENSIVE WORD DICTIONARY (verified)
         const DICTIONARY = {
-            // Pronouns
             'ma': 'म', 'timi': 'तिमी', 'hami': 'हामी', 'tapai': 'तपाईं',
             'u': 'उ', 'yo': 'यो', 'tyo': 'त्यो', 'mero': 'मेरो', 'timro': 'तिम्रो',
-            'hamro': 'हाम्रो',
-            
-            // Common words
-            'namaste': 'नमस्ते', 'ram': 'राम', 'katha': 'कथ', 'nepal': 'नेपाल',
-            'kathmandu': 'काठमाडौं', 'kathmandau': 'काठमाडौं',
-            
-            // Verbs
+            'hamro': 'हाम्रो', 'namaste': 'नमस्ते', 'ram': 'राम', 'katha': 'कथ',
+            'nepal': 'नेपाल', 'kathmandu': 'काठमाडौं', 'kathmandau': 'काठमाडौं',
             'cha': 'छ', 'chha': 'छ', 'hunchha': 'हुन्छ', 'garchha': 'गर्छ',
-            'janchha': 'जान्छ', 'aayo': 'आयो', 'gayo': 'गयो',
-            
-            // Question words
-            'kaha': 'कहाँ', 'kasari': 'कसरी', 'kina': 'किन', 'ko': 'को',
-            
-            // Common phrases
-            'dherai': 'धेरै', 'sabai': 'सबै', 'pani': 'पनि', 'matra': 'मात्र',
-            'ramro': 'राम्रो', 'naramro': 'नराम्रो', 'thulo': 'ठूलो', 'sano': 'सानो',
-            
-            // Numbers
-            'ek': 'एक', 'dui': 'दुई', 'tin': 'तीन', 'char': 'चार', 'panch': 'पाँच'
+            'janchha': 'जान्छ', 'kaha': 'कहाँ', 'kasari': 'कसरी', 'kina': 'किन',
+            'ko': 'को', 'dherai': 'धेरै', 'sabai': 'सबै', 'pani': 'पनि',
+            'matra': 'मात्र', 'ramro': 'राम्रो', 'naramro': 'नराम्रो',
+            'thulo': 'ठूलो', 'sano': 'सानो', 'ghar': 'घर', 'janchu': 'जान्छु'
         };
 
-        // HALANT (virama)
         const HALANT = '्';
 
-        // ========================================
-        // MAIN CONVERSION FUNCTION
-        // ========================================
         function convertToUnicode(text) {
             if (!text) return '';
 
-            // Protect English words in curly braces
             const englishBlocks = [];
             text = text.replace(/\{([^}]+)\}/g, (match, p1) => {
                 englishBlocks.push(p1);
                 return `__ENG_${englishBlocks.length - 1}__`;
             });
 
-            // Convert period to purnabiram
             text = text.replace(/\./g, '।');
 
-            // Split into words and convert each
             const words = text.split(/\s+/);
             const converted = words.map(word => convertWord(word));
             let result = converted.join(' ');
 
-            // Restore English blocks
             englishBlocks.forEach((eng, i) => {
                 result = result.replace(`__ENG_${i}__`, eng);
             });
 
-            // Clean up spacing around purnabiram
             result = result.replace(/\s*।\s*/g, '। ').trim();
-
             return result;
         }
 
         function convertWord(word) {
-            // Check dictionary first
             if (DICTIONARY[word.toLowerCase()]) {
                 return DICTIONARY[word.toLowerCase()];
             }
 
-            // Check for explicit halant at end (word ending with /)
             let forceHalant = false;
             if (word.endsWith('/')) {
                 forceHalant = true;
@@ -257,8 +215,9 @@
             let i = 0;
 
             while (i < word.length) {
-                // Try to match conjuncts first (longest match)
                 let matched = false;
+                
+                // Try conjuncts first
                 for (let len = 5; len >= 2; len--) {
                     const substr = word.substring(i, i + len);
                     if (CONJUNCTS[substr]) {
@@ -270,11 +229,10 @@
                 }
                 if (matched) continue;
 
-                // Try to match consonant + vowel combination
+                // Try consonant
                 let consonant = null;
                 let consonantLen = 0;
 
-                // Check for consonant (try longest match first)
                 for (let len = 2; len >= 1; len--) {
                     const substr = word.substring(i, i + len);
                     if (CONSONANTS[substr]) {
@@ -301,14 +259,15 @@
                         }
                     }
 
-                    if (vowel && vowel !== 'a') {
-                        // Add matra (replaces inherent 'a')
-                        result += MATRAS[vowel];
-                        i += vowelLen;
+                    // FIXED: Always advance i, but only add matra if not 'a'
+                    if (vowel) {
+                        if (vowel !== 'a') {
+                            result += MATRAS[vowel];
+                        }
+                        i += vowelLen;  // THIS WAS THE BUG - was missing before
                     }
-                    // If vowel is 'a' or no vowel, keep inherent 'a' (do nothing)
                 } else {
-                    // Try to match standalone vowel
+                    // Try standalone vowel
                     let vowel = null;
                     let vowelLen = 0;
 
@@ -325,14 +284,12 @@
                         result += vowel;
                         i += vowelLen;
                     } else {
-                        // Keep character as-is (English letter, number, etc.)
                         result += word[i];
                         i++;
                     }
                 }
             }
 
-            // Add explicit halant if requested
             if (forceHalant) {
                 result += HALANT;
             }
@@ -340,9 +297,6 @@
             return result;
         }
 
-        // ========================================
-        // UI INITIALIZATION
-        // ========================================
         document.addEventListener('DOMContentLoaded', () => {
             const inputArea = document.getElementById('romanInput');
             const outputArea = document.getElementById('unicodeOutput');
