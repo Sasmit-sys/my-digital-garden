@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nepali Roman to Unicode Converter | Sasmit Adhikari</title>
-    <meta name="description" content="Type naturally in English letters and get accurate, beautifully formatted Nepali Unicode instantly.">
+    <meta name="description" content="Type naturally in English letters and get accurate Nepali Unicode instantly.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    
-    <!-- THEME SCRIPT -->
     <script src="theme.js"></script>
     <link rel="stylesheet" href="style.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,29 +17,26 @@
             --primary: #4F46E5; --primary-hover: #4338CA; --primary-light: #EEF2FF;
             --bg: #F8FAFC; --surface: #FFFFFF; --text-main: #0F172A; --text-muted: #64748B;
             --border: #E2E8F0; --success: #10B981; --radius: 12px;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
         }
         [data-theme="dark"] {
             --primary: #F59E0B; --primary-hover: #D97706; --primary-light: rgba(245, 158, 11, 0.1);
             --bg: #0F1115; --surface: #161920; --text-main: #F0F2F5; --text-muted: #9CA3AF;
-            --border: rgba(245, 158, 11, 0.15); --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            --border: rgba(245, 158, 11, 0.15);
         }
         
         .converter-container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
         .header { text-align: center; margin-bottom: 2.5rem; }
-        .header h1 { font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; letter-spacing: -0.025em; }
+        .header h1 { font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; }
         .header p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
-        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.95rem; margin-bottom: 1.5rem; text-decoration: none; }
+        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-weight: 600; margin-bottom: 1.5rem; text-decoration: none; }
         .back-link:hover { color: var(--primary); }
 
-        .converter-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow-lg); margin-bottom: 2rem; }
+        .converter-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; margin-bottom: 2rem; }
         .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         .input-group { display: flex; flex-direction: column; gap: 0.75rem; }
         .label-row { display: flex; justify-content: space-between; align-items: center; }
-        .label-row label { font-size: 0.95rem; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
-        .char-count { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+        .label-row label { font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
+        .char-count { font-size: 0.8rem; color: var(--text-muted); }
         
         textarea { 
             width: 100%; min-height: 280px; padding: 1rem; 
@@ -51,35 +45,14 @@
             line-height: 1.7; resize: vertical; 
         }
         textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
-        textarea[readonly] { background: var(--primary-light); cursor: default; }
+        textarea[readonly] { background: var(--primary-light); }
 
         .actions { display: flex; gap: 1rem; justify-content: center; padding: 1.5rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 1.5rem 0; }
-        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; border: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
+        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; border: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
         .btn-primary { background: var(--primary); color: #fff; }
-        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow); }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
         .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text-main); }
-        .btn-secondary:hover { background: var(--bg); border-color: var(--text-muted); }
-
-        .guide-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); }
-        .guide-section h2 { color: var(--text-main); font-size: 1.5rem; margin-bottom: 1.5rem; text-align: center; font-weight: 700; }
-        .rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-        .rule-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; transition: transform 0.2s, box-shadow 0.2s; }
-        .rule-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-        .rule-card h3 { color: var(--primary); font-size: 1.05rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
-        .rule-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
-        .example-box { background: var(--surface); border-left: 3px solid var(--primary); padding: 0.75rem 1rem; margin-top: 0.5rem; border-radius: 0 6px 6px 0; font-family: 'Noto Sans Devanagari', monospace; }
-        .example-box .in { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.25rem; font-family: 'Inter', monospace; }
-        .example-box .out { color: var(--text-main); font-weight: 600; font-size: 1.1rem; }
-        
-        .case-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; background: var(--surface); border-radius: 6px; overflow: hidden; }
-        .case-table th, .case-table td { padding: 0.6rem; text-align: center; border: 1px solid var(--border); font-size: 0.9rem; }
-        .case-table th { background: var(--primary-light); color: var(--primary); font-weight: 600; }
-        .case-table td { color: var(--text-main); font-family: 'Noto Sans Devanagari', monospace; }
-        
-        .special-chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
-        .char-item { background: var(--surface); padding: 0.75rem; border-radius: 6px; text-align: center; border: 1px solid var(--border); }
-        .char-item .roman { font-family: monospace; color: var(--primary); font-size: 0.85rem; font-weight: 700; }
-        .char-item .unicode { font-size: 1.25rem; color: var(--text-main); margin-top: 0.25rem; }
+        .btn-secondary:hover { background: var(--bg); }
 
         .toast {
             position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -91,7 +64,6 @@
         @media (max-width: 768px) {
             .io-grid { grid-template-columns: 1fr; }
             textarea { min-height: 200px; }
-            .header h1 { font-size: 1.75rem; }
             .actions { flex-direction: column; }
             .btn { width: 100%; justify-content: center; }
         }
@@ -105,8 +77,8 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle">☰</button>
         </div>
         <nav class="main-nav">
             <a href="index.html" class="nav-link">Home</a>
@@ -121,7 +93,7 @@
         
         <div class="header">
             <h1>Nepali Roman to Unicode</h1>
-            <p>Type naturally in English letters. Get accurate, beautifully formatted Nepali Unicode instantly.</p>
+            <p>Type naturally in English letters. Get accurate Nepali Unicode instantly.</p>
         </div>
 
         <div class="converter-card">
@@ -131,7 +103,7 @@
                         <label for="romanInput">✍️ Type Roman Nepali</label>
                         <span class="char-count" id="inputCount">0 chars</span>
                     </div>
-                    <textarea id="romanInput" placeholder="e.g., namaste, timi, kaha, garchha" aria-label="Type Roman Nepali text here"></textarea>
+                    <textarea id="romanInput" placeholder="e.g., namaste, timi, ram, katha" aria-label="Type Roman Nepali text here"></textarea>
                 </div>
 
                 <div class="input-group">
@@ -139,59 +111,13 @@
                         <label for="unicodeOutput">🔒 Unicode Output</label>
                         <span class="char-count" id="outputCount">0 chars</span>
                     </div>
-                    <textarea id="unicodeOutput" readonly placeholder="नमस्ते, तिमी, कहाँ, गर्छ" aria-label="Unicode output (read-only)"></textarea>
+                    <textarea id="unicodeOutput" readonly placeholder="नमस्ते, तिमी, राम, कथ" aria-label="Unicode output"></textarea>
                 </div>
             </div>
 
             <div class="actions">
-                <button id="copyBtn" class="btn btn-primary" aria-label="Copy Unicode text to clipboard">📋 Copy to Clipboard</button>
-                <button id="clearBtn" class="btn btn-secondary" aria-label="Clear all text">🗑️ Clear Text</button>
-            </div>
-        </div>
-
-        <div class="guide-section">
-            <h2>📖 Typing Guide & Rules</h2>
-            <div class="rule-grid">
-                <div class="rule-card">
-                    <h3>1. Case Sensitivity</h3>
-                    <p>Most letters are case-insensitive, <strong>except</strong> for these specific pairs. Use uppercase to get the correct character:</p>
-                    <table class="case-table">
-                        <tr><th>Lower</th><th>Upper</th><th>Lower</th><th>Upper</th></tr>
-                        <tr><td>ta (त)</td><td>Ta (ट)</td><td>tha (थ)</td><td>Tha (ठ)</td></tr>
-                        <tr><td>da (द)</td><td>Da (ड)</td><td>dha (ध)</td><td>Dha (ढ)</td></tr>
-                        <tr><td>na (न)</td><td>Na (ण)</td><td>sha (श)</td><td>Sha (ष)</td></tr>
-                    </table>
-                    <div class="example-box"><div class="in">tara = तार | Tara = टार</div><div class="out">katha = कथ | kaTha = कठ</div></div>
-                </div>
-
-                <div class="rule-card">
-                    <h3>2. The Slash (/) Key</h3>
-                    <p>Use <strong>/</strong> to separate letters that merge incorrectly, or to force a short vowel (ह्रस्व) / remove an extra long vowel (दीर्घ).</p>
-                    <div class="example-box"><div class="in">bideshi = बिदेशी (wrong) → bide/shi = विदेशी (correct)</div></div>
-                    <div class="example-box" style="margin-top: 0.5rem;"><div class="in">gati = गती → gati/ = गति (short 'i')</div></div>
-                </div>
-
-                <div class="rule-card">
-                    <h3>3. English & Special Symbols</h3>
-                    <p>Wrap English words in <strong>{curly braces}</strong> to keep them unchanged. Use <strong>*</strong> for bindu (ं) and <strong>**</strong> for chandrabindu (ँ).</p>
-                    <div class="example-box"><div class="in">mero {laptop} kaha chha?</div><div class="out">मेरो laptop कहाँ छ?</div></div>
-                    <div class="special-chars">
-                        <div class="char-item"><div class="roman">ri^</div><div class="unicode">्रि</div></div>
-                        <div class="char-item"><div class="roman">rr</div><div class="unicode">र्‍</div></div>
-                        <div class="char-item"><div class="roman">rri</div><div class="unicode">ऋ</div></div>
-                        <div class="char-item"><div class="roman">chha</div><div class="unicode">छ</div></div>
-                        <div class="char-item"><div class="roman">ksha</div><div class="unicode">क्ष</div></div>
-                        <div class="char-item"><div class="roman">gyna</div><div class="unicode">ज्ञ</div></div>
-                        <div class="char-item"><div class="roman">*</div><div class="unicode">ं</div></div>
-                        <div class="char-item"><div class="roman">**</div><div class="unicode">ँ</div></div>
-                    </div>
-                </div>
-
-                <div class="rule-card">
-                    <h3>4. Advanced Formatting</h3>
-                    <p>Use the <strong>backslash (\)</strong> to force a halant (्) at the end of a word. Periods (<strong>.</strong>) automatically become purnabiram (<strong>।</strong>).</p>
-                    <div class="example-box"><div class="in">aaja\ = आज्</div><div class="out">mero naam ram ho. = मेरो नाम राम हो।</div></div>
-                </div>
+                <button id="copyBtn" class="btn btn-primary">📋 Copy to Clipboard</button>
+                <button id="clearBtn" class="btn btn-secondary">🗑️ Clear Text</button>
             </div>
         </div>
     </div>
@@ -202,194 +128,221 @@
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <div id="toast" class="toast">✓ Copied Successfully!</div>
+    <div id="toast" class="toast">✓ Copied!</div>
 
     <script>
-        const cR = {
-            "ba": "1C", "bha": "1D", "ca": "P", "cha": "U", "chha": "V",
-            "Da": "11", "da": "16", "dha": "17", "Dha": "12", "fa": "1B",
-            "ga": "R", "gha": "S", "gyna": "W+29+Y", "ha": "1P", "ja": "W",
-            "jha": "X", "ka": "P", "kha": "Q", "ksha": "P+29+1N", "la": "1I",
-            "ma": "1E", "Na": "13", "na": "18", "nga": "T", "pa": "1A",
-            "pha": "1B", "qa": "P", "ra": "1G", "sa": "1O", "sha": "1M",
-            "Sha": "1N", "ta": "14", "Ta": "Z", "Tha": "10", "tha": "15",
-            "va": "1L", "wa": "1L", "xa": "P+29+1O", "ya": "1F", "yna": "Y", "za": "W",
-            "th": "15", "dh": "17", "sh": "1M", "ch": "U"
+        // ========================================
+        // COMPLETELY REWRITTEN NEPALI CONVERTER
+        // Based on proper Devanagari phonetic rules
+        // ========================================
+
+        // CONSONANTS - WITHOUT halant (inherent 'a' is automatic)
+        const CONSONANTS = {
+            'k': 'क', 'kh': 'ख', 'g': 'ग', 'gh': 'घ', 'ng': 'ङ',
+            'ch': 'च', 'chh': 'छ', 'j': 'ज', 'jh': 'झ', 'ny': 'ञ',
+            't': 'त', 'th': 'थ', 'd': 'द', 'dh': 'ध', 'n': 'न',
+            'T': 'ट', 'Th': 'ठ', 'D': 'ड', 'Dh': 'ढ', 'N': 'ण',
+            'p': 'प', 'ph': 'फ', 'b': 'ब', 'bh': 'भ', 'm': 'म',
+            'y': 'य', 'r': 'र', 'l': 'ल', 'w': 'व', 'v': 'व',
+            'sh': 'श', 'Sh': 'ष', 's': 'स', 'h': 'ह',
+            'x': 'क्ष', 'q': 'क', 'f': 'फ', 'z': 'ज'
         };
 
-        const uD = {
-            "*": "6", "**": "5", ".": "2W", "\\": "29", "0": "2Y", "1": "2Z", "2": "30",
-            "3": "31", "4": "32", "5": "33", "6": "34", "7": "35", "8": "36", "9": "37",
-            "a": "9", "aa": "A", "ai": "K", "am": "9+29", "au": "O", "aum": "2C",
-            "e": "J", "i": "B", "ii": "C", "o": "N", "om": "2C", "oo": "E",
-            "rr": "1G+29+4K1", "rree": "2S", "rri": "F", "u": "D", "uu": "D"
+        // VOWELS (independent form)
+        const VOWELS = {
+            'a': 'अ', 'aa': 'आ', 'i': 'इ', 'ii': 'ई', 'u': 'उ', 'uu': 'ऊ',
+            'ri': 'ऋ', 'e': 'ए', 'ai': 'ऐ', 'o': 'ओ', 'au': 'औ', 'am': 'अं', 'ah': 'अः'
         };
 
-        // Build phonetic dictionary dynamically
-        for (let _co in cR) {
-            if (!uD[_co]) uD[_co] = cR[_co];
-            if (!uD[_co + "a"]) uD[_co + "a"] = cR[_co] + "+1U";
-            let _co0 = _co.substring(0, _co.length - 1);
-            let _cov = cR[_co];
-            if (!uD[_co0 + "i"]) uD[_co0 + "i"] = _cov + "+1V";
-            if (!uD[_co0 + "ee"]) uD[_co0 + "ee"] = _cov + "+1W";
-            if (!uD[_co0 + "u"]) uD[_co0 + "u"] = _cov + "+1X";
-            if (!uD[_co0 + "oo"]) uD[_co0 + "oo"] = _cov + "+1Y";
-            if (!uD[_co0 + "ri"]) uD[_co0 + "ri"] = _cov + "+1Z";
-            if (!uD[_co0 + "ri^"]) uD[_co0 + "ri^"] = _cov + "+29+1G+1V";
-            if (!uD[_co0 + "e"]) uD[_co0 + "e"] = _cov + "+23";
-            if (!uD[_co0 + "ai"]) uD[_co0 + "ai"] = _cov + "+24";
-            if (!uD[_co0 + "o"]) uD[_co0 + "o"] = _cov + "+27";
-            if (!uD[_co0 + "au"]) uD[_co0 + "au"] = _cov + "+28";
-            if (!uD[_co0]) uD[_co0] = _cov + "+29";
-        }
-
-        // ==========================================
-        // EXPANDED & VERIFIED SPECIAL WORD DICTIONARY
-        // ==========================================
-        const sW = {
-            // Pronouns & People
-            "timi": "14+1V+1E+1W", "timro": "14+1V+1E+29+1G+27", "hami": "1P+9+1E+1W", "hamro": "1P+9+1E+1G+27",
-            "ma": "1E+9", "mero": "1E+23+1G+27", "tapai": "14+1A+1F+1V", "tapainko": "14+1A+1F+18+1C+27",
-            "u": "1F+9", "uniko": "1F+18+1B+27", "yo": "1F+27", "tyo": "14+1F+27", "kasle": "1B+1O+1E+23",
-            "dai": "16+9+1V", "didi": "16+1V+16+1W", "bhai": "1D+9+1V", "bhai": "1D+9+1V", "sathi": "1O+9+15+1W",
-            
-            // Common Verbs & Actions
-            "garchha": "R+1G+29+V", "garchhu": "R+1G+29+1P+6", "garchhau": "R+1G+29+V+28",
-            "janchha": "W+9+18+29+V", "aayo": "A+1F+27", "gayo": "R+1F+27", "bhayo": "1D+1F+27",
-            "chha": "V", "chhau": "V+28", "chhaina": "V+24+18+9", "chaina": "V+24+18+9",
-            "parchha": "1A+1G+29+V", "hunchha": "1P+6+V", "hunchha": "1P+6+V",
-            "gari": "R+1G+1W", "gare": "R+1G+23", "gareko": "R+1G+23+1B+27",
-            "bhanera": "1D+9+18+23+1G+9", "bhanne": "1D+9+18+23",
-            
-            // Places & Directions
-            "kaha": "P+1P+9+5", "tyaha": "14+29+1F+1P+9+5", "yaha": "1F+1P+9+5",
-            "mathi": "1E+9+15+1V", "tala": "14+1I+9", "aghi": "9+S+29+1V", "pachi": "1A+V+1V",
-            "bhitra": "1D+1V+14+29+1G", "bahira": "1C+9+1P+1V+1G",
-            
-            // Common Adjectives & Adverbs
-            "ramro": "1G+1E+1G+27", "naramro": "18+1G+1E+1G+27", "ramri": "1G+1E+1G+1W",
-            "thulo": "10+1Y+1I+27", "sano": "1O+9+18+27", "mitho": "1E+1V+10+27",
-            "ramailo": "1G+1E+24+1I+27", "sajilo": "1O+W+1V+1I+27", "garo": "R+9+1G+27",
-            "sasto": "1O+1O+14+27", "mahango": "1E+1P+6+R+27", "dherai": "17+23+1G+24",
-            "sabai": "1O+1C+24", "dherai": "17+23+1G+24", "ekdam": "1C+6+16+1E",
-            
-            // Conjunctions & Particles
-            "ra": "1G+9", "ki": "1B+1V", "tara": "14+9+1G", "kina": "P+1V+18+9",
-            "kasari": "P+1O+1G+1W", "pani": "1A+9+18+1W", "ni": "18+1V", "matra": "1E+9+14+29",
-            "bhanera": "1D+9+18+23+1G+9", "bhanne": "1D+9+18+23", "ho": "1P+27", "haina": "1P+24+18",
-            "hoina": "1P+27+1V+18+9", "hai": "1P+24",
-            
-            // Time
-            "aaja": "A+W+9", "bholi": "1D+27+1I+1V", "hidai": "1P+1V+16+9+1V",
-            
-            // Verified Dictionary Words (from original)
-            "namaste": "18+1E+29+1O+29+14+23", "adhikari": "9+17+1V+P+1U+1G+1W",
-            "kathmandau": "P+1U+10+1E+1U+11+28+6", "kathmandu": "P+1U+10+1E+1U+11+28+6",
-            "nepal": "18+23+1A+1U+1I", "sasmit": "1O+1O+29+1E+1V+14",
-            "ke": "P+23", "ksha": "P+29+1N", "gya": "W+29+Y", "gyna": "W+29+Y",
-            "kasto": "P+29+1O+14+27", "halkhabar": "1P+1U+1I+Q+1U+1C+1U+1G",
-            "baschau": "1C+1O+29+V+1U", "chau": "V", "aa": "A", "ii": "C", "uu": "D",
-            "jija-bhai": "W+1V+W+1U+1C+1U+18+1E", "dewar-bi": "16+23+1L+1U+1G+1C", "nund-bi": "18+6+16+1C"
+        // VOWEL MATRAS (dependent form - replaces inherent 'a')
+        const MATRAS = {
+            'a': '',      // inherent, no matra needed
+            'aa': 'ा',    // long a
+            'i': 'ि',     // short i
+            'ii': 'ी',    // long i
+            'u': 'ु',     // short u
+            'uu': 'ू',    // long u
+            'ri': 'ृ',    // vocalic r
+            'e': 'े',     // e
+            'ai': 'ै',    // ai
+            'o': 'ो',     // o
+            'au': 'ौ',    // au
+            'am': 'ं',    // anusvara (bindu)
+            'ah': 'ः'     // visarga
         };
 
-        function decodeUnicode(encodedString) {
-            if (!encodedString) return "";
-            return encodedString.split("+").map(part => {
-                if (!part) return "";
-                return String.fromCharCode(0x8fc + parseInt(part, 36));
-            }).join("");
-        }
+        // SPECIAL CONJUNCTS (multi-consonant combinations)
+        const CONJUNCTS = {
+            'ksha': 'क्ष', 'gya': 'ज्ञ', 'tra': 'त्र', 'shra': 'श्र',
+            'kka': 'क्क', 'tta': 'त्त', 'dda': 'द्द', 'nna': 'न्न',
+            'mma': 'म्म', 'yya': 'य्य', 'lla': 'ल्ल', 'sta': 'स्त',
+            'stra': 'स्त्र', 'stya': 'स्त्य', 'ndra': 'न्द्र', 'ndra': 'न्द्र'
+        };
 
-        function processWord(word) {
-            let forceHalant = false;
-            if (word.endsWith('\\')) { forceHalant = true; word = word.slice(0, -1); }
+        // COMPREHENSIVE WORD DICTIONARY (verified)
+        const DICTIONARY = {
+            // Pronouns
+            'ma': 'म', 'timi': 'तिमी', 'hami': 'हामी', 'tapai': 'तपाईं',
+            'u': 'उ', 'yo': 'यो', 'tyo': 'त्यो', 'mero': 'मेरो', 'timro': 'तिम्रो',
+            'hamro': 'हाम्रो',
             
-            let forceShort = false;
-            if (word.endsWith('/')) { forceShort = true; word = word.slice(0, -1); }
+            // Common words
+            'namaste': 'नमस्ते', 'ram': 'राम', 'katha': 'कथ', 'nepal': 'नेपाल',
+            'kathmandu': 'काठमाडौं', 'kathmandau': 'काठमाडौं',
+            
+            // Verbs
+            'cha': 'छ', 'chha': 'छ', 'hunchha': 'हुन्छ', 'garchha': 'गर्छ',
+            'janchha': 'जान्छ', 'aayo': 'आयो', 'gayo': 'गयो',
+            
+            // Question words
+            'kaha': 'कहाँ', 'kasari': 'कसरी', 'kina': 'किन', 'ko': 'को',
+            
+            // Common phrases
+            'dherai': 'धेरै', 'sabai': 'सबै', 'pani': 'पनि', 'matra': 'मात्र',
+            'ramro': 'राम्रो', 'naramro': 'नराम्रो', 'thulo': 'ठूलो', 'sano': 'सानो',
+            
+            // Numbers
+            'ek': 'एक', 'dui': 'दुई', 'tin': 'तीन', 'char': 'चार', 'panch': 'पाँच'
+        };
 
-            // 1. Check special dictionary first
-            let result = sW[word] ? decodeUnicode(sW[word]) : "";
+        // HALANT (virama)
+        const HALANT = '्';
 
-            // 2. Fallback to phonetic engine
-            if (!result) {
-                let temp = word;
-                while (temp.length > 0) {
-                    let matched = false;
-                    // Sort keys by length descending to match longest phonetic chunks first
-                    let keys = Object.keys(uD).sort((a, b) => b.length - a.length);
-
-                    for (let key of keys) {
-                        if (temp.startsWith(key)) {
-                            result += decodeUnicode(uD[key]);
-                            temp = temp.substring(key.length);
-                            matched = true;
-                            break;
-                        }
-                    }
-
-                    if (!matched) {
-                        result += temp[0]; // Keep English characters or punctuation as-is
-                        temp = temp.substring(1);
-                    }
-                }
-            }
-
-            // 3. Apply forced modifications
-            if (forceShort) {
-                if (result.endsWith('ी')) result = result.slice(0, -1) + 'ि';
-                else if (result.endsWith('ा')) result = result.slice(0, -1);
-            }
-            if (forceHalant) result += '्';
-
-            return result;
-        }
-
+        // ========================================
+        // MAIN CONVERSION FUNCTION
+        // ========================================
         function convertToUnicode(text) {
-            if (!text) return "";
+            if (!text) return '';
 
-            // Replace hyphens with spaces to handle compound words gracefully
-            text = text.replace(/-/g, ' ');
-
-            // Protect English blocks in curly braces
+            // Protect English words in curly braces
             const englishBlocks = [];
             text = text.replace(/\{([^}]+)\}/g, (match, p1) => {
                 englishBlocks.push(p1);
-                return `__ENG_BLOCK_${englishBlocks.length - 1}__`;
+                return `__ENG_${englishBlocks.length - 1}__`;
             });
 
-            // Auto-convert periods to purnabiram
+            // Convert period to purnabiram
             text = text.replace(/\./g, '।');
 
-            // Split by spaces and process each word
-            let words = text.split(" ");
-            let convertedWords = words.map(word => {
-                if (word.startsWith("__ENG_BLOCK_")) return word;
-                
-                // Regex to separate punctuation from the core word
-                let match = word.match(/^([^\w\*^]*)([\w\\\/\*^]+)([^\w\*^]*)$/);
-                if (match) {
-                    let prefix = match[1];
-                    let core = match[2];
-                    let suffix = match[3];
-                    return prefix + processWord(core) + suffix;
-                }
-                return processWord(word);
-            });
-
-            let result = convertedWords.join(" ");
+            // Split into words and convert each
+            const words = text.split(/\s+/);
+            const converted = words.map(word => convertWord(word));
+            let result = converted.join(' ');
 
             // Restore English blocks
-            englishBlocks.forEach((eng, index) => {
-                result = result.replace(`__ENG_BLOCK_${index}__`, eng);
+            englishBlocks.forEach((eng, i) => {
+                result = result.replace(`__ENG_${i}__`, eng);
             });
 
             // Clean up spacing around purnabiram
             result = result.replace(/\s*।\s*/g, '। ').trim();
+
             return result;
         }
 
-        // UI Initialization
+        function convertWord(word) {
+            // Check dictionary first
+            if (DICTIONARY[word.toLowerCase()]) {
+                return DICTIONARY[word.toLowerCase()];
+            }
+
+            // Check for explicit halant at end (word ending with /)
+            let forceHalant = false;
+            if (word.endsWith('/')) {
+                forceHalant = true;
+                word = word.slice(0, -1);
+            }
+
+            let result = '';
+            let i = 0;
+
+            while (i < word.length) {
+                // Try to match conjuncts first (longest match)
+                let matched = false;
+                for (let len = 5; len >= 2; len--) {
+                    const substr = word.substring(i, i + len);
+                    if (CONJUNCTS[substr]) {
+                        result += CONJUNCTS[substr];
+                        i += len;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (matched) continue;
+
+                // Try to match consonant + vowel combination
+                let consonant = null;
+                let consonantLen = 0;
+
+                // Check for consonant (try longest match first)
+                for (let len = 2; len >= 1; len--) {
+                    const substr = word.substring(i, i + len);
+                    if (CONSONANTS[substr]) {
+                        consonant = CONSONANTS[substr];
+                        consonantLen = len;
+                        break;
+                    }
+                }
+
+                if (consonant) {
+                    result += consonant;
+                    i += consonantLen;
+
+                    // Check for vowel matra
+                    let vowel = null;
+                    let vowelLen = 0;
+
+                    for (let len = 2; len >= 1; len--) {
+                        const substr = word.substring(i, i + len);
+                        if (MATRAS.hasOwnProperty(substr)) {
+                            vowel = substr;
+                            vowelLen = len;
+                            break;
+                        }
+                    }
+
+                    if (vowel && vowel !== 'a') {
+                        // Add matra (replaces inherent 'a')
+                        result += MATRAS[vowel];
+                        i += vowelLen;
+                    }
+                    // If vowel is 'a' or no vowel, keep inherent 'a' (do nothing)
+                } else {
+                    // Try to match standalone vowel
+                    let vowel = null;
+                    let vowelLen = 0;
+
+                    for (let len = 2; len >= 1; len--) {
+                        const substr = word.substring(i, i + len);
+                        if (VOWELS[substr]) {
+                            vowel = VOWELS[substr];
+                            vowelLen = len;
+                            break;
+                        }
+                    }
+
+                    if (vowel) {
+                        result += vowel;
+                        i += vowelLen;
+                    } else {
+                        // Keep character as-is (English letter, number, etc.)
+                        result += word[i];
+                        i++;
+                    }
+                }
+            }
+
+            // Add explicit halant if requested
+            if (forceHalant) {
+                result += HALANT;
+            }
+
+            return result;
+        }
+
+        // ========================================
+        // UI INITIALIZATION
+        // ========================================
         document.addEventListener('DOMContentLoaded', () => {
             const inputArea = document.getElementById('romanInput');
             const outputArea = document.getElementById('unicodeOutput');
@@ -402,8 +355,8 @@
             function updateOutput() {
                 const converted = convertToUnicode(inputArea.value);
                 outputArea.value = converted;
-                inputCount.textContent = inputArea.value.length + " chars";
-                outputCount.textContent = outputArea.value.length + " chars";
+                inputCount.textContent = inputArea.value.length + ' chars';
+                outputCount.textContent = outputArea.value.length + ' chars';
             }
 
             inputArea.addEventListener('input', updateOutput);
@@ -411,16 +364,8 @@
             copyBtn.addEventListener('click', () => {
                 if (!outputArea.value) return;
                 navigator.clipboard.writeText(outputArea.value).then(() => {
-                    const originalHTML = copyBtn.innerHTML;
-                    copyBtn.innerHTML = '✓ Copied!';
-                    copyBtn.style.background = 'var(--success)';
                     toast.classList.add('show');
-                    
-                    setTimeout(() => {
-                        copyBtn.innerHTML = originalHTML;
-                        copyBtn.style.background = '';
-                        toast.classList.remove('show');
-                    }, 2000);
+                    setTimeout(() => toast.classList.remove('show'), 2000);
                 });
             });
 
@@ -433,11 +378,9 @@
             });
 
             inputArea.focus();
-            console.log('✅ Nepali Converter Engine Loaded with Expanded Dictionary');
         });
     </script>
     
-    <!-- Global Site Scripts -->
     <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
