@@ -1,8 +1,8 @@
 // ========================================
-// TOOL.JS (Production-Ready)
+// TOOL.JS (Production-Ready with Multiline Support)
 // ========================================
 // Dynamically loads tools from Markdown files in GitHub.
-// Handles Frontmatter parsing, CSS/JS injection, and error states.
+// Handles Frontmatter parsing (including multiline JS/CSS), CSS/JS injection, and error states.
 
 const CONFIG = {
     REPO_OWNER: 'Sasmit-sys',
@@ -41,7 +41,7 @@ async function loadTool(slug, titleEl, containerEl) {
         if (!response.ok) throw new Error(`HTTP ${response.status}: Tool file not found.`);
         
         const text = await response.text();
-        const { metadata, body } = parseToolMarkdown(text);
+        const { metadata, html } = parseMarkdown(text);
 
         if (!metadata.title) throw new Error('Tool is missing a title in frontmatter.');
 
@@ -50,26 +50,30 @@ async function loadTool(slug, titleEl, containerEl) {
         document.title = `${metadata.title} | Sasmit Adhikari`;
 
         // 2. Inject CSS (if present)
-        if (metadata.css_content) {
+        if (metadata.css_content && metadata.css_content.trim() !== '|' && metadata.css_content.trim() !== '') {
             const style = document.createElement('style');
-            style.id = `tool-css-${safeSlug}`; // Unique ID for cleanup
+            style.id = `tool-css-${safeSlug}`;
             style.textContent = metadata.css_content;
             document.head.appendChild(style);
         }
 
         // 3. Inject HTML
         if (containerEl) {
-            containerEl.innerHTML = `<div class="tool-card-internal">${body}</div>`;
+            containerEl.innerHTML = `<div class="tool-card-internal">${html}</div>`;
         }
 
         // 4. Inject JS (if present)
         // We use a small timeout to ensure the HTML is fully rendered in the DOM before JS runs
-        if (metadata.js_content) {
+        if (metadata.js_content && metadata.js_content.trim() !== '|' && metadata.js_content.trim() !== '') {
             setTimeout(() => {
-                const script = document.createElement('script');
-                script.id = `tool-js-${safeSlug}`;
-                script.textContent = metadata.js_content;
-                document.body.appendChild(script);
+                try {
+                    const script = document.createElement('script');
+                    script.id = `tool-js-${safeSlug}`;
+                    script.textContent = metadata.js_content;
+                    document.body.appendChild(script);
+                } catch (err) {
+                    console.error('Error executing tool JS:', err);
+                }
             }, 50);
         }
 
@@ -89,70 +93,77 @@ async function loadTool(slug, titleEl, containerEl) {
 }
 
 // ========================================
-// MARKDOWN & FRONTMATTER PARSER
+// ROBUST MARKDOWN & FRONTMATTER PARSER
 // ========================================
-function parseToolMarkdown(text) {
-    const result = { metadata: {}, body: '' };
+// This parser correctly handles YAML multiline strings (|, |-, >, >-)
+function parseMarkdown(text) {
+    const metadata = {};
+    let content = text;
     
-    // Robust regex to find frontmatter between the first two ---
-    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---/;
+    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
     const match = text.match(frontmatterRegex);
 
-    if (!match) {
-        // No frontmatter found, treat entire file as body
-        result.body = text;
-        return result;
-    }
-
-    const frontmatterStr = match[1];
-    result.body = text.substring(match[0].length).trim();
-
-    // Parse YAML-like frontmatter line by line
-    const lines = frontmatterStr.split('\n');
-    let currentKey = null;
-    let isMultiline = false;
-    let multilineBuffer = [];
-
-    const saveCurrentKey = () => {
-        if (currentKey) {
-            let value = isMultiline ? multilineBuffer.join('\n').trim() : multilineBuffer.join(' ').trim();
-            // Remove surrounding quotes if present
-            if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-                value = value.slice(1, -1);
-            }
-            result.metadata[currentKey] = value;
-        }
-    };
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        // Check for key: value pair (must start at beginning of line, no indentation)
-        const keyMatch = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
+    if (match) {
+        const frontmatter = match[1];
+        const lines = frontmatter.split('\n');
         
-        if (keyMatch) {
-            saveCurrentKey(); // Save previous key
-            currentKey = keyMatch[1];
-            const val = keyMatch[2].trim();
-
-            // Check for multiline indicators (|, |-, >, >-)
-            if (val === '|' || val === '|-' || val === '>' || val === '>-') {
-                isMultiline = true;
-                multilineBuffer = [];
-            } else {
-                isMultiline = false;
-                multilineBuffer = [val];
+        let currentKey = null;
+        let isMultiline = false;
+        let multilineBuffer = [];
+        
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            // Check for key: value (must not be indented)
+            const keyMatch = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
+            
+            if (keyMatch) {
+                // Save previous key if it was multiline
+                if (currentKey && isMultiline) {
+                    metadata[currentKey] = multilineBuffer.join('\n').trim();
+                } else if (currentKey) {
+                    let val = multilineBuffer.join(' ').trim();
+                    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                        val = val.slice(1, -1);
+                    }
+                    metadata[currentKey] = val;
+                }
+                
+                currentKey = keyMatch[1];
+                const val = keyMatch[2].trim();
+                
+                if (val === '|' || val === '|-' || val === '>' || val === '>-') {
+                    isMultiline = true;
+                    multilineBuffer = [];
+                } else {
+                    isMultiline = false;
+                    multilineBuffer = [val];
+                }
+            } else if (currentKey && isMultiline) {
+                // It's a continuation of a multiline block (like JS or CSS code)
+                multilineBuffer.push(line);
+            } else if (currentKey && !isMultiline && line.trim() !== '') {
+                // Fallback for wrapped lines
+                multilineBuffer.push(line.trim());
             }
-        } else if (currentKey && isMultiline) {
-            // Continue multiline block
-            multilineBuffer.push(line);
-        } else if (currentKey && !isMultiline && line.trim() !== '') {
-            // Handle edge case where a value might wrap without indentation (rare in standard YAML but possible here)
-             multilineBuffer.push(line);
         }
+        
+        // Save the last key
+        if (currentKey) {
+            if (isMultiline) {
+                metadata[currentKey] = multilineBuffer.join('\n').trim();
+            } else {
+                let val = multilineBuffer.join(' ').trim();
+                if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                    val = val.slice(1, -1);
+                }
+                metadata[currentKey] = val;
+            }
+        }
+        
+        content = text.substring(match[0].length).trim();
     }
     
-    saveCurrentKey(); // Save the last key
-    return result;
+    return { metadata, html: content };
 }
 
 // ========================================
