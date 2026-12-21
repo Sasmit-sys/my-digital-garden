@@ -1,7 +1,6 @@
 // ========================================
-// NOTE.JS (Production-Ready)
+// NOTE.JS (Fixed JSON Parsing)
 // ========================================
-// Handles note loading, markdown parsing, and UI controls.
 
 const CONFIG = {
     REPO_OWNER: 'Sasmit-sys',
@@ -13,7 +12,6 @@ const CONFIG = {
     MAX_FONT_SIZE: 1.8
 };
 
-// Get slug from URL
 const urlParams = new URLSearchParams(window.location.search);
 const slug = urlParams.get('slug');
 
@@ -28,9 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// ========================================
-// DATA LOADING
-// ========================================
 async function loadNote(slug) {
     const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_JSON_PATH}?t=${Date.now()}`;
     
@@ -39,7 +34,17 @@ async function loadNote(slug) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         
         const data = await response.json();
-        const notesArray = Array.isArray(data) ? data : [];
+        
+        // FIX: Handle both JSON structures (array or object with notes property)
+        let notesArray = [];
+        if (Array.isArray(data)) {
+            notesArray = data;
+        } else if (data && Array.isArray(data.notes)) {
+            notesArray = data.notes;
+        } else {
+            throw new Error('Invalid notes.json structure');
+        }
+        
         const note = notesArray.find(n => n.slug === slug);
         
         if (!note) throw new Error('Note not found in database');
@@ -63,44 +68,30 @@ function renderNote(note) {
     if (categoryEl) categoryEl.textContent = note.category || 'General';
     
     if (contentEl) {
-        // Use the upgraded markdown parser
         contentEl.innerHTML = markdownToHtml(note.body);
     }
     
-    // Update page title for SEO/Tabs
     document.title = `${note.title || 'Note'} | Sasmit Adhikari`;
-    
-    // Restore saved font size
     restoreFontSize();
 }
 
-// ========================================
-// MARKDOWN PARSER (Upgraded)
-// ========================================
 function markdownToHtml(markdown) {
     if (!markdown) return '<p class="empty-note">No content available.</p>';
     
     let html = markdown;
     
-    // 1. Escape HTML tags to prevent XSS (Basic sanitization)
-    // Note: For a personal site, this is usually fine. 
-    // If you need full sanitization, use a library like DOMPurify.
-    
-    // 2. Headers
+    // Headers
     html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
     html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-    // H1 is usually the title, so we might skip it or keep it as H2 visually
     html = html.replace(/^# (.*$)/gim, '<h2 class="note-subheading">$1</h2>');
     
-    // 3. Inline formatting (Bold, Italic, Code, Links)
-    // Order matters: Code first to prevent formatting inside code blocks
+    // Inline formatting
     html = html.replace(/`(.*?)`/g, '<code>$1</code>');
     html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
     html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
     html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     
-    // 4. Lists (Simple implementation)
-    // Convert lines starting with "- " to list items
+    // Lists
     const lines = html.split('\n');
     let inList = false;
     let processedLines = [];
@@ -125,13 +116,11 @@ function markdownToHtml(markdown) {
     
     html = processedLines.join('\n');
     
-    // 5. Paragraphs
-    // Split by double newline to create paragraphs, but ignore blocks that are already HTML tags
+    // Paragraphs
     const blocks = html.split(/\n\s*\n/);
     const finalHtml = blocks.map(block => {
         const trimmed = block.trim();
         if (!trimmed) return '';
-        // Don't wrap headers, lists, or blockquotes in <p> tags
         if (trimmed.match(/^<[hulob]/i)) return trimmed;
         return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
     }).join('');
@@ -139,13 +128,10 @@ function markdownToHtml(markdown) {
     return finalHtml;
 }
 
-// ========================================
-// UTILITIES
-// ========================================
 function formatDate(dateString) {
     if (!dateString) return '';
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString; // Return raw string if invalid date
+    if (isNaN(date.getTime())) return dateString;
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
@@ -170,14 +156,10 @@ function showErrorState(msg) {
     if (contentEl) contentEl.innerHTML = `<p>Could not load the note.</p><p class="error-detail">${msg}</p>`;
 }
 
-// ========================================
-// UI CONTROLS (Font, Reading Mode, Protection)
-// ========================================
 function initializeControls() {
     const contentElement = document.getElementById('noteContent');
     if (!contentElement) return;
     
-    // --- Font Size Controls ---
     let currentFontSize = parseFloat(localStorage.getItem('noteFontSize')) || CONFIG.DEFAULT_FONT_SIZE;
     contentElement.style.fontSize = currentFontSize + 'rem';
     
@@ -204,7 +186,6 @@ function initializeControls() {
         });
     }
     
-    // --- Reading Mode ---
     const readingModeBtn = document.getElementById('readingModeToggle');
     let isReadingMode = false;
     
@@ -214,10 +195,14 @@ function initializeControls() {
             document.body.classList.toggle('reading-mode-active', isReadingMode);
             readingModeBtn.textContent = isReadingMode ? '✕ Exit Reading Mode' : '📖 Reading Mode';
             readingModeBtn.setAttribute('aria-pressed', isReadingMode);
+            
+            // FIX: Scroll to top when entering reading mode
+            if (isReadingMode) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         });
     }
     
-    // Exit reading mode with Escape key
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && isReadingMode) {
             isReadingMode = false;
@@ -229,21 +214,6 @@ function initializeControls() {
         }
     });
     
-    // --- Content Protection (Upgraded) ---
-    // Instead of hard-blocking copy (which hurts UX), we append a citation.
-    document.addEventListener('copy', (e) => {
-        if (e.target.closest('.note-article-content')) {
-            // Allow the copy, but we can't easily modify the clipboard synchronously in all browsers.
-            // A common pattern is to just let it copy. 
-            // If you strictly want to block it, uncomment the line below:
-            // e.preventDefault(); 
-            
-            // Optional: Show a toast notification
-            // showToast('Content copied. Please cite the source.');
-        }
-    });
-    
-    // Disable right-click on images specifically (common request)
     document.addEventListener('contextmenu', (e) => {
         if (e.target.tagName === 'IMG' && e.target.closest('.note-article-content')) {
             e.preventDefault();
