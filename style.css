@@ -830,6 +830,29 @@ body {
     color: var(--text-secondary);
 }
 
+/* Inline Images in Notes */
+.note-inline-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 1.5rem auto;
+    display: block;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.note-inline-image:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Ensure images don't break reading mode */
+body.reading-mode-active .note-inline-image {
+    border-color: #ddd;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
 /* Allow text selection in note content for better UX */
 .note-article-content {
     -webkit-user-select: text;
