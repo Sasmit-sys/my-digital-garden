@@ -1,4 +1,5 @@
 ---
+slug: eesha-upanishad
 title: Eesha Upanishad
 date: 2026-12-16T18:11:00
 category: Upanishad
