@@ -43,6 +43,8 @@
         .form-group select, .form-group input { width: 100%; padding: 0.7rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
         .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
         .form-group .hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
+        .form-group .error { font-size: 0.75rem; color: #ef4444; margin-top: 0.25rem; display: none; }
+        .form-group .error.show { display: block; }
 
         .range-group { display: flex; align-items: center; gap: 0.75rem; }
         .range-group input[type="range"] { flex: 1; accent-color: var(--accent); }
@@ -76,6 +78,9 @@
         .db-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--text-primary); }
         .db-table tr:hover { background: rgba(245, 158, 11, 0.05); }
         .db-table .emoji { font-size: 1.2rem; }
+        .db-table .category-badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+        .db-table .category-fruit { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .db-table .category-vegetable { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
         .db-search { width: 100%; padding: 0.75rem 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem; margin-bottom: 1rem; font-family: inherit; box-sizing: border-box; }
         .db-search:focus { outline: none; border-color: var(--accent); }
 
@@ -99,6 +104,19 @@
         @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
         .export-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+
+        .preTreatment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+        .preTreatment-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: var(--bg-primary); border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.85rem; font-weight: 500; }
+        .preTreatment-item:hover { border-color: var(--accent); }
+        .preTreatment-item input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+        .preTreatment-item.selected { background: rgba(245, 158, 11, 0.1); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+        .batch-log { max-height: 400px; overflow-y: auto; margin-top: 1rem; }
+        .batch-item { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.5rem; }
+        .batch-item .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .batch-item .batch-title { font-weight: 700; color: var(--accent); }
+        .batch-item .batch-date { font-size: 0.75rem; color: var(--text-secondary); }
+        .batch-item .batch-details { font-size: 0.85rem; color: var(--text-primary); }
 
         @media (max-width: 768px) {
             .page-header h1 { font-size: 1.75rem; }
@@ -130,7 +148,7 @@
         <div class="page-header">
             <h1>🍎 Fruit Dehydration Calculator</h1>
             <p>Scientific tool for planning, optimizing, and analyzing fruit dehydration processes. From fresh harvest to shelf-stable perfection.</p>
-            <div style="margin-top: 1rem;"><span class="privacy-badge">🔒 100% Client-Side · Works Offline</span></div>
+            <div style="margin-top: 1rem;"><span class="privacy-badge">🔒 Client-Side Processing · Data stays in your browser</span></div>
         </div>
 
         <div class="tool-tabs" role="tablist">
@@ -138,6 +156,7 @@
             <button class="tool-tab" data-tab="database" role="tab" aria-selected="false" aria-controls="panel-database" id="tab-database">📚 Fruit Database</button>
             <button class="tool-tab" data-tab="methods" role="tab" aria-selected="false" aria-controls="panel-methods" id="tab-methods">⚙️ Drying Methods</button>
             <button class="tool-tab" data-tab="cost" role="tab" aria-selected="false" aria-controls="panel-cost" id="tab-cost">💰 Cost & Energy</button>
+            <button class="tool-tab" data-tab="batchlog" role="tab" aria-selected="false" aria-controls="panel-batchlog" id="tab-batchlog">📋 Batch Log</button>
         </div>
 
         <!-- ============ CALCULATOR TAB ============ -->
@@ -167,13 +186,15 @@
                     <div class="form-group">
                         <label for="initialWeight">Initial Fresh Weight (kg)</label>
                         <input type="number" id="initialWeight" value="10" min="0.1" step="0.1">
+                        <div class="error" id="weightError">Please enter a valid weight</div>
                     </div>
 
                     <div class="form-group">
                         <label>Initial Moisture Content: <span id="mcInitVal" class="range-value">85%</span></label>
                         <div class="range-group">
-                            <input type="range" id="mcInit" min="50" max="98" value="85" step="0.5">
+                            <input type="range" id="mcInit" min="30" max="98" value="85" step="0.5">
                         </div>
+                        <div class="hint">Range: 30-98% (adjusted for selected fruit)</div>
                     </div>
 
                     <div class="form-group">
@@ -195,6 +216,35 @@
                             <option value="3000">High Mountains (3000 m)</option>
                             <option value="custom">Custom...</option>
                         </select>
+                    </div>
+
+                    <div class="form-group" id="customAltitudeGroup" style="display: none;">
+                        <label for="customAltitude">Custom Altitude (m)</label>
+                        <input type="number" id="customAltitude" min="0" max="9000" step="10" placeholder="Enter altitude in meters">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pre-Treatment Options</label>
+                        <div class="preTreatment-grid">
+                            <label class="preTreatment-item">
+                                <input type="checkbox" value="blanching"> Blanching
+                            </label>
+                            <label class="preTreatment-item">
+                                <input type="checkbox" value="citric"> Citric Acid Dip
+                            </label>
+                            <label class="preTreatment-item">
+                                <input type="checkbox" value="ascorbic"> Ascorbic Acid
+                            </label>
+                            <label class="preTreatment-item">
+                                <input type="checkbox" value="sulfite"> Sulfite Treatment
+                            </label>
+                            <label class="preTreatment-item">
+                                <input type="checkbox" value="sugar"> Sugar Osmosis
+                            </label>
+                            <label class="preTreatment-item">
+                                <input type="checkbox" value="salt"> Salt Brine
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -252,20 +302,21 @@
             <div class="card">
                 <h3>💧 Water Activity Safety Scale</h3>
                 <div class="aw-scale">
-                    <div style="background:#ef4444;">>0.90<br>Unsafe</div>
+                    <div style="background:#ef4444;">&gt;0.90<br>Unsafe</div>
                     <div style="background:#f59e0b;">0.85-0.90<br>Refrigerate</div>
                     <div style="background:#eab308;">0.70-0.85<br>3-6 mo</div>
                     <div style="background:#10b981;">0.60-0.70<br>12-18 mo</div>
-                    <div style="background:#059669;"><0.60<br>2+ years</div>
+                    <div style="background:#059669;">&lt;0.60<br>2+ years</div>
                 </div>
                 <div class="info-note">
-                    <strong>Target for dried fruits:</strong> a_w < 0.65 ensures no microbial growth (bacteria, yeast, mold). This corresponds to approximately 15-20% moisture content depending on the fruit's sugar and salt content.
+                    <strong>Target for dried fruits:</strong> a_w &lt; 0.65 ensures no microbial growth (bacteria, yeast, mold). This corresponds to approximately 15-20% moisture content depending on the fruit's sugar and salt content.
                 </div>
             </div>
 
             <div class="export-bar">
                 <button class="btn btn-primary" id="exportCSV">📥 Export Results as CSV</button>
                 <button class="btn btn-secondary" id="exportJSON">📦 Export as JSON</button>
+                <button class="btn btn-secondary" id="saveBatch">💾 Save to Batch Log</button>
                 <button class="btn btn-secondary" id="copySummary">📋 Copy Summary</button>
             </div>
         </div>
@@ -279,14 +330,15 @@
                     <table class="db-table" id="dbTable">
                         <thead>
                             <tr>
-                                <th></th>
-                                <th>Fruit</th>
-                                <th>Nepali</th>
-                                <th>Initial MC (%)</th>
-                                <th>Target MC (%)</th>
-                                <th>Temp (°C)</th>
-                                <th>Time (hrs)</th>
-                                <th>Prep Notes</th>
+                                <th scope="col"></th>
+                                <th scope="col">Fruit</th>
+                                <th scope="col">Nepali</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Initial MC (%)</th>
+                                <th scope="col">Target MC (%)</th>
+                                <th scope="col">Temp (°C)</th>
+                                <th scope="col">Time (hrs)</th>
+                                <th scope="col">Prep Notes</th>
                             </tr>
                         </thead>
                         <tbody id="dbBody"></tbody>
@@ -384,6 +436,21 @@
                 </div>
             </div>
         </div>
+
+        <!-- ============ BATCH LOG TAB ============ -->
+        <div class="tab-panel" id="panel-batchlog" role="tabpanel" aria-labelledby="tab-batchlog">
+            <div class="card">
+                <h3>📋 Batch Processing Log</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0;">Saved dehydration batches stored in your browser's localStorage. Export regularly to prevent data loss.</p>
+                <div class="batch-log" id="batchLog">
+                    <div class="empty-state">No batches saved yet. Use "Save to Batch Log" from the Calculator tab.</div>
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                    <button class="btn btn-secondary" id="exportBatchLog">📥 Export All Batches</button>
+                    <button class="btn btn-secondary" id="clearBatchLog">🗑️ Clear All</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <footer class="site-footer">
@@ -400,43 +467,43 @@
     'use strict';
 
     // ========================================
-    // DATA LAYER: FRUIT DATABASE
+    // DATA LAYER: FRUIT DATABASE (FIXED)
     // ========================================
     const FRUITS_DB = [
-        { id: 'apple', name: 'Apple', np: 'स्याउ (Syaau)', emoji: '🍎', mcInit: 85, mcFinal: 18, temp: 60, time: 10, prep: 'Slice 5mm, treat with lemon juice to prevent browning' },
-        { id: 'mango', name: 'Mango', np: 'आँप (Aap)', emoji: '🥭', mcInit: 82, mcFinal: 16, temp: 58, time: 12, prep: 'Use ripe fruit, slice 6mm, optional sugar dip' },
-        { id: 'banana', name: 'Banana', np: 'केरा (Kera)', emoji: '🍌', mcInit: 75, mcFinal: 14, temp: 55, time: 10, prep: 'Slice lengthwise 4mm, dip in lemon/honey solution' },
-        { id: 'orange', name: 'Orange (segments)', np: 'सुन्तला (Suntala)', emoji: '🍊', mcInit: 87, mcFinal: 12, temp: 52, time: 15, prep: 'Remove membranes, separate segments' },
-        { id: 'tomato', name: 'Tomato', np: 'गोलभेडा (Golbheda)', emoji: '🍅', mcInit: 94, mcFinal: 12, temp: 60, time: 12, prep: 'Slice 5mm, optional salt sprinkle' },
-        { id: 'pineapple', name: 'Pineapple', np: 'भैंँ भँ (Bhainbh), अन्नस', emoji: '🍍', mcInit: 86, mcFinal: 16, temp: 58, time: 12, prep: 'Core removed, slice rings or cubes 1cm' },
-        { id: 'papaya', name: 'Papaya', np: 'मेवा (Mewa)', emoji: '🍈', mcInit: 89, mcFinal: 14, temp: 58, time: 12, prep: 'Cube 1cm, optional lime dip' },
-        { id: 'kiwi', name: 'Kiwi', np: 'किवी', emoji: '🥝', mcInit: 83, mcFinal: 16, temp: 52, time: 12, prep: 'Peel, slice 4mm' },
-        { id: 'strawberry', name: 'Strawberry', np: 'स्ट्रबेरी', emoji: '🍓', mcInit: 91, mcFinal: 12, temp: 52, time: 15, prep: 'Halve or slice 3mm' },
-        { id: 'litchi', name: 'Litchi', np: 'लिची (Lichi)', emoji: '🍒', mcInit: 81, mcFinal: 14, temp: 58, time: 14, prep: 'Peel, remove seed, halve' },
-        { id: 'peach', name: 'Peach', np: 'लाप्ची (Lapchi)', emoji: '🍑', mcInit: 88, mcFinal: 16, temp: 58, time: 12, prep: 'Halve, remove pit, optional blanch' },
-        { id: 'fig', name: 'Fig', np: 'आरुङ (Aarung)', emoji: '🫐', mcInit: 80, mcFinal: 18, temp: 55, time: 16, prep: 'Whole or halved, small fruits dry faster' },
-        { id: 'muskmelon', name: 'Muskmelon', np: 'खरबुजा (Kharbuja)', emoji: '🍈', mcInit: 90, mcFinal: 14, temp: 55, time: 12, prep: 'Peel, remove seeds, slice 8mm' },
-        { id: 'grapes', name: 'Grapes (Raisins)', np: 'किसमिस (Kismis)', emoji: '🍇', mcInit: 81, mcFinal: 16, temp: 55, time: 24, prep: 'Whole, dip in K2CO3 solution to crack skin' },
-        { id: 'pear', name: 'Pear', np: 'नासपाती (Naspati)', emoji: '🍐', mcInit: 84, mcFinal: 18, temp: 58, time: 12, prep: 'Slice 5mm, treat with ascorbic acid' },
-        { id: 'plum', name: 'Plum (Prunes)', np: 'आलु बुखारा', emoji: '🫐', mcInit: 85, mcFinal: 18, temp: 58, time: 18, prep: 'Halve, remove pit' },
-        { id: 'apricot', name: 'Apricot', np: 'खुबानी (Khubani)', emoji: '🍑', mcInit: 85, mcFinal: 18, temp: 58, time: 16, prep: 'Halve, remove pit, optional sulfite treatment' },
-        { id: 'guava', name: 'Guava', np: 'अम्बारी (Ambaari)', emoji: '🍐', mcInit: 86, mcFinal: 14, temp: 55, time: 12, prep: 'Slice 5mm, remove seeds' },
-        { id: 'jackfruit', name: 'Jackfruit', np: 'कटर (Katar)', emoji: '🍈', mcInit: 78, mcFinal: 14, temp: 55, time: 14, prep: 'Remove seeds, use bulbs only' },
-        { id: 'watermelon', name: 'Watermelon', np: 'कार्बोज (Karboj)', emoji: '🍉', mcInit: 92, mcFinal: 12, temp: 55, time: 14, prep: 'Slice 5mm, remove rind' },
-        { id: 'lemon', name: 'Lemon', np: 'कागती (Kagati)', emoji: '🍋', mcInit: 89, mcFinal: 12, temp: 52, time: 14, prep: 'Slice 3mm, optional sugar coating' },
-        { id: 'pomegranate', name: 'Pomegranate (Anar)', np: 'अनार (Anaar)', emoji: '🍎', mcInit: 80, mcFinal: 12, temp: 55, time: 18, prep: 'Arils only, spread thin' },
-        { id: 'cherry', name: 'Cherry', np: 'चेरी', emoji: '🍒', mcInit: 80, mcFinal: 16, temp: 55, time: 18, prep: 'Pitted, whole or halved' },
-        { id: 'blueberry', name: 'Blueberry', np: 'ब्लुबेरी', emoji: '🫐', mcInit: 84, mcFinal: 14, temp: 52, time: 18, prep: 'Whole, scoring skin helps' },
-        { id: 'raspberry', name: 'Raspberry', np: 'रास्पबेरी', emoji: '🍇', mcInit: 86, mcFinal: 10, temp: 50, time: 16, prep: 'Whole, spread single layer' },
-        { id: 'coconut', name: 'Coconut (copra)', np: 'नरिवल (Nariwal)', emoji: '🥥', mcInit: 50, mcFinal: 6, temp: 65, time: 8, prep: 'Grate or shred, low moisture start' },
-        { id: 'date', name: 'Date', np: 'खजूर (Khajur)', emoji: '🌴', mcInit: 35, mcFinal: 18, temp: 55, time: 10, prep: 'Pitted, whole' },
-        { id: 'persimmon', name: 'Persimmon', np: 'पर्सीमन', emoji: '🍅', mcInit: 82, mcFinal: 18, temp: 52, time: 20, prep: 'Whole, traditional hanging method' },
-        { id: 'mulberry', name: 'Mulberry', np: 'कैउँ (Kaiun)', emoji: '🫐', mcInit: 85, mcFinal: 12, temp: 50, time: 16, prep: 'Whole, delicate handling' },
-        { id: 'cucumber', name: 'Cucumber (chips)', np: 'काँक्रो (Kakro)', emoji: '🥒', mcInit: 96, mcFinal: 8, temp: 55, time: 10, prep: 'Slice 2mm, salt pre-treatment' }
+        { id: 'apple', name: 'Apple', np: 'स्याउ (Syaau)', emoji: '🍎', category: 'fruit', mcInit: 85, mcFinal: 18, temp: 60, time: 10, prep: 'Slice 5mm, treat with lemon juice to prevent browning' },
+        { id: 'mango', name: 'Mango', np: 'आँप (Aap)', emoji: '🥭', category: 'fruit', mcInit: 82, mcFinal: 16, temp: 58, time: 12, prep: 'Use ripe fruit, slice 6mm, optional sugar dip' },
+        { id: 'banana', name: 'Banana', np: 'केरा (Kera)', emoji: '🍌', category: 'fruit', mcInit: 75, mcFinal: 14, temp: 55, time: 10, prep: 'Slice lengthwise 4mm, dip in lemon/honey solution' },
+        { id: 'orange', name: 'Orange (segments)', np: 'सुन्तला (Suntala)', emoji: '🍊', category: 'fruit', mcInit: 87, mcFinal: 12, temp: 52, time: 15, prep: 'Remove membranes, separate segments' },
+        { id: 'tomato', name: 'Tomato', np: 'गोलभेडा (Golbheda)', emoji: '🍅', category: 'vegetable', mcInit: 94, mcFinal: 12, temp: 60, time: 12, prep: 'Slice 5mm, optional salt sprinkle' },
+        { id: 'pineapple', name: 'Pineapple', np: 'भैंँे भैंँ (Bhainbh), अन्नस', emoji: '🍍', category: 'fruit', mcInit: 86, mcFinal: 16, temp: 58, time: 12, prep: 'Core removed, slice rings or cubes 1cm' },
+        { id: 'papaya', name: 'Papaya', np: 'मेवा (Mewa)', emoji: '🍈', category: 'fruit', mcInit: 89, mcFinal: 14, temp: 58, time: 12, prep: 'Cube 1cm, optional lime dip' },
+        { id: 'kiwi', name: 'Kiwi', np: 'किवी', emoji: '🥝', category: 'fruit', mcInit: 83, mcFinal: 16, temp: 52, time: 12, prep: 'Peel, slice 4mm' },
+        { id: 'strawberry', name: 'Strawberry', np: 'स्ट्रबेरी', emoji: '🍓', category: 'fruit', mcInit: 91, mcFinal: 12, temp: 52, time: 15, prep: 'Halve or slice 3mm' },
+        { id: 'litchi', name: 'Litchi', np: 'लिची (Lichi)', emoji: '🍒', category: 'fruit', mcInit: 81, mcFinal: 14, temp: 58, time: 14, prep: 'Peel, remove seed, halve' },
+        { id: 'peach', name: 'Peach', np: 'लाप्ची (Lapchi)', emoji: '🍑', category: 'fruit', mcInit: 88, mcFinal: 16, temp: 58, time: 12, prep: 'Halve, remove pit, optional blanch' },
+        { id: 'fig', name: 'Fig', np: 'आरुङ (Aarung)', emoji: '🫐', category: 'fruit', mcInit: 80, mcFinal: 18, temp: 55, time: 16, prep: 'Whole or halved, small fruits dry faster' },
+        { id: 'muskmelon', name: 'Muskmelon', np: 'खरबुजा (Kharbuja)', emoji: '🍈', category: 'fruit', mcInit: 90, mcFinal: 14, temp: 55, time: 12, prep: 'Peel, remove seeds, slice 8mm' },
+        { id: 'grapes', name: 'Grapes (Raisins)', np: 'किसमिस (Kismis)', emoji: '🍇', category: 'fruit', mcInit: 81, mcFinal: 16, temp: 55, time: 24, prep: 'Whole, dip in K2CO3 solution to crack skin' },
+        { id: 'pear', name: 'Pear', np: 'नासपाती (Naspati)', emoji: '🍐', category: 'fruit', mcInit: 84, mcFinal: 18, temp: 58, time: 12, prep: 'Slice 5mm, treat with ascorbic acid' },
+        { id: 'plum', name: 'Plum (Prunes)', np: 'आलु बुखारा', emoji: '🫐', category: 'fruit', mcInit: 85, mcFinal: 18, temp: 58, time: 18, prep: 'Halve, remove pit' },
+        { id: 'apricot', name: 'Apricot', np: 'खुबानी (Khubani)', emoji: '🍑', category: 'fruit', mcInit: 85, mcFinal: 18, temp: 58, time: 16, prep: 'Halve, remove pit, optional sulfite treatment' },
+        { id: 'guava', name: 'Guava', np: 'अम्बारी (Ambaari)', emoji: '🍐', category: 'fruit', mcInit: 86, mcFinal: 14, temp: 55, time: 12, prep: 'Slice 5mm, remove seeds' },
+        { id: 'jackfruit', name: 'Jackfruit', np: 'कटर (Katar)', emoji: '🍈', category: 'fruit', mcInit: 78, mcFinal: 14, temp: 55, time: 14, prep: 'Remove seeds, use bulbs only' },
+        { id: 'watermelon', name: 'Watermelon', np: 'कार्बोज (Karboj)', emoji: '🍉', category: 'fruit', mcInit: 92, mcFinal: 12, temp: 55, time: 14, prep: 'Slice 5mm, remove rind' },
+        { id: 'lemon', name: 'Lemon', np: 'कागती (Kagati)', emoji: '🍋', category: 'fruit', mcInit: 89, mcFinal: 12, temp: 52, time: 14, prep: 'Slice 3mm, optional sugar coating' },
+        { id: 'pomegranate', name: 'Pomegranate (Anar)', np: 'अनार (Anaar)', emoji: '🍎', category: 'fruit', mcInit: 80, mcFinal: 12, temp: 55, time: 18, prep: 'Arils only, spread thin' },
+        { id: 'cherry', name: 'Cherry', np: 'चेरी', emoji: '🍒', category: 'fruit', mcInit: 80, mcFinal: 16, temp: 55, time: 18, prep: 'Pitted, whole or halved' },
+        { id: 'blueberry', name: 'Blueberry', np: 'ब्लुबेरी', emoji: '🫐', category: 'fruit', mcInit: 84, mcFinal: 14, temp: 52, time: 18, prep: 'Whole, scoring skin helps' },
+        { id: 'raspberry', name: 'Raspberry', np: 'रास्पबेरी', emoji: '🍇', category: 'fruit', mcInit: 86, mcFinal: 10, temp: 50, time: 16, prep: 'Whole, spread single layer' },
+        { id: 'coconut', name: 'Coconut (copra)', np: 'नरिवल (Nariwal)', emoji: '🥥', category: 'fruit', mcInit: 50, mcFinal: 6, temp: 65, time: 8, prep: 'Grate or shred, low moisture start' },
+        { id: 'date', name: 'Date', np: 'खजूर (Khajur)', emoji: '🌴', category: 'fruit', mcInit: 35, mcFinal: 18, temp: 55, time: 10, prep: 'Pitted, whole' },
+        { id: 'persimmon', name: 'Persimmon', np: 'पर्सीमन', emoji: '🍅', category: 'fruit', mcInit: 82, mcFinal: 18, temp: 52, time: 20, prep: 'Whole, traditional hanging method' },
+        { id: 'mulberry', name: 'Mulberry', np: 'कैउँ (Kaiun)', emoji: '🫐', category: 'fruit', mcInit: 85, mcFinal: 12, temp: 50, time: 16, prep: 'Whole, delicate handling' },
+        { id: 'cucumber', name: 'Cucumber (chips)', np: 'काँक्रो (Kakro)', emoji: '🥒', category: 'vegetable', mcInit: 96, mcFinal: 8, temp: 55, time: 10, prep: 'Slice 2mm, salt pre-treatment' }
     ];
 
     // ========================================
-    // DATA LAYER: DRYING METHODS
+    // DATA LAYER: DRYING METHODS (COMPLETE)
     // ========================================
     const DRYING_METHODS = {
         sun: {
@@ -445,9 +512,9 @@
             time: '2-5 days',
             energy: 'Very Low',
             quality: '50-60%',
-            cost: '₺ (Lowest)',
+            cost: 'Lowest',
             bestFor: 'Hardy fruits (grapes, figs, apricots). Requires hot, dry climate with low humidity.',
-            k: 0.05, // drying rate constant (1/hr)
+            k: 0.05,
             energyKwh: 0
         },
         solar: {
@@ -456,7 +523,7 @@
             time: '1-3 days',
             energy: 'Low',
             quality: '70-80%',
-            cost: '₺₺ (Low)',
+            cost: 'Low',
             bestFor: 'Most fruits. Protected from dust/insects. Ideal for Nepal hills with good sun exposure.',
             k: 0.12,
             energyKwh: 0.5
@@ -467,7 +534,7 @@
             time: '6 - 18 hrs',
             energy: 'Medium',
             quality: '80-90%',
-            cost: '₺₺₺ (Medium)',
+            cost: 'Medium',
             bestFor: 'Commercial production. Consistent quality. Industry standard for most dried fruits.',
             k: 0.25,
             energyKwh: 3.5
@@ -478,7 +545,7 @@
             time: '20 - 40 hrs',
             energy: 'Very High',
             quality: '95-99%',
-            cost: '₺₺₺₺₺ (Highest)',
+            cost: 'Highest',
             bestFor: 'Premium products. Heat-sensitive nutrients preserved. Excellent for export-grade berries, instant beverages.',
             k: 0.15,
             energyKwh: 12.0
@@ -489,7 +556,7 @@
             time: '4 - 12 hrs',
             energy: 'High',
             quality: '90-95%',
-            cost: '₺₺₺₺ (High)',
+            cost: 'High',
             bestFor: 'Heat-sensitive fruits. Lower temperature than hot air. Good color/flavor retention.',
             k: 0.30,
             energyKwh: 6.0
@@ -508,7 +575,7 @@
     };
 
     // ========================================
-    // CALCULATION ENGINE
+    // CALCULATION ENGINE (COMPLETE)
     // ========================================
     const Calculator = {
         // Core moisture yield formula: Wf = Wi × (100 - MCi) / (100 - MCf)
@@ -521,42 +588,37 @@
         },
 
         // Drying time using simplified Page model: MR = exp(-kt)
-        // Solve for t when MR = (MCf - MCe) / (MCi - MCe)
         dryingTime(mcInit, mcFinal, method, altitudeM = 0) {
             const m = DRYING_METHODS[method];
-            const mcEquilibrium = 5; // typical equilibrium MC for dried fruits
+            const mcEquilibrium = 5;
             const MR = (mcFinal - mcEquilibrium) / (mcInit - mcEquilibrium);
             const t = -Math.log(MR) / m.k;
             
-            // Altitude correction: higher altitude = lower boiling point = slightly faster drying
-            // Approximate: -3% time per 1000m altitude
+            // Altitude correction: -3% time per 1000m altitude
             const altitudeFactor = 1 - (altitudeM * 0.0003);
             return Math.max(1, t * altitudeFactor);
         },
 
-        // Water activity estimation from moisture content (simplified)
-        // Based on BET-type sorption isotherm approximation
+        // Water activity estimation
         waterActivity(mcFinal, fruitSugarFactor = 1.0) {
-            // Simplified linear approximation for typical fruits
-            // Real model would use GAB or Peleg equations
             const aw = 0.004 * mcFinal * fruitSugarFactor + 0.15;
             return Math.min(0.95, Math.max(0.2, aw));
         },
 
-        // Boiling point at altitude (Clausius-Clapeyron approximation)
+        // Boiling point at altitude
         boilingPoint(altitudeM) {
-            return 100 - (altitudeM * 0.0033); // ~1°C drop per 300m
+            return 100 - (altitudeM * 0.0033);
         },
 
         // Energy calculation
         energyConsumption(method, initialWeight, time) {
             const m = DRYING_METHODS[method];
-            return m.energyKwh * initialWeight * (time / 10); // normalized
+            return m.energyKwh * initialWeight * (time / 10);
         },
 
         // Cost calculation
         costAnalysis(batchSize, elecCost, dryerEff, freshPrice, sellingPrice, method, time) {
-            const yieldData = this.moistureYield(batchSize, 85, 15); // typical
+            const yieldData = this.moistureYield(batchSize, 85, 15);
             const energy = this.energyConsumption(method, batchSize, time);
             const adjustedEnergy = energy / (dryerEff / 100);
             const electricityCost = adjustedEnergy * elecCost;
@@ -583,9 +645,14 @@
         ).join('');
         select.addEventListener('change', (e) => {
             currentFruit = FRUITS_DB.find(f => f.id === e.target.value);
-            document.getElementById('mcInit').value = currentFruit.mcInit;
-            document.getElementById('mcFinal').value = currentFruit.mcFinal;
+            // Clamp slider to fruit's actual range
+            const mcInitSlider = document.getElementById('mcInit');
+            mcInitSlider.min = Math.max(30, currentFruit.mcInit - 10);
+            mcInitSlider.max = Math.min(98, currentFruit.mcInit + 10);
+            mcInitSlider.value = currentFruit.mcInit;
             document.getElementById('mcInitVal').textContent = currentFruit.mcInit + '%';
+            
+            document.getElementById('mcFinal').value = currentFruit.mcFinal;
             document.getElementById('mcFinalVal').textContent = currentFruit.mcFinal + '%';
             updateFruitHint();
             calculate();
@@ -599,18 +666,31 @@
     }
 
     function calculate() {
-        const initialWeight = parseFloat(document.getElementById('initialWeight').value) || 0;
+        const initialWeight = parseFloat(document.getElementById('initialWeight').value);
         const mcInit = parseFloat(document.getElementById('mcInit').value);
         const mcFinal = parseFloat(document.getElementById('mcFinal').value);
         const method = document.getElementById('dryingMethod').value;
+        
+        // Validate inputs
+        if (isNaN(initialWeight) || initialWeight <= 0) {
+            document.getElementById('weightError').classList.add('show');
+            return;
+        }
+        document.getElementById('weightError').classList.remove('show');
+
+        // Get altitude
         const altSelect = document.getElementById('altitude').value;
-        const altitude = altSelect === 'custom' ? 0 : parseInt(altSelect);
+        let altitude = 0;
+        if (altSelect === 'custom') {
+            altitude = parseFloat(document.getElementById('customAltitude').value) || 0;
+        } else {
+            altitude = parseInt(altSelect);
+        }
 
         // Core calculations
         const yieldData = Calculator.moistureYield(initialWeight, mcInit, mcFinal);
         const time = Calculator.dryingTime(mcInit, mcFinal, method, altitude);
         const aw = Calculator.waterActivity(mcFinal);
-        const bp = Calculator.boilingPoint(altitude);
 
         // Display results
         document.getElementById('finalWeight').textContent = yieldData.finalWeight.toFixed(2);
@@ -676,7 +756,6 @@
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
 
-        // Generate data points using exponential decay
         const points = [];
         const steps = 50;
         const mcEquilibrium = 5;
@@ -689,17 +768,12 @@
             points.push({ t, mc });
         }
 
-        // Scale functions
         const scaleX = (t) => pad.left + (t / totalTime) * plotW;
         const scaleY = (mc) => pad.top + plotH - ((mc - 0) / (mcInit + 5)) * plotH;
 
-        // Build SVG
         let html = '';
-        
-        // Background grid
         html += `<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="var(--bg-primary)" stroke="var(--border)" stroke-width="1"/>`;
         
-        // Horizontal grid lines
         for (let i = 0; i <= 4; i++) {
             const y = pad.top + (plotH / 4) * i;
             const mc = mcInit + 5 - ((mcInit + 5) / 4) * i;
@@ -707,7 +781,6 @@
             html += `<text x="${pad.left - 5}" y="${y + 4}" text-anchor="end" fill="var(--text-secondary)" font-size="10">${mc.toFixed(0)}%</text>`;
         }
 
-        // Vertical grid lines
         for (let i = 0; i <= 5; i++) {
             const x = pad.left + (plotW / 5) * i;
             const t = (totalTime / 5) * i;
@@ -715,30 +788,24 @@
             html += `<text x="${x}" y="${pad.top + plotH + 15}" text-anchor="middle" fill="var(--text-secondary)" font-size="10">${t.toFixed(1)}h</text>`;
         }
 
-        // Axis labels
         html += `<text x="${pad.left + plotW / 2}" y="${H - 5}" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">Time (hours)</text>`;
         html += `<text x="12" y="${pad.top + plotH / 2}" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600" transform="rotate(-90, 12, ${pad.top + plotH / 2})">Moisture (%)</text>`;
 
-        // Target moisture line
         const targetY = scaleY(mcFinal);
         html += `<line x1="${pad.left}" y1="${targetY}" x2="${pad.left + plotW}" y2="${targetY}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="5,3"/>`;
         html += `<text x="${pad.left + plotW - 5}" y="${targetY - 5}" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">Target: ${mcFinal}%</text>`;
 
-        // Drying curve path
         const pathData = points.map((p, i) => 
             (i === 0 ? 'M' : 'L') + scaleX(p.t).toFixed(1) + ',' + scaleY(p.mc).toFixed(1)
         ).join(' ');
         
-        // Area fill under curve
         const areaData = pathData + ` L${scaleX(totalTime).toFixed(1)},${scaleY(0).toFixed(1)} L${scaleX(0).toFixed(1)},${scaleY(0).toFixed(1)} Z`;
         html += `<path d="${areaData}" fill="var(--accent)" opacity="0.1"/>`;
         html += `<path d="${pathData}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-        // Start and end points
         html += `<circle cx="${scaleX(0)}" cy="${scaleY(mcInit)}" r="5" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
         html += `<circle cx="${scaleX(totalTime)}" cy="${scaleY(mcFinal)}" r="5" fill="#10b981" stroke="#fff" stroke-width="2"/>`;
         
-        // Labels for points
         html += `<text x="${scaleX(0) + 8}" y="${scaleY(mcInit) - 8}" fill="var(--accent)" font-size="10" font-weight="700">${mcInit}%</text>`;
         html += `<text x="${scaleX(totalTime) - 8}" y="${scaleY(mcFinal) - 8}" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">${mcFinal}%</text>`;
 
@@ -759,6 +826,7 @@
                 <td class="emoji">${f.emoji}</td>
                 <td><strong>${f.name}</strong></td>
                 <td>${f.np}</td>
+                <td><span class="category-badge category-${f.category}">${f.category}</span></td>
                 <td>${f.mcInit}%</td>
                 <td>${f.mcFinal}%</td>
                 <td>${f.temp}°C</td>
@@ -808,18 +876,91 @@
         document.getElementById('profit').textContent = Math.round(result.profit).toLocaleString();
         document.getElementById('margin').textContent = result.margin.toFixed(1);
         
-        // Break-even: if there's fixed equipment cost, how many batches to recover
-        // Simplified: assume NPR 50,000 equipment cost
         const equipmentCost = 50000;
         const breakEven = result.profit > 0 ? Math.ceil(equipmentCost / result.profit) : '∞';
         document.getElementById('breakEven').textContent = breakEven;
 
-        // Color code profit
         const profitEl = document.getElementById('profit').parentElement;
         profitEl.classList.remove('success', 'warning', 'danger');
         if (result.profit > 0) profitEl.classList.add('success');
         else if (result.profit > -1000) profitEl.classList.add('warning');
         else profitEl.classList.add('danger');
+    }
+
+    // ========================================
+    // BATCH LOG
+    // ========================================
+    function saveBatch() {
+        const mcInit = document.getElementById('mcInit').value;
+        const mcFinal = document.getElementById('mcFinal').value;
+        const initialWeight = document.getElementById('initialWeight').value;
+        const method = document.getElementById('dryingMethod').value;
+        const yieldData = Calculator.moistureYield(parseFloat(initialWeight), parseFloat(mcInit), parseFloat(mcFinal));
+        const time = Calculator.dryingTime(parseFloat(mcInit), parseFloat(mcFinal), method);
+        const aw = Calculator.waterActivity(parseFloat(mcFinal));
+
+        const batch = {
+            id: Date.now(),
+            date: new Date().toISOString(),
+            fruit: currentFruit.name,
+            method: DRYING_METHODS[method].name,
+            initialWeight,
+            mcInit,
+            mcFinal,
+            finalWeight: yieldData.finalWeight.toFixed(2),
+            waterRemoved: yieldData.waterRemoved.toFixed(2),
+            yieldPct: yieldData.yieldPct.toFixed(1),
+            dryingTime: time.toFixed(1),
+            waterActivity: aw.toFixed(3)
+        };
+
+        const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
+        batches.unshift(batch);
+        if (batches.length > 50) batches.pop();
+        localStorage.setItem('dehydration_batches', JSON.stringify(batches));
+        
+        renderBatchLog();
+        showToast('✓ Batch saved to log');
+    }
+
+    function renderBatchLog() {
+        const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
+        const container = document.getElementById('batchLog');
+        
+        if (batches.length === 0) {
+            container.innerHTML = '<div class="empty-state">No batches saved yet. Use "Save to Batch Log" from the Calculator tab.</div>';
+            return;
+        }
+
+        container.innerHTML = batches.map(b => `
+            <div class="batch-item">
+                <div class="batch-header">
+                    <span class="batch-title">${b.fruit} - ${b.method}</span>
+                    <span class="batch-date">${new Date(b.date).toLocaleString()}</span>
+                </div>
+                <div class="batch-details">
+                    ${b.initialWeight}kg → ${b.finalWeight}kg (${b.yieldPct}% yield) | ${b.dryingTime}h | a_w: ${b.waterActivity}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function exportBatchLog() {
+        const batches = JSON.parse(localStorage.getItem('dehydration_batches') || '[]');
+        if (batches.length === 0) {
+            showToast('No batches to export');
+            return;
+        }
+        const json = JSON.stringify(batches, null, 2);
+        downloadFile(json, `batch_log_${Date.now()}.json`, 'application/json');
+        showToast('✓ Batch log exported');
+    }
+
+    function clearBatchLog() {
+        if (!confirm('Delete all batch logs? This cannot be undone.')) return;
+        localStorage.removeItem('dehydration_batches');
+        renderBatchLog();
+        showToast('✓ Batch log cleared');
     }
 
     // ========================================
@@ -933,7 +1074,8 @@ Generated: ${new Date().toLocaleString()}`;
                 initialWeight: document.getElementById('initialWeight').value,
                 mcInit: document.getElementById('mcInit').value,
                 mcFinal: document.getElementById('mcFinal').value,
-                altitude: document.getElementById('altitude').value
+                altitude: document.getElementById('altitude').value,
+                customAltitude: document.getElementById('customAltitude').value
             }));
         } catch (e) {}
     }
@@ -953,7 +1095,13 @@ Generated: ${new Date().toLocaleString()}`;
                 document.getElementById('mcFinal').value = saved.mcFinal;
                 document.getElementById('mcFinalVal').textContent = saved.mcFinal + '%';
             }
-            if (saved.altitude) document.getElementById('altitude').value = saved.altitude;
+            if (saved.altitude) {
+                document.getElementById('altitude').value = saved.altitude;
+                if (saved.altitude === 'custom' && saved.customAltitude) {
+                    document.getElementById('customAltitude').value = saved.customAltitude;
+                    document.getElementById('customAltitudeGroup').style.display = 'block';
+                }
+            }
             currentFruit = FRUITS_DB.find(f => f.id === saved.fruit) || FRUITS_DB[0];
             updateFruitHint();
         } catch (e) {}
@@ -995,11 +1143,17 @@ Generated: ${new Date().toLocaleString()}`;
         loadState();
         renderDatabase();
         renderMethods();
+        renderBatchLog();
 
         // Input listeners
-        ['initialWeight', 'mcInit', 'mcFinal', 'dryingMethod', 'altitude'].forEach(id => {
+        ['initialWeight', 'mcInit', 'mcFinal', 'dryingMethod', 'altitude', 'customAltitude'].forEach(id => {
             document.getElementById(id).addEventListener('input', calculate);
             document.getElementById(id).addEventListener('change', calculate);
+        });
+
+        // Altitude custom toggle
+        document.getElementById('altitude').addEventListener('change', (e) => {
+            document.getElementById('customAltitudeGroup').style.display = e.target.value === 'custom' ? 'block' : 'none';
         });
 
         // Range slider value displays
@@ -1008,6 +1162,13 @@ Generated: ${new Date().toLocaleString()}`;
         });
         document.getElementById('mcFinal').addEventListener('input', (e) => {
             document.getElementById('mcFinalVal').textContent = e.target.value + '%';
+        });
+
+        // Pre-treatment checkboxes
+        document.querySelectorAll('.preTreatment-item input').forEach(cb => {
+            cb.addEventListener('change', (e) => {
+                e.target.parentElement.classList.toggle('selected', e.target.checked);
+            });
         });
 
         // Database search
@@ -1021,7 +1182,12 @@ Generated: ${new Date().toLocaleString()}`;
         // Export buttons
         document.getElementById('exportCSV').addEventListener('click', exportCSV);
         document.getElementById('exportJSON').addEventListener('click', exportJSON);
+        document.getElementById('saveBatch').addEventListener('click', saveBatch);
         document.getElementById('copySummary').addEventListener('click', copySummary);
+
+        // Batch log buttons
+        document.getElementById('exportBatchLog').addEventListener('click', exportBatchLog);
+        document.getElementById('clearBatchLog').addEventListener('click', clearBatchLog);
 
         // Initial calculation
         calculate();
