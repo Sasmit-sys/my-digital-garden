@@ -976,18 +976,41 @@ body.reading-mode-active {
     color: #1a1a1a !important;
 }
 
-/* FIX: Use display:none instead of opacity to remove from layout */
+/* Hide header, footer, and controls - but KEEP the back button */
 body.reading-mode-active .site-header,
 body.reading-mode-active .site-footer,
-body.reading-mode-active .note-controls,
-body.reading-mode-active .back-button {
+body.reading-mode-active .note-controls {
     display: none !important;
+}
+
+/* Back button should remain visible in reading mode */
+body.reading-mode-active .back-button {
+    display: inline-block !important;
+    position: fixed !important;
+    top: 2rem !important;
+    left: 2rem !important;
+    background: rgba(245, 158, 11, 0.9) !important;
+    color: #fff !important;
+    padding: 0.6rem 1.2rem !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    z-index: 1000 !important;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3) !important;
+    transition: all 0.2s ease !important;
+}
+
+body.reading-mode-active .back-button:hover {
+    background: var(--accent-hover, #d97706) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4) !important;
 }
 
 body.reading-mode-active .note-article {
     max-width: 700px;
-    margin: 2rem auto; /* FIX: Reduced top margin */
+    margin: 2rem auto;
     padding: 0 2rem;
+    padding-top: 4rem !important; /* Extra space for the fixed back button */
 }
 
 body.reading-mode-active .note-article-title,
