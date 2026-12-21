@@ -25,8 +25,7 @@ const TOOLS_LIST = [
     'strike-dip-converter.html', 
     'mineral-identifier.html', 
     'geological-time.html',
-    'himalayan-geology-tools.html', 
-    'fruit-dehydration.html', 
+    'himalayan-geology-tools.html',  
     'color-picker.md',
     'color-blender.md'  
 ];
@@ -43,8 +42,7 @@ const HTML_TOOLS_META = {
     'strike-dip-converter.html': { title: 'Strike & Dip Converter', icon: '🧭', description: 'Convert geological measurements between Quadrant and Azimuth notation.', keywords: ['strike', 'dip', 'geology', 'converter', 'azimuth'] },
     'mineral-identifier.html': { title: 'Mineral Identification Helper', icon: '🔬', description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, and luster.', keywords: ['mineral', 'identification', 'geology', 'rock', 'mohs'] },
     'geological-time.html': { title: 'Geological Time Scale Explorer', icon: '🌍', description: 'Interactive time scale with deep time calculator, radiometric dating, and quiz.', keywords: ['geological', 'time', 'scale', 'explorer', 'dating', 'history'] },
-    'himalayan-geology-tools.html': { title: 'Himalayan Geology Field Tools', icon: '🏔️', description: 'Siwalik classifier, thrust dip calculator, and offline field log.', keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log'] }, // <-- FIXED: Added missing comma here
-    'fruit-dehydration.html': { title: 'Fruit Dehydration Calculator', icon: '🍎', description: 'Scientific tool for moisture yield, drying time, water activity, and energy cost estimation.', keywords: ['fruit', 'dehydration', 'drying', 'food tech', 'moisture', 'calculator'] },
+    'himalayan-geology-tools.html': { title: 'Himalayan Geology Field Tools', icon: '🏔️', description: 'Siwalik classifier, thrust dip calculator, and offline field log.', keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log'] },
     'color-picker.html': { title: 'Advanced Color Picker', icon: '🎯', description: 'Pick, convert, and identify colors with HEX, RGB, HSL, and named color support.', keywords: ['color', 'picker', 'converter', 'hex', 'rgb', 'hsl'] },
     'color-blender.html': { title: 'Advanced Color Blender', icon: '🌈', description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.', keywords: ['color', 'blending', 'css', 'design', 'oklab'] }
 };
