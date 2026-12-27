@@ -7,7 +7,6 @@ const CONFIG = {
     REPO_NAME: 'my-digital-garden',
     BRANCH: 'main',
     GALLERY_MANIFEST: '/content/gallery-manifest.json',
-    GALLERY_JSON: '/content/gallery.json',
     GALLERY_FOLDER: '/content/gallery',
     LAZY_LOADING_THRESHOLD: '200px'
 };
@@ -33,24 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadGallery() {
     try {
-        // Load both sources: Markdown is current, while gallery.json still has legacy items.
         const manifestUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.GALLERY_MANIFEST}?t=${Date.now()}`;
-        const jsonUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.GALLERY_JSON}?t=${Date.now()}`;
-        const [manifestResponse, jsonResponse] = await Promise.all([
-            fetch(manifestUrl),
-            fetch(jsonUrl)
-        ]);
+        const manifestResponse = await fetch(manifestUrl);
         
         if (!manifestResponse.ok) throw new Error('Failed to load gallery manifest');
-        if (!jsonResponse.ok) throw new Error('Failed to load gallery JSON');
         
         const manifest = await manifestResponse.json();
-        const gallery = await jsonResponse.json();
         if (!manifest || !Array.isArray(manifest.items)) {
             throw new Error('Invalid gallery manifest structure');
-        }
-        if (!gallery || !Array.isArray(gallery.items)) {
-            throw new Error('Invalid gallery JSON structure');
         }
 
         const filenames = manifest.items;
@@ -70,8 +59,7 @@ async function loadGallery() {
         });
         
         const items = await Promise.all(itemPromises);
-        const markdownItems = items.filter(i => i !== null);
-        allGalleryItems = mergeGalleryItems(gallery.items, markdownItems);
+        allGalleryItems = items.filter(i => i !== null);
         
         allGalleryItems.sort((a, b) => {
             const dateA = new Date(a.date || 0).getTime();
@@ -86,34 +74,6 @@ async function loadGallery() {
         console.error('Error loading gallery:', error);
         throw error;
     }
-}
-
-function mergeGalleryItems(legacyItems, markdownItems) {
-    const itemsByKey = new Map();
-
-    legacyItems.forEach(item => {
-        if (item && typeof item === 'object' && !Array.isArray(item)) {
-            itemsByKey.set(getGalleryItemKey(item), item);
-        }
-    });
-
-    markdownItems.forEach(item => {
-        const key = getGalleryItemKey(item);
-        const existing = itemsByKey.get(key);
-        itemsByKey.set(key, existing ? { ...existing, ...item } : item);
-    });
-
-    return [...itemsByKey.values()];
-}
-
-function getGalleryItemKey(item) {
-    const videoUrl = typeof item.video_url === 'string' ? item.video_url.trim() : '';
-    const image = typeof item.image === 'string' ? item.image.trim() : '';
-    if (videoUrl) return `video:${videoUrl}`;
-    if (image) return `image:${image}`;
-
-    const title = typeof item.title === 'string' ? item.title.trim().toLowerCase() : '';
-    return `${item.type || ''}:${title}:${item.date || ''}`;
 }
 
 function parseGalleryFile(text, filename) {

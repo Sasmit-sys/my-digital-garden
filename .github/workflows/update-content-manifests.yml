@@ -11,6 +11,10 @@ on:
       - ".github/workflows/update-content-manifests.yml"
   workflow_dispatch:
 
+concurrency:
+  group: content-manifests-main
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -20,6 +24,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Regenerate manifests
         run: python3 scripts/update-content-manifests.py
@@ -33,5 +39,5 @@ jobs:
             echo "Content manifests are already up to date."
           else
             git commit -m "chore: update content manifests"
-            git push
+            git push origin HEAD:main
           fi
