@@ -1,8 +1,8 @@
 ---
 slug: ganesh-bandana
 title: श्री गणेश वन्दना
-date: 2026-12-13T09:44:00
-category: Bhajan
+date: 2026-12-27
+category: Ganesh bhajan
 excerpt: जय गणेश जय गणेश जय गणेश देवा । माता तो पारवती पिता महादेवा ।
 image: /images/uploads/lor25a.jpg
 comments: []
