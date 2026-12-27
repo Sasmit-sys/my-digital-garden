@@ -1,8 +1,8 @@
 ---
 slug: shamba-sada-shiva-shambho
 title: ईशगिरीश नरेश परेश
-date: 2026-12-14T10:24:00
-category: Bhajan
+date: 2026-12-27
+category: Stotra
 excerpt: साम्ब सदाशिव शम्भो शङ्कर शरणं मे तव चरणयुगम्॥
 image: /images/uploads/1000007156.jpg
 comments: []
