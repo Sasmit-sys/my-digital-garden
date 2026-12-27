@@ -14,12 +14,21 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-content-manifests
+  cancel-in-progress: false
+
 jobs:
   update-manifests:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Synchronize with main
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
 
       - name: Regenerate manifests
         run: python3 scripts/update-content-manifests.py
@@ -28,10 +37,21 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/notes-manifest.json content/gallery-manifest.json
-          if git diff --cached --quiet; then
-            echo "Content manifests are already up to date."
-          else
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 scripts/update-content-manifests.py
+            git add content/notes-manifest.json content/gallery-manifest.json
+            if git diff --cached --quiet; then
+              echo "Content manifests are already up to date."
+              exit 0
+            fi
             git commit -m "chore: update content manifests"
-            git push
-          fi
+            if git push origin main; then
+              exit 0
+            fi
+            echo "Push attempt ${attempt} failed; retrying..."
+            sleep 5
+          done
+          echo "Unable to push updated manifests after 3 attempts."
+          exit 1
