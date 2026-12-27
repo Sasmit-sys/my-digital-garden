@@ -78,6 +78,14 @@
         .status-msg { text-align: center; margin-top: 1rem; font-size: 0.95rem; font-weight: 600; min-height: 1.5rem; }
         .status-msg.success { color: #16a34a; }
         .status-msg.error { color: #ef4444; }
+        .quality-control { margin: 1.25rem auto 0; max-width: 420px; color: var(--text-primary); }
+        .quality-control label { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+        .quality-control input { width: 100%; margin: 0.75rem 0 0.25rem; accent-color: var(--accent); }
+        .quality-control small { display: block; color: var(--text-secondary); }
+        .batch-results { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+        .batch-results li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+        .batch-file-name { min-width: 0; overflow-wrap: anywhere; }
+        .batch-file-error { color: #ef4444; text-align: right; }
 
         @media (max-width: 768px) {
             .comparison-grid { grid-template-columns: 1fr; }
@@ -119,9 +127,17 @@
             <!-- Upload Area -->
             <div class="drop-zone" id="dropZone">
                 <div class="drop-zone-icon">📁</div>
-                <div class="drop-zone-text" id="dropZoneText">Drag & Drop your image here</div>
-                <div class="drop-zone-sub">or click to browse (JPEG, PNG, WebP)</div>
-                <input type="file" id="fileInput" class="file-input" accept="image/jpeg, image/png, image/webp" aria-label="Upload image file">
+                <div class="drop-zone-text" id="dropZoneText">Drag & Drop images here</div>
+                <div class="drop-zone-sub">or click to browse (JPEG, PNG, WebP; up to 15MB each)</div>
+                <input type="file" id="fileInput" class="file-input" accept="image/jpeg, image/png, image/webp" multiple aria-label="Upload images">
+            </div>
+            <div class="quality-control">
+                <label for="qualityInput">
+                    <span>JPEG / WebP output quality</span>
+                    <output id="qualityValue" for="qualityInput">95%</output>
+                </label>
+                <input id="qualityInput" type="range" min="50" max="100" value="95" aria-label="JPEG and WebP output quality">
+                <small>PNG stays lossless. JPEG and WebP keep their original format.</small>
             </div>
 
             <!-- Results Area -->
@@ -143,17 +159,17 @@
                         <ul class="meta-list">
                             <li><span class="meta-label">File Size</span><span class="meta-value" id="cleanSize">-</span></li>
                             <li><span class="meta-label">Dimensions</span><span class="meta-value" id="cleanDimensions">-</span></li>
-                            <li><span class="meta-label">EXIF Data</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
-                            <li><span class="meta-label">GPS Location</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
-                            <li><span class="meta-label">Camera Info</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
+                            <li><span class="meta-label">Metadata</span><span class="meta-value redacted">Removed by re-encoding</span></li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="status-msg" id="statusMsg"></div>
+                <ul class="batch-results" id="batchResults" aria-label="Processed images"></ul>
 
                 <div class="action-bar">
-                    <a id="downloadBtn" class="btn btn-primary" download="cleaned-image.jpg">📥 Download Clean Image</a>
+                    <a id="downloadBtn" class="btn btn-primary" download="cleaned-image.jpg" hidden>📥 Download Clean Image</a>
+                    <button id="downloadZipBtn" class="btn btn-secondary" type="button" disabled>📦 Create ZIP</button>
                     <button id="resetBtn" class="btn btn-secondary">🗑️ Process Another</button>
                 </div>
             </div>
@@ -183,196 +199,409 @@
         const cleanSize = document.getElementById('cleanSize');
         const cleanDimensions = document.getElementById('cleanDimensions');
         const downloadBtn = document.getElementById('downloadBtn');
+        const downloadZipBtn = document.getElementById('downloadZipBtn');
         const resetBtn = document.getElementById('resetBtn');
         const statusMsg = document.getElementById('statusMsg');
+        const batchResults = document.getElementById('batchResults');
+        const qualityInput = document.getElementById('qualityInput');
+        const qualityValue = document.getElementById('qualityValue');
+        const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+        const fileExtensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+        const cleanedBlobUrls = new Set();
+        const processedImages = [];
+        const downloadNames = new Set();
+        const crcTable = new Uint32Array(256);
+        for (let index = 0; index < crcTable.length; index += 1) {
+            let value = index;
+            for (let bit = 0; bit < 8; bit += 1) {
+                value = value & 1 ? (value >>> 1) ^ 0xEDB88320 : value >>> 1;
+            }
+            crcTable[index] = value >>> 0;
+        }
 
-        let cleanedBlobUrl = null;
         let originalObjectUrl = null;
+        let isProcessing = false;
 
-        // Drag and Drop Events
-        dropZone.addEventListener('click', () => {
-            if (!dropZone.classList.contains('processing')) fileInput.click();
+        qualityInput.addEventListener('input', () => {
+            qualityValue.value = `${qualityInput.value}%`;
         });
-        
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            if (!dropZone.classList.contains('processing')) dropZone.classList.add('dragover');
+
+        dropZone.addEventListener('click', () => {
+            if (!isProcessing) fileInput.click();
+        });
+
+        dropZone.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            if (!isProcessing) dropZone.classList.add('dragover');
         });
 
         dropZone.addEventListener('dragleave', () => {
             dropZone.classList.remove('dragover');
         });
 
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
+        dropZone.addEventListener('drop', (event) => {
+            event.preventDefault();
             dropZone.classList.remove('dragover');
-            if (e.dataTransfer.files.length && !dropZone.classList.contains('processing')) {
-                handleFile(e.dataTransfer.files[0]);
-            }
+            if (!isProcessing) handleFiles(event.dataTransfer.files);
         });
 
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length) {
-                handleFile(e.target.files[0]);
-            }
-        });
-
-        resetBtn.addEventListener('click', () => {
-            resultsArea.classList.remove('show');
+        fileInput.addEventListener('change', (event) => {
+            handleFiles(event.target.files);
             fileInput.value = '';
-            dropZone.classList.remove('processing');
-            dropZoneText.textContent = 'Drag & Drop your image here';
-            
-            if (cleanedBlobUrl) {
-                URL.revokeObjectURL(cleanedBlobUrl);
-                cleanedBlobUrl = null;
-            }
+        });
+
+        resetBtn.addEventListener('click', resetTool);
+        downloadZipBtn.addEventListener('click', createZipDownload);
+
+        function resetTool() {
             if (originalObjectUrl) {
                 URL.revokeObjectURL(originalObjectUrl);
                 originalObjectUrl = null;
             }
+            cleanedBlobUrls.forEach((url) => URL.revokeObjectURL(url));
+            cleanedBlobUrls.clear();
+            processedImages.length = 0;
+            downloadNames.clear();
+            originalPreview.removeAttribute('src');
+            cleanedPreview.removeAttribute('src');
+            downloadBtn.removeAttribute('href');
+            downloadBtn.download = 'cleaned-image.jpg';
+            downloadBtn.hidden = true;
+            resultsArea.classList.remove('show');
+            batchResults.replaceChildren();
+            originalMeta.replaceChildren();
             statusMsg.textContent = '';
             statusMsg.className = 'status-msg';
-            originalMeta.innerHTML = '';
-        });
+            cleanSize.textContent = '-';
+            cleanDimensions.textContent = '-';
+            downloadZipBtn.disabled = true;
+            downloadZipBtn.textContent = '📦 Create ZIP';
+            fileInput.disabled = false;
+            fileInput.value = '';
+            dropZone.classList.remove('processing');
+            dropZoneText.textContent = 'Drag & Drop images here';
+        }
 
-        function handleFile(file) {
-            if (!file.type.match('image.*')) {
-                showStatus('Please select a valid image file (JPEG, PNG, WebP).', 'error');
-                return;
+        function validateFile(file) {
+            if (!allowedTypes.has(file.type)) {
+                return 'Unsupported format. Use JPEG, PNG, or WebP.';
             }
-
             if (file.size > 15 * 1024 * 1024) {
-                showStatus('File is too large. Maximum size is 15MB.', 'error');
-                return;
+                return 'File is too large. Maximum size is 15MB.';
+            }
+            return '';
+        }
+
+        async function handleFiles(fileList) {
+            const files = Array.from(fileList);
+            if (!files.length || isProcessing) return;
+
+            resetTool();
+            resultsArea.classList.add('show');
+            isProcessing = true;
+            fileInput.disabled = true;
+            resetBtn.disabled = true;
+            dropZone.classList.add('processing');
+            dropZoneText.textContent = `Processing ${files.length} image${files.length === 1 ? '' : 's'}...`;
+
+            let succeeded = 0;
+            try {
+                for (const [index, file] of files.entries()) {
+                    const validationError = validateFile(file);
+                    if (validationError) {
+                        appendBatchResult(file.name, null, null, validationError);
+                        continue;
+                    }
+
+                    showStatus(`Processing ${index + 1} of ${files.length}: ${file.name}`, 'success');
+                    try {
+                        const { blob, image } = await processFile(file);
+                        const extension = fileExtensions[blob.type];
+                        if (!extension) throw new Error(`Unsupported output format: ${blob.type || 'unknown'}`);
+
+                        const downloadName = makeDownloadName(file.name, extension);
+                        const blobUrl = URL.createObjectURL(blob);
+                        cleanedBlobUrls.add(blobUrl);
+                        processedImages.push({ blob, name: downloadName });
+
+                        cleanedPreview.src = blobUrl;
+                        cleanSize.textContent = `${(blob.size / (1024 * 1024)).toFixed(2)} MB`;
+                        cleanDimensions.textContent = `${image.naturalWidth} × ${image.naturalHeight} px`;
+                        downloadBtn.href = blobUrl;
+                        downloadBtn.download = downloadName;
+                        downloadBtn.hidden = false;
+                        appendBatchResult(file.name, blobUrl, downloadName, '');
+                        succeeded += 1;
+                    } catch (error) {
+                        console.error(`Failed to process ${file.name}:`, error);
+                        appendBatchResult(file.name, null, null, 'Could not process this image.');
+                    }
+                }
+            } finally {
+                isProcessing = false;
+                fileInput.disabled = false;
+                resetBtn.disabled = false;
+                dropZone.classList.remove('processing');
+                dropZoneText.textContent = 'Drag & Drop more images here';
             }
 
-            // Set processing state
-            dropZone.classList.add('processing');
-            dropZoneText.textContent = 'Processing image...';
-            showStatus('Reading metadata and stripping EXIF data...', 'success');
+            const failed = files.length - succeeded;
+            downloadZipBtn.disabled = succeeded === 0;
+            const summary = `${succeeded} of ${files.length} image${files.length === 1 ? '' : 's'} cleaned.${failed ? ` ${failed} could not be processed.` : ''}`;
+            showStatus(summary, succeeded ? 'success' : 'error');
+        }
 
-            // 1. Show Original Preview & Read EXIF
-            originalObjectUrl = URL.createObjectURL(file);
-            originalPreview.src = originalObjectUrl;
-            
-            // UPGRADE: Check if EXIF library loaded successfully
-            if (typeof EXIF !== 'undefined') {
-                EXIF.getData(file, function() {
-                    try {
-                        const allTags = EXIF.getAllTags(this);
-                        renderOriginalMeta(allTags, file);
-                    } catch (e) {
-                        renderFallbackMeta(file);
-                    }
-                    // 2. Strip Metadata using Canvas
-                    stripMetadata(file, originalObjectUrl);
-                });
+        function makeDownloadName(fileName, extension) {
+            const basename = (fileName.split(/[\\/]/).pop() || 'image')
+                .replace(/\.[^.]+$/, '')
+                .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_')
+                .trim() || 'image';
+            const stem = `cleaned-${basename}`;
+            let name = `${stem}.${extension}`;
+            let suffix = 2;
+            while (downloadNames.has(name.toLowerCase())) {
+                name = `${stem} (${suffix}).${extension}`;
+                suffix += 1;
+            }
+            downloadNames.add(name.toLowerCase());
+            return name;
+        }
+
+        function appendBatchResult(fileName, url, downloadName, error) {
+            const item = document.createElement('li');
+            const name = document.createElement('span');
+            name.className = 'batch-file-name';
+            name.textContent = fileName;
+            item.appendChild(name);
+
+            if (error) {
+                const message = document.createElement('span');
+                message.className = 'batch-file-error';
+                message.textContent = error;
+                item.appendChild(message);
             } else {
-                // Fallback if library failed to load
-                renderFallbackMeta(file);
-                stripMetadata(file, originalObjectUrl);
+                const link = document.createElement('a');
+                link.className = 'btn btn-secondary';
+                link.href = url;
+                link.download = downloadName;
+                link.textContent = 'Download';
+                item.appendChild(link);
+            }
+            batchResults.appendChild(item);
+        }
+
+        async function createZipDownload() {
+            if (!processedImages.length || downloadZipBtn.disabled) return;
+            downloadZipBtn.disabled = true;
+            downloadZipBtn.textContent = 'Creating ZIP...';
+            showStatus('Building ZIP archive...', 'success');
+            try {
+                const archive = await buildZipArchive(processedImages);
+                const url = URL.createObjectURL(archive);
+                cleanedBlobUrls.add(url);
+                appendBatchResult('Cleaned images archive', url, 'cleaned-images.zip', '');
+                downloadZipBtn.textContent = 'ZIP ready below';
+                showStatus('ZIP archive is ready to download below.', 'success');
+            } catch (error) {
+                console.error('Failed to create ZIP archive:', error);
+                downloadZipBtn.disabled = false;
+                downloadZipBtn.textContent = '📦 Retry ZIP';
+                showStatus('Could not create the ZIP archive. Download the images individually instead.', 'error');
             }
         }
 
+        async function buildZipArchive(entries) {
+            if (entries.length > 0xFFFF) throw new Error('Too many files for one ZIP archive.');
+            const localParts = [];
+            const centralParts = [];
+            let localOffset = 0;
+            const encoder = new TextEncoder();
+
+            for (const entry of entries) {
+                const name = encoder.encode(entry.name);
+                if (name.length > 0xFFFF || entry.blob.size > 0xFFFFFFFF || localOffset > 0xFFFFFFFF) {
+                    throw new Error('The ZIP archive exceeds the supported size.');
+                }
+
+                const contents = new Uint8Array(await entry.blob.arrayBuffer());
+                const checksum = crc32(contents);
+                const localHeader = new Uint8Array(30 + name.length);
+                const localView = new DataView(localHeader.buffer);
+                localView.setUint32(0, 0x04034B50, true);
+                localView.setUint16(4, 20, true);
+                localView.setUint16(6, 0x0800, true);
+                localView.setUint16(8, 0, true);
+                localView.setUint16(10, 0, true);
+                localView.setUint16(12, 0x0021, true);
+                localView.setUint32(14, checksum, true);
+                localView.setUint32(18, contents.length, true);
+                localView.setUint32(22, contents.length, true);
+                localView.setUint16(26, name.length, true);
+                localView.setUint16(28, 0, true);
+                localHeader.set(name, 30);
+                localParts.push(localHeader, entry.blob);
+
+                const centralHeader = new Uint8Array(46 + name.length);
+                const centralView = new DataView(centralHeader.buffer);
+                centralView.setUint32(0, 0x02014B50, true);
+                centralView.setUint16(4, 20, true);
+                centralView.setUint16(6, 20, true);
+                centralView.setUint16(8, 0x0800, true);
+                centralView.setUint16(10, 0, true);
+                centralView.setUint16(12, 0, true);
+                centralView.setUint16(14, 0x0021, true);
+                centralView.setUint32(16, checksum, true);
+                centralView.setUint32(20, contents.length, true);
+                centralView.setUint32(24, contents.length, true);
+                centralView.setUint16(28, name.length, true);
+                centralView.setUint16(30, 0, true);
+                centralView.setUint16(32, 0, true);
+                centralView.setUint16(34, 0, true);
+                centralView.setUint16(36, 0, true);
+                centralView.setUint32(38, 0, true);
+                centralView.setUint32(42, localOffset, true);
+                centralHeader.set(name, 46);
+                centralParts.push(centralHeader);
+
+                localOffset += localHeader.length + contents.length;
+                if (localOffset > 0xFFFFFFFF) throw new Error('The ZIP archive exceeds the supported size.');
+            }
+
+            const centralSize = centralParts.reduce((size, part) => size + part.length, 0);
+            if (localOffset + centralSize > 0xFFFFFFFF) throw new Error('The ZIP archive exceeds the supported size.');
+            const endRecord = new Uint8Array(22);
+            const endView = new DataView(endRecord.buffer);
+            endView.setUint32(0, 0x06054B50, true);
+            endView.setUint16(4, 0, true);
+            endView.setUint16(6, 0, true);
+            endView.setUint16(8, entries.length, true);
+            endView.setUint16(10, entries.length, true);
+            endView.setUint32(12, centralSize, true);
+            endView.setUint32(16, localOffset, true);
+            endView.setUint16(20, 0, true);
+
+            return new Blob([...localParts, ...centralParts, endRecord], { type: 'application/zip' });
+        }
+
+        function crc32(bytes) {
+            let checksum = 0xFFFFFFFF;
+            for (const byte of bytes) {
+                checksum = (checksum >>> 8) ^ crcTable[(checksum ^ byte) & 0xFF];
+            }
+            return (checksum ^ 0xFFFFFFFF) >>> 0;
+        }
+
+        async function processFile(file) {
+            if (originalObjectUrl) URL.revokeObjectURL(originalObjectUrl);
+            originalObjectUrl = URL.createObjectURL(file);
+            originalPreview.src = originalObjectUrl;
+
+            const [tags, image] = await Promise.all([
+                readExif(file),
+                loadImage(originalObjectUrl)
+            ]);
+            if (tags) renderOriginalMeta(tags, file);
+            else renderFallbackMeta(file);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('This browser could not create an image canvas.');
+            context.drawImage(image, 0, 0);
+
+            const quality = file.type === 'image/png' ? undefined : Number(qualityInput.value) / 100;
+            const blob = await new Promise((resolve, reject) => {
+                try {
+                    canvas.toBlob((result) => {
+                        if (result) resolve(result);
+                        else reject(new Error('The browser could not export this image.'));
+                    }, file.type, quality);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+            if (!fileExtensions[blob.type]) {
+                throw new Error(`The browser returned an unsupported image format: ${blob.type || 'unknown'}`);
+            }
+            return { blob, image };
+        }
+
+        function loadImage(url) {
+            return new Promise((resolve, reject) => {
+                const image = new Image();
+                image.onload = () => resolve(image);
+                image.onerror = () => reject(new Error('The image could not be loaded.'));
+                image.src = url;
+            });
+        }
+
+        function readExif(file) {
+            if (typeof EXIF === 'undefined') return Promise.resolve(null);
+            return new Promise((resolve) => {
+                try {
+                    EXIF.getData(file, function() {
+                        try {
+                            resolve(EXIF.getAllTags(this));
+                        } catch (error) {
+                            console.warn('Could not read image metadata:', error);
+                            resolve(null);
+                        }
+                    });
+                } catch (error) {
+                    console.warn('Could not read image metadata:', error);
+                    resolve(null);
+                }
+            });
+        }
+
         function renderFallbackMeta(file) {
-            originalMeta.innerHTML = '';
-            const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-            addMetaItem('File Size', sizeMB);
+            originalMeta.replaceChildren();
+            addMetaItem('File Size', `${(file.size / (1024 * 1024)).toFixed(2)} MB`);
             addMetaItem('Camera', 'Unable to read');
             addMetaItem('Date Taken', 'Unable to read');
             addMetaItem('GPS Data', 'Unable to read');
         }
 
         function renderOriginalMeta(tags, file) {
-            originalMeta.innerHTML = '';
-            const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-            addMetaItem('File Size', sizeMB);
-            
+            originalMeta.replaceChildren();
+            addMetaItem('File Size', `${(file.size / (1024 * 1024)).toFixed(2)} MB`);
+
             const make = tags.Make || 'Unknown';
             const model = tags.Model || 'Unknown';
             const dateTime = tags.DateTimeOriginal || tags.DateTime || 'Unknown';
-            
-            let gps = 'Not Found';
-            if (tags.GPSLatitude && tags.GPSLongitude) {
-                gps = '📍 Embedded (Removed in clean version)';
-            }
+            const gps = tags.GPSLatitude && tags.GPSLongitude ? 'Embedded (removed by re-encoding)' : 'Not Found';
 
             addMetaItem('Camera', `${make} ${model}`);
-            addMetaItem('Date Taken', dateTime !== 'Unknown' ? formatExifDate(dateTime) : 'Unknown');
+            addMetaItem('Date Taken', dateTime !== 'Unknown' ? formatExifDate(String(dateTime)) : 'Unknown');
             addMetaItem('GPS Data', gps);
-            
+
             if (tags.ISOSpeedRatings) addMetaItem('ISO', tags.ISOSpeedRatings);
-            if (tags.ExposureTime) addMetaItem('Exposure', `1/${Math.round(1/tags.ExposureTime)}s`);
+            if (tags.ExposureTime) addMetaItem('Exposure', `${Math.round(1 / tags.ExposureTime)}s`);
             if (tags.FNumber) addMetaItem('Aperture', `f/${tags.FNumber}`);
         }
 
         function addMetaItem(label, value) {
-            const li = document.createElement('li');
-            li.innerHTML = `<span class="meta-label">${label}</span><span class="meta-value">${value}</span>`;
-            originalMeta.appendChild(li);
+            const item = document.createElement('li');
+            const labelElement = document.createElement('span');
+            labelElement.className = 'meta-label';
+            labelElement.textContent = label;
+            const valueElement = document.createElement('span');
+            valueElement.className = 'meta-value';
+            valueElement.textContent = String(value);
+            item.append(labelElement, valueElement);
+            originalMeta.appendChild(item);
         }
 
         function formatExifDate(dateStr) {
             return dateStr.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3');
         }
 
-        function stripMetadata(file, objectUrl) {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.width;
-                canvas.height = img.height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0);
-
-                const outputMimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-                const quality = outputMimeType === 'image/jpeg' ? 0.95 : 1.0;
-
-                canvas.toBlob((blob) => {
-                    if (!blob) {
-                        showStatus('Error processing image. Please try a different file.', 'error');
-                        dropZone.classList.remove('processing');
-                        dropZoneText.textContent = 'Drag & Drop your image here';
-                        return;
-                    }
-
-                    if (cleanedBlobUrl) URL.revokeObjectURL(cleanedBlobUrl);
-                    cleanedBlobUrl = URL.createObjectURL(blob);
-                    
-                    cleanedPreview.src = cleanedBlobUrl;
-                    cleanSize.textContent = (blob.size / (1024 * 1024)).toFixed(2) + ' MB';
-                    cleanDimensions.textContent = `${img.width} × ${img.height} px`;
-                    
-                    const cleanName = file.name.replace(/\.[^/.]+$/, "");
-                    downloadBtn.href = cleanedBlobUrl;
-                    downloadBtn.download = `cleaned-${cleanName}.jpg`;
-                    
-                    resultsArea.classList.add('show');
-                    showStatus('✅ Metadata successfully stripped! Ready to download.', 'success');
-                    
-                    // Reset drop zone state
-                    dropZone.classList.remove('processing');
-                    dropZoneText.textContent = 'Drag & Drop another image here';
-                    
-                }, outputMimeType, quality);
-            };
-            
-            img.onerror = () => {
-                showStatus('Error loading image. The file may be corrupt.', 'error');
-                dropZone.classList.remove('processing');
-                dropZoneText.textContent = 'Drag & Drop your image here';
-            };
-            
-            img.src = objectUrl;
-        }
-
-        function showStatus(msg, type) {
-            statusMsg.textContent = msg;
+        function showStatus(message, type) {
+            statusMsg.textContent = message;
             statusMsg.className = `status-msg ${type}`;
         }
 
-        // Initialize year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
     </script>
 </body>
