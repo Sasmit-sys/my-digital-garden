@@ -80,7 +80,7 @@ function parseNoteFile(text, filename) {
     
     const frontmatter = match[1];
     const body = text.substring(match[0].length).trim();
-    const data = { body, slug: filename.replace('.md', '') };
+    const data = { body, filename, slug: filename.replace('.md', '') };
     
     frontmatter.split('\n').forEach(line => {
         const colonIndex = line.indexOf(':');
@@ -138,7 +138,10 @@ function renderNotes(notes) {
             </div>
         `;
         
-        const goToNote = () => { window.location.href = `note.html?slug=${encodeURIComponent(note.slug)}`; };
+        const goToNote = () => {
+            const params = new URLSearchParams({ slug: note.slug, file: note.filename });
+            window.location.href = `note.html?${params}`;
+        };
         card.addEventListener('click', goToNote);
         card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToNote(); } });
         grid.appendChild(card);

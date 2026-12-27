@@ -12,37 +12,72 @@ const CONFIG = {
 
 const urlParams = new URLSearchParams(window.location.search);
 const slug = urlParams.get('slug');
+const filename = urlParams.get('file');
 
 document.addEventListener('DOMContentLoaded', () => {
     initializeControls();
     
     if (slug) {
         showLoadingState();
-        loadNote(slug);
+        loadNote(slug, filename);
     } else {
         showNotFoundState();
     }
 });
 
-async function loadNote(slug) {
+async function loadNote(slug, filename) {
     // Sanitize slug to prevent directory traversal attacks
     const safeSlug = slug.replace(/[^a-zA-Z0-9_-]/g, '');
-    
-    // 1. Try fetching the new individual Markdown file first
-    const mdUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_FOLDER}/${safeSlug}.md?t=${Date.now()}`;
-    
+
+    // 1. Prefer the manifest filename; frontmatter slugs do not always match filenames.
     try {
-        const response = await fetch(mdUrl);
-        
-        if (response.ok) {
-            // SUCCESS: It's an individual file!
-            const text = await response.text();
-            const { metadata, body } = parseMarkdownFile(text);
-            renderNote({ ...metadata, body });
+        const note = filename && await fetchMarkdownNote(filename);
+        if (note) {
+            renderNote(note);
             return;
         }
     } catch (err) {
-        console.log('Individual file not found, trying JSON fallback...', err);
+        console.warn('Could not load note by filename; trying slug lookup.', err);
+    }
+
+    // Keep supporting older links where the slug is also the Markdown filename.
+    try {
+        const note = await fetchMarkdownNote(`${safeSlug}.md`);
+        if (note) {
+            renderNote(note);
+            return;
+        }
+    } catch (err) {
+        console.warn('Could not load note by slug; trying manifest lookup.', err);
+    }
+
+    // Resolve slug-only links against frontmatter when filenames and slugs differ.
+    try {
+        const manifestUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}/content/notes-manifest.json?t=${Date.now()}`;
+        const manifestResponse = await fetch(manifestUrl);
+        if (!manifestResponse.ok) throw new Error(`Manifest HTTP ${manifestResponse.status}`);
+
+        const manifest = await manifestResponse.json();
+        if (!manifest || !Array.isArray(manifest.notes)) {
+            throw new Error('Invalid notes manifest structure');
+        }
+
+        const candidates = await Promise.all(manifest.notes.map(async (noteFilename) => {
+            if (!isSafeMarkdownFilename(noteFilename)) return null;
+            try {
+                return await fetchMarkdownNote(noteFilename);
+            } catch (error) {
+                console.warn(`Could not load note file "${noteFilename}".`, error);
+                return null;
+            }
+        }));
+        const note = candidates.find(candidate => candidate && candidate.slug === safeSlug);
+        if (note) {
+            renderNote(note);
+            return;
+        }
+    } catch (err) {
+        console.warn('Could not resolve note through manifest; trying JSON fallback.', err);
     }
 
     // 2. FALLBACK: Try the old notes.json method
@@ -72,6 +107,25 @@ async function loadNote(slug) {
         console.error('Error loading note:', error);
         showErrorState(`Could not load the note "${safeSlug}". Please check if the file exists.`);
     }
+}
+
+async function fetchMarkdownNote(filename) {
+    if (!isSafeMarkdownFilename(filename)) return null;
+
+    const mdUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_FOLDER}/${encodeURIComponent(filename)}?t=${Date.now()}`;
+    const response = await fetch(mdUrl);
+    if (!response.ok) return null;
+
+    const text = await response.text();
+    const { metadata, body } = parseMarkdownFile(text);
+    return { ...metadata, body };
+}
+
+function isSafeMarkdownFilename(filename) {
+    return typeof filename === 'string' &&
+        filename.endsWith('.md') &&
+        !filename.includes('..') &&
+        !/[\/\\]/.test(filename);
 }
 
 function parseMarkdownFile(text) {
