@@ -1,7 +1,7 @@
 ---
 slug: eesha-upanishad
 title: Eesha Upanishad
-date: 2026-12-16T18:11:00
+date: 2026-12-27
 category: Upanishad
 excerpt: That is perfect. This is perfect. Perfect comes from perfect. Take perfect, the remainder is perfect.
 image: /images/uploads/1000009367.jpg
