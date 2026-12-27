@@ -1,0 +1,37 @@
+name: Update content manifests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "content/notes/**"
+      - "content/gallery/**"
+      - "scripts/update-content-manifests.py"
+      - ".github/workflows/update-content-manifests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Regenerate manifests
+        run: python3 scripts/update-content-manifests.py
+
+      - name: Commit updated manifests
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/notes-manifest.json content/gallery-manifest.json
+          if git diff --cached --quiet; then
+            echo "Content manifests are already up to date."
+          else
+            git commit -m "chore: update content manifests"
+            git push
+          fi
