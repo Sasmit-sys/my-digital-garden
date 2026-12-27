@@ -43,7 +43,7 @@ async function loadNotes() {
         // Step 2: Fetch each note file directly (no API calls!)
         const notePromises = filenames.map(async (filename) => {
             try {
-                const fileUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_FOLDER}/${filename}`;
+                const fileUrl = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.NOTES_FOLDER}/${encodeURIComponent(filename)}?t=${Date.now()}`;
                 const response = await fetch(fileUrl);
                 if (!response.ok) return null;
                 const text = await response.text();
