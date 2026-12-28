@@ -198,6 +198,46 @@
             document.getElementById('currentYear').textContent = new Date().getFullYear();
         });
     </script>
+
+        <!-- Field Mode Toggle Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modeToggleBtn = document.getElementById('modeToggle');
+            const body = document.body;
+            
+            // 1. Check if the user previously chose Field Mode
+            const savedMode = localStorage.getItem('siteMode');
+            if (savedMode === 'field') {
+                body.classList.add('field-mode');
+                if (modeToggleBtn) {
+                    modeToggleBtn.textContent = '🌿'; 
+                    modeToggleBtn.title = 'Switch to Garden Mode';
+                    modeToggleBtn.classList.add('active');
+                }
+            }
+
+            // 2. Add click event to the button
+            if (modeToggleBtn) {
+                modeToggleBtn.addEventListener('click', () => {
+                    body.classList.toggle('field-mode');
+                    
+                    if (body.classList.contains('field-mode')) {
+                        // Switched TO Field Mode
+                        localStorage.setItem('siteMode', 'field');
+                        modeToggleBtn.textContent = '🌿';
+                        modeToggleBtn.title = 'Switch to Garden Mode';
+                        modeToggleBtn.classList.add('active');
+                    } else {
+                        // Switched BACK to Garden Mode
+                        localStorage.setItem('siteMode', 'garden');
+                        modeToggleBtn.textContent = '🧭';
+                        modeToggleBtn.title = 'Switch to Field Mode';
+                        modeToggleBtn.classList.remove('active');
+                    }
+                });
+            }
+        });
+    </script>
        
     <!-- Footer script automatically populates the social icons, links, and year -->
     <script src="footer.js"></script>
