@@ -2103,3 +2103,70 @@ textarea:focus {
         color: #666;
     }
 }
+
+/* ========================================
+   FIELD MODE / TOOL MODE TOGGLE
+   ======================================== */
+
+/* The toggle button (matches theme toggle style) */
+.mode-toggle {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    margin-left: 0.5rem;
+}
+
+.mode-toggle:hover {
+    background: var(--accent);
+    color: var(--bg-primary);
+    border-color: var(--accent);
+    transform: rotate(15deg);
+}
+
+.mode-toggle.active {
+    background: var(--accent);
+    color: var(--bg-primary);
+    border-color: var(--accent);
+}
+
+/* When Field Mode is active, hide garden elements */
+body.field-mode .garden-only {
+    display: none !important;
+}
+
+/* Make the tools section more prominent in Field Mode */
+body.field-mode .tools-section {
+    padding-top: 1rem;
+}
+
+/* Show a small banner in Field Mode so users know */
+.field-mode-banner {
+    display: none;
+    background: var(--accent);
+    color: var(--bg-primary);
+    text-align: center;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+body.field-mode .field-mode-banner {
+    display: block;
+}
+
+/* Mobile: make mode toggle match other header buttons */
+@media (max-width: 768px) {
+    .mode-toggle {
+        width: 42px;
+        height: 42px;
+    }
+}
