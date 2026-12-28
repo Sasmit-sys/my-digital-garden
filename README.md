@@ -9,7 +9,7 @@ Welcome to my digital garden. This is a hybrid knowledge base and offline-first 
 ## 🌟 Key Features
 
 ### 🧠 The Digital Garden
-- **Networked Notes:** A personal knowledge base with semantic linking and categorized thoughts.
+- **Networked Notes:** A personal knowledge base with categorized thoughts and reflections.
 - **Media Gallery:** A curated collection of field photography and visual references.
 
 ### 🛠️ Field & Utility Tools (100% Client-Side)
@@ -19,9 +19,9 @@ Welcome to my digital garden. This is a hybrid knowledge base and offline-first 
 - **Daily Drivers:** Image Compressor, EXIF Stripper, QR Generator, and Advanced Color Studio.
 
 ## 🔒 Privacy & Offline-First
-- **Zero Tracking:** Uses privacy-first analytics (Counter.dev). No invasive cookies.
+- **Zero Tracking:** Uses privacy-first analytics. No invasive cookies.
 - **Local Processing:** Image tools and calculators run entirely in your browser. Your data never leaves your device.
-- **PWA Ready:** Designed to work seamlessly in low-connectivity field environments.
+- **Field Ready:** Designed to work seamlessly in low-connectivity environments.
 
 ## 🛠️ Local Development
 This site is built with vanilla HTML, CSS, and JavaScript, hosted on GitHub Pages.
