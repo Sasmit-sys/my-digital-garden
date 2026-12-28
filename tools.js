@@ -38,10 +38,6 @@ const HTML_TOOLS_META = {
         description: 'Professional-grade tool for multi-phase drying profiles, water activity (aw) calculation, HACCP validation, and defect diagnostics.', 
         keywords: ['dehydration', 'drying', 'food science', 'haccp', 'water activity', 'moisture', 'calculator'] 
     },
-
-    'color-picker.html': { title: 'Advanced Color Picker', icon: '🎯', description: 'Pick, convert, and identify colors with HEX, RGB, HSL, and named color support.', keywords: ['color', 'picker', 'converter', 'hex', 'rgb', 'hsl'] },
-    // ...
-};
     'age-calculator.html': { title: 'Advanced Age Calculator (AD & BS)', icon: '🎂', description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats.', keywords: ['age', 'calculator', 'nepali', 'bs', 'ad', 'birthday', 'zodiac'] },
     'qr-generator.html': { title: 'Free QR Code Generator', icon: '🔳', description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and WiFi.', keywords: ['qr', 'code', 'generator', 'url', 'text', 'wifi'] },
     'ad-bs-converter.html': { title: 'BS to AD Date Converter', icon: '📅', description: 'Convert dates between AD (English) and BS (Nepali) calendars instantly.', keywords: ['date', 'converter', 'bs', 'ad', 'nepali', 'calendar'] },
