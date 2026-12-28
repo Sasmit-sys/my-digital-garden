@@ -14,6 +14,11 @@ const CONFIG = {
 // DATA & METADATA
 // ========================================
 const TOOLS_LIST = [
+    'dehydration-engine.html',
+    'strike-dip-converter.html', 
+    'mineral-identifier.html', 
+    'geological-time.html',
+    'himalayan-geology-tools.html',
     'age-calculator.html', 
     'qr-generator.html',
     'ad-bs-converter.html', 
@@ -22,10 +27,6 @@ const TOOLS_LIST = [
     'image-compressor.html', 
     'image-resizer-converter.html', 
     'youtube-thumbnail-downloader.html',
-    'strike-dip-converter.html', 
-    'mineral-identifier.html', 
-    'geological-time.html',
-    'himalayan-geology-tools.html',  
     'color-picker.md',
     'color-blender.md'  
 ];
