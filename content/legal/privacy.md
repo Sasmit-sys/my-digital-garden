@@ -7,98 +7,92 @@ last_updated: 2026-12-21
 
 **Last Updated:** December 21, 2026
 
-Welcome to **Sasmit Adhikari's Digital Garden**. Your privacy and trust are fundamental to me. This Privacy Policy explains in clear, plain language how I collect, use, and protect your information when you visit my website. 
+Hi, I’m Sasmit. Welcome to my digital garden. 
 
-By using this website, you agree to the practices described in this policy.
+I built this space to share my notes, tools, and thoughts, and I deeply respect the privacy of anyone who visits. I’m not a corporation, and I don’t treat your attention as a product to be sold. 
 
----
-
-## 1. Information I Collect
-
-I believe in data minimization. I only collect what is absolutely necessary to make the website function and improve your experience.
-
-### 1.1 Automated Analytics Data
-I use **Counter.dev**, a privacy-first, cookieless analytics service, to understand how visitors interact with my site. This service collects only anonymous, aggregated data, which may include:
-- Pages visited and time spent on each page
-- Referring website or search query
-- General geographic location (country/region level only)
-- Device type, operating system, and browser type
-
-**Crucially:** No personal identifiers (such as your name, email address, or exact IP address) are collected, stored, or shared.
-
-### 1.2 Information You Voluntarily Provide
-If you choose to contact me via email, social media, or any contact forms, I only collect the information you explicitly provide (e.g., your name and email address). This information is used solely to respond to your inquiry and is never added to marketing lists or shared with third parties.
+This page is my plain-English promise to you about how this website handles your data. No legalese, no fine print.
 
 ---
 
-## 2. How I Use Your Information
-
-Any data collected is used strictly for the following purposes:
-- **Improvement:** To understand which tools, notes, or pages are most helpful, so I can improve the website's content and user experience.
-- **Communication:** To respond to your questions, feedback, or collaboration requests.
-- **Functionality:** To remember your basic preferences (like your chosen light/dark theme) across visits.
-
----
-
-## 3. Third-Party Services
-
-My website relies on a few trusted third-party services to function. I have chosen these specifically for their reliability and respect for user privacy:
-
-- **GitHub Pages:** Used for website hosting and version control. (Subject to [GitHub's Privacy Policy](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement)).
-- **Counter.dev:** Used for anonymous, privacy-friendly website analytics. No cookies are set by this service.
-- **Google Fonts:** Used to load typography (Inter, Noto Sans Devanagari, JetBrains Mono). Google may log your IP address temporarily to serve the font files, but this is not used for tracking.
-
-*Note: This website does **not** use advertising networks, invasive tracking pixels, or social media widgets that track you across the web.*
+## The Short Version
+- I **do not** track you across the internet.
+- I **do not** use invasive cookies or advertising networks.
+- I **do not** sell, share, or monetize your data.
+- I only collect the bare minimum needed to keep the site running and see if my tools are actually helpful.
 
 ---
 
-## 4. Cookies and Local Storage
+## What Little Data I Collect
 
-This website is designed to be as cookie-free as possible. 
-- **No Tracking Cookies:** I do not use cookies to track your browsing behavior across the internet.
-- **Local Storage:** The website uses your browser's `localStorage` solely to remember your **theme preference** (Light or Dark mode) and to save your temporary work in certain tools (like the Color Studio palette). This data never leaves your device.
+### 1. Anonymous Site Analytics
+I like to know if my notes and tools are actually being used, so I use **Counter.dev**. It’s a privacy-first, cookieless analytics service. It gives me a very broad, anonymous picture of the site, such as:
+- Which pages or tools are visited most often.
+- Rough geographic region (e.g., "Nepal" or "United States", never your exact city or address).
+- General device type (e.g., "Mobile" or "Desktop").
 
-You can clear your browser's local storage or disable it at any time via your browser settings, though this may reset your theme preference.
+**Crucially:** It does not collect your name, email, exact IP address, or anything that could personally identify you. 
 
----
-
-## 5. Your Privacy Rights
-
-Regardless of where you live, I am committed to honoring your privacy rights. You have the right to:
-- **Access:** Ask what anonymous data is being collected.
-- **Opt-Out:** Disable JavaScript in your browser to prevent all analytics collection (though this may limit tool functionality).
-- **Deletion:** Request the deletion of any personal information you have voluntarily sent me via email.
-- **Contact:** Reach out with any questions or concerns regarding your privacy.
-
-To exercise any of these rights, please contact me using the information below.
+### 2. Information You Choose to Share
+If you decide to email me or reach out via social media, I’ll see whatever information you choose to give me (like your name or email address). I use this solely to reply to you. I don’t add you to mailing lists, and I don’t share your details with anyone.
 
 ---
 
-## 6. Children's Privacy
+## How the Site Remembers You (Local Storage)
 
-This website is a general-audience digital garden and is not directed at children under the age of 13. I do not knowingly collect personal information from children. If you are a parent or guardian and believe your child has provided me with personal information, please contact me immediately so I can delete it.
+This website is designed to be as cookie-free as possible. I don’t use tracking cookies. 
 
----
+However, the site does use your browser’s local `localStorage` for two very specific, harmless reasons:
+1. **Theme Preference:** To remember if you prefer Light Mode or Dark Mode so the site doesn’t blind you on every visit.
+2. **Tool Functionality:** Some of my tools (like the Color Studio or Dehydration Engine) use local storage to temporarily save your inputs so you don’t lose your work if you accidentally refresh the page. 
 
-## 7. Data Security
-
-I take reasonable technical and organizational measures to protect the website and any voluntary communications from unauthorized access, alteration, or destruction. However, please remember that no method of transmission over the Internet is 100% secure.
-
----
-
-## 8. Changes to This Policy
-
-I may update this Privacy Policy from time to time to reflect changes in my practices or for legal reasons. When I do, I will update the "Last Updated" date at the top of this page. Significant changes will be accompanied by a brief note on the website.
+This data lives *only* on your device. It never gets sent to my servers or anywhere else. You can clear it anytime in your browser settings.
 
 ---
 
-## 9. Contact Me
+## Third-Party Services
 
-If you have any questions, concerns, or requests regarding this Privacy Policy or your data, please reach out to me directly:
+To keep this garden growing, I rely on a few trusted services. I’ve chosen them specifically because they respect user privacy:
+- **GitHub Pages:** Hosts the website. (You can read their [Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement)).
+- **Counter.dev:** Handles the anonymous analytics mentioned above.
+- **Google Fonts:** Loads the typography (Inter, Noto Sans Devanagari, JetBrains Mono). Google may briefly see your IP address to deliver the font files, but it isn’t used for tracking.
+
+---
+
+## You Are in Control
+
+It’s your data, and you have the right to control it. You can:
+- **Opt-out:** You can disable JavaScript in your browser to block all analytics (though this will break the interactive tools).
+- **Clear your data:** You can wipe your browser’s local storage at any time.
+- **Ask questions:** If you ever wonder what data I might have, or if you want me to delete an email you sent me, just ask.
+
+---
+
+## A Note on Children
+
+This is a general-audience website. It’s not designed for or directed at children under 13, and I don’t knowingly collect information from them. If you’re a parent and think your child has shared personal info with me, please let me know and I’ll delete it immediately.
+
+---
+
+## Keeping Things Safe
+
+I take basic, sensible precautions to keep this website and any messages you send me secure. However, the internet is the internet, and no system is 100% flawless. I promise to always act in good faith to protect this space.
+
+---
+
+## Changes to This Policy
+
+If I ever change how I handle data (though I can't imagine why I would add tracking), I’ll update the date at the top of this page and add a quick note on the site so you’re never caught off guard.
+
+---
+
+## Let’s Talk
+
+If you have any questions, concerns, or just want to say hi, please reach out. I read every message.
 
 - **Email:** [contact@sasmitadhikari.com.np](mailto:contact@sasmitadhikari.com.np)
 - **Website:** [https://sasmitadhikari.com.np](https://sasmitadhikari.com.np)
 
 ---
 
-*Thank you for respecting this digital garden and for being a part of it.*
+*Thank you for respecting this digital garden, and for being a part of it.*
