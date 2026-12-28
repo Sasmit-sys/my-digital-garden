@@ -202,13 +202,15 @@
         });
     </script>
 
-    <!-- Field Mode Toggle Logic -->
+    <!-- Robust Field Mode & Theme Toggle Logic -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            console.log("Scripts loaded. Initializing toggles...");
+            
+            // --- MODE TOGGLE LOGIC ---
             const modeToggleBtn = document.getElementById('modeToggle');
             const body = document.body;
             
-            // 1. Check if the user previously chose Field Mode
             const savedMode = localStorage.getItem('siteMode');
             if (savedMode === 'field') {
                 body.classList.add('field-mode');
@@ -219,9 +221,9 @@
                 }
             }
 
-            // 2. Add click event to the button
             if (modeToggleBtn) {
-                modeToggleBtn.addEventListener('click', () => {
+                modeToggleBtn.addEventListener('click', (e) => {
+                    e.preventDefault(); // Stop any weird default behavior
                     body.classList.toggle('field-mode');
                     
                     if (body.classList.contains('field-mode')) {
@@ -229,13 +231,17 @@
                         modeToggleBtn.textContent = '🌿';
                         modeToggleBtn.title = 'Switch to Garden Mode';
                         modeToggleBtn.classList.add('active');
+                        console.log("Switched to Field Mode");
                     } else {
                         localStorage.setItem('siteMode', 'garden');
                         modeToggleBtn.textContent = '🧭';
                         modeToggleBtn.title = 'Switch to Field Mode';
                         modeToggleBtn.classList.remove('active');
+                        console.log("Switched to Garden Mode");
                     }
                 });
+            } else {
+                console.error("ERROR: Mode toggle button not found in HTML!");
             }
         });
     </script>
