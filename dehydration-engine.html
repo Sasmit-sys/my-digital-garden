@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Dehydration Science Engine | Sasmit Adhikari</title>
+    <meta name="description" content="Professional-grade dehydration planning tool: multi-phase kinetics, water activity (aw) calculation, HACCP CCP validation, and defect diagnostics.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+    
+    <!-- App-specific styles (fallbacks included to match garden theme) -->
+    <style>
+        :root {
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --accent-glow: rgba(245, 158, 11, 0.3);
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border: #e2e8f0;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+        .tool-wrapper { max-width: 1400px; margin: 0 auto; padding: 2rem 5%; }
+        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; transition: 0.2s; }
+        .back-link:hover { color: var(--accent); transform: translateX(-4px); }
+    </style>
+</head>
+<body>
+
+    <!-- DIGITAL GARDEN HEADER -->
+    <header class="site-header">
+        <div class="brand">
+            <span class="logo">Sasmit Adhikari</span>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+        </nav>
+    </header>
+
+    <!-- DEHYDRATION ENGINE MOUNT POINT -->
+    <div class="tool-wrapper">
+        <a href="tools.html" class="back-link">← Back to Tools</a>
+        
+        <!-- PASTE THE ENTIRE CONTENTS OF YOUR DEHYDRATION-LAB INDEX.HTML HERE -->
+        <!-- Specifically, copy everything from <div id="dehydration-engine"> to its closing </div> -->
+        <div id="dehydration-engine">
+            <!-- ... Your standalone engine HTML goes here ... -->
+        </div>
+
+    </div>
+
+    <!-- DIGITAL GARDEN FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <!-- GARDEN SCRIPTS -->
+    <script src="footer.js"></script>
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
+    
+    <!-- APP SCRIPT -->
+    <script type="module" src="js/dehydration-engine-ui.js"></script>
+</body>
+</html>
