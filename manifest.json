@@ -1,0 +1,17 @@
+   {
+     "name": "Sasmit's Digital Garden",
+     "short_name": "Sasmit's Garden",
+     "start_url": "/index.html",
+     "display": "standalone",
+     "background_color": "#ffffff",
+     "theme_color": "#f59e0b",
+     "description": "A hybrid knowledge base and offline-first utility suite for Himalayan researchers and Nepali developers.",
+     "icons": [
+       {
+         "src": "favicon.svg",
+         "sizes": "any",
+         "type": "image/svg+xml",
+         "purpose": "any maskable"
+       }
+     ]
+   }
