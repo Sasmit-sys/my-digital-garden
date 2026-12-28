@@ -1,0 +1,132 @@
+/*
+ * Universal Dehydration Science Engine — Scoped Stylesheet
+ *
+ * Isolation rule: every selector is strictly scoped under #dehydration-engine.
+ * No global CSS rules (:root, html, body, *, unscoped classes, or unscoped keyframes).
+ */
+
+#dehydration-engine {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8fafc;
+    --border: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --accent-glow: rgba(245, 158, 11, 0.2);
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    line-height: 1.6;
+    padding: 2rem 1rem;
+}
+
+#dehydration-engine[data-theme="dark"],
+[data-theme="dark"] #dehydration-engine {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --border: #334155;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+}
+
+#dehydration-engine,
+#dehydration-engine *,
+#dehydration-engine *::before,
+#dehydration-engine *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-main);
+}
+
+#dehydration-engine {
+    padding: 2rem 1rem;
+}
+
+#dehydration-engine .tool-container { max-width: 1200px; margin: 0 auto; }
+#dehydration-engine .page-header { text-align: center; margin-bottom: 2rem; }
+#dehydration-engine .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+#dehydration-engine .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 800px; margin: 0 auto; }
+#dehydration-engine .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; background: var(--bg-primary); padding: 0.5rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; box-shadow: var(--shadow); }
+#dehydration-engine .tool-tab { flex: 1; min-width: 140px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
+#dehydration-engine .tool-tab:hover { background: var(--bg-secondary); color: var(--text-primary); }
+#dehydration-engine .tool-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+#dehydration-engine .tab-panel { display: none; animation: dehydration-engine-fadeIn 0.3s ease; }
+#dehydration-engine .tab-panel.active { display: block; }
+@keyframes dehydration-engine-fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+#dehydration-engine .card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+#dehydration-engine .card h3 { margin-top: 0; color: var(--accent); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.75rem; }
+#dehydration-engine .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 768px) { #dehydration-engine .calc-grid { grid-template-columns: 1fr; } }
+#dehydration-engine .form-group { margin-bottom: 1.25rem; }
+#dehydration-engine .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.4rem; }
+#dehydration-engine .form-group select,
+#dehydration-engine .form-group input,
+#dehydration-engine .form-group textarea { width: 100%; padding: 0.7rem; background: var(--bg-secondary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; transition: border-color 0.2s; }
+#dehydration-engine .form-group select:focus,
+#dehydration-engine .form-group input:focus,
+#dehydration-engine .form-group textarea:focus { outline: none; border-color: var(--accent); }
+#dehydration-engine .form-group .hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
+#dehydration-engine .toggle-group { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border); }
+#dehydration-engine .toggle-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+#dehydration-engine .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+#dehydration-engine .result-card { background: var(--bg-secondary); padding: 1rem; border-radius: 10px; border-left: 4px solid var(--accent); text-align: center; }
+#dehydration-engine .result-card .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 0.3rem; }
+#dehydration-engine .result-card .value { font-size: 1.3rem; font-weight: 800; color: var(--accent); font-family: var(--font-mono); }
+#dehydration-engine .result-card .unit { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; }
+#dehydration-engine .result-card.success { border-left-color: var(--success); }
+#dehydration-engine .result-card.success .value { color: var(--success); }
+#dehydration-engine .result-card.warning { border-left-color: var(--warning); }
+#dehydration-engine .result-card.warning .value { color: var(--warning); }
+#dehydration-engine .result-card.danger { border-left-color: var(--danger); }
+#dehydration-engine .result-card.danger .value { color: var(--danger); }
+#dehydration-engine .recommendation-box { background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 10px; padding: 1rem; margin-top: 1rem; }
+#dehydration-engine .recommendation-box h4 { color: var(--info); margin: 0 0 0.5rem 0; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+#dehydration-engine .recommendation-box ul { margin: 0; padding-left: 1.5rem; color: var(--text-primary); font-size: 0.9rem; line-height: 1.6; }
+#dehydration-engine .recommendation-box li { margin-bottom: 0.5rem; }
+#dehydration-engine .phase-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; border-left: 4px solid var(--accent); }
+#dehydration-engine .phase-card h5 { color: var(--accent); margin: 0 0 0.5rem 0; font-size: 0.95rem; }
+#dehydration-engine .phase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; }
+#dehydration-engine .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+#dehydration-engine .btn-primary { background: var(--accent); color: #fff; }
+#dehydration-engine .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+#dehydration-engine .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
+#dehydration-engine .btn-secondary:hover { background: var(--bg-secondary); border-color: var(--accent); color: var(--accent); }
+#dehydration-engine .btn-danger { background: var(--danger); color: #fff; }
+#dehydration-engine .batch-item { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+#dehydration-engine .batch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem; }
+#dehydration-engine .batch-title { font-weight: 700; color: var(--accent); font-size: 1rem; }
+#dehydration-engine .batch-date { font-size: 0.75rem; color: var(--text-secondary); }
+#dehydration-engine .batch-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; font-size: 0.85rem; margin-bottom: 0.5rem; }
+#dehydration-engine .batch-detail-item { background: var(--bg-primary); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border); }
+#dehydration-engine .batch-detail-item .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; }
+#dehydration-engine .batch-detail-item .value { font-weight: 700; color: var(--text-primary); font-family: var(--font-mono); font-size: 0.9rem; }
+#dehydration-engine .hygiene-section { margin-bottom: 1.5rem; }
+#dehydration-engine .hygiene-section h4 { color: var(--text-primary); margin-bottom: 0.75rem; font-size: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+#dehydration-engine .checklist-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
+#dehydration-engine .checklist-item:last-child { border-bottom: none; }
+#dehydration-engine .checklist-item input { margin-top: 0.25rem; width: 18px; height: 18px; accent-color: var(--accent); }
+#dehydration-engine .checklist-item label { font-size: 0.9rem; color: var(--text-primary); cursor: pointer; }
+#dehydration-engine .checklist-item .desc { display: block; font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem; }
+#dehydration-engine .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: #fff; padding: 0.85rem 1.5rem; border-radius: 50px; font-weight: 700; z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; transition: all 0.3s ease; pointer-events: none; }
+#dehydration-engine .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#dehydration-engine .toast.error { background: var(--danger); }
+#dehydration-engine .info-note { margin-top: 1.5rem; padding: 1rem; background: rgba(245, 158, 11, 0.05); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+#dehydration-engine .info-note strong { color: var(--text-primary); }
+
+@media (max-width: 768px) {
+    #dehydration-engine .page-header h1 { font-size: 1.75rem; }
+    #dehydration-engine .card { padding: 1.25rem; }
+    #dehydration-engine .result-grid { grid-template-columns: 1fr 1fr; }
+    #dehydration-engine .tool-tab { min-width: 100px; font-size: 0.8rem; padding: 0.6rem; }
+}
