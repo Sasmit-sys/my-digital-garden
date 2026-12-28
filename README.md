@@ -23,10 +23,8 @@ Welcome to my digital garden. This is a hybrid knowledge base and offline-first 
 - **Local Processing:** Image tools and calculators run entirely in your browser. Your data never leaves your device.
 - **Field Ready:** Designed to work seamlessly in low-connectivity environments.
 
-## 🛠️ Local Development
-This site is built with vanilla HTML, CSS, and JavaScript, hosted on GitHub Pages.
+## 📜 License
+This project is open-source and available under the [MIT License](LICENSE).
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Sasmit-sys/my-digital-garden.git
-   cd my-digital-garden
+---
+*Built with care, curiosity, and a deep respect for the Himalayas.*
