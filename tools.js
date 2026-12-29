@@ -19,6 +19,7 @@ const TOOLS_LIST = [
     'mineral-identifier.html', 
     'geological-time.html',
     'himalayan-geology-tools.html',
+    'citizenship-pdf-maker.html',
     'pdf-toolkit.html', 
     'age-calculator.html', 
     'qr-generator.html',
@@ -59,6 +60,12 @@ const HTML_TOOLS_META = {
         description: 'Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.', 
         keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'privacy', 'toolkit', 'document'] 
     }
+    'citizenship-pdf-maker.html': { 
+    title: 'Citizenship PDF Maker (नागरिकता)', 
+    icon: '🇳🇵', 
+    description: 'Join front and back of Nepali citizenship on one A4 PDF, or compress images for online forms. 100% private.', 
+    keywords: ['citizenship', 'नागरिकता', 'pdf', 'nepal', 'front', 'back', 'compress', 'image'] 
+},
 };
 
 let allTools = [];
