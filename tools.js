@@ -51,7 +51,14 @@ const HTML_TOOLS_META = {
     'geological-time.html': { title: 'Geological Time Scale Explorer', icon: '🌍', description: 'Interactive time scale with deep time calculator, radiometric dating, and quiz.', keywords: ['geological', 'time', 'scale', 'explorer', 'dating', 'history'] },
     'himalayan-geology-tools.html': { title: 'Himalayan Geology Field Tools', icon: '🏔️', description: 'Siwalik classifier, thrust dip calculator, and offline field log.', keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log'] },
     'color-picker.html': { title: 'Advanced Color Picker', icon: '🎯', description: 'Pick, convert, and identify colors with HEX, RGB, HSL, and named color support.', keywords: ['color', 'picker', 'converter', 'hex', 'rgb', 'hsl'] },
-    'color-blender.html': { title: 'Advanced Color Blender', icon: '🌈', description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.', keywords: ['color', 'blending', 'css', 'design', 'oklab'] }
+    'color-blender.html': { title: 'Advanced Color Blender', icon: '🌈', description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.', keywords: ['color', 'blending', 'css', 'design', 'oklab'] },
+    {
+      title: "Privacy-First PDF Toolkit",
+      description: "Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.",
+      icon: "🛡️",
+      category: "Productivity",
+      url: "pdf-toolkit.html"
+    }
 };
 
 let allTools = [];
