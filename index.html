@@ -34,13 +34,13 @@
     
     <!-- FAVICON & STYLES -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="manifest" href="manifest.json"> <!-- PWA Manifest Link Restored -->
+    <link rel="manifest" href="manifest.json"> 
     <link rel="stylesheet" href="style.css">
     
-    <!-- Theme script correctly placed in head to prevent flashing -->
+    
     <script src="theme.js"></script>
     
-    <!-- STRUCTURED DATA (JSON-LD) -->
+    
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -95,18 +95,18 @@
         </div>
     </section>
 
-    <!-- STATIC FOOTER (Great for SEO & Accessibility) -->
+    
     <footer class="site-footer">
-        <!-- Social Media Icons (Populated by footer.js) -->
+        
         <div class="footer-social" id="footerSocial"></div>
         
-        <!-- Privacy & Terms Links (Populated by footer.js) -->
+        
         <div class="footer-links" id="footerLinks"></div>
         
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- SCRIPTS -->
+    
     <script>
         async function loadHomeContent() {
             try {
@@ -190,17 +190,17 @@
             return result;
         }
         
-        // Initialize content and year
+        
         document.addEventListener('DOMContentLoaded', () => {
             loadHomeContent();
             document.getElementById('currentYear').textContent = new Date().getFullYear();
         });
     </script>
        
-    <!-- Footer script automatically populates the social icons, links, and year -->
+    
     <script src="footer.js"></script>
     
-    <!-- Site-wide utility scripts -->
+    
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 </body>
