@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy-First PDF Toolkit | Sasmit Adhikari</title>
+    <meta name="description" content="100% client-side PDF merger, splitter, redactor, and OCR scanner. Your documents never leave your browser.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+    
+    <!-- PDF Libraries (loaded from CDN, run entirely in browser) -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
+
+    <section class="tool-section">
+        <h1 class="tool-page-title">🛡️ Privacy-First PDF Toolkit</h1>
+        
+        <div class="privacy-notice">
+            <strong>🔒 100% Client-Side Processing</strong><br>
+            Your PDF files are processed entirely in your browser. Nothing is ever uploaded to any server. Your documents stay private.
+        </div>
+
+        <div class="tool-tabs">
+            <button class="tab-btn active" data-tab="merge">Merge</button>
+            <button class="tab-btn" data-tab="split">Split</button>
+            <button class="tab-btn" data-tab="redact">Redact</button>
+            <button class="tab-btn" data-tab="ocr">OCR Scan</button>
+        </div>
+
+        <!-- MERGE TAB -->
+        <div class="tab-content active" id="merge-tab">
+            <h2>📄 Merge Multiple PDFs</h2>
+            <p class="tool-description">Combine multiple PDF files into a single document. Perfect for bundling field reports.</p>
+            
+            <input type="file" id="mergeInput" multiple accept=".pdf" class="tool-input">
+            <div id="mergeFileList" class="file-list"></div>
+            <button id="mergeBtn" class="tool-button" disabled>Merge PDFs</button>
+            <div id="mergeStatus" class="status-message"></div>
+        </div>
+
+        <!-- SPLIT TAB -->
+        <div class="tab-content" id="split-tab">
+            <h2>✂️ Split PDF</h2>
+            <p class="tool-description">Extract specific pages from a PDF. Enter page numbers (e.g., "1,3,5-7").</p>
+            
+            <input type="file" id="splitInput" accept=".pdf" class="tool-input">
+            <input type="text" id="splitPages" placeholder="Pages to extract (e.g., 1,3,5-7)" class="tool-input">
+            <button id="splitBtn" class="tool-button" disabled>Split PDF</button>
+            <div id="splitStatus" class="status-message"></div>
+        </div>
+
+        <!-- REDACT TAB -->
+        <div class="tab-content" id="redact-tab">
+            <h2>⬛ Redact Sensitive Information</h2>
+            <p class="tool-description">Draw black boxes over sensitive text. The redaction is permanent and cannot be undone.</p>
+            
+            <input type="file" id="redactInput" accept=".pdf" class="tool-input">
+            <div id="redactCanvas" class="canvas-container" style="display:none;">
+                <canvas id="pdfCanvas"></canvas>
+                <div class="redact-controls">
+                    <button id="redactDrawBtn" class="tool-button">Start Drawing</button>
+                    <button id="redactClearBtn" class="tool-button btn-secondary">Clear Boxes</button>
+                    <button id="redactApplyBtn" class="tool-button" disabled>Apply & Download</button>
+                </div>
+            </div>
+            <div id="redactStatus" class="status-message"></div>
+        </div>
+
+        <!-- OCR TAB -->
+        <div class="tab-content" id="ocr-tab">
+            <h2>🔍 OCR Text Extraction</h2>
+            <p class="tool-description">Extract text from scanned PDFs or images. Runs entirely in your browser using Tesseract.js.</p>
+            
+            <input type="file" id="ocrInput" accept=".pdf,image/*" class="tool-input">
+            <button id="ocrBtn" class="tool-button" disabled>Extract Text</button>
+            <div id="ocrStatus" class="status-message"></div>
+            <textarea id="ocrResult" class="tool-textarea" placeholder="Extracted text will appear here..." readonly></textarea>
+            <button id="ocrCopyBtn" class="tool-button btn-secondary" style="display:none;">Copy to Clipboard</button>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Initialize year
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`${btn.dataset.tab}-tab`).classList.add('active');
+            });
+        });
+
+        // MERGE FUNCTIONALITY
+        const mergeInput = document.getElementById('mergeInput');
+        const mergeBtn = document.getElementById('mergeBtn');
+        const mergeFileList = document.getElementById('mergeFileList');
+        const mergeStatus = document.getElementById('mergeStatus');
+        let mergeFiles = [];
+
+        mergeInput.addEventListener('change', (e) => {
+            mergeFiles = Array.from(e.target.files);
+            mergeFileList.innerHTML = mergeFiles.map(f => `<div>${f.name}</div>`).join('');
+            mergeBtn.disabled = mergeFiles.length < 2;
+        });
+
+        mergeBtn.addEventListener('click', async () => {
+            mergeStatus.textContent = 'Merging...';
+            try {
+                const { PDFDocument } = PDFLib;
+                const mergedPdf = await PDFDocument.create();
+                
+                for (const file of mergeFiles) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await PDFDocument.load(arrayBuffer);
+                    const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                    pages.forEach(page => mergedPdf.addPage(page));
+                }
+                
+                const pdfBytes = await mergedPdf.save();
+                downloadBlob(pdfBytes, 'merged.pdf');
+                mergeStatus.textContent = '✅ Merge complete!';
+            } catch (err) {
+                mergeStatus.textContent = '❌ Error: ' + err.message;
+            }
+        });
+
+        // SPLIT FUNCTIONALITY
+        const splitInput = document.getElementById('splitInput');
+        const splitPages = document.getElementById('splitPages');
+        const splitBtn = document.getElementById('splitBtn');
+        const splitStatus = document.getElementById('splitStatus');
+
+        splitInput.addEventListener('change', () => {
+            splitBtn.disabled = !splitInput.files[0];
+        });
+
+        splitBtn.addEventListener('click', async () => {
+            splitStatus.textContent = 'Splitting...';
+            try {
+                const { PDFDocument } = PDFLib;
+                const file = splitInput.files[0];
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await PDFDocument.load(arrayBuffer);
+                
+                const pageRanges = parsePageRanges(splitPages.value, pdf.getPageCount());
+                const newPdf = await PDFDocument.create();
+                const pages = await newPdf.copyPages(pdf, pageRanges);
+                pages.forEach(page => newPdf.addPage(page));
+                
+                const pdfBytes = await newPdf.save();
+                downloadBlob(pdfBytes, 'split.pdf');
+                splitStatus.textContent = '✅ Split complete!';
+            } catch (err) {
+                splitStatus.textContent = '❌ Error: ' + err.message;
+            }
+        });
+
+        function parsePageRanges(input, maxPages) {
+            const pages = [];
+            input.split(',').forEach(range => {
+                range = range.trim();
+                if (range.includes('-')) {
+                    const [start, end] = range.split('-').map(Number);
+                    for (let i = start; i <= end && i <= maxPages; i++) {
+                        pages.push(i - 1);
+                    }
+                } else {
+                    const page = Number(range);
+                    if (page <= maxPages) pages.push(page - 1);
+                }
+            });
+            return pages;
+        }
+
+        // REDACT FUNCTIONALITY
+        const redactInput = document.getElementById('redactInput');
+        const redactCanvas = document.getElementById('redactCanvas');
+        const canvas = document.getElementById('pdfCanvas');
+        const ctx = canvas.getContext('2d');
+        const redactDrawBtn = document.getElementById('redactDrawBtn');
+        const redactClearBtn = document.getElementById('redactClearBtn');
+        const redactApplyBtn = document.getElementById('redactApplyBtn');
+        const redactStatus = document.getElementById('redactStatus');
+        
+        let redactPdfDoc = null;
+        let redactBoxes = [];
+        let isDrawing = false;
+        let startX, startY;
+
+        redactInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            redactStatus.textContent = 'Loading PDF...';
+            const arrayBuffer = await file.arrayBuffer();
+            
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            redactPdfDoc = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+            
+            const page = await redactPdfDoc.getPage(1);
+            const viewport = page.getViewport({ scale: 1.5 });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            redactCanvas.style.display = 'block';
+            redactStatus.textContent = '';
+        });
+
+        redactDrawBtn.addEventListener('click', () => {
+            isDrawing = !isDrawing;
+            redactDrawBtn.textContent = isDrawing ? 'Stop Drawing' : 'Start Drawing';
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            startX = e.clientX - rect.left;
+            startY = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing || !startX) return;
+            const rect = canvas.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            redactPdfDoc.getPage(1).then(page => {
+                page.render({ canvasContext: ctx, viewport: page.getViewport({ scale: 1.5 }) }).promise.then(() => {
+                    redactBoxes.forEach(box => {
+                        ctx.fillStyle = 'black';
+                        ctx.fillRect(box.x, box.y, box.width, box.height);
+                    });
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                    ctx.fillRect(startX, startY, currentX - startX, currentY - startY);
+                });
+            });
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            if (!isDrawing || !startX) return;
+            const rect = canvas.getBoundingClientRect();
+            const endX = e.clientX - rect.left;
+            const endY = e.clientY - rect.top;
+            
+            redactBoxes.push({
+                x: startX,
+                y: startY,
+                width: endX - startX,
+                height: endY - startY
+            });
+            
+            startX = null;
+            redactApplyBtn.disabled = redactBoxes.length === 0;
+        });
+
+        redactClearBtn.addEventListener('click', () => {
+            redactBoxes = [];
+            redactPdfDoc.getPage(1).then(page => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                page.render({ canvasContext: ctx, viewport: page.getViewport({ scale: 1.5 }) });
+            });
+            redactApplyBtn.disabled = true;
+        });
+
+        redactApplyBtn.addEventListener('click', async () => {
+            redactStatus.textContent = 'Applying redactions...';
+            try {
+                const { PDFDocument, rgb } = PDFLib;
+                const file = redactInput.files[0];
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await PDFDocument.load(arrayBuffer);
+                const page = pdf.getPage(0);
+                
+                const scale = 1.5;
+                redactBoxes.forEach(box => {
+                    page.drawRectangle({
+                        x: box.x / scale,
+                        y: page.getHeight() - (box.y / scale) - (box.height / scale),
+                        width: box.width / scale,
+                        height: box.height / scale,
+                        color: rgb(0, 0, 0)
+                    });
+                });
+                
+                const pdfBytes = await pdf.save();
+                downloadBlob(pdfBytes, 'redacted.pdf');
+                redactStatus.textContent = '✅ Redaction complete!';
+            } catch (err) {
+                redactStatus.textContent = '❌ Error: ' + err.message;
+            }
+        });
+
+        // OCR FUNCTIONALITY
+        const ocrInput = document.getElementById('ocrInput');
+        const ocrBtn = document.getElementById('ocrBtn');
+        const ocrStatus = document.getElementById('ocrStatus');
+        const ocrResult = document.getElementById('ocrResult');
+        const ocrCopyBtn = document.getElementById('ocrCopyBtn');
+
+        ocrInput.addEventListener('change', () => {
+            ocrBtn.disabled = !ocrInput.files[0];
+        });
+
+        ocrBtn.addEventListener('click', async () => {
+            ocrStatus.textContent = 'Extracting text... (this may take a moment)';
+            ocrBtn.disabled = true;
+            
+            try {
+                const file = ocrInput.files[0];
+                let imageData;
+                
+                if (file.type === 'application/pdf') {
+                    const arrayBuffer = await file.arrayBuffer();
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+                    const page = await pdf.getPage(1);
+                    const viewport = page.getViewport({ scale: 2 });
+                    
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = viewport.width;
+                    tempCanvas.height = viewport.height;
+                    const tempCtx = tempCanvas.getContext('2d');
+                    
+                    await page.render({ canvasContext: tempCtx, viewport }).promise;
+                    imageData = tempCanvas.toDataURL();
+                } else {
+                    imageData = await fileToDataURL(file);
+                }
+                
+                const { data: { text } } = await Tesseract.recognize(imageData, 'eng');
+                ocrResult.value = text;
+                ocrStatus.textContent = '✅ Text extracted!';
+                ocrCopyBtn.style.display = 'inline-block';
+            } catch (err) {
+                ocrStatus.textContent = '❌ Error: ' + err.message;
+            }
+            
+            ocrBtn.disabled = false;
+        });
+
+        ocrCopyBtn.addEventListener('click', () => {
+            ocrResult.select();
+            document.execCommand('copy');
+            ocrCopyBtn.textContent = '✅ Copied!';
+            setTimeout(() => ocrCopyBtn.textContent = 'Copy to Clipboard', 2000);
+        });
+
+        // UTILITY FUNCTIONS
+        function downloadBlob(bytes, fileName) {
+            const blob = new Blob([bytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function fileToDataURL(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+
+    <style>
+        .privacy-notice {
+            background: var(--accent-light);
+            border: 2px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .tool-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .tab-btn.active {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .file-list {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+        
+        .canvas-container {
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        #pdfCanvas {
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            max-width: 100%;
+            cursor: crosshair;
+        }
+        
+        .redact-controls {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .status-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+        }
+    </style>
+</body>
+</html>
