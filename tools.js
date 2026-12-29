@@ -19,7 +19,7 @@ const TOOLS_LIST = [
     'mineral-identifier.html', 
     'geological-time.html',
     'himalayan-geology-tools.html',
-    'pdf-toolkit.html',
+    'pdf-toolkit.html', // <-- Added here
     'age-calculator.html', 
     'qr-generator.html',
     'ad-bs-converter.html', 
@@ -53,12 +53,13 @@ const HTML_TOOLS_META = {
     'himalayan-geology-tools.html': { title: 'Himalayan Geology Field Tools', icon: '🏔️', description: 'Siwalik classifier, thrust dip calculator, and offline field log.', keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log'] },
     'color-picker.html': { title: 'Advanced Color Picker', icon: '🎯', description: 'Pick, convert, and identify colors with HEX, RGB, HSL, and named color support.', keywords: ['color', 'picker', 'converter', 'hex', 'rgb', 'hsl'] },
     'color-blender.html': { title: 'Advanced Color Blender', icon: '🌈', description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.', keywords: ['color', 'blending', 'css', 'design', 'oklab'] },
-    {
-      title: "Privacy-First PDF Toolkit",
-      description: "Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.",
-      icon: "🛡️",
-      category: "Productivity",
-      url: "pdf-toolkit.html"
+    
+    // ✅ FIXED: Added as a proper key-value pair
+    'pdf-toolkit.html': { 
+        title: 'Privacy-First PDF Toolkit', 
+        icon: '🛡️', 
+        description: 'Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.', 
+        keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'privacy', 'toolkit', 'document'] 
     }
 };
 
