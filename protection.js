@@ -1,8 +1,8 @@
 // ========================================
-// PROTECTION.JS (Professional & Smart)
+// PROTECTION.JS (Professional, Smart & Tool-Friendly)
 // ========================================
-// Protects your content without breaking the user's browser or your own tools.
-// Features: Smart Copy (Citation appending), Image Protection, and Console Deterrent.
+// Protects your content without breaking the user's browser, accessibility, or your own tools.
+// Upgrades: Selective image protection (allows saving tool outputs), smarter clipboard handling, and passive event listeners.
 
 (function () {
     'use strict';
@@ -11,92 +11,83 @@
     // CONFIGURATION
     // ========================================
     const CONFIG = {
-        // Your site URL for the clipboard citation
         siteUrl: window.location.origin,
         siteName: 'Sasmit Adhikari',
-        // Enable the "Console Warning" (The big red "STOP!" message)
         enableConsoleWarning: true,
-        // Strictness: 'smart' (allows inputs) or 'strict' (blocks everything)
-        mode: 'smart' 
+        // Excludes elements where copying/saving should be allowed (e.g., your tools)
+        allowSelectors: '.tool-output, .tool-card-internal, [data-allow-save="true"]'
     };
 
     // ========================================
-    // 1. SMART COPY PROTECTION (The "Pro" Move)
+    // 1. SMART COPY PROTECTION
     // ========================================
-    // Instead of blocking copy, we append a "Read more" citation to the clipboard.
+    // Appends a citation to copied text, but allows unrestricted copying inside tools and forms.
     document.addEventListener('copy', function (e) {
-        // If in strict mode, or if they are copying from a protected text area
         const selection = window.getSelection();
         const selectedText = selection.toString().trim();
-
         if (!selectedText) return;
 
-        // Don't block copying inside form inputs (your tools need this!)
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        // Allow unrestricted copying inside form inputs, textareas, or designated tool areas
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.closest(CONFIG.allowSelectors)) {
             return; 
         }
 
-        // Create the citation text
         const citation = `\n\n---------------------------------\nRead more at ${CONFIG.siteUrl} | © ${CONFIG.siteName}`;
-        
-        // Create a new text payload
-        const newPayload = selectedText + citation;
-        
-        // Overwrite the clipboard data
-        e.clipboardData.setData('text/plain', newPayload);
+        e.clipboardData.setData('text/plain', selectedText + citation);
         e.preventDefault();
-    });
+    }, { passive: false });
 
     // ========================================
-    // 2. IMAGE PROTECTION (Targeted)
+    // 2. SELECTIVE IMAGE PROTECTION
     // ========================================
-    // Only protect images, don't break the rest of the site.
+    // Protects site images, but allows users to save generated tool outputs (like signatures or passport photos).
     document.addEventListener('DOMContentLoaded', () => {
         const images = document.querySelectorAll('img');
         
         images.forEach(img => {
-            // Prevent right-click on images
-            img.addEventListener('contextmenu', e => e.preventDefault());
+            // Skip protection for images inside tools or explicitly marked as safe
+            if (img.closest(CONFIG.allowSelectors) || img.hasAttribute('data-allow-save')) {
+                return;
+            }
             
-            // Prevent dragging images (stops "Save Image As" via drag)
-            img.addEventListener('dragstart', e => e.preventDefault());
+            img.addEventListener('contextmenu', e => {
+                e.preventDefault();
+            }, { passive: false });
             
-            // Add a subtle title to deter casual savers
-            if (!img.title) img.title = '© ' + CONFIG.siteName;
+            img.addEventListener('dragstart', e => {
+                e.preventDefault();
+            }, { passive: false });
+            
+            if (!img.title) {
+                img.title = '© ' + CONFIG.siteName;
+            }
         });
     });
 
     // ========================================
-    // 3. KEYBOARD SHORTCUT BLOCKING
+    // 3. KEYBOARD SHORTCUT BLOCKING (Refined)
     // ========================================
     document.addEventListener('keydown', function (e) {
         const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
         const ctrlOrCmd = isMac ? e.metaKey : e.ctrlKey;
 
         // Block View Source (Ctrl+U / Cmd+U)
-        if (ctrlOrCmd && e.key === 'u') {
+        if (ctrlOrCmd && e.key.toLowerCase() === 'u') {
             e.preventDefault();
-            return;
         }
-
+        
         // Block Developer Tools (F12, Ctrl+Shift+I/J/C)
-        if (e.key === 'F12') {
+        if (e.key === 'F12' || (ctrlOrCmd && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase()))) {
             e.preventDefault();
-            return;
         }
-        if (ctrlOrCmd && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) {
-            e.preventDefault();
-            return;
-        }
-    });
+    }, { passive: false });
 
     // ========================================
     // 4. CONSOLE WARNING (Psychological Deterrent)
     // ========================================
-    // If they manage to open the console, show them a scary warning.
     if (CONFIG.enableConsoleWarning) {
         const styleTitle = 'font-size: 40px; font-weight: bold; color: #ef4444; text-shadow: 2px 2px 0 #000;';
-        const styleBody = 'font-size: 16px; color: #fff; background: #1e293b; padding: 10px; border-radius: 5px;';
+        const styleBody = 'font-size: 14px; color: #fff; background: #1e293b; padding: 10px; border-radius: 5px; line-height: 1.5;';
         
         console.log('%c⚠️ STOP!', styleTitle);
         console.log(
