@@ -34,6 +34,7 @@
     
     <!-- FAVICON & STYLES -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="manifest" href="manifest.json"> <!-- PWA Manifest Link Restored -->
     <link rel="stylesheet" href="style.css">
     
     <!-- Theme script correctly placed in head to prevent flashing -->
@@ -64,7 +65,6 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <!-- UPGRADE: Added aria-label for better accessibility -->
             <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
             <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
@@ -133,7 +133,6 @@
                 }
                 if (data.profile_photo && data.profile_photo.trim() !== "") {
                     const photoContainer = document.querySelector('.photo-placeholder');
-                    // Using DOM creation instead of innerHTML for better security
                     const img = document.createElement('img');
                     img.src = data.profile_photo;
                     img.alt = 'Profile photo of Sasmit Adhikari';
