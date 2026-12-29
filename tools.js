@@ -20,6 +20,7 @@ const TOOLS_LIST = [
     'geological-time.html',
     'himalayan-geology-tools.html',
     'citizenship-pdf-maker.html',
+    'signature-remover.html',
     'pdf-toolkit.html', 
     'age-calculator.html', 
     'qr-generator.html',
@@ -65,6 +66,12 @@ const HTML_TOOLS_META = {
     icon: '🇳🇵', 
     description: 'Join front and back of Nepali citizenship on one A4 PDF, or compress images for online forms. 100% private.', 
     keywords: ['citizenship', 'नागरिकता', 'pdf', 'nepal', 'front', 'back', 'compress', 'image'] 
+},
+    'signature-remover.html': { 
+    title: 'Signature Background Remover', 
+    icon: '✍️', 
+    description: 'Remove paper background from signature photos and download a transparent PNG. 100% private.', 
+    keywords: ['signature', 'हस्ताक्षर', 'background', 'remover', 'transparent', 'png', 'document'] 
 }
 };
 
