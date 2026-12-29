@@ -2352,3 +2352,4 @@ h3 { font-size: var(--text-2xl); }
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
 }
+body { border: 5px solid #ff00ff !important; } /* Bright pink border */
