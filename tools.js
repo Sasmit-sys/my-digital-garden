@@ -22,6 +22,7 @@ const TOOLS_LIST = [
     'citizenship-pdf-maker.html',
     'signature-remover.html',
     'passport-photo-sheet.html',
+    'nepali-application-maker.html',
     'pdf-toolkit.html', 
     'age-calculator.html', 
     'qr-generator.html',
@@ -79,6 +80,12 @@ const HTML_TOOLS_META = {
     icon: '📸', 
     description: 'Make multiple copies of a passport photo on 4x6 or A4 paper. Includes drag-to-crop and zoom. 100% private.', 
     keywords: ['passport', 'photo', 'print', 'sheet', 'crop', 'a4', '4x6', 'nepal', 'नागरिकता'] 
+},
+    'nepali-application-maker.html': { 
+    title: 'Nepali Application Letter Maker', 
+    icon: '📝', 
+    description: 'Generate formal Nepali application letters for Ward offices, banks, schools, and more. 100% private.', 
+    keywords: ['nepali', 'application', 'letter', 'निवेदन', 'ward', 'bank', 'school', 'format', 'maker'] 
 }
 };
 
