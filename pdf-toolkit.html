@@ -49,14 +49,13 @@
             <button class="tab-btn active" data-tab="merge">Merge</button>
             <button class="tab-btn" data-tab="split">Split</button>
             <button class="tab-btn" data-tab="redact">Redact</button>
-            <button class="tab-btn" data-tab="ocr">OCR Scan</button>
+            <button class="tab-btn" data-tab="ocr">OCR Scan (Nepali/English)</button>
         </div>
 
         <!-- MERGE TAB -->
         <div class="tab-content active" id="merge-tab">
             <h2>📄 Merge Multiple PDFs</h2>
             <p class="tool-description">Combine multiple PDF files into a single document. Perfect for bundling field reports.</p>
-            
             <input type="file" id="mergeInput" multiple accept=".pdf" class="tool-input">
             <div id="mergeFileList" class="file-list"></div>
             <button id="mergeBtn" class="tool-button" disabled>Merge PDFs</button>
@@ -67,7 +66,6 @@
         <div class="tab-content" id="split-tab">
             <h2>✂️ Split PDF</h2>
             <p class="tool-description">Extract specific pages from a PDF. Enter page numbers (e.g., "1,3,5-7").</p>
-            
             <input type="file" id="splitInput" accept=".pdf" class="tool-input">
             <input type="text" id="splitPages" placeholder="Pages to extract (e.g., 1,3,5-7)" class="tool-input">
             <button id="splitBtn" class="tool-button" disabled>Split PDF</button>
@@ -77,8 +75,7 @@
         <!-- REDACT TAB -->
         <div class="tab-content" id="redact-tab">
             <h2>⬛ Redact Sensitive Information</h2>
-            <p class="tool-description">Draw black boxes over sensitive text on any page. The downloaded copy is flattened to images, so covered content is removed and the text is no longer selectable. Your original file is not changed.</p>
-            
+            <p class="tool-description">Draw black boxes over sensitive text. The downloaded copy is flattened to images, so covered content is permanently removed.</p>
             <input type="file" id="redactInput" accept=".pdf" class="tool-input">
             <div id="redactCanvas" class="canvas-container" style="display:none;">
                 <div class="redact-controls">
@@ -98,13 +95,12 @@
 
         <!-- OCR TAB -->
         <div class="tab-content" id="ocr-tab">
-            <h2>🔍 OCR Text Extraction</h2>
-            <p class="tool-description">Extract text from scanned PDFs (all pages) or images. Runs entirely in your browser using Tesseract.js.</p>
-            
+            <h2>🔍 OCR Text Extraction (Nepali & English)</h2>
+            <p class="tool-description">Extract text from scanned PDFs or images. Optimized for Nepali and English text. Runs entirely in your browser.</p>
             <input type="file" id="ocrInput" accept=".pdf,image/*" class="tool-input">
             <button id="ocrBtn" class="tool-button" disabled>Extract Text</button>
             <div id="ocrStatus" class="status-message"></div>
-            <textarea id="ocrResult" class="tool-textarea" placeholder="Extracted text will appear here..." readonly></textarea>
+            <textarea id="ocrResult" class="tool-textarea" placeholder="Extracted text will appear here..." readonly style="min-height: 200px;"></textarea>
             <button id="ocrCopyBtn" class="tool-button btn-secondary" style="display:none;">Copy to Clipboard</button>
         </div>
     </section>
@@ -127,6 +123,13 @@
             });
         });
 
+        // Check if libraries loaded
+        function checkLibraries() {
+            if (typeof PDFLib === 'undefined') throw new Error('PDF library blocked. Please disable adblockers and refresh.');
+            if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js library blocked. Please disable adblockers and refresh.');
+            if (typeof Tesseract === 'undefined') throw new Error('Tesseract library blocked. Please disable adblockers and refresh.');
+        }
+
         // MERGE FUNCTIONALITY
         const mergeInput = document.getElementById('mergeInput');
         const mergeBtn = document.getElementById('mergeBtn');
@@ -143,6 +146,7 @@
         mergeBtn.addEventListener('click', async () => {
             mergeStatus.textContent = 'Merging...';
             try {
+                checkLibraries();
                 const { PDFDocument } = PDFLib;
                 const mergedPdf = await PDFDocument.create();
                 
@@ -174,6 +178,7 @@
         splitBtn.addEventListener('click', async () => {
             splitStatus.textContent = 'Splitting...';
             try {
+                checkLibraries();
                 const { PDFDocument } = PDFLib;
                 const file = splitInput.files[0];
                 const arrayBuffer = await file.arrayBuffer();
@@ -195,14 +200,14 @@
         function parsePageRanges(input, maxPages) {
             const pages = [];
             const parts = input.split(',').map(p => p.trim()).filter(Boolean);
-            if (!parts.length) throw new Error('Enter the pages to extract, e.g. 1,3,5-7');
+            if (!parts.length) throw new Error('Enter the pages to extract, e.g., 1,3,5-7');
             for (const part of parts) {
                 const match = part.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
-                if (!match) throw new Error(`"${part}" is not a page number or range`);
+                if (!match) throw new Error(`"${part}" is not a valid page number or range`);
                 const start = Number(match[1]);
                 const end = Number(match[2] ?? match[1]);
                 if (start < 1 || end < start || end > maxPages) {
-                    throw new Error(`"${part}" is not valid: this PDF has ${maxPages} page(s)`);
+                    throw new Error(`"${part}" is invalid: this PDF has ${maxPages} page(s)`);
                 }
                 for (let i = start; i <= end; i++) pages.push(i - 1);
             }
@@ -223,12 +228,12 @@
         const redactStatus = document.getElementById('redactStatus');
 
         let redactPdfDoc = null;
-        let redactBoxes = {};          // page number -> boxes, stored as fractions of the page
+        let redactBoxes = {};
         let pageNum = 1;
-        let pageImage = null;          // the current page, rendered once
+        let pageImage = null;
         let drawMode = false;
         let dragStart = null;
-        let loadId = 0;                // ignores results from an older load or page change
+        let loadId = 0;
 
         async function renderPage(pdf, num, scale) {
             const page = await pdf.getPage(num);
@@ -250,13 +255,12 @@
             paintBoxes(ctx, canvas.width, canvas.height, redactBoxes[pageNum] || []);
             if (preview) {
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-                ctx.fillRect(preview.x * canvas.width, preview.y * canvas.height,
-                             preview.w * canvas.width, preview.h * canvas.height);
+                ctx.fillRect(preview.x * canvas.width, preview.y * canvas.height, preview.w * canvas.width, preview.h * canvas.height);
             }
         }
 
         function updateApplyBtn() {
-            redactApplyBtn.disabled = !Object.values(redactBoxes).some(list => list.length);
+            redactApplyBtn.disabled = !Object.values(redactBoxes).some(list => list && list.length);
         }
 
         async function showPage(num) {
@@ -286,6 +290,7 @@
 
             redactStatus.textContent = 'Loading PDF...';
             try {
+                checkLibraries();
                 const pdf = await openPdf(file);
                 if (id !== loadId) return;
                 redactPdfDoc = pdf;
@@ -307,7 +312,6 @@
             canvas.style.touchAction = drawMode ? 'none' : 'auto';
         });
 
-        // Position as a fraction of the displayed canvas, so CSS resizing doesn't matter
         function pointerPos(e) {
             const rect = canvas.getBoundingClientRect();
             const clamp = v => Math.min(1, Math.max(0, v));
@@ -336,7 +340,8 @@
             const box = boxFrom(dragStart, pointerPos(e));
             dragStart = null;
             if (box.w * canvas.width > 3 && box.h * canvas.height > 3) {
-                (redactBoxes[pageNum] ||= []).push(box);
+                if (!redactBoxes[pageNum]) redactBoxes[pageNum] = [];
+                redactBoxes[pageNum].push(box);
             }
             redraw();
             updateApplyBtn();
@@ -353,25 +358,25 @@
             updateApplyBtn();
         });
 
-        // Every page is rebuilt as an image: nothing from the original file is carried over
         redactApplyBtn.addEventListener('click', async () => {
             const source = redactPdfDoc;
             const boxes = structuredClone(redactBoxes);
             redactApplyBtn.disabled = true;
             redactInput.disabled = true;
             try {
-                const output = await PDFLib.PDFDocument.create();
+                checkLibraries();
+                const { PDFDocument } = PDFLib;
+                const output = await PDFDocument.create();
                 for (let i = 1; i <= source.numPages; i++) {
                     redactStatus.textContent = `Applying redactions... page ${i} of ${source.numPages}`;
                     const image = await renderPage(source, i, 2);
                     paintBoxes(image.getContext('2d'), image.width, image.height, boxes[i] || []);
                     const jpg = await output.embedJpg(image.toDataURL('image/jpeg', 0.92));
                     const size = (await source.getPage(i)).getViewport({ scale: 1 });
-                    output.addPage([size.width, size.height])
-                        .drawImage(jpg, { x: 0, y: 0, width: size.width, height: size.height });
+                    output.addPage([size.width, size.height]).drawImage(jpg, { x: 0, y: 0, width: size.width, height: size.height });
                 }
                 downloadBlob(await output.save(), 'redacted.pdf');
-                redactStatus.textContent = '✅ Redaction complete! Check every page of the download before sharing it.';
+                redactStatus.textContent = '✅ Redaction complete! Check the downloaded file before sharing.';
             } catch (err) {
                 redactStatus.textContent = '❌ Error: ' + err.message;
             }
@@ -402,11 +407,14 @@
             let worker;
 
             try {
+                checkLibraries();
                 const file = ocrInput.files[0];
                 const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
                 const pdf = isPdf ? await openPdf(file) : null;
                 const total = pdf ? pdf.numPages : 1;
-                worker = await Tesseract.createWorker('eng');
+                
+                // ✅ FIXED: Changed from 'eng' to 'nep' for Nepali text extraction
+                worker = await Tesseract.createWorker('nep');
 
                 for (let i = 1; i <= total; i++) {
                     ocrStatus.textContent = `Extracting text... page ${i} of ${total}`;
@@ -416,10 +424,10 @@
                 }
                 const found = ocrResult.value.replace(/^--- Page \d+ ---$/gm, '').trim();
                 if (found) {
-                    ocrStatus.textContent = '✅ Text extracted!';
+                    ocrStatus.textContent = '✅ Text extracted successfully!';
                     ocrCopyBtn.style.display = 'inline-block';
                 } else {
-                    ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed English text.';
+                    ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed Nepali/English text.';
                     ocrResult.value = '';
                 }
             } catch (err) {
@@ -432,13 +440,12 @@
             ocrInput.disabled = false;
         });
 
-        // Draws the image on white, so transparent backgrounds don't turn black
         async function imageToCanvas(file) {
             let bitmap;
             try {
                 bitmap = await createImageBitmap(file);
             } catch {
-                throw new Error('This image format cannot be read by your browser. Save it as JPG or PNG and try again.');
+                throw new Error('This image format cannot be read. Save it as JPG or PNG and try again.');
             }
             const c = document.createElement('canvas');
             c.width = bitmap.width;
@@ -462,7 +469,6 @@
             return c;
         }
 
-        // If the first reading looks poor, the page may be sideways or upside down
         async function readText(worker, image) {
             let { data: best } = await worker.recognize(image);
             if (best.confidence < 60) {
@@ -500,7 +506,6 @@
 
         async function openPdf(file) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            // isEvalSupported: false blocks a known script-execution flaw in this pdf.js version
             return pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
         }
     </script>
@@ -514,82 +519,20 @@
             margin-bottom: 2rem;
             text-align: center;
         }
-        
-        .tool-tabs {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-        }
-        
+        .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
         .tab-btn {
-            background: var(--bg-secondary);
-            border: 2px solid var(--border);
-            color: var(--text-primary);
-            padding: 0.75rem 1.5rem;
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            font-weight: 600;
-            transition: var(--transition);
+            background: var(--bg-secondary); border: 2px solid var(--border); color: var(--text-primary);
+            padding: 0.75rem 1.5rem; border-radius: var(--radius-md); cursor: pointer; font-weight: 600; transition: var(--transition);
         }
-        
-        .tab-btn.active {
-            background: var(--accent);
-            color: var(--bg-primary);
-            border-color: var(--accent);
-        }
-        
-        .tab-content {
-            display: none;
-        }
-        
-        .tab-content.active {
-            display: block;
-        }
-        
-        .file-list {
-            margin: 1rem 0;
-            padding: 1rem;
-            background: var(--bg-secondary);
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border);
-        }
-        
-        .canvas-container {
-            margin: 2rem 0;
-            text-align: center;
-        }
-        
-        #pdfCanvas {
-            border: 2px solid var(--border);
-            border-radius: var(--radius-md);
-            max-width: 100%;
-        }
-        
-        .redact-controls {
-            margin-top: 1rem;
-            display: flex;
-            gap: 0.5rem;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        
-        .status-message {
-            margin-top: 1rem;
-            padding: 1rem;
-            border-radius: var(--radius-md);
-            font-weight: 600;
-        }
-        
-        .file-list:empty,
-        .status-message:empty {
-            display: none;
-        }
-        
-        .redact-controls {
-            align-items: center;
-            margin-bottom: 1rem;
-        }
+        .tab-btn.active { background: var(--accent); color: var(--bg-primary); border-color: var(--accent); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .file-list { margin: 1rem 0; padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md); border: 1px solid var(--border); }
+        .canvas-container { margin: 2rem 0; text-align: center; }
+        #pdfCanvas { border: 2px solid var(--border); border-radius: var(--radius-md); max-width: 100%; }
+        .redact-controls { margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+        .status-message { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); font-weight: 600; }
+        .file-list:empty, .status-message:empty { display: none; }
     </style>
 </body>
 </html>
