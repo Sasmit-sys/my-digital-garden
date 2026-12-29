@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch: # Allows you to run it manually from the GitHub Actions tab
+  workflow_dispatch: 
 
 jobs:
   build:
