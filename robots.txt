@@ -1,11 +1,16 @@
 # ========================================
-# ROBOTS.TXT (Production-Ready)
+# ROBOTS.TXT 
 # ========================================
-# Controls how search engines and bots interact with your site.
+# Controls how search engines and AI bots interact with sasmitadhikari.com.np
 
-# 1. AI & LLM SCRAPERS (Opt-out of AI training)
-# Prevents your personal notes and tools from being used to train AI models.
+# ========================================
+# 1. AI & LLM SCRAPERS (Strict Opt-Out)
+# ========================================
+# Prevents personal notes, tools, and content from being used to train AI models.
 User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
 Disallow: /
 
 User-agent: Google-Extended
@@ -23,17 +28,38 @@ Disallow: /
 User-agent: Applebot
 Disallow: /
 
-# 2. STANDARD SEARCH ENGINES
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+# ========================================
+# 2. STANDARD SEARCH ENGINES & CRAWLERS
+# ========================================
 User-agent: *
 Allow: /
 
-# Protect sensitive/private pages from indexing
+# Protect sensitive, utility, or non-content pages from indexing
 Disallow: /admin/
+Disallow: /admin-nav.html
 Disallow: /analytics.html
+Disallow: /404.html
 
-# Protect your admin email from being scraped by bots
-Disallow: /settings.json
+# Protect configuration and data files from being indexed or scraped
+Disallow: /*.json$
 
+# ========================================
 # 3. SITEMAP
-# Helps Google and Bing find and index your pages faster
+# ========================================
+# Directs search engines to your auto-generated sitemap for fast, accurate indexing
 Sitemap: https://sasmitadhikari.com.np/sitemap.xml
