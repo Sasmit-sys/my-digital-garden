@@ -583,17 +583,36 @@ body.field-mode .field-mode-banner {
 }
 
 /* ========================================
-   RESPONSIVE DESIGN (Mobile)
+   MOBILE RESPONSIVE ADJUSTMENTS
    ======================================== */
 @media (max-width: 768px) {
-    .mobile-menu-toggle {
-        display: flex; /* Show ONLY on mobile */
+    /* Adjust floating buttons for mobile - move them inside header flow */
+    .header-actions {
+        position: static;
+        justify-content: flex-end;
+        margin-bottom: 1rem;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        backdrop-filter: none;
+        padding: 0;
     }
     
-    .header-actions {
-        justify-content: flex-end;
+    /* Add top padding to thought banner to prevent overlap */
+    .thought-banner {
+        margin-top: 0;
+        padding-top: 1rem;
     }
-
+    
+    /* Ensure header has proper spacing */
+    .site-header {
+        padding-top: 2rem;
+    }
+    
+    .mobile-menu-toggle {
+        display: flex;
+    }
+    
     .main-nav {
         position: fixed;
         top: 0;
@@ -636,28 +655,6 @@ body.field-mode .field-mode-banner {
     .nav-overlay.active {
         display: block;
         animation: fadeIn 0.3s ease;
-    }
-
-    .about-section {
-        grid-template-columns: 1fr;
-        gap: 3rem;
-    }
-    
-    .about-photo-container {
-        max-width: 400px;
-        margin: 0 auto;
-    }
-    
-    .hero-section {
-        padding: 4rem 5%;
-    }
-    
-    .footer-links a:not(:last-child)::after {
-        content: '';
-        margin-left: 0;
-    }
-    .footer-links {
-        gap: 0.5rem 1rem;
     }
 }
 
