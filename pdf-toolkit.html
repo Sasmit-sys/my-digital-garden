@@ -414,7 +414,7 @@
                 const total = pdf ? pdf.numPages : 1;
                 
                 // ✅ FIXED: Changed from 'eng' to 'nep' for Nepali text extraction
-                worker = await Tesseract.createWorker('nep');
+                worker = await Tesseract.createWorker(['nep', 'eng']);
 
                 for (let i = 1; i <= total; i++) {
                     ocrStatus.textContent = `Extracting text... page ${i} of ${total}`;
@@ -469,12 +469,19 @@
             return c;
         }
 
+        // Favors readings with more letters at higher confidence
+        function readingScore(data) {
+            const letters = (data.text.match(/[\p{L}\p{M}\p{N}]/gu) || []).length;
+            return letters * Math.max(0, data.confidence - 40);
+        }
+
+        // If the first reading looks poor, the page may be sideways or upside down
         async function readText(worker, image) {
             let { data: best } = await worker.recognize(image);
-            if (best.confidence < 60) {
+            if (best.confidence < 70 || best.text.trim().length < 15) {
                 for (const degrees of [90, 180, 270]) {
                     const { data } = await worker.recognize(rotate(image, degrees));
-                    if (data.confidence > best.confidence) best = data;
+                    if (readingScore(data) > readingScore(best)) best = data;
                 }
             }
             return best.text;
