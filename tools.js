@@ -1,7 +1,7 @@
 // ========================================
-// TOOLS.JS (Production-Ready)
+// TOOLS.JS 
 // ========================================
-// Loads, parses, and renders the tools grid with high-performance fetching.
+
 
 const CONFIG = {
     REPO_OWNER: 'Sasmit-sys',
@@ -23,7 +23,8 @@ const TOOLS_LIST = [
     'signature-remover.html',
     'passport-photo-sheet.html',
     'nepali-application-maker.html',
-    'pdf-toolkit.html', 
+    'pdf-toolkit.html',
+    'rent-receipt-maker.html',
     'age-calculator.html', 
     'qr-generator.html',
     'ad-bs-converter.html', 
@@ -86,6 +87,12 @@ const HTML_TOOLS_META = {
     icon: '📝', 
     description: 'Generate formal Nepali application letters for Ward offices, banks, schools, and more. 100% private.', 
     keywords: ['nepali', 'application', 'letter', 'निवेदन', 'ward', 'bank', 'school', 'format', 'maker'] 
+},
+    'rent-receipt-maker.html': { 
+    title: 'House Rent Receipt Maker', 
+    icon: '🧾', 
+    description: 'Generate monthly house rent receipts with electricity, water, and waste calculations. Saves details locally.', 
+    keywords: ['rent', 'receipt', 'bhada', 'rasid', 'घर भाडा', 'landlord', 'tenant', 'nepal', 'calculator'] 
 }
 };
 
