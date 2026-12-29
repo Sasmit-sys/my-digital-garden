@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature Background Remover (हस्ताक्षर) | Sasmit Adhikari</title>
+    <meta name="description" content="Remove the background from a photo of your signature and download a transparent PNG. Free and private: the photo stays on your device.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+        </nav>
+    </header>
+
+    <section class="tool-section">
+        <div class="back-button">
+            <a href="tools.html">← Back to Tools</a>
+        </div>
+        
+        <h1 class="tool-page-title">✍️ Signature Background Remover<br><span style="font-size: 1.2rem; font-weight: 400;">हस्ताक्षरको पृष्ठभूमि हटाउनुहोस्</span></h1>
+        
+        <div class="privacy-notice">
+            <strong>🔒 100% Private & Secure</strong><br>
+            Your photo is never uploaded. All processing happens entirely in your browser.
+        </div>
+
+        <div class="tool-card-internal">
+            <p class="tool-description">Sign with a dark pen on plain white paper and take a close photo. This tool will remove the paper background and give you a transparent PNG.</p>
+            
+            <div class="form-group">
+                <label for="file">Signature photo / फोटो</label>
+                <input type="file" id="file" accept="image/*" class="tool-input">
+            </div>
+
+            <div class="form-group">
+                <label for="str">Cleaning strength / सफाई शक्ति</label>
+                <input type="range" id="str" min="5" max="70" value="22" class="tool-range">
+                <span class="range-value" id="strVal">22</span>
+            </div>
+
+            <div class="form-group">
+                <label for="ink">Ink colour / मसीको रङ</label>
+                <select id="ink" class="tool-input">
+                    <option value="">Original</option>
+                    <option value="0,0,0">Black (कालो)</option>
+                    <option value="20,50,160">Blue (निलो)</option>
+                </select>
+            </div>
+
+            <div style="text-align: center; margin: 2rem 0;">
+                <p style="margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);">Preview (Checkerboard shows transparency)</p>
+                <!-- Checkerboard adapts to dark/light mode using CSS variables -->
+                <canvas id="out" width="600" height="200" aria-label="Result preview" style="max-width: 100%; height: auto; border: 2px solid var(--border); border-radius: var(--radius-md); background: repeating-conic-gradient(var(--bg-tertiary) 0 25%, var(--bg-secondary) 0 50%) 0 0 / 20px 20px;"></canvas>
+            </div>
+
+            <button id="dl" class="tool-button" disabled>Download transparent PNG</button>
+            <p id="msg" role="status" style="margin-top: 1rem; font-weight: 600; color: var(--accent); min-height: 1.5em;"></p>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        const $ = id => document.getElementById(id);
+        const out = $('out');
+        const strInput = $('str');
+        const strVal = $('strVal');
+        let src = null;
+
+        // Update range value display in real-time
+        strInput.addEventListener('input', () => {
+            strVal.textContent = strInput.value;
+            render();
+        });
+
+        $('file').onchange = async e => {
+            src = null;
+            render();
+            const f = e.target.files[0];
+            if (!f) return;
+            
+            const url = URL.createObjectURL(f);
+            const im = new Image();
+            try {
+                im.src = url;
+                await im.decode();
+                const s = Math.min(1, 1600 / Math.max(im.width, im.height));
+                const c = document.createElement('canvas');
+                c.width = Math.round(im.width * s);
+                c.height = Math.round(im.height * s);
+                const x = c.getContext('2d');
+                x.fillStyle = '#fff';
+                x.fillRect(0, 0, c.width, c.height);
+                x.drawImage(im, 0, 0, c.width, c.height);
+                src = x.getImageData(0, 0, c.width, c.height);
+                render();
+            } catch (err) {
+                $('msg').textContent = 'Could not open this image. Please use a JPG or PNG.';
+            }
+            URL.revokeObjectURL(url);
+        };
+
+        function render() {
+            $('dl').disabled = true;
+            $('msg').textContent = '';
+            const x = out.getContext('2d');
+            
+            if (!src) {
+                x.clearRect(0, 0, out.width, out.height);
+                return;
+            }
+            
+            const { width: w, height: h, data: d } = src;
+            const n = w * h;
+            
+            // Brightness, plus a summed table to find the local paper brightness (handles shadows)
+            const g = new Float32Array(n);
+            const sum = new Float64Array((w + 1) * (h + 1));
+            
+            for (let y = 0; y < h; y++) {
+                let row = 0;
+                for (let i = 0; i < w; i++) {
+                    const p = y * w + i;
+                    g[p] = .299 * d[p * 4] + .587 * d[p * 4 + 1] + .114 * d[p * 4 + 2];
+                    row += g[p];
+                    sum[(y + 1) * (w + 1) + i + 1] = sum[y * (w + 1) + i + 1] + row;
+                }
+            }
+            
+            const r = Math.max(15, Math.round(Math.max(w, h) / 16));
+            const t = +$('str').value;
+            const ink = $('ink').value;
+            const res = new ImageData(w, h);
+            const o = res.data;
+            
+            let x0 = w, y0 = h, x1 = -1, y1 = -1;
+            
+            for (let y = 0; y < h; y++) {
+                for (let i = 0; i < w; i++) {
+                    const a = Math.max(0, i - r);
+                    const b = Math.min(w, i + r + 1);
+                    const c = Math.max(0, y - r);
+                    const e = Math.min(h, y + r + 1);
+                    
+                    const mean = (sum[e * (w + 1) + b] - sum[c * (w + 1) + b] - sum[e * (w + 1) + a] + sum[c * (w + 1) + a]) / ((b - a) * (e - c));
+                    const p = y * w + i;
+                    const alpha = Math.min(1, Math.max(0, (mean - g[p] - t) / 25));
+                    
+                    if (!alpha) continue;
+                    
+                    const q = p * 4;
+                    const col = ink ? ink.split(',').map(Number) : [d[q], d[q + 1], d[q + 2]];
+                    
+                    o[q] = col[0];
+                    o[q + 1] = col[1];
+                    o[q + 2] = col[2];
+                    o[q + 3]
