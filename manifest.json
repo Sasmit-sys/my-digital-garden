@@ -1,17 +1,65 @@
-   {
-     "name": "Sasmit's Digital Garden",
-     "short_name": "Sasmit's Garden",
-     "start_url": "/index.html",
-     "display": "standalone",
-     "background_color": "#ffffff",
-     "theme_color": "#f59e0b",
-     "description": "A hybrid knowledge base and offline-first utility suite for Himalayan researchers and Nepali developers.",
-     "icons": [
-       {
-         "src": "favicon.svg",
-         "sizes": "any",
-         "type": "image/svg+xml",
-         "purpose": "any maskable"
-       }
-     ]
-   }
+{
+  "name": "Sasmit's Digital Garden - Tools & Notes",
+  "short_name": "Sasmit's Garden",
+  "description": "A hybrid knowledge base and offline-first utility suite for Himalayan researchers, geologists, and Nepali developers. Free, private tools for PDF, photos, and more.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "id": "/?source=pwa",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities", "education"],
+  "background_color": "#fafafa",
+  "theme_color": "#f59e0b",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tools",
+      "short_name": "Tools",
+      "description": "Access all free utilities",
+      "url": "/tools.html",
+      "icons": [{ "src": "favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Notes",
+      "short_name": "Notes",
+      "description": "Browse knowledge base",
+      "url": "/notes.html",
+      "icons": [{ "src": "favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Gallery",
+      "short_name": "Gallery",
+      "description": "View photography",
+      "url": "/gallery.html",
+      "icons": [{ "src": "favicon.svg", "sizes": "any" }]
+    }
+  ]
+}
