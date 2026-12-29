@@ -1,83 +1,37 @@
-const fs = require('fs');
-const path = require('path');
+name: Auto-Generate Sitemap
 
-const BASE_URL = 'https://sasmitadhikari.com.np';
-const TODAY = new Date().toISOString().split('T')[0];
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
-// 1. Core Static Pages (admin-nav.html removed)
-const staticPages = [
-  { loc: '/', changefreq: 'weekly', priority: '1.0' },
-  { loc: '/index.html', changefreq: 'weekly', priority: '1.0' },
-  { loc: '/notes.html', changefreq: 'weekly', priority: '0.9' },
-  { loc: '/gallery.html', changefreq: 'weekly', priority: '0.8' },
-  { loc: '/tools.html', changefreq: 'weekly', priority: '0.8' }
-];
+permissions:
+  contents: write
 
-let urls = [...staticPages];
+jobs:
+  generate-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-// 2. Standalone HTML Tools in Root 
-// (Added 'analytics.html' and '404.html' to exclusions)
-const excludeFiles = [
-  'index.html', 
-  'notes.html', 
-  'gallery.html', 
-  'tools.html', 
-  'admin-nav.html', 
-  'analytics.html', 
-  '404.html', 
-  'sitemap.xml', 
-  'generate-sitemap.js'
-];
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-const rootFiles = fs.readdirSync('.').filter(f => f.endsWith('.html') && !excludeFiles.includes(f));
-rootFiles.forEach(file => {
-  urls.push({ loc: `/${file}`, changefreq: 'monthly', priority: '0.7' });
-});
+      - name: Generate Sitemap
+        run: node generate-sitemap.js
 
-// 3. CMS Content: Notes
-const notesDir = './content/notes';
-if (fs.existsSync(notesDir)) {
-  fs.readdirSync(notesDir).forEach(file => {
-    if (file.endsWith('.md')) {
-      const slug = path.basename(file, '.md');
-      urls.push({ loc: `/note.html?slug=${slug}`, changefreq: 'monthly', priority: '0.6' });
-    }
-  });
-}
-
-// 4. CMS Content: Tools (Markdown-based)
-const toolsDir = './content/tools';
-if (fs.existsSync(toolsDir)) {
-  fs.readdirSync(toolsDir).forEach(file => {
-    if (file.endsWith('.md')) {
-      const slug = path.basename(file, '.md');
-      urls.push({ loc: `/tool.html?slug=${slug}`, changefreq: 'monthly', priority: '0.6' });
-    }
-  });
-}
-
-// 5. CMS Content: Gallery
-const galleryDir = './content/gallery';
-if (fs.existsSync(galleryDir)) {
-  fs.readdirSync(galleryDir).forEach(file => {
-    if (file.endsWith('.md')) {
-      const slug = path.basename(file, '.md');
-      urls.push({ loc: `/gallery.html?slug=${slug}`, changefreq: 'monthly', priority: '0.6' });
-    }
-  });
-}
-
-// Generate XML
-let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
-urls.forEach(url => {
-  xml += `  <url>\n`;
-  xml += `    <loc>${BASE_URL}${url.loc}</loc>\n`;
-  xml += `    <lastmod>${TODAY}</lastmod>\n`;
-  xml += `    <changefreq>${url.changefreq}</changefreq>\n`;
-  xml += `    <priority>${url.priority}</priority>\n`;
-  xml += `  </url>\n`;
-});
-xml += `</urlset>\n`;
-
-fs.writeFileSync('sitemap.xml', xml);
-console.log('✅ Sitemap generated successfully with', urls.length, 'URLs!');
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Sitemap is already up to date."
+          else
+            git commit -m "chore: auto-update sitemap.xml"
+            git push
+          fi
