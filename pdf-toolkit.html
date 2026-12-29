@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy-First PDF Toolkit | Sasmit Adhikari</title>
-    <meta name="description" content="100% client-side PDF merger, splitter, redactor, and OCR scanner. Your documents never leave your browser.">
+    <meta name="description" content="100% client-side PDF merger, splitter, redactor, and multilingual OCR scanner. Your documents never leave your browser.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="theme.js"></script>
@@ -49,7 +49,7 @@
             <button class="tab-btn active" data-tab="merge">Merge</button>
             <button class="tab-btn" data-tab="split">Split</button>
             <button class="tab-btn" data-tab="redact">Redact</button>
-            <button class="tab-btn" data-tab="ocr">OCR Scan (Nepali/English)</button>
+            <button class="tab-btn" data-tab="ocr">OCR Scan</button>
         </div>
 
         <!-- MERGE TAB -->
@@ -95,9 +95,13 @@
 
         <!-- OCR TAB -->
         <div class="tab-content" id="ocr-tab">
-            <h2>🔍 OCR Text Extraction (Nepali & English)</h2>
-            <p class="tool-description">Extract text from scanned PDFs or images. Optimized for Nepali and English text. Runs entirely in your browser.</p>
-            <input type="file" id="ocrInput" accept=".pdf,image/*" class="tool-input">
+            <h2>🔍 OCR Text Extraction</h2>
+            <p class="tool-description">Extract printed text from scanned PDFs or images, including sideways and upside-down pages. Handwriting is not supported reliably. Runs entirely in your browser.</p>
+            
+            <label for="ocrLang" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 600; font-size: 0.95rem;">Languages in your document (up to 3). Hold Ctrl or ⌘ to pick several on a computer.</label>
+            <select id="ocrLang" class="tool-input" multiple size="6"></select>
+            
+            <input type="file" id="ocrInput" accept=".pdf,image/*" class="tool-input" style="margin-top: 1rem;">
             <button id="ocrBtn" class="tool-button" disabled>Extract Text</button>
             <div id="ocrStatus" class="status-message"></div>
             <textarea id="ocrResult" class="tool-textarea" placeholder="Extracted text will appear here..." readonly style="min-height: 200px;"></textarea>
@@ -386,6 +390,15 @@
 
         // OCR FUNCTIONALITY
         const ocrInput = document.getElementById('ocrInput');
+        const ocrLang = document.getElementById('ocrLang');
+        const OCR_LANGUAGES = 'nep:Nepali|eng:English|hin:Hindi|san:Sanskrit|mar:Marathi|ben:Bengali|asm:Assamese|guj:Gujarati|pan:Punjabi|ori:Odia|tam:Tamil|tel:Telugu|kan:Kannada|mal:Malayalam|sin:Sinhala|urd:Urdu|ara:Arabic|fas:Persian|pus:Pashto|snd:Sindhi|uig:Uyghur|heb:Hebrew|yid:Yiddish|bod:Tibetan|dzo:Dzongkha|mya:Burmese|khm:Khmer|lao:Lao|tha:Thai|vie:Vietnamese|ind:Indonesian|msa:Malay|jav:Javanese|sun:Sundanese|ceb:Cebuano|tgl:Tagalog|chi_sim:Chinese (Simplified)|chi_tra:Chinese (Traditional)|jpn:Japanese|kor:Korean|mon:Mongolian|rus:Russian|ukr:Ukrainian|bel:Belarusian|bul:Bulgarian|mkd:Macedonian|srp:Serbian (Cyrillic)|srp_latn:Serbian (Latin)|hrv:Croatian|bos:Bosnian|slv:Slovenian|slk:Slovak|ces:Czech|pol:Polish|hun:Hungarian|ron:Romanian|sqi:Albanian|ell:Greek|grc:Greek (Ancient)|lit:Lithuanian|lav:Latvian|est:Estonian|fin:Finnish|swe:Swedish|nor:Norwegian|dan:Danish|isl:Icelandic|fao:Faroese|nld:Dutch|fry:Frisian|deu:German|frk:German (Fraktur)|fra:French|bre:Breton|oci:Occitan|cos:Corsican|spa:Spanish|spa_old:Spanish (Old)|cat:Catalan|glg:Galician|eus:Basque|por:Portuguese|ita:Italian|ita_old:Italian (Old)|lat:Latin|mlt:Maltese|gle:Irish|gla:Scottish Gaelic|cym:Welsh|ltz:Luxembourgish|afr:Afrikaans|swa:Swahili|yor:Yoruba|tur:Turkish|aze:Azerbaijani|aze_cyrl:Azerbaijani (Cyrillic)|uzb:Uzbek|uzb_cyrl:Uzbek (Cyrillic)|kaz:Kazakh|kir:Kyrgyz|tat:Tatar|tgk:Tajik|kat:Georgian|kat_old:Georgian (Old)|hye:Armenian|amh:Amharic|tir:Tigrinya|syr:Syriac|div:Dhivehi|chr:Cherokee|iku:Inuktitut|epo:Esperanto|hat:Haitian Creole|que:Quechua|mri:Maori|ton:Tongan|fil:Filipino|enm:English (Middle)|frm:French (Middle)';
+        
+        OCR_LANGUAGES.split('|').forEach(entry => {
+            const [code, name] = entry.split(':');
+            const selected = code === 'nep' || code === 'eng';
+            ocrLang.add(new Option(name, code, selected, selected));
+        });
+        
         const ocrBtn = document.getElementById('ocrBtn');
         const ocrStatus = document.getElementById('ocrStatus');
         const ocrResult = document.getElementById('ocrResult');
@@ -408,18 +421,21 @@
 
             try {
                 checkLibraries();
+                const languages = Array.from(ocrLang.selectedOptions, o => o.value);
+                if (languages.length < 1 || languages.length > 3) {
+                    throw new Error('Pick between 1 and 3 languages.');
+                }
                 const file = ocrInput.files[0];
                 const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
                 const pdf = isPdf ? await openPdf(file) : null;
                 const total = pdf ? pdf.numPages : 1;
                 
-                // ✅ FIXED: Changed from 'eng' to 'nep' for Nepali text extraction
-                worker = await Tesseract.createWorker(['nep', 'eng']);
+                worker = await Tesseract.createWorker(languages);
 
                 for (let i = 1; i <= total; i++) {
                     ocrStatus.textContent = `Extracting text... page ${i} of ${total}`;
-                    const image = pdf ? await renderPage(pdf, i, 2) : file;
-                    const text = await readText(worker, pdf ? image : await imageToCanvas(file));
+                    const image = pdf ? await renderPage(pdf, i, 2) : await imageToCanvas(file);
+                    const text = await readText(worker, image);
                     ocrResult.value += (total > 1 ? `--- Page ${i} ---\n` : '') + text + '\n';
                 }
                 const found = ocrResult.value.replace(/^--- Page \d+ ---$/gm, '').trim();
@@ -427,7 +443,7 @@
                     ocrStatus.textContent = '✅ Text extracted successfully!';
                     ocrCopyBtn.style.display = 'inline-block';
                 } else {
-                    ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed Nepali/English text.';
+                    ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed text, and check the selected languages.';
                     ocrResult.value = '';
                 }
             } catch (err) {
@@ -540,6 +556,35 @@
         .redact-controls { margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
         .status-message { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); font-weight: 600; }
         .file-list:empty, .status-message:empty { display: none; }
+
+        /* Make the multi-select language box match your theme */
+        #ocrLang {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+        #ocrLang:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-light);
+        }
+        #ocrLang option {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        #ocrLang option:last-child {
+            border-bottom: none;
+        }
+        #ocrLang option:checked {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
     </style>
 </body>
 </html>
