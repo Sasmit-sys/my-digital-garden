@@ -47,22 +47,26 @@
             <h1 class="logo">Sasmit Adhikari</h1>
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
-        <div class="header-actions">
-            <!-- 🧭 Button: Redirects to Tools page -->
-            <button id="modeToggle" class="mode-toggle" title="Go to Tools (Field Mode)" aria-label="Go to Tools">🧭</button>
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+        
+        <div class="header-row">
+            <nav class="main-nav">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="notes.html" class="nav-link">Notes</a>
+                <a href="gallery.html" class="nav-link">Gallery</a>
+                <a href="tools.html" class="nav-link">Tools</a>
+            </nav>
             <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link active">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link">Tools</a>
-        </nav>
     </header>
 
     <div class="thought-banner">
         <p class="thought-text">"The journey of a thousand miles begins with a single step."</p>
+    </div>
+
+    <!-- Action Buttons: Desktop = Left of Nav, Mobile = Below banner right side -->
+    <div class="action-buttons">
+        <button id="modeToggle" class="mode-toggle" title="Go to Tools (Field Mode)" aria-label="Go to Tools">🧭</button>
+        <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
     </div>
 
     <section class="hero-section">
