@@ -47,12 +47,12 @@
             <h1 class="logo">Sasmit Adhikari</h1>
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
-        
         <div class="header-actions">
-            <!-- Mobile Menu Toggle (Only visible on mobile) -->
+            <!-- NEW: Field Mode Toggle Button -->
+            <button id="modeToggle" class="mode-toggle" title="Switch to Field Mode" aria-label="Toggle Field Mode">🧭</button>
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
             <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
-
         <nav class="main-nav">
             <a href="index.html" class="nav-link active">Home</a>
             <a href="notes.html" class="nav-link">Notes</a>
@@ -63,12 +63,6 @@
 
     <div class="thought-banner">
         <p class="thought-text">"The journey of a thousand miles begins with a single step."</p>
-    </div>
-
-    <!-- Theme & Mode Toggles: Top-right on desktop, below banner on mobile -->
-    <div class="tool-toggles">
-        <button id="modeToggle" class="mode-toggle" title="Switch to Field Mode" aria-label="Toggle Field Mode">🧭</button>
-        <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
     </div>
 
     <section class="hero-section">
@@ -93,6 +87,7 @@
     </footer>
 
     <script>
+        // 1. Load Home Content
         async function loadHomeContent() {
             try {
                 const response = await fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/home.md');
@@ -155,11 +150,21 @@
             return result;
         }
         
+        // 2. Initialize Content, Year, and Toggles
         document.addEventListener('DOMContentLoaded', () => {
             loadHomeContent();
             document.getElementById('currentYear').textContent = new Date().getFullYear();
             
-            // Mode Toggle Logic
+            // --- Mobile Menu Toggle Logic ---
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const mainNav = document.querySelector('.main-nav');
+            if (mobileMenuToggle && mainNav) {
+                mobileMenuToggle.addEventListener('click', () => {
+                    mainNav.classList.toggle('active');
+                });
+            }
+
+            // --- Field Mode Toggle Logic ---
             const modeToggleBtn = document.getElementById('modeToggle');
             const body = document.body;
             const savedMode = localStorage.getItem('siteMode');
