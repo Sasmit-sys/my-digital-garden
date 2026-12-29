@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Analytics Dashboard | Sasmit Adhikari</title>
     
-    <!-- SECURITY: Prevent search engines from indexing your admin/redirect pages -->
+   
     <meta name="robots" content="noindex, nofollow">
     
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     
-    <!-- Theme script in head prevents flashing -->
+   
     <script src="theme.js"></script>
     
     <style>
@@ -73,30 +73,30 @@
         </div>
     </main>
 
-    <!-- STATIC FOOTER HTML -->
+    
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- SCRIPTS -->
+    
     <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
 
     <script>
-        // Clean redirect logic
+        
         const myEmail = "contact@sasmitadhikari.com.np";
         const dashboardUrl = "https://counter.dev/dashboard?email=" + encodeURIComponent(myEmail);
         
-        // Update manual link
+       
         const manualLink = document.getElementById('manualLink');
         if (manualLink) {
             manualLink.href = dashboardUrl;
         }
 
-        // Auto redirect after a short delay so the user sees the loading state
+        
         setTimeout(() => {
             window.location.href = dashboardUrl;
         }, 1500);
