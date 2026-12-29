@@ -2316,40 +2316,175 @@ h3 { font-size: var(--text-2xl); }
 
 /* 7. Status Messages */
 .status-message {
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
-    font-weight: 500;
-    font-size: var(--text-sm);
-    margin-top: var(--space-4);
+/* ========================================
+   HALLMARK DESIGN UPGRADES (Stronger)
+   ======================================== */
+
+/* Enhanced Typography */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    text-rendering: optimizeLegibility !important;
 }
 
-/* 8. Responsive Improvements */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.025em !important;
+}
+
+/* Enhanced Tool Cards */
+.tool-card {
+    background: var(--bg-secondary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 16px !important;
+    padding: 2rem !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.tool-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+    border-color: var(--accent) !important;
+}
+
+/* Enhanced Buttons */
+.tool-button {
+    font-weight: 600 !important;
+    padding: 0.875rem 1.75rem !important;
+    border-radius: 12px !important;
+    background: var(--accent) !important;
+    color: var(--bg-primary) !important;
+    border: none !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+.tool-button:hover {
+    background: var(--accent-hover) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.tool-button:active {
+    transform: translateY(0) !important;
+}
+
+/* Enhanced Inputs */
+.tool-input, .tool-textarea {
+    padding: 0.875rem 1rem !important;
+    border: 2px solid var(--border) !important;
+    border-radius: 12px !important;
+    background: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+    transition: all 0.15s ease !important;
+}
+
+.tool-input:focus, .tool-textarea:focus {
+    outline: none !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1) !important;
+}
+
+/* Enhanced Privacy Notice */
+.privacy-notice {
+    background: rgba(245, 158, 11, 0.05) !important;
+    border: 2px solid var(--accent) !important;
+    border-radius: 16px !important;
+    padding: 1.75rem !important;
+    margin-bottom: 2.5rem !important;
+    text-align: center !important;
+    line-height: 1.75 !important;
+}
+
+.privacy-notice strong {
+    display: block !important;
+    font-size: 1.25rem !important;
+    margin-bottom: 0.5rem !important;
+    color: var(--accent) !important;
+}
+
+/* Enhanced Back Button */
+.back-button a {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    color: var(--text-secondary) !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    transition: color 0.15s ease !important;
+}
+
+.back-button a:hover {
+    color: var(--accent) !important;
+}
+
+/* Enhanced Tool Section */
+.tool-section {
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    padding: 3rem 1.5rem !important;
+}
+
+/* Enhanced Tool Page Title */
+.tool-page-title {
+    font-size: 2.25rem !important;
+    margin-bottom: 1.5rem !important;
+    line-height: 1.25 !important;
+}
+
+/* Enhanced Tool Description */
+.tool-description {
+    font-size: 1.125rem !important;
+    color: var(--text-secondary) !important;
+    line-height: 1.75 !important;
+    margin-bottom: 2rem !important;
+}
+
+/* Enhanced Form Groups */
+.form-group {
+    margin-bottom: 1.5rem !important;
+}
+
+.form-group label {
+    display: block !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+    margin-bottom: 0.5rem !important;
+    color: var(--text-primary) !important;
+    letter-spacing: 0.025em !important;
+    text-transform: uppercase !important;
+}
+
+/* Enhanced Status Messages */
+.status-message {
+    padding: 0.875rem 1rem !important;
+    border-radius: 12px !important;
+    font-weight: 500 !important;
+    font-size: 0.875rem !important;
+    margin-top: 1rem !important;
+}
+
+/* Mobile Improvements */
 @media (max-width: 768px) {
-    :root {
-        --text-4xl: 1.875rem;
-        --text-3xl: 1.5rem;
-        --text-2xl: 1.25rem;
+    .tool-page-title {
+        font-size: 1.75rem !important;
     }
     
     .tool-section {
-        padding: var(--space-6) var(--space-4);
+        padding: 2rem 1rem !important;
     }
     
     .tool-card {
-        padding: var(--space-4);
+        padding: 1.5rem !important;
     }
 }
 
-/* 9. Accessibility: Focus Visible */
+/* Accessibility: Focus Visible */
 *:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
 }
-
-/* 10. Smooth Transitions */
-* {
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-}
-body { border: 5px solid #ff00ff !important; } /* Bright pink border */
