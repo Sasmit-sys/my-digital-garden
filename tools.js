@@ -59,13 +59,13 @@ const HTML_TOOLS_META = {
         icon: '🛡️', 
         description: 'Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.', 
         keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'privacy', 'toolkit', 'document'] 
-    }
+    },
     'citizenship-pdf-maker.html': { 
     title: 'Citizenship PDF Maker (नागरिकता)', 
     icon: '🇳🇵', 
     description: 'Join front and back of Nepali citizenship on one A4 PDF, or compress images for online forms. 100% private.', 
     keywords: ['citizenship', 'नागरिकता', 'pdf', 'nepal', 'front', 'back', 'compress', 'image'] 
-},
+}
 };
 
 let allTools = [];
