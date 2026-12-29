@@ -8,10 +8,10 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     
-    <!-- THEME SCRIPT - MUST be in head to prevent flash and enable toggle -->
+    
     <script src="theme.js"></script>
     
-    <!-- Nepali Date Converter Library -->
+   
     <script src="https://cdn.jsdelivr.net/npm/nepali-date-converter@3.3.1/dist/nepali-date-converter.umd.js"></script>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,20 +81,20 @@
         .life-stat-value { font-size: 1.3rem; font-weight: 700; color: var(--accent); margin-bottom: 0.3rem; }
         .life-stat-label { font-size: 0.8rem; color: var(--text-secondary); }
 
-        /* NEW: Birthday Progress Bar */
+       
         .birthday-progress { margin-top: 2rem; background: var(--bg-primary); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); }
         .progress-bar { width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 0.75rem; }
         .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #fbbf24); transition: width 0.5s ease; }
         .progress-text { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem; }
 
-        /* NEW: Planetary Ages Grid */
+       
         .planetary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-top: 1rem; }
         .planet-card { background: var(--bg-primary); padding: 1rem; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
         .planet-icon { font-size: 1.8rem; margin-bottom: 0.3rem; }
         .planet-age { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
         .planet-name { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* NEW: Toast Notification */
+        
         .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; padding: 0.8rem 1.5rem; border-radius: 50px; font-weight: 600; z-index: 10000; animation: slideUp 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 
         @media (max-width: 600px) {
@@ -133,13 +133,13 @@
         </div>
 
         <div class="calc-card">
-            <!-- Tabs -->
+          
             <div class="tabs">
                 <button class="tab-btn active" onclick="switchTab('ad')">English (AD)</button>
                 <button class="tab-btn" onclick="switchTab('bs')">Nepali (BS)</button>
             </div>
 
-            <!-- AD Input -->
+           
             <div id="tab-ad" class="tab-content active">
                 <div class="input-row">
                     <input type="date" id="birthdateAD" class="form-input" aria-label="Select your birth date">
@@ -148,7 +148,7 @@
                 </div>
             </div>
 
-            <!-- BS Input -->
+           
             <div id="tab-bs" class="tab-content">
                 <div class="bs-inputs">
                     <select id="bsYear" class="bs-select" aria-label="Birth year (BS)"></select>
@@ -167,7 +167,7 @@
                 </div>
             </div>
 
-            <!-- Results Area -->
+           
             <div id="resultArea" class="result-area">
                 <div class="age-main-display">
                     <div class="main-age" id="mainAge">0 Years, 0 Months, 0 Days</div>
@@ -189,7 +189,7 @@
                     <div class="stat-card"><span class="stat-number" id="totalSeconds">0</span><span class="stat-label">Seconds</span></div>
                 </div>
 
-                <!-- NEW: Birthday Progress -->
+                
                 <h3 class="section-title">🎉 Next Birthday</h3>
                 <div class="birthday-progress">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -213,7 +213,7 @@
                     <div class="info-card"><div class="info-value" id="chineseZodiac">-</div><div class="info-label">Chinese Zodiac</div></div>
                 </div>
 
-                <!-- NEW: Planetary Ages -->
+                
                 <h3 class="section-title">🪐 Your Age on Other Planets</h3>
                 <div class="planetary-grid" id="planetaryGrid">
                     <div class="planet-card"><div class="planet-icon">☿️</div><div class="planet-age" id="mercuryAge">-</div><div class="planet-name">Mercury</div></div>
@@ -232,20 +232,20 @@
                     <div class="life-stat-card"><div class="life-stat-icon">🍽️</div><div class="life-stat-value" id="mealsEaten">0</div><div class="life-stat-label">Meals Eaten</div></div>
                 </div>
 
-                <!-- NEW: Copy Button -->
+                
                 <button class="btn-copy" onclick="copyResults()" style="width: 100%;">📋 Copy Results to Clipboard</button>
             </div>
         </div>
     </div>
 
-    <!-- STATIC FOOTER HTML -->
+   
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- SCRIPTS -->
+    
     <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
@@ -255,7 +255,7 @@
         let currentBirthDate = null;
         let lastCalculation = null;
 
-        // Initialize BS Dropdowns
+        
         function initBSDropdowns() {
             const yearSelect = document.getElementById('bsYear');
             const daySelect = document.getElementById('bsDay');
@@ -326,7 +326,7 @@
 
             currentBirthDate = birth;
 
-            // Calculate exact age
+            
             let years = now.getFullYear() - birth.getFullYear();
             let months = now.getMonth() - birth.getMonth();
             let days = now.getDate() - birth.getDate();
@@ -344,7 +344,7 @@
             }
             if (months < 0) { months += 12; years--; }
 
-            // Total calculations
+            
             const totalMs = now - birth;
             const totalDays = Math.floor(totalMs / (1000 * 60 * 60 * 24));
             const totalWeeks = Math.floor(totalDays / 7);
@@ -353,26 +353,26 @@
             const totalMinutes = Math.floor(totalMs / (1000 * 60));
             const totalSeconds = Math.floor(totalMs / 1000);
 
-            // Next birthday
+            
             let nextBirthday = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
             if (nextBirthday < now) nextBirthday.setFullYear(nextBirthday.getFullYear() + 1);
             const daysUntilBirthday = Math.ceil((nextBirthday - now) / (1000 * 60 * 60 * 24));
             
-            // Birthday progress
+            
             let lastBirthday = new Date(nextBirthday.getFullYear() - 1, birth.getMonth(), birth.getDate());
             const totalDaysInYear = (nextBirthday - lastBirthday) / (1000 * 60 * 60 * 24);
             const daysSinceLastBirthday = (now - lastBirthday) / (1000 * 60 * 60 * 24);
             const progressPercent = Math.min(100, Math.max(0, (daysSinceLastBirthday / totalDaysInYear) * 100));
 
-            // Day of week born
+            
             const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             const dayBorn = daysOfWeek[birth.getDay()];
 
-            // Zodiac signs
+            
             const zodiac = getZodiacSign(birth.getMonth() + 1, birth.getDate());
             const chineseZodiac = getChineseZodiac(birth.getFullYear());
 
-            // Planetary ages (Earth years / orbital period)
+            
             const earthYears = totalDays / 365.25;
             const planetaryAges = {
                 mercury: earthYears / 0.2408467,
@@ -383,13 +383,13 @@
                 saturn: earthYears / 29.447498
             };
 
-            // Life statistics
+            
             const heartbeats = Math.floor(totalMinutes * 72);
             const breaths = Math.floor(totalMinutes * 16);
             const sleepHours = Math.floor(totalHours / 3);
             const mealsEaten = totalDays * 3;
 
-            // Display results
+            
             document.getElementById('resultArea').classList.add('show');
             document.getElementById('mainAge').textContent = `${years} Years, ${months} Months, ${days} Days`;
             
@@ -406,11 +406,11 @@
             document.getElementById('birthdayProgress').style.width = `${progressPercent}%`;
             document.getElementById('progressPercent').textContent = `${progressPercent.toFixed(1)}%`;
             
-            // FIXED: Use textContent instead of innerHTML for security
+            
             document.getElementById('zodiacSign').textContent = `${zodiac.emoji} ${zodiac.name}`;
             document.getElementById('chineseZodiac').textContent = `${chineseZodiac.emoji} ${chineseZodiac.name}`;
 
-            // Planetary ages
+            
             document.getElementById('mercuryAge').textContent = planetaryAges.mercury.toFixed(1);
             document.getElementById('venusAge').textContent = planetaryAges.venus.toFixed(1);
             document.getElementById('earthAge').textContent = planetaryAges.earth.toFixed(1);
@@ -423,7 +423,7 @@
             document.getElementById('sleepHours').textContent = formatBigNumber(sleepHours);
             document.getElementById('mealsEaten').textContent = mealsEaten.toLocaleString();
 
-            // Store for copy function
+            
             lastCalculation = {
                 age: `${years} Years, ${months} Months, ${days} Days`,
                 totalDays: totalDays.toLocaleString(),
@@ -433,7 +433,7 @@
                 nextBirthday: daysUntilBirthday === 0 ? 'Today!' : `${daysUntilBirthday} days`
             };
 
-            // Start live timer
+            
             if (liveTimer) clearInterval(liveTimer);
             let currentSecs = totalSeconds;
             
@@ -454,7 +454,7 @@
                 updateLiveTime(liveH, liveM, liveS);
             }, 1000);
 
-            // Scroll to results
+            
             document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
@@ -487,7 +487,7 @@
             return signs[0];
         }
 
-        // NEW: Chinese Zodiac
+        
         function getChineseZodiac(year) {
             const animals = [
                 { name: 'Rat', emoji: '🐀' },
@@ -514,7 +514,7 @@
             return num.toLocaleString();
         }
 
-        // NEW: Copy Results
+        
         function copyResults() {
             if (!lastCalculation) return;
             
@@ -528,7 +528,7 @@
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(() => showToast('✓ Results copied to clipboard!'));
             } else {
-                // Fallback
+                
                 const ta = document.createElement('textarea');
                 ta.value = text;
                 ta.style.position = 'fixed';
@@ -545,7 +545,7 @@
             }
         }
 
-        // NEW: Toast Notification
+        
         function showToast(message) {
             const toast = document.createElement('div');
             toast.className = 'toast';
@@ -554,7 +554,7 @@
             setTimeout(() => toast.remove(), 2500);
         }
 
-        // NEW: Keyboard Support
+        
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') {
                 const activeTab = document.querySelector('.tab-btn.active');
@@ -566,7 +566,7 @@
             }
         });
 
-        // Initialize
+        
         document.addEventListener('DOMContentLoaded', () => {
             initBSDropdowns();
             setTodayAD();
