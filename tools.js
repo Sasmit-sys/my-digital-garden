@@ -21,6 +21,7 @@ const TOOLS_LIST = [
     'himalayan-geology-tools.html',
     'citizenship-pdf-maker.html',
     'signature-remover.html',
+    'passport-photo-sheet.html',
     'pdf-toolkit.html', 
     'age-calculator.html', 
     'qr-generator.html',
@@ -72,6 +73,12 @@ const HTML_TOOLS_META = {
     icon: '✍️', 
     description: 'Remove paper background from signature photos and download a transparent PNG. 100% private.', 
     keywords: ['signature', 'हस्ताक्षर', 'background', 'remover', 'transparent', 'png', 'document'] 
+},
+    'passport-photo-sheet.html': { 
+    title: 'Passport Photo Print Sheet', 
+    icon: '📸', 
+    description: 'Make multiple copies of a passport photo on 4x6 or A4 paper. Includes drag-to-crop and zoom. 100% private.', 
+    keywords: ['passport', 'photo', 'print', 'sheet', 'crop', 'a4', '4x6', 'nepal', 'नागरिकता'] 
 }
 };
 
