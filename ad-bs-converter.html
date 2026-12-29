@@ -7,7 +7,7 @@
     <meta name="description" content="Convert dates between AD (English) and BS (Nepali) calendars with 100% accurate data.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-    <!-- Fallback theme variables (prevents flash of wrong theme) -->
+  
     <style>
         :root, [data-theme="light"] {
             --bg-primary: #fffbf2;
@@ -41,10 +41,10 @@
     </style>
     <link rel="stylesheet" href="style.css">
     
-    <!-- THEME SCRIPT - MUST be in head to prevent flash -->
+   
     <script src="theme.js"></script>
 
-    <!-- Optimized Font Loading for English + Devanagari -->
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -192,7 +192,7 @@
         </div>
 
         <div class="date-converter-wrapper">
-            <!-- 1. Hero card: today's date -->
+            
             <div class="today-info">
                 <div class="label">📅 Today's Date / आजको मिति</div>
                 <div class="today-grid">
@@ -210,7 +210,7 @@
                 </div>
             </div>
 
-            <!-- 2. Swap control -->
+           
             <div class="swap-wrap">
                 <button id="swapBtn" class="swap-btn" type="button" title="Swap conversion direction">
                     <span class="swap-icon">⇅</span> Swap
@@ -218,7 +218,7 @@
                 <div class="swap-mode" id="swapMode">Mode: <strong>BS → AD</strong></div>
             </div>
 
-            <!-- 3. Date input section -->
+          
             <div class="converter-card active" id="converterCard">
                 <h3 class="card-title"><span id="cardTitle">🔄 BS (Nepali) → AD (English)</span><span class="role-badge">Input</span></h3>
                 <div class="date-inputs">
@@ -241,7 +241,7 @@
                 </div>
             </div>
 
-            <!-- 4. Conversion output -->
+         
             <div class="output-section">
                 <h3 class="section-title">📊 Conversion Result / नतिजा</h3>
                 <div id="bsResult" class="result-box hidden"></div>
@@ -250,19 +250,19 @@
         </div>
     </div>
 
-    <!-- STATIC FOOTER HTML -->
+   
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- SCRIPTS -->
+   
     <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
     <script>
-        // BS Calendar Data (2000-2090 BS)
+        
         const BS_DATA = {
             2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],
             2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],
