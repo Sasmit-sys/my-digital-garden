@@ -411,11 +411,17 @@
                 for (let i = 1; i <= total; i++) {
                     ocrStatus.textContent = `Extracting text... page ${i} of ${total}`;
                     const image = pdf ? await renderPage(pdf, i, 2) : file;
-                    const { data: { text } } = await worker.recognize(image);
+                    const text = await readText(worker, pdf ? image : await imageToCanvas(file));
                     ocrResult.value += (total > 1 ? `--- Page ${i} ---\n` : '') + text + '\n';
                 }
-                ocrStatus.textContent = '✅ Text extracted!';
-                ocrCopyBtn.style.display = 'inline-block';
+                const found = ocrResult.value.replace(/^--- Page \d+ ---$/gm, '').trim();
+                if (found) {
+                    ocrStatus.textContent = '✅ Text extracted!';
+                    ocrCopyBtn.style.display = 'inline-block';
+                } else {
+                    ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed English text.';
+                    ocrResult.value = '';
+                }
             } catch (err) {
                 ocrStatus.textContent = '❌ Error: ' + (err.message || err);
             } finally {
@@ -425,6 +431,48 @@
             ocrBtn.disabled = false;
             ocrInput.disabled = false;
         });
+
+        // Draws the image on white, so transparent backgrounds don't turn black
+        async function imageToCanvas(file) {
+            let bitmap;
+            try {
+                bitmap = await createImageBitmap(file);
+            } catch {
+                throw new Error('This image format cannot be read by your browser. Save it as JPG or PNG and try again.');
+            }
+            const c = document.createElement('canvas');
+            c.width = bitmap.width;
+            c.height = bitmap.height;
+            const context = c.getContext('2d');
+            context.fillStyle = 'white';
+            context.fillRect(0, 0, c.width, c.height);
+            context.drawImage(bitmap, 0, 0);
+            return c;
+        }
+
+        function rotate(source, degrees) {
+            const c = document.createElement('canvas');
+            const swap = degrees % 180 !== 0;
+            c.width = swap ? source.height : source.width;
+            c.height = swap ? source.width : source.height;
+            const context = c.getContext('2d');
+            context.translate(c.width / 2, c.height / 2);
+            context.rotate(degrees * Math.PI / 180);
+            context.drawImage(source, -source.width / 2, -source.height / 2);
+            return c;
+        }
+
+        // If the first reading looks poor, the page may be sideways or upside down
+        async function readText(worker, image) {
+            let { data: best } = await worker.recognize(image);
+            if (best.confidence < 60) {
+                for (const degrees of [90, 180, 270]) {
+                    const { data } = await worker.recognize(rotate(image, degrees));
+                    if (data.confidence > best.confidence) best = data;
+                }
+            }
+            return best.text;
+        }
 
         ocrCopyBtn.addEventListener('click', async () => {
             try {
