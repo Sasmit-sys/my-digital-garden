@@ -82,14 +82,14 @@
 
     <div id="sheet"></div>
 
-    
+    <!-- STATIC FOOTER HTML -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-   
+    <!-- Site-wide utility scripts -->
     <script src="footer.js"></script>
     <script src="protection.js"></script>
     <script src="analytics.js"></script>
@@ -99,13 +99,14 @@
         const $ = id => document.getElementById(id), slip = $('slip');
         const KEEP = ['owner', 'addr', 'rate', 'water', 'waste'];
         
-        
+        // Load saved landlord details
         KEEP.forEach(id => { 
             try { $(id).value = localStorage.getItem('rent_' + id) || ''; } catch (e) {} 
         });
         
         const num = id => Math.max(0, parseFloat($(id).value) || 0);
-        const money = n => 'रु. ' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        // Clean formatting: no .00 for whole numbers
+        const money = n => 'रु. ' + n.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
         const text = id => $(id).value.trim() || '..............';
         let valid = true;
 
@@ -121,7 +122,19 @@
             const units = valid ? +(num('curr') - num('prev')).toFixed(2) : 0;
             const power = Math.round(units * num('rate') * 100) / 100;
             const total = num('rent') + power + num('water') + num('waste') + num('other') + num('due');
-            const paid = num('paid'), left = Math.round((total - paid) * 100) / 100;
+            const paid = num('paid');
+            const balance = Math.round((total - paid) * 100) / 100;
+            
+            // Smart balance detection
+            const isAdvance = paid > total && balance < 0;
+            const balanceAmount = Math.abs(balance);
+            
+            let balanceText = 'बाँकी रकम (Due)';
+            if (balance === 0) {
+                balanceText = 'सम्पूर्ण भुक्तानी भयो (Fully Paid)';
+            } else if (isAdvance) {
+                balanceText = 'अग्रिम जम्मा (Advance)';
+            }
 
             const x = slip.getContext('2d');
             x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 920);
@@ -148,12 +161,33 @@
                     put(money(value), 1150, 398 + i * 40, 'right', 28, false, 280); 
                 });
                 
-            line(610); put('जम्मा', 50, 655, 'left', 32, true); put(money(total), 1150, 655, 'right', 32, true);
-            put('बुझेको रकम', 50, 700); put(money(paid), 1150, 700, 'right');
-            put(left < 0 ? 'बढी बुझेको (अग्रिम)' : 'बाँकी रकम', 50, 745); put(money(Math.abs(left)), 1150, 745, 'right');
+            line(610); 
+            put('जम्मा रकम', 50, 655, 'left', 32, true); 
+            put(money(total), 1150, 655, 'right', 32, true);
             
-            x.beginPath(); x.moveTo(790, 840); x.lineTo(1150, 840); x.stroke();
-            put('रसिद बनाउनेको हस्ताक्षर', 970, 875, 'center', 24, false, 360);
+            put('बुझेको रकम', 50, 700, 'left', 28, true); 
+            put(money(paid), 1150, 700, 'right', 28, true);
+            
+            put(balanceText, 50, 745, 'left', 28, true, 800); 
+            put(money(balanceAmount), 1150, 745, 'right', 28, true, 280);
+
+            // Dynamic layout for Advance note and Signatures
+            let sigY = 840;
+            let sigTextY = 880;
+
+            if (isAdvance && balanceAmount > 0) {
+                put('(यो रकम अर्को महिनाको भाडामा स्वतः समायोजन हुनेछ।)', 50, 785, 'left', 22, false, 1100);
+                sigY = 850;
+                sigTextY = 890;
+            }
+
+            // Left Signature
+            x.beginPath(); x.moveTo(50, sigY); x.lineTo(450, sigY); x.stroke();
+            put('रसिद बनाउनेको हस्ताक्षर', 250, sigTextY, 'center', 24, false, 400);
+            
+            // Right Signature
+            x.beginPath(); x.moveTo(750, sigY); x.lineTo(1150, sigY); x.stroke();
+            put('बुझ्नेको हस्ताक्षर', 950, sigTextY, 'center', 24, false, 400);
         }
 
         document.querySelectorAll('.tool-card-internal input, .tool-card-internal select').forEach(el => el.addEventListener('input', () => {
