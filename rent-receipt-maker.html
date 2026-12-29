@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ne" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>घर भाडा रसिद | House Rent Receipt Maker | Sasmit Adhikari</title>
+    <meta name="description" content="घर भाडा, बिजुली र पानी शुल्कको मासिक रसिद बनाउनुहोस्। Free house rent receipt maker for Nepal.">
+    <link rel="canonical" href="https://sasmitadhikari.com.np/rent-receipt-maker.html">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+    <style>
+        #sheet { display: none; }
+        @page { size: A4; margin: 10mm; }
+        @media print {
+            body > *:not(#sheet) { display: none !important; }
+            body { background: #fff !important; margin: 0; padding: 0; min-height: 0; }
+            #sheet { display: block; }
+            #sheet img { display: block; width: 100%; max-height: 128mm; object-fit: contain; margin-bottom: 8mm; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link active">Tools</a>
+        </nav>
+    </header>
+
+    <section class="tool-section">
+        <div class="back-button"><a href="tools.html">← Back to Tools</a></div>
+        <h1 class="tool-page-title">🧾 घर भाडा रसिद<br><span style="font-size:1.2rem;font-weight:400;">House Rent Receipt Maker</span></h1>
+        <div class="privacy-notice"><strong>🔒 Private & Local</strong><br>भाडावालको विवरण कतै पठाइँदैन। घरधनीको नाम, ठेगाना, दर, पानी र फोहोर शुल्क यही ब्राउजरमा सेभ हुन्छ।</div>
+        
+        <div class="tool-card-internal">
+            <div class="form-group"><label for="owner">घरधनीको नाम / Landlord</label><input id="owner" type="text" class="tool-input"></div>
+            <div class="form-group"><label for="addr">घरको ठेगाना / Address</label><input id="addr" type="text" class="tool-input"></div>
+            <div class="form-group"><label for="tenant">भाडावालको नाम / Tenant</label><input id="tenant" type="text" class="tool-input"></div>
+            <div class="form-group"><label for="room">कोठा वा फ्ल्याट / Room</label><input id="room" type="text" class="tool-input"></div>
+            <div class="form-group"><label for="month">महिना / Month</label>
+                <select id="month" class="tool-input">
+                    <option>बैशाख</option><option>जेठ</option><option>असार</option><option>साउन</option>
+                    <option>भदौ</option><option>असोज</option><option>कात्तिक</option><option>मंसिर</option>
+                    <option selected>पुस</option><option>माघ</option><option>फागुन</option><option>चैत</option>
+                </select>
+            </div>
+            <div class="form-group"><label for="year">साल (वि.सं.) / Year</label><input id="year" type="number" value="2083" class="tool-input"></div>
+            <div class="form-group"><label for="date">रसिद मिति / Date (वि.सं.)</label><input id="date" type="text" placeholder="२०८३/०९/१४" class="tool-input"></div>
+            <div class="form-group"><label for="no">रसिद नम्बर / Receipt no.</label><input id="no" type="text" class="tool-input"></div>
+            <div class="form-group"><label for="rent">घर भाडा (रु.) / Rent</label><input id="rent" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            <div class="form-group"><label for="prev">बिजुली: अघिल्लो रिडिङ / Previous reading</label><input id="prev" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            <div class="form-group"><label for="curr">बिजुली: हालको रिडिङ / Current reading</label><input id="curr" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            <div class="form-group"><label for="rate">प्रति युनिट दर (रु.) / Rate per unit</label><input id="rate" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            <div class="form-group"><label for="water">पानी शुल्क (रु.) / Water</label><input id="water" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            <div class="form-group"><label for="waste">फोहोर शुल्क (रु.) / Waste charge</label><input id="waste" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            <div class="form-group"><label for="other">अन्य शुल्क (रु.) / Other (इन्टरनेट आदि)</label><input id="other" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            <div class="form-group"><label for="due">अघिल्लो बक्यौता (रु.) / Previous due</label><input id="due" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            <div class="form-group"><label for="paid">बुझेको रकम (रु.) / Amount paid</label><input id="paid" type="number" min="0" step="any" inputmode="decimal" class="tool-input"></div>
+            
+            <p id="msg" role="status" style="font-weight:600;color:var(--accent);min-height:1.5em;margin-top:1rem;"></p>
+            
+            <canvas id="slip" width="1200" height="920" aria-label="Receipt preview" style="max-width:100%;height:auto;border:2px solid var(--border);border-radius:var(--radius-md);margin-bottom:1rem;background:#fff;"></canvas>
+            
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+                <button id="print" class="tool-button" style="flex: 1;">🖨️ Print / PDF (२ प्रति)</button>
+                <button id="jpg" class="tool-button btn-secondary" style="flex: 1;">📥 Download JPG</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="sheet"></div>
+
+    
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+   
+    <script src="footer.js"></script>
+    <script src="protection.js"></script>
+    <script src="analytics.js"></script>
+
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        const $ = id => document.getElementById(id), slip = $('slip');
+        const KEEP = ['owner', 'addr', 'rate', 'water', 'waste'];
+        
+        
+        KEEP.forEach(id => { 
+            try { $(id).value = localStorage.getItem('rent_' + id) || ''; } catch (e) {} 
+        });
+        
+        const num = id => Math.max(0, parseFloat($(id).value) || 0);
+        const money = n => 'रु. ' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        const text = id => $(id).value.trim() || '..............';
+        let valid = true;
+
+        function draw() {
+            const hasPrev = $('prev').value !== '', hasCurr = $('curr').value !== '';
+            const badReading = hasPrev !== hasCurr || num('curr') < num('prev');
+            const noRate = num('curr') > num('prev') && !num('rate');
+            valid = !badReading && !noRate;
+            
+            $('msg').textContent = badReading ? '⚠️ बिजुलीका दुवै रिडिङ मिलाएर भर्नुहोस्।' : noRate ? '⚠️ प्रति युनिट दर भर्नुहोस्।' : '';
+            $('print').disabled = $('jpg').disabled = !valid;
+
+            const units = valid ? +(num('curr') - num('prev')).toFixed(2) : 0;
+            const power = Math.round(units * num('rate') * 100) / 100;
+            const total = num('rent') + power + num('water') + num('waste') + num('other') + num('due');
+            const paid = num('paid'), left = Math.round((total - paid) * 100) / 100;
+
+            const x = slip.getContext('2d');
+            x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 920);
+            x.strokeStyle = '#000'; x.lineWidth = 3; x.strokeRect(20, 20, 1160, 880);
+            x.fillStyle = '#000';
+            
+            const put = (s, px, y, align = 'left', size = 28, bold = false, width = 540) => {
+                x.textAlign = align; x.font = (bold ? 'bold ' : '') + size + 'px system-ui, sans-serif'; x.fillText(s, px, y, width);
+            };
+            const line = y => { x.beginPath(); x.moveTo(50, y); x.lineTo(1150, y); x.stroke(); };
+            
+            put('घर भाडा रसिद', 600, 80, 'center', 44, true, 1100);
+            put('घरधनी: ' + text('owner'), 50, 140); put('रसिद नं.: ' + text('no'), 1150, 140, 'right');
+            put('ठेगाना: ' + text('addr'), 50, 185); put('मिति: ' + text('date'), 1150, 185, 'right');
+            put('भाडावाल: ' + text('tenant'), 50, 230); put('कोठा/फ्ल्याट: ' + text('room'), 1150, 230, 'right');
+            put('महिना: ' + $('month').value + ' ' + $('year').value, 50, 275);
+            
+            line(300); put('विवरण', 50, 340, 'left', 28, true); put('रकम', 1150, 340, 'right', 28, true); line(360);
+            
+            const meter = units ? ' (' + num('prev') + ' → ' + num('curr') + ' = ' + units + ' युनिट × ' + num('rate') + ')' : '';
+            [['घर भाडा', num('rent')], ['बिजुली' + meter, power], ['पानी', num('water')], ['फोहोर', num('waste')], ['अन्य', num('other')], ['अघिल्लो बक्यौता', num('due')]]
+                .forEach(([label, value], i) => { 
+                    put(label, 50, 398 + i * 40, 'left', 28, false, 800); 
+                    put(money(value), 1150, 398 + i * 40, 'right', 28, false, 280); 
+                });
+                
+            line(610); put('जम्मा', 50, 655, 'left', 32, true); put(money(total), 1150, 655, 'right', 32, true);
+            put('बुझेको रकम', 50, 700); put(money(paid), 1150, 700, 'right');
+            put(left < 0 ? 'बढी बुझेको (अग्रिम)' : 'बाँकी रकम', 50, 745); put(money(Math.abs(left)), 1150, 745, 'right');
+            
+            x.beginPath(); x.moveTo(790, 840); x.lineTo(1150, 840); x.stroke();
+            put('रसिद बनाउनेको हस्ताक्षर', 970, 875, 'center', 24, false, 360);
+        }
+
+        document.querySelectorAll('.tool-card-internal input, .tool-card-internal select').forEach(el => el.addEventListener('input', () => {
+            if (KEEP.includes(el.id)) { try { localStorage.setItem('rent_' + el.id, el.value); } catch (e) {} }
+            draw();
+        }));
+
+        function fillSheet() {
+            $('sheet').replaceChildren();
+            if (!valid) return;
+            const src = slip.toDataURL('image/png');
+            for (let i = 0; i < 2; i++) { const im = new Image(); im.src = src; $('sheet').append(im); }
+        }
+        
+        $('print').onclick = async () => {
+            fillSheet();
+            await Promise.all([...$('sheet').children].map(im => im.decode()));
+            window.print();
+        };
+        
+        window.addEventListener('beforeprint', () => { if (!$('sheet').children.length) fillSheet(); });
+        window.addEventListener('afterprint', () => $('sheet').replaceChildren());
+        
+        $('jpg').onclick = () => slip.toBlob(b => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(b); a.download = 'bhada-rasid.jpg';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        }, 'image/jpeg', 0.92);
+        
+        draw();
+    </script>
+</body>
+</html>
