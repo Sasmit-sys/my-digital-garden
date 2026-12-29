@@ -8,6 +8,24 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="theme.js"></script>
+    <style>
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            .site-header, .back-button, .privacy-notice, .tool-card-internal > p, 
+            .form-group, #pr, #cp, #msg, .site-footer, .theme-toggle, .mobile-menu-toggle,
+            .tool-page-title {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+                white-space: pre-wrap;
+                font-size: 12pt;
+                line-height: 1.8;
+                font-family: 'Noto Sans Devanagari', system-ui, sans-serif;
+                padding: 20mm;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -60,7 +78,7 @@
                 <button id="pr" class="tool-button" style="flex: 1;">🖨️ प्रिन्ट / PDF सेभ गर्नुहोस्</button>
                 <button id="cp" class="tool-button btn-secondary" style="flex: 1;">📋 पत्र कपी गर्नुहोस्</button>
             </div>
-            <p id="msg" role="status" style="margin-top: 1rem; font-weight: 600; color: var(--success); min-height: 1.5em; text-align: center;"></p>
+            <p id="msg" role="status" style="margin-top: 1rem; font-weight: 600; color: var(--accent); min-height: 1.5em; text-align: center;"></p>
         </div>
     </section>
 
@@ -74,11 +92,10 @@
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    
+    <!-- SCRIPTS -->
     <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
-
     <script>
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
@@ -237,24 +254,5 @@ ${f.split(' ').includes('docs') ? '\nसंलग्न कागजात: ' + 
 
         fields();
     </script>
-
-    <style>
-        /* Print-specific styles to ensure clean A4 output */
-        @media print {
-            body { background: #fff !important; color: #000 !important; }
-            .site-header, .back-button, .privacy-notice, .tool-card-internal > p, 
-            .form-group, #pr, #cp, #msg, .site-footer, .theme-toggle, .mobile-menu-toggle {
-                display: none !important;
-            }
-            #print-area {
-                display: block !important;
-                white-space: pre-wrap;
-                font-size: 12pt;
-                line-height: 1.8;
-                font-family: 'Noto Sans Devanagari', system-ui, sans-serif;
-                padding: 20mm;
-            }
-        }
-    </style>
 </body>
 </html>
