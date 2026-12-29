@@ -3,44 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <!-- PRIMARY SEO META TAGS -->
     <title>Sasmit Adhikari | Digital Garden - Thoughts, Notes & Creative Tools</title>
-    <meta name="description" content="Welcome to Sasmit Adhikari's digital garden. A personal space for thoughts, notes, photography, and useful web tools. Explore ideas that matter.">
-    <meta name="keywords" content="Sasmit Adhikari, digital garden, personal website, Nepali developer, notes, photography, web tools, color picker, date converter">
+    <meta name="description" content="Welcome to Sasmit Adhikari's digital garden. A personal space for thoughts, notes, photography, and useful web tools.">
+    <meta name="keywords" content="Sasmit Adhikari, digital garden, personal website, Nepali developer, notes, photography, web tools">
     <meta name="author" content="Sasmit Adhikari">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://sasmitadhikari.com.np/">
     
-    <!-- OPEN GRAPH -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sasmitadhikari.com.np/">
     <meta property="og:title" content="Sasmit Adhikari | Digital Garden">
-    <meta property="og:description" content="A personal space for thoughts, notes, photography, and useful web tools. Explore ideas that matter.">
+    <meta property="og:description" content="A personal space for thoughts, notes, photography, and useful web tools.">
     <meta property="og:image" content="https://sasmitadhikari.com.np/favicon.svg">
-    <meta property="og:site_name" content="Sasmit Adhikari">
     
-    <!-- TWITTER CARD -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Sasmit Adhikari | Digital Garden">
     <meta name="twitter:description" content="A personal space for thoughts, notes, photography, and useful web tools.">
     <meta name="twitter:image" content="https://sasmitadhikari.com.np/favicon.svg">
     
-    <!-- TECHNICAL SEO -->
     <meta name="theme-color" content="#f59e0b">
-    <meta name="language" content="English">
-    <meta name="geo.region" content="NP">
-    <meta name="geo.placename" content="Nepal">
-    
-    <!-- FAVICON & STYLES -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="style.css">
-    
-    <!-- Theme script correctly placed in head to prevent flashing -->
     <script src="theme.js"></script>
     
-    <!-- STRUCTURED DATA (JSON-LD) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -49,10 +35,7 @@
       "url": "https://sasmitadhikari.com.np",
       "image": "https://sasmitadhikari.com.np/favicon.svg",
       "jobTitle": "Digital Creator",
-      "address": {
-        "@type": "PostalAddress",
-        "addressCountry": "NP"
-      },
+      "address": { "@type": "PostalAddress", "addressCountry": "NP" },
       "sameAs": []
     }
     </script>
@@ -65,11 +48,9 @@
             <p class="motto">All that is, ever was, or ever will be.</p>
         </div>
         <div class="header-actions">
-            <!-- NEW: Field Mode Toggle Button -->
-            <button id="modeToggle" class="mode-toggle" title="Switch to Field Mode" aria-label="Toggle Field Mode">🧭</button>
-            <!-- Theme Toggle -->
+            <!-- 🧭 Button: Redirects to Tools page -->
+            <button id="modeToggle" class="mode-toggle" title="Go to Tools (Field Mode)" aria-label="Go to Tools">🧭</button>
             <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <!-- Mobile Menu Toggle (Hidden on desktop via CSS) -->
             <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
         </div>
         <nav class="main-nav">
@@ -80,20 +61,16 @@
         </nav>
     </header>
 
-    <!-- NEW: Field Mode Banner (Only shows when Field Mode is active) -->
-    <div class="field-mode-banner">🧭 Field Mode Active — Focused on Tools. <a href="tools.html" style="color: inherit; text-decoration: underline;">Go to Tools Page</a></div>
-
-    <!-- ADDED: garden-only class to hide these in Field Mode -->
-    <div class="thought-banner garden-only">
+    <div class="thought-banner">
         <p class="thought-text">"The journey of a thousand miles begins with a single step."</p>
     </div>
 
-    <section class="hero-section garden-only">
+    <section class="hero-section">
         <h2 class="hero-title">Welcome to my digital garden</h2>
         <p class="hero-intro">A quiet corner of the internet where I tend to my thoughts, and capture moments. Take your time, look around.</p>
     </section>
 
-    <section class="about-section garden-only">
+    <section class="about-section">
         <div class="about-photo-container">
             <div class="photo-placeholder"></div>
         </div>
@@ -103,14 +80,12 @@
         </div>
     </section>
 
-    <!-- STATIC FOOTER -->
     <footer class="site-footer">
         <div class="footer-social" id="footerSocial"></div>
         <div class="footer-links" id="footerLinks"></div>
         <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
     </footer>
 
-    <!-- SCRIPTS -->
     <script>
         async function loadHomeContent() {
             try {
@@ -178,47 +153,17 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadHomeContent();
             document.getElementById('currentYear').textContent = new Date().getFullYear();
-        });
-    </script>
-
-    <!-- Field Mode Toggle Logic -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const modeToggleBtn = document.getElementById('modeToggle');
-            const body = document.body;
             
-            // Check saved mode
-            const savedMode = localStorage.getItem('siteMode');
-            if (savedMode === 'field') {
-                body.classList.add('field-mode');
-                if (modeToggleBtn) {
-                    modeToggleBtn.textContent = '🌿'; 
-                    modeToggleBtn.title = 'Switch to Garden Mode';
-                    modeToggleBtn.classList.add('active');
-                }
-            }
-
-            // Click event
+            // 🧭 Mode Toggle: Redirects to Tools page
+            const modeToggleBtn = document.getElementById('modeToggle');
             if (modeToggleBtn) {
                 modeToggleBtn.addEventListener('click', () => {
-                    body.classList.toggle('field-mode');
-                    if (body.classList.contains('field-mode')) {
-                        localStorage.setItem('siteMode', 'field');
-                        modeToggleBtn.textContent = '🌿';
-                        modeToggleBtn.title = 'Switch to Garden Mode';
-                        modeToggleBtn.classList.add('active');
-                    } else {
-                        localStorage.setItem('siteMode', 'garden');
-                        modeToggleBtn.textContent = '🧭';
-                        modeToggleBtn.title = 'Switch to Field Mode';
-                        modeToggleBtn.classList.remove('active');
-                    }
+                    window.location.href = 'tools.html';
                 });
             }
         });
     </script>
        
-    <!-- Footer and utility scripts -->
     <script src="footer.js"></script>
     <script src="analytics.js"></script>
     <script src="protection.js"></script>
