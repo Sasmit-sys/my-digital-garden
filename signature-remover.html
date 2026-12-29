@@ -174,4 +174,49 @@
                     o[q] = col[0];
                     o[q + 1] = col[1];
                     o[q + 2] = col[2];
-                    o[q + 3]
+                    o[q + 3] = alpha * 255;
+                    
+                    if (alpha > .5) {
+                        x0 = Math.min(x0, i);
+                        x1 = Math.max(x1, i);
+                        y0 = Math.min(y0, y);
+                        y1 = Math.max(y1, y);
+                    }
+                }
+            }
+            
+            if (x1 < 0) {
+                out.width = 600;
+                out.height = 200;
+                $('msg').textContent = 'No signature found. Move the slider left or retake the photo with better lighting.';
+                return;
+            }
+            
+            const m = 12;
+            x0 = Math.max(0, x0 - m);
+            y0 = Math.max(0, y0 - m);
+            x1 = Math.min(w - 1, x1 + m);
+            y1 = Math.min(h - 1, y1 + m);
+            
+            out.width = x1 - x0 + 1;
+            out.height = y1 - y0 + 1;
+            out.getContext('2d').putImageData(res, -x0, -y0);
+            $('dl').disabled = false;
+        }
+
+        $('ink').onchange = render;
+
+        $('dl').onclick = () => {
+            out.toBlob(b => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(b);
+                a.download = 'signature.png';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+            }, 'image/png');
+        };
+    </script>
+</body>
+</html>
