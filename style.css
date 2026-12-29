@@ -676,28 +676,35 @@ body {
 }
 
 /* ========================================
-   FIELD MODE / TOOL MODE TOGGLE
+   FIELD MODE TOGGLE (Matches Theme Toggle)
    ======================================== */
-body.field-mode .garden-only {
-    display: none !important;
+.mode-toggle {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    margin-left: 0.5rem;
 }
 
-body.field-mode .tools-section {
-    padding-top: 1rem;
-}
-
-.field-mode-banner {
-    display: none;
+.mode-toggle:hover {
     background: var(--accent);
     color: var(--bg-primary);
-    text-align: center;
-    padding: 0.5rem 1rem;
-    font-size: 0.85rem;
-    font-weight: 600;
+    border-color: var(--accent);
+    transform: rotate(15deg);
 }
 
-body.field-mode .field-mode-banner {
-    display: block;
+.mode-toggle.active {
+    background: var(--accent);
+    color: var(--bg-primary);
+    border-color: var(--accent);
 }
 
 /* ========================================
