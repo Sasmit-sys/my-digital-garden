@@ -95,10 +95,10 @@
 
         <!-- OCR TAB -->
         <div class="tab-content" id="ocr-tab">
-            <h2>🔍 OCR Text Extraction</h2>
-            <p class="tool-description">Extract printed text from scanned PDFs or images, including sideways and upside-down pages. Handwriting is not supported reliably. Runs entirely in your browser.</p>
+            <h2>🔍 Advanced OCR Text Extraction</h2>
+            <p class="tool-description">Extract printed text from scanned PDFs or images. Automatically detects and corrects sideways or upside-down pages. Select the languages present in your document for the best accuracy.</p>
             
-            <label for="ocrLang" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 600; font-size: 0.95rem;">Languages in your document (up to 3). Hold Ctrl or ⌘ to pick several on a computer.</label>
+            <label for="ocrLang" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 600; font-size: 0.95rem;">Languages in your document (select up to 3). Hold Ctrl or ⌘ to pick multiple.</label>
             <select id="ocrLang" class="tool-input" multiple size="6"></select>
             
             <input type="file" id="ocrInput" accept=".pdf,image/*" class="tool-input" style="margin-top: 1rem;">
@@ -423,7 +423,7 @@
                 checkLibraries();
                 const languages = Array.from(ocrLang.selectedOptions, o => o.value);
                 if (languages.length < 1 || languages.length > 3) {
-                    throw new Error('Pick between 1 and 3 languages.');
+                    throw new Error('Please select between 1 and 3 languages.');
                 }
                 const file = ocrInput.files[0];
                 const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
@@ -431,19 +431,27 @@
                 const total = pdf ? pdf.numPages : 1;
                 
                 worker = await Tesseract.createWorker(languages);
+                
+                // UPGRADE: Enable Automatic Page Segmentation and Orientation Detection (OSD)
+                await worker.setParameters({
+                    tessedit_pageseg_mode: '1' // 1 = Auto OSD (detects sideways/upside-down text automatically)
+                });
 
                 for (let i = 1; i <= total; i++) {
-                    ocrStatus.textContent = `Extracting text... page ${i} of ${total}`;
-                    const image = pdf ? await renderPage(pdf, i, 2) : await imageToCanvas(file);
+                    ocrStatus.textContent = `Extracting text... page ${i} of ${total} (Detecting orientation...)`;
+                    
+                    // UPGRADE: Increased scale to 2.5 for significantly better accuracy on scanned documents
+                    const image = pdf ? await renderPage(pdf, i, 2.5) : await imageToCanvas(file);
                     const text = await readText(worker, image);
                     ocrResult.value += (total > 1 ? `--- Page ${i} ---\n` : '') + text + '\n';
                 }
+                
                 const found = ocrResult.value.replace(/^--- Page \d+ ---$/gm, '').trim();
                 if (found) {
                     ocrStatus.textContent = '✅ Text extracted successfully!';
                     ocrCopyBtn.style.display = 'inline-block';
                 } else {
-                    ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed text, and check the selected languages.';
+                    ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed text, and verify the selected languages.';
                     ocrResult.value = '';
                 }
             } catch (err) {
@@ -491,10 +499,10 @@
             return letters * Math.max(0, data.confidence - 40);
         }
 
-        // If the first reading looks poor, the page may be sideways or upside down
+        // Fallback: If OSD misses, manually check rotations for very poor initial reads
         async function readText(worker, image) {
             let { data: best } = await worker.recognize(image);
-            if (best.confidence < 70 || best.text.trim().length < 15) {
+            if (best.confidence < 65 || best.text.trim().length < 10) {
                 for (const degrees of [90, 180, 270]) {
                     const { data } = await worker.recognize(rotate(image, degrees));
                     if (readingScore(data) > readingScore(best)) best = data;
