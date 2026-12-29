@@ -19,6 +19,7 @@ const TOOLS_LIST = [
     'mineral-identifier.html', 
     'geological-time.html',
     'himalayan-geology-tools.html',
+    'pdf-toolkit.html',
     'age-calculator.html', 
     'qr-generator.html',
     'ad-bs-converter.html', 
