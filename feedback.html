@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Feedback | Sasmit Adhikari</title>
+    <meta name="description" content="Share your feedback, report a bug, or suggest a new tool for Sasmit's Digital Garden.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1 class="logo">Sasmit Adhikari</h1>
+            <p class="motto">All that is, ever was, or ever will be.</p>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
+            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
+        </div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="notes.html" class="nav-link">Notes</a>
+            <a href="gallery.html" class="nav-link">Gallery</a>
+            <a href="tools.html" class="nav-link">Tools</a>
+        </nav>
+    </header>
+
+    <section class="tool-section">
+        <div class="back-button">
+            <a href="index.html">← Back to Home</a>
+        </div>
+        
+        <h1 class="tool-page-title">💬 Send Feedback</h1>
+        
+        <div class="tool-card-internal">
+            <p class="tool-description">Found a bug? Have a suggestion? Want a new tool? I'd love to hear from you. Your message will open in your email app, ready to send.</p>
+            
+            <form id="feedbackForm" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <div class="form-group">
+                    <label for="fbType">Type of feedback</label>
+                    <select id="fbType" class="tool-input" required>
+                        <option value="Bug Report">🐛 Bug Report</option>
+                        <option value="Tool Suggestion">💡 Tool Suggestion</option>
+                        <option value="General Feedback">💬 General Feedback</option>
+                        <option value="Question">❓ Question</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fbName">Your name (optional)</label>
+                    <input type="text" id="fbName" class="tool-input" placeholder="Anonymous">
+                </div>
+
+                <div class="form-group">
+                    <label for="fbEmail">Your email (optional, for replies)</label>
+                    <input type="email" id="fbEmail" class="tool-input" placeholder="you@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="fbMessage">Your message *</label>
+                    <textarea id="fbMessage" class="tool-textarea" style="min-height: 180px;" required placeholder="Tell me what's on your mind..."></textarea>
+                </div>
+
+                <button type="submit" class="tool-button">📧 Open Email to Send Feedback</button>
+            </form>
+
+            <div style="margin-top: 2rem; padding: 1.5rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 1rem;">🔗 Other Ways to Connect</h3>
+                <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <li>📧 <strong>Email:</strong> <a href="mailto:contact@sasmitadhikari.com.np?subject=Feedback" style="color: var(--accent);">contact@sasmitadhikari.com.np</a></li>
+                    <li>🐙 <strong>GitHub:</strong> <a href="https://github.com/Sasmit-sys/my-digital-garden/issues" target="_blank" rel="noopener" style="color: var(--accent);">Report issues or request features</a></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-social" id="footerSocial"></div>
+        <div class="footer-links" id="footerLinks"></div>
+        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+    </footer>
+
+    <script src="footer.js"></script>
+    <script src="analytics.js"></script>
+    <script src="protection.js"></script>
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('fbType').value;
+            const name = document.getElementById('fbName').value.trim() || 'Anonymous';
+            const email = document.getElementById('fbEmail').value.trim();
+            const message = document.getElementById('fbMessage').value.trim();
+
+            if (!message) {
+                alert('Please enter your message.');
+                return;
+            }
+
+            const subject = encodeURIComponent(`[${type}] Feedback from ${name}`);
+            const body = encodeURIComponent(
+                `Type: ${type}\n` +
+                `Name: ${name}\n` +
+                `Email: ${email || 'Not provided'}\n` +
+                `Page: ${window.location.href}\n\n` +
+                `Message:\n${message}\n\n` +
+                `---\nSent from sasmitadhikari.com.np/feedback.html`
+            );
+
+            // Open user's email client with pre-filled message
+            window.location.href = `mailto:contact@sasmitadhikari.com.np?subject=${subject}&body=${body}`;
+        });
+    </script>
+</body>
+</html>
