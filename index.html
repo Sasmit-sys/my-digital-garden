@@ -135,6 +135,7 @@
                 }
                 if (data.profile_photo && data.profile_photo.trim() !== "") {
                     const photoContainer = document.querySelector('.photo-placeholder');
+                    // Using DOM creation instead of innerHTML for better security
                     const img = document.createElement('img');
                     img.src = data.profile_photo;
                     img.alt = 'Profile photo of Sasmit Adhikari';
