@@ -78,9 +78,29 @@ button{font-family:inherit}
 .search-trigger svg{width:15px;height:15px}
 .search-trigger kbd{font-family:var(--font-mono);font-size:.7rem;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:4px;padding:1px 5px;color:var(--text-muted)}
 
-.theme-toggle{background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-primary);width:38px;height:38px;border-radius:var(--r-md);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--t)}
-.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
-.theme-toggle svg{width:18px;height:18px}
+.theme-toggle {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    width: 38px;
+    height: 38px;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--t);
+    padding: 0;
+}
+.theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--bg-canvas);
+}
+.theme-toggle svg {
+    width: 18px;
+    height: 18px;
+}
 
 .hero-quote{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--r-lg);padding:80px 40px;text-align:center;margin-bottom:28px;box-shadow:var(--shadow-sm);min-height:320px;display:flex;align-items:center;justify-content:center;}
 .hero-quote p{font-family:var(--font-heading);font-style:italic;font-weight:500;font-size:clamp(1.6rem,3.5vw,2.2rem);line-height:1.4;color:var(--text-primary);}
