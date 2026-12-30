@@ -1,181 +1,74 @@
-// ========================================
-// TOOL.JS (Production-Ready with Multiline Support)
-// ========================================
-// Dynamically loads tools from Markdown files in GitHub.
-// Handles Frontmatter parsing (including multiline JS/CSS), CSS/JS injection, and error states.
+(function() {
+  'use strict';
 
-const CONFIG = {
-    REPO_OWNER: 'Sasmit-sys',
-    REPO_NAME: 'my-digital-garden',
-    BRANCH: 'main',
-    TOOLS_PATH: '/content/tools/'
-};
-
-const urlParams = new URLSearchParams(window.location.search);
-const toolSlug = urlParams.get('slug');
-
-document.addEventListener('DOMContentLoaded', () => {
-    const titleEl = document.getElementById('toolTitle');
-    const containerEl = document.getElementById('toolContainer');
-
-    if (!toolSlug) {
-        if (titleEl) titleEl.textContent = 'Tool not specified';
-        if (containerEl) containerEl.innerHTML = '<p class="tool-error">Please provide a valid tool slug in the URL (e.g., ?slug=my-tool).</p>';
-        return;
-    }
-
-    showLoadingState(containerEl);
-    loadTool(toolSlug, titleEl, containerEl);
-});
-
-// ========================================
-// MAIN LOADER
-// ========================================
-async function loadTool(slug, titleEl, containerEl) {
-    // Sanitize slug (allow only alphanumeric, hyphens, underscores)
-    const safeSlug = slug.replace(/[^a-zA-Z0-9_-]/g, '');
-    const url = `https://raw.githubusercontent.com/${CONFIG.REPO_OWNER}/${CONFIG.REPO_NAME}/${CONFIG.BRANCH}${CONFIG.TOOLS_PATH}${safeSlug}.md?t=${Date.now()}`;
-
-    try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}: Tool file not found.`);
-        
-        const text = await response.text();
-        const { metadata, html } = parseMarkdown(text);
-
-        if (!metadata.title) throw new Error('Tool is missing a title in frontmatter.');
-
-        // 1. Update UI
-        if (titleEl) titleEl.textContent = `${metadata.icon || '🔧'} ${metadata.title}`;
-        document.title = `${metadata.title} | Sasmit Adhikari`;
-
-        // 2. Inject CSS (if present)
-        if (metadata.css_content && metadata.css_content.trim() !== '|' && metadata.css_content.trim() !== '') {
-            const style = document.createElement('style');
-            style.id = `tool-css-${safeSlug}`;
-            style.textContent = metadata.css_content;
-            document.head.appendChild(style);
-        }
-
-        // 3. Inject HTML
-        if (containerEl) {
-            containerEl.innerHTML = `<div class="tool-card-internal">${html}</div>`;
-        }
-
-        // 4. Inject JS (if present)
-        // We use a small timeout to ensure the HTML is fully rendered in the DOM before JS runs
-        if (metadata.js_content && metadata.js_content.trim() !== '|' && metadata.js_content.trim() !== '') {
-            setTimeout(() => {
-                try {
-                    const script = document.createElement('script');
-                    script.id = `tool-js-${safeSlug}`;
-                    script.textContent = metadata.js_content;
-                    document.body.appendChild(script);
-                } catch (err) {
-                    console.error('Error executing tool JS:', err);
-                }
-            }, 50);
-        }
-
-    } catch (error) {
-        console.error('Error loading tool:', error);
-        if (titleEl) titleEl.textContent = 'Error loading tool';
-        if (containerEl) {
-            containerEl.innerHTML = `
-                <div class="tool-error">
-                    <h3>⚠️ Could not load tool</h3>
-                    <p>${error.message}</p>
-                    <a href="tools.html" class="btn btn-secondary" style="margin-top: 1rem; display: inline-block;">← Back to Tools</a>
-                </div>
-            `;
-        }
-    }
-}
-
-// ========================================
-// ROBUST MARKDOWN & FRONTMATTER PARSER
-// ========================================
-// This parser correctly handles YAML multiline strings (|, |-, >, >-)
-function parseMarkdown(text) {
-    const metadata = {};
-    let content = text;
+  document.addEventListener('DOMContentLoaded', function() {
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('slug');
+    const container = document.getElementById('tool-container');
     
-    const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
-    const match = text.match(frontmatterRegex);
-
-    if (match) {
-        const frontmatter = match[1];
-        const lines = frontmatter.split('\n');
-        
-        let currentKey = null;
-        let isMultiline = false;
-        let multilineBuffer = [];
-        
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-            // Check for key: value (must not be indented)
-            const keyMatch = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
-            
-            if (keyMatch) {
-                // Save previous key if it was multiline
-                if (currentKey && isMultiline) {
-                    metadata[currentKey] = multilineBuffer.join('\n').trim();
-                } else if (currentKey) {
-                    let val = multilineBuffer.join(' ').trim();
-                    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-                        val = val.slice(1, -1);
-                    }
-                    metadata[currentKey] = val;
-                }
-                
-                currentKey = keyMatch[1];
-                const val = keyMatch[2].trim();
-                
-                if (val === '|' || val === '|-' || val === '>' || val === '>-') {
-                    isMultiline = true;
-                    multilineBuffer = [];
-                } else {
-                    isMultiline = false;
-                    multilineBuffer = [val];
-                }
-            } else if (currentKey && isMultiline) {
-                // It's a continuation of a multiline block (like JS or CSS code)
-                multilineBuffer.push(line);
-            } else if (currentKey && !isMultiline && line.trim() !== '') {
-                // Fallback for wrapped lines
-                multilineBuffer.push(line.trim());
-            }
-        }
-        
-        // Save the last key
-        if (currentKey) {
-            if (isMultiline) {
-                metadata[currentKey] = multilineBuffer.join('\n').trim();
-            } else {
-                let val = multilineBuffer.join(' ').trim();
-                if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-                    val = val.slice(1, -1);
-                }
-                metadata[currentKey] = val;
-            }
-        }
-        
-        content = text.substring(match[0].length).trim();
+    if (!slug || !container) {
+      if(container) container.innerHTML = '<p>Please select a tool.</p>';
+      return;
     }
-    
-    return { metadata, html: content };
-}
 
-// ========================================
-// UI HELPERS
-// ========================================
-function showLoadingState(containerEl) {
-    if (containerEl) {
-        containerEl.innerHTML = `
-            <div class="tool-loading">
-                <div class="spinner"></div>
-                <p>Loading tool environment...</p>
-            </div>
-        `;
-    }
-}
+    const filename = slug + '.md';
+    const url = `https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/tools/${filename}`;
+
+    container.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading tool...</div>';
+
+    fetch(url)
+      .then(res => res.ok ? res.text() : null)
+      .then(text => {
+        if (!text) {
+          container.innerHTML = '<p>Tool not found.</p>';
+          return;
+        }
+
+        // Parse Frontmatter
+        const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        let body = text;
+        let meta = {};
+
+        if (match) {
+          body = text.substring(match[0].length).trim();
+          const fm = match[1];
+          const getVal = (key) => {
+            const m = fm.match(new RegExp(key + ':\\s*["\']?([^"\'\\n]+)["\']?'));
+            return m ? m[1].trim() : '';
+          };
+          meta.title = getVal('title');
+          meta.css_content = getVal('css_content'); // If you store CSS in frontmatter
+        }
+
+        // Set Title if element exists
+        const titleEl = document.getElementById('tool-title');
+        if (titleEl && meta.title) titleEl.textContent = meta.title;
+
+        // Inject CSS if present in frontmatter
+        if (meta.css_content) {
+          const style = document.createElement('style');
+          style.textContent = meta.css_content;
+          document.head.appendChild(style);
+        }
+
+        // Render Body (Simple Markdown to HTML conversion)
+        let html = body
+          .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+          .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+          .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+          .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
+          .replace(/\*(.*)\*/gim, '<em>$1</em>')
+          .replace(/\n\n/g, '</p><p>')
+          .replace(/\n/g, '<br>');
+        
+        container.innerHTML = '<div class="prose"><p>' + html + '</p></div>';
+
+        // Note: If your MD files have complex JS in frontmatter, we can add that next. 
+        // For now, this renders the UI.
+      })
+      .catch(err => {
+        console.error(err);
+        container.innerHTML = '<p>Failed to load tool.</p>';
+      });
+  });
+})();
