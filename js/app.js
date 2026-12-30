@@ -15,14 +15,29 @@
     return dt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
   }
 
-  function renderIcons() { if (window.lucide) lucide.createIcons(); }
+  function renderIcons() { 
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  }
 
   function syncThemeIcon() {
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    document.querySelectorAll('.theme-toggle .ti').forEach(function (ic) { ic.setAttribute('data-lucide', dark ? 'sun' : 'moon'); });
+    var iconName = dark ? 'sun' : 'moon';
+    
+    // Replace button content with fresh icon element
+    document.querySelectorAll('.theme-toggle').forEach(function(btn) {
+      btn.innerHTML = '<i data-lucide="' + iconName + '"></i>';
+    });
+    
+    // Re-render all icons
     renderIcons();
   }
-  new MutationObserver(syncThemeIcon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  
+  new MutationObserver(syncThemeIcon).observe(document.documentElement, { 
+    attributes: true, 
+    attributeFilter: ['data-theme'] 
+  });
 
   function openFeedback() {
     var m = document.getElementById('feedbackModal');
@@ -164,31 +179,34 @@
   }
 
   function init() {
-    syncThemeIcon();
+    // Theme toggle handler - works for all buttons on all pages
+    var themeBtns = document.querySelectorAll('.theme-toggle');
+    themeBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var newTheme = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+      });
+    });
+
     loadSettings();
     loadThought();
     initSearch();
 
-    // --- THEME TOGGLE FIX (Works for all buttons on all pages) ---
-    var themeBtns = document.querySelectorAll('.theme-toggle');
-    themeBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            var newTheme = isDark ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            syncThemeIcon();
-        });
-    });
-    // -------------------------------------------------------------
-
     var fc = document.getElementById('fbCancel'); var fs = document.getElementById('fbSend'); var fm = document.getElementById('feedbackModal');
     if (fc) fc.addEventListener('click', closeFeedback); if (fs) fs.addEventListener('click', sendFeedback); if (fm) fm.addEventListener('click', function (e) { if (e.target === fm) closeFeedback(); });
+    
     Promise.all([loadNotes(), loadGallery()]).then(function () {
       loadTools(); renderNotes(); cyclePic(); cycleTool(); bindToolCard(); startTimers();
       pause(document.getElementById('notesCard'), 'n'); pause(document.getElementById('polaroidCard'), 'p'); pause(document.getElementById('toolCard'), 't');
       renderIcons();
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
