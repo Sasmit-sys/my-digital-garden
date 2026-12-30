@@ -250,11 +250,12 @@ button{font-family:inherit}
   position: fixed; inset: 0; z-index: 10000; display: none;
   align-items: center; justify-content: center; padding: 20px;
   background: rgba(0,0,0,0.85); backdrop-filter: blur(4px);
+  overflow-y: auto;
 }
 .lightbox.open { display: flex; }
-.lightbox img { max-width: 90%; max-height: 80vh; border-radius: var(--r-md); box-shadow: var(--shadow-lg); }
+.lightbox img { max-width: 100%; max-height: 80vh; border-radius: var(--r-md); box-shadow: var(--shadow-lg); margin: 0 auto; }
 .lightbox figcaption { color: #fff; margin-top: 16px; font-family: var(--font-cursive); font-size: 1.2rem; text-align: center; }
-.lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 2rem; cursor: pointer; background: none; border: none; }
+.lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 2rem; cursor: pointer; background: none; border: none; z-index: 10001; }
 @media (max-width: 820px) { .masonry { column-count: 2; } }
 @media (max-width: 520px) { .masonry { column-count: 1; } }
 
