@@ -55,7 +55,7 @@
         <aside class="sidebar">
             <img src="https://via.placeholder.com/56" alt="Avatar" class="sidebar-avatar">
             <h1 class="sidebar-name">Sasmit Adhikari</h1>
-            <p class="sidebar-bio" id="site-bio">Loading bio...</p>
+            <p class="sidebar-bio" id="sidebar-motto">All that is, ever was, or ever will be.</p>
             
             <nav class="sidebar-nav">
                 <a href="index.html" class="nav-link active"><i data-lucide="home" style="width: 18px; height: 18px;"></i> Home</a>
@@ -63,6 +63,24 @@
                 <a href="gallery.html" class="nav-link"><i data-lucide="image" style="width: 18px; height: 18px;"></i> Gallery</a>
                 <a href="tools.html" class="nav-link"><i data-lucide="wrench" style="width: 18px; height: 18px;"></i> Tools</a>
             </nav>
+
+            <div class="sidebar-about" style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+                <h4 style="font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">About Me</h4>
+                <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;">I am Sasmit Adhikari. This is my space to share notes, visual stories, and useful tools.</p>
+            </div>
+            
+            <footer class="sidebar-footer" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: 0.75rem; color: var(--text-muted);">
+                <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px;">
+                    <a href="legal.html?page=privacy" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+                    <a href="legal.html?page=terms" style="color: var(--text-muted); text-decoration: none;">Terms of Use</a>
+                    <a href="feedback.html" style="color: var(--text-muted); text-decoration: none;">Send Feedback</a>
+                </div>
+                <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+                    <a href="https://github.com/Sasmit-sys" target="_blank" style="color: var(--text-muted);"><i data-lucide="github" style="width: 16px; height: 16px;"></i></a>
+                    <a href="mailto:contact@sasmitadhikari.com.np" style="color: var(--text-muted);"><i data-lucide="mail" style="width: 16px; height: 16px;"></i></a>
+                </div>
+                <p style="font-size: 0.7rem;">&copy; 2026 Sasmit Adhikari. All rights reserved.</p>
+            </footer>
         </aside>
 
         <div class="main-content">
@@ -81,17 +99,7 @@
             </header>
 
             <main>
-                <section class="hero-section">
-                    <h2 class="hero-title" id="hero-title">Welcome to my digital garden</h2>
-                    <p class="hero-intro" id="hero-intro">A quiet corner of the internet where I tend to my thoughts, and capture moments. Take your time, look around.</p>
-                </section>
-
-                <section class="about-section" style="display: block; text-align: center; padding: 2rem 5%; max-width: 800px; margin: 0 auto;">
-                    <h3 class="about-heading" id="about-heading" style="display: inline-block; margin-bottom: 1rem;">About Me</h3>
-                    <p class="about-content" id="about-content">I am Sasmit Adhikari. This is my space to share notes, visual stories, and useful tools. I believe in building things that are meaningful, beautiful, and built to last.</p>
-                </section>
-
-                <section class="desk-grid" style="margin-top: 4rem;">
+                <section class="desk-grid" style="margin-top: 2rem;">
                     <div class="notes-box">
                         <h3 style="font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 16px;">Recent Notes</h3>
                         <div id="compact-notes-container">
@@ -112,12 +120,6 @@
                         </a>
                     </div>
                 </section>
-
-                <footer class="site-footer">
-                    <div class="footer-social" id="footerSocial"></div>
-                    <div class="footer-links" id="footerLinks"></div>
-                    <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-                </footer>
             </main>
         </div>
     </div>
@@ -143,10 +145,7 @@
                 const text = await response.text();
                 const data = parseFrontmatter(text);
                 if (data.thought_of_the_day) document.getElementById('thought-text').textContent = '"' + data.thought_of_the_day + '"';
-                if (data.hero_title) document.getElementById('hero-title').textContent = data.hero_title;
-                if (data.hero_intro) document.getElementById('hero-intro').textContent = data.hero_intro;
-                if (data.about_heading) document.getElementById('about-heading').textContent = data.about_heading;
-                if (data.about_text) document.getElementById('about-content').textContent = data.about_text;
+                if (data.motto) document.getElementById('sidebar-motto').textContent = data.motto;
             } catch (error) {
                 console.error('Error loading home content:', error);
             }
@@ -193,7 +192,6 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadHomeContent();
-            document.getElementById('currentYear').textContent = new Date().getFullYear();
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
