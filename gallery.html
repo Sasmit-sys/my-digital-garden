@@ -1,54 +1,83 @@
-(function() {
-  'use strict';
-  
-  document.addEventListener('DOMContentLoaded', function() {
-    const grid = document.getElementById('galleryGrid');
-    const lightbox = document.getElementById('lightbox');
-    const lbImg = document.getElementById('lightbox-img');
-    const lbCap = document.getElementById('lightbox-cap');
-    const lbClose = document.getElementById('lightbox-close');
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery | Sasmit Adhikari</title>
+    <meta name="description" content="A visual collection of moments and photography by Sasmit Adhikari.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
 
-    if (!grid) return;
+<div class="app-shell">
 
-    fetch('content/gallery.json')
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (!data || !data.items || !data.items.length) {
-          grid.innerHTML = '<div class="loading-state">No photos yet.</div>';
-          return;
-        }
-        
-        let html = '';
-        data.items.forEach(item => {
-          html += `
-            <figure class="polaroid gallery-item" data-src="${item.image}" data-title="${item.title || ''}">
-              <img src="${item.image}" alt="${item.title || 'Photo'}" loading="lazy">
-              <figcaption>${item.title || ''}</figcaption>
-            </figure>
-          `;
-        });
-        grid.innerHTML = html;
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="https://via.placeholder.com/56" alt="Sasmit Adhikari" class="sidebar-avatar">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto" id="site-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="gallery.html" class="nav-link active"><i data-lucide="image"></i> Gallery</a>
+      <a href="tools.html" class="nav-link"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
 
-        // Lightbox Logic
-        if (lightbox && lbImg && lbCap && lbClose) {
-          grid.querySelectorAll('.gallery-item').forEach(fig => {
-            fig.addEventListener('click', () => {
-              lbImg.src = fig.dataset.src;
-              lbCap.textContent = fig.dataset.title;
-              lightbox.classList.add('open');
-            });
-          });
-          lbClose.addEventListener('click', () => lightbox.classList.remove('open'));
-          lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) lightbox.classList.remove('open');
-          });
-        }
-        
-        if (window.lucide) lucide.createIcons();
-      })
-      .catch(err => {
-        console.error('Failed to load gallery:', err);
-        grid.innerHTML = '<div class="loading-state">Failed to load gallery.</div>';
-      });
-  });
-})();
+  <div class="workspace">
+    <header class="top-bar">
+      <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+    </header>
+
+    <main>
+      <div class="page-head">
+        <h1>Gallery</h1>
+        <p>Moments captured in time.</p>
+      </div>
+      
+      <div id="galleryGrid" class="masonry">
+        <div class="loading-state"><div class="spinner"></div>Loading photos...</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="floating-dock">
+  <a href="index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="gallery.html" class="dock-item active" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
+
+<!-- Lightbox Modal -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightbox-close"><i data-lucide="x"></i></button>
+  <div style="text-align: center;">
+    <img src="" alt="Full screen" id="lightbox-img">
+    <figcaption id="lightbox-cap"></figcaption>
+  </div>
+</div>
+
+<div class="search-modal" id="searchModal">
+  <div class="search-box">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search notes, photos, tools..." autocomplete="off">
+    <div class="search-results" id="searchResults"><div class="search-empty">Type to search across your garden.</div></div>
+  </div>
+</div>
+
+<script src="js/theme.js"></script>
+<script src="js/footer.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/protection.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
