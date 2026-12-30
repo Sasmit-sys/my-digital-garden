@@ -966,3 +966,49 @@ select, textarea {
 .carousel-dot.active {
     width: 18px !important;
 }
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.sidebar-footer-social {
+    display: flex;
+    gap: 12px;
+}
+.sidebar-footer-social a {
+    color: var(--text-muted);
+    transition: color 0.2s, transform 0.2s;
+    display: flex;
+    align-items: center;
+}
+.sidebar-footer-social a:hover {
+    color: var(--accent);
+    transform: translateY(-2px);
+}
+.sidebar-footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.sidebar-footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+.sidebar-footer-links a:hover {
+    color: var(--accent);
+}
+.sidebar-footer-copy {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
