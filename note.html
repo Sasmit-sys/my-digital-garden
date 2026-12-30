@@ -3,71 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Note | Sasmit Adhikari</title>
-    <meta name="description" content="Read this note by Sasmit Adhikari. Part of a digital garden exploring thoughts, ideas, and creative expressions.">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#f59e0b">
+    <title>Reading Note | Sasmit Adhikari</title>
+    <meta name="description" content="Read a note from Sasmit Adhikari's digital garden.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- Theme script correctly placed in head -->
-    <script src="theme.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <!-- UPGRADE: Added aria-label for better accessibility -->
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link">Tools</a>
-        </nav>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="https://via.placeholder.com/56" alt="Sasmit Adhikari" class="sidebar-avatar">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto" id="site-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="tools.html" class="nav-link"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <article class="note-article">
-        <div class="note-header">
-            <a href="notes.html" class="back-button">← Back to Notes</a>
-            
-            <div class="note-controls">
-                <!-- UPGRADE: Added aria-label to all control buttons -->
-                <button id="fontDecrease" class="control-btn" title="Decrease font size" aria-label="Decrease font size">A-</button>
-                <button id="fontIncrease" class="control-btn" title="Increase font size" aria-label="Increase font size">A+</button>
-                <button id="readingModeToggle" class="control-btn" title="Toggle Reading Mode" aria-label="Toggle reading mode">📖 Reading Mode</button>
-            </div>
-
-            <h1 id="noteTitle" class="note-article-title">Loading...</h1>
-            <div class="note-article-meta">
-                <span id="noteDate"></span>
-                <span id="noteCategory"></span>
-            </div>
+    <main>
+      <a href="notes.html" class="back-link"><i data-lucide="arrow-left"></i> Back to Notes</a>
+      
+      <article class="article-card">
+        <div class="article-meta">
+          <span class="date" id="note-date">Loading...</span>
+          <span class="stage-pill" id="note-category"></span>
         </div>
-        
-        <div id="noteContent" class="note-article-content">
-            Loading note content...
+        <h1 class="article-title" id="note-title">Loading note...</h1>
+        <div class="prose" id="note-content">
+          <div class="loading-state"><div class="spinner"></div>Loading content...</div>
         </div>
-    </article>
+      </article>
+    </main>
+  </div>
+</div>
 
-    <!-- STATIC FOOTER HTML -->
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+<nav class="floating-dock">
+  <a href="index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-    <!-- SCRIPTS -->
-    <!-- FIX: Added footer.js so the footer actually populates! -->
-    <script src="footer.js"></script>
-    <script src="note.js?v=4"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
+<div class="search-modal" id="searchModal">
+  <div class="search-box">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search notes, photos, tools..." autocomplete="off">
+    <div class="search-results" id="searchResults"><div class="search-empty">Type to search across your garden.</div></div>
+  </div>
+</div>
+
+<script src="js/theme.js"></script>
+<script src="js/footer.js"></script>
+<script src="js/note.js"></script>
+<script src="js/protection.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
