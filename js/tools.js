@@ -38,12 +38,7 @@ const TOOLS_LIST = [
 ];
 
 const HTML_TOOLS_META = {
-    'dehydration-engine.html': {
-        title: 'Dehydration Science Engine',
-        icon: '🔬',
-        description: 'Professional-grade tool for multi-phase drying profiles, water activity (aw) calculation, HACCP validation, and defect diagnostics.',
-        keywords: ['dehydration', 'drying', 'food science', 'haccp', 'water activity', 'moisture', 'calculator']
-    },
+    'dehydration-engine.html': { title: 'Dehydration Science Engine', icon: '🔬', description: 'Professional-grade tool for multi-phase drying profiles, water activity (aw) calculation, HACCP validation, and defect diagnostics.', keywords: ['dehydration', 'drying', 'food science', 'haccp', 'water activity', 'moisture', 'calculator'] },
     'age-calculator.html': { title: 'Advanced Age Calculator (AD & BS)', icon: '🎂', description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats.', keywords: ['age', 'calculator', 'nepali', 'bs', 'ad', 'birthday', 'zodiac'] },
     'qr-generator.html': { title: 'Free QR Code Generator', icon: '🔳', description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and WiFi.', keywords: ['qr', 'code', 'generator', 'url', 'text', 'wifi'] },
     'ad-bs-converter.html': { title: 'BS to AD Date Converter', icon: '📅', description: 'Convert dates between AD (English) and BS (Nepali) calendars instantly.', keywords: ['date', 'converter', 'bs', 'ad', 'nepali', 'calendar'] },
@@ -56,68 +51,24 @@ const HTML_TOOLS_META = {
     'mineral-identifier.html': { title: 'Mineral Identification Helper', icon: '🔬', description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, and luster.', keywords: ['mineral', 'identification', 'geology', 'rock', 'mohs'] },
     'geological-time.html': { title: 'Geological Time Scale Explorer', icon: '🌍', description: 'Interactive time scale with deep time calculator, radiometric dating, and quiz.', keywords: ['geological', 'time', 'scale', 'explorer', 'dating', 'history'] },
     'himalayan-geology-tools.html': { title: 'Himalayan Geology Field Tools', icon: '🏔️', description: 'Siwalik classifier, thrust dip calculator, and offline field log.', keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log'] },
-    'color-picker.html': { title: 'Advanced Color Picker', icon: '🎯', description: 'Pick, convert, and identify colors with HEX, RGB, HSL, and named color support.', keywords: ['color', 'picker', 'converter', 'hex', 'rgb', 'hsl'] },
-    'color-blender.html': { title: 'Advanced Color Blender', icon: '🌈', description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.', keywords: ['color', 'blending', 'css', 'design', 'oklab'] },
-    'pdf-toolkit.html': {
-        title: 'Privacy-First PDF Toolkit',
-        icon: '🛡️',
-        description: 'Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.',
-        keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'privacy', 'toolkit', 'document']
-    },
-    'citizenship-pdf-maker.html': {
-        title: 'Citizenship PDF Maker (नागरिकता)',
-        icon: '🇳🇵',
-        description: 'Join front and back of Nepali citizenship on one A4 PDF, or compress images for online forms. 100% private.',
-        keywords: ['citizenship', 'नागरिकता', 'pdf', 'nepal', 'front', 'back', 'compress', 'image']
-    },
-    'signature-remover.html': {
-        title: 'Signature Background Remover',
-        icon: '✍️',
-        description: 'Remove paper background from signature photos and download a transparent PNG. 100% private.',
-        keywords: ['signature', 'हस्ताक्षर', 'background', 'remover', 'transparent', 'png', 'document']
-    },
-    'passport-photo-sheet.html': {
-        title: 'Passport Photo Print Sheet',
-        icon: '📸',
-        description: 'Make multiple copies of a passport photo on 4x6 or A4 paper. Includes drag-to-crop and zoom. 100% private.',
-        keywords: ['passport', 'photo', 'print', 'sheet', 'crop', 'a4', '4x6', 'nepal', 'नागरिकता']
-    },
-    'nepali-application-maker.html': {
-        title: 'Nepali Application Letter Maker',
-        icon: '📝',
-        description: 'Generate formal Nepali application letters for Ward offices, banks, schools, and more. 100% private.',
-        keywords: ['nepali', 'application', 'letter', 'निवेदन', 'ward', 'bank', 'school', 'format', 'maker']
-    },
-    'rent-receipt-maker.html': {
-        title: 'House Rent Receipt Maker',
-        icon: '🧾',
-        description: 'Generate monthly house rent receipts with electricity, water, and waste calculations. Saves details locally.',
-        keywords: ['rent', 'receipt', 'bhada', 'rasid', 'घर भाडा', 'landlord', 'tenant', 'nepal', 'calculator']
-    }
+    'color-picker.md': { title: 'Advanced Color Picker', icon: '🎯', description: 'Pick, convert, and identify colors with HEX, RGB, HSL, and named color support.', keywords: ['color', 'picker', 'converter', 'hex', 'rgb', 'hsl'] },
+    'color-blender.md': { title: 'Advanced Color Blender', icon: '🌈', description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.', keywords: ['color', 'blending', 'css', 'design', 'oklab'] },
+    'pdf-toolkit.html': { title: 'Privacy-First PDF Toolkit', icon: '🛡️', description: 'Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.', keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'privacy', 'toolkit', 'document'] },
+    'citizenship-pdf-maker.html': { title: 'Citizenship PDF Maker (नागरिकता)', icon: '🇳🇵', description: 'Join front and back of Nepali citizenship on one A4 PDF, or compress images for online forms. 100% private.', keywords: ['citizenship', 'नागरिकता', 'pdf', 'nepal', 'front', 'back', 'compress', 'image'] },
+    'signature-remover.html': { title: 'Signature Background Remover', icon: '✍️', description: 'Remove paper background from signature photos and download a transparent PNG. 100% private.', keywords: ['signature', 'हस्ताक्षर', 'background', 'remover', 'transparent', 'png', 'document'] },
+    'passport-photo-sheet.html': { title: 'Passport Photo Print Sheet', icon: '📸', description: 'Make multiple copies of a passport photo on 4x6 or A4 paper. Includes drag-to-crop and zoom. 100% private.', keywords: ['passport', 'photo', 'print', 'sheet', 'crop', 'a4', '4x6', 'nepal', 'नागरिकता'] },
+    'nepali-application-maker.html': { title: 'Nepali Application Letter Maker', icon: '📝', description: 'Generate formal Nepali application letters for Ward offices, banks, schools, and more. 100% private.', keywords: ['nepali', 'application', 'letter', 'निवेदन', 'ward', 'bank', 'school', 'format', 'maker'] },
+    'rent-receipt-maker.html': { title: 'House Rent Receipt Maker', icon: '🧾', description: 'Generate monthly house rent receipts with electricity, water, and waste calculations. Saves details locally.', keywords: ['rent', 'receipt', 'bhada', 'rasid', 'घर भाडा', 'landlord', 'tenant', 'nepal', 'calculator'] }
 };
 
 const CATEGORY_MAP = {
-    'dehydration-engine.html': 'SCIENCE',
-    'strike-dip-converter.html': 'SCIENCE',
-    'mineral-identifier.html': 'SCIENCE',
-    'geological-time.html': 'SCIENCE',
-    'himalayan-geology-tools.html': 'SCIENCE',
-    'age-calculator.html': 'UTILITY',
-    'ad-bs-converter.html': 'UTILITY',
-    'qr-generator.html': 'UTILITY',
+    'dehydration-engine.html': 'SCIENCE', 'strike-dip-converter.html': 'SCIENCE', 'mineral-identifier.html': 'SCIENCE', 'geological-time.html': 'SCIENCE', 'himalayan-geology-tools.html': 'SCIENCE',
+    'age-calculator.html': 'UTILITY', 'ad-bs-converter.html': 'UTILITY', 'qr-generator.html': 'UTILITY',
     'exif-stripper.html': 'PRIVACY',
-    'image-compressor.html': 'MEDIA',
-    'image-resizer-converter.html': 'MEDIA',
-    'youtube-thumbnail-downloader.html': 'MEDIA',
-    'pdf-toolkit.html': 'DOCUMENTS',
-    'citizenship-pdf-maker.html': 'DOCUMENTS',
-    'signature-remover.html': 'DOCUMENTS',
-    'passport-photo-sheet.html': 'DOCUMENTS',
-    'nepali-application-maker.html': 'DOCUMENTS',
-    'rent-receipt-maker.html': 'DOCUMENTS',
+    'image-compressor.html': 'MEDIA', 'image-resizer-converter.html': 'MEDIA', 'youtube-thumbnail-downloader.html': 'MEDIA',
+    'pdf-toolkit.html': 'DOCUMENTS', 'citizenship-pdf-maker.html': 'DOCUMENTS', 'signature-remover.html': 'DOCUMENTS', 'passport-photo-sheet.html': 'DOCUMENTS', 'nepali-application-maker.html': 'DOCUMENTS', 'rent-receipt-maker.html': 'DOCUMENTS',
     'nepali-number-to-words.html': 'WRITING',
-    'color-picker.md': 'DESIGN',
-    'color-blender.md': 'DESIGN'
+    'color-picker.md': 'DESIGN', 'color-blender.md': 'DESIGN'
 };
 
 let allTools = [];
