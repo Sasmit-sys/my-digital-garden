@@ -61,7 +61,68 @@ button{font-family:inherit}
 .nav-link.active{background:var(--accent);color:var(--accent-text);font-weight:600}
 .nav-link svg{width:18px;height:18px}
 
-.sidebar-foot{margin-top:auto;padding-top:20px;border-top:1px solid var(--border-subtle);text-align:center}
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#social-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#social-row a,
+#social-row button {
+  color: var(--text-muted);
+  transition: var(--t);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+#social-row a:hover,
+#social-row button:hover {
+  color: var(--accent);
+  background: var(--bg-canvas);
+}
+
+#social-row i,
+#social-row svg {
+  width: 18px;
+  height: 18px;
+}
+
+#foot-line {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+#foot-line a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: var(--t);
+}
+
+#foot-line a:hover {
+  color: var(--accent);
+}
+
+#foot-line .dot {
+  opacity: 0.4;
+  margin: 0 4px;
+}
 .social-row{display:flex;justify-content:center;gap:16px;margin-bottom:12px}
 .social-row a, .social-row button{color:var(--text-muted);transition:var(--t);display:inline-flex;background:none;border:none;cursor:pointer;padding:0;}
 .social-row a:hover, .social-row button:hover{color:var(--accent);transform:translateY(-2px)}
