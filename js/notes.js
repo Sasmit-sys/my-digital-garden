@@ -6,37 +6,16 @@
     const filterContainer = document.getElementById('categoryFilter');
     if (!grid) return;
 
-    // 1. Fetch the manifest to get all note filenames
-    fetch('content/notes-manifest.json')
+    fetch('content/notes.json')
       .then(res => res.ok ? res.json() : null)
-      .then(manifest => {
-        if (!manifest || !manifest.notes || !manifest.notes.length) {
+      .then(data => {
+        if (!data || !data.notes || !data.notes.length) {
           grid.innerHTML = '<div class="loading-state">No notes found.</div>';
           return;
         }
-
-        // 2. Fetch each markdown file concurrently
-        const fetchPromises = manifest.notes.map(slug => 
-          fetch(`content/notes/${slug}`).then(res => res.ok ? res.text() : null)
-        );
-
-        Promise.all(fetchPromises).then(files => {
-          const notes = files.map(text => {
-            if (!text) return null;
-            // Parse frontmatter
-            const match = text.match(/^---\n([\s\S]*?)\n---/);
-            if (!match) return null;
-            const fm = match[1];
-            const title = (fm.match(/title:\s*["']?([^"'\n]+)["']?/) || [])[1] || 'Untitled';
-            const date = (fm.match(/date:\s*["']?([^"'\n]+)["']?/) || [])[1] || '';
-            const category = (fm.match(/category:\s*["']?([^"'\n]+)["']?/) || [])[1] || '';
-            const excerpt = (fm.match(/excerpt:\s*["']?([^"'\n]+)["']?/) || [])[1] || '';
-            const fileSlug = slug.replace('.md', '');
-            return { slug: fileSlug, title, date, category, excerpt };
-          }).filter(n => n !== null);
-
-          renderNotes(notes);
-        });
+        
+        const notes = data.notes;
+        renderNotes(notes);
       })
       .catch(err => {
         console.error('Failed to load notes:', err);
@@ -44,10 +23,8 @@
       });
 
     function renderNotes(notes) {
-      // Extract unique categories for the filter
       const categories = ['All', ...new Set(notes.map(n => n.category).filter(c => c))];
       
-      // Render filter buttons
       if (filterContainer) {
         filterContainer.innerHTML = categories.map(cat => 
           `<button class="pill-btn ${cat === 'All' ? 'active' : ''}" data-cat="${cat}">${cat}</button>`
