@@ -55,7 +55,6 @@
         <aside class="sidebar">
             <img src="https://via.placeholder.com/56" alt="Avatar" class="sidebar-avatar">
             <h1 class="sidebar-name">Sasmit Adhikari</h1>
-            <span class="sidebar-badge">Digital Garden</span>
             <p class="sidebar-bio" id="site-bio">Loading bio...</p>
             
             <nav class="sidebar-nav">
@@ -64,18 +63,17 @@
                 <a href="gallery.html" class="nav-link"><i data-lucide="image" style="width: 18px; height: 18px;"></i> Gallery</a>
                 <a href="tools.html" class="nav-link"><i data-lucide="wrench" style="width: 18px; height: 18px;"></i> Tools</a>
             </nav>
-            
-            <footer class="sidebar-footer" id="sidebar-footer-content">
-                <p style="color: var(--text-muted);">Loading footer...</p>
-            </footer>
         </aside>
 
         <div class="main-content">
             <header class="top-bar">
                 <button class="search-trigger" onclick="alert('Search coming soon!')">
                     <i data-lucide="search" style="width: 16px; height: 16px;"></i>
-                    <span>Search garden... (⌘K)</span>
+                    <span>Search...</span>
                 </button>
+                
+                <p class="thought-text" id="thought-text" style="font-style: italic; color: var(--text-muted); font-size: 0.9rem; margin: 0; flex: 1; text-align: center; padding: 0 1rem;">"The journey of a thousand miles begins with a single step."</p>
+                
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                     <i data-lucide="sun" class="sun-icon" style="width: 20px; height: 20px;"></i>
                     <i data-lucide="moon" class="moon-icon" style="width: 20px; height: 20px; display: none;"></i>
@@ -83,10 +81,6 @@
             </header>
 
             <main>
-                <div class="thought-banner">
-                    <p class="thought-text" id="thought-text">"The journey of a thousand miles begins with a single step."</p>
-                </div>
-
                 <section class="hero-section">
                     <h2 class="hero-title" id="hero-title">Welcome to my digital garden</h2>
                     <p class="hero-intro" id="hero-intro">A quiet corner of the internet where I tend to my thoughts, and capture moments. Take your time, look around.</p>
@@ -123,6 +117,12 @@
                         </a>
                     </div>
                 </section>
+
+                <footer class="site-footer">
+                    <div class="footer-social" id="footerSocial"></div>
+                    <div class="footer-links" id="footerLinks"></div>
+                    <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
+                </footer>
             </main>
         </div>
     </div>
@@ -206,6 +206,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadHomeContent();
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
