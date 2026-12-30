@@ -163,11 +163,24 @@
     });
   }
 
-  function init() {
+    function init() {
     syncThemeIcon();
     loadSettings();
     loadThought();
     initSearch();
+
+    // --- THEME TOGGLE FIX ---
+    var themeBtn = document.getElementById('themeToggle');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', function() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var newTheme = isDark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+    }
+    // ------------------------
+
     var fc = document.getElementById('fbCancel'); var fs = document.getElementById('fbSend'); var fm = document.getElementById('feedbackModal');
     if (fc) fc.addEventListener('click', closeFeedback); if (fs) fs.addEventListener('click', sendFeedback); if (fm) fm.addEventListener('click', function (e) { if (e.target === fm) closeFeedback(); });
     Promise.all([loadNotes(), loadGallery()]).then(function () {
@@ -176,5 +189,3 @@
       renderIcons();
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();
