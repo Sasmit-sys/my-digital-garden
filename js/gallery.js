@@ -37,27 +37,49 @@
       const lbImg = document.getElementById('lightbox-img');
       const lbCap = document.getElementById('lightbox-cap');
       const lbClose = document.getElementById('lightbox-close');
-      if (!lightbox || !lbImg) return;
+      if (!lightbox || !lbImg || !lbClose) return;
+
+      const openLightbox = (src, cap) => {
+        lbImg.src = src;
+        lbCap.textContent = cap;
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        history.pushState({lightbox: true}, "");
+      };
+
+      const closeLightbox = () => {
+        lightbox.classList.remove('open');
+        document.body.style.overflow = '';
+        lbImg.src = '';
+        if (history.state && history.state.lightbox) {
+          history.back();
+        }
+      };
 
       grid.querySelectorAll('.gallery-item').forEach(fig => {
         fig.addEventListener('click', () => {
           const img = fig.querySelector('img');
           const cap = fig.querySelector('figcaption');
-          if (img && img.src) {
-            lbImg.src = img.src;
-            lbCap.textContent = cap ? cap.textContent : '';
-            lightbox.classList.add('open');
-            document.body.style.overflow = 'hidden';
-          }
+          if (img) openLightbox(img.src, cap ? cap.textContent : '');
         });
       });
 
-      const close = () => {
-        lightbox.classList.remove('open');
-        document.body.style.overflow = '';
-      };
-      lbClose.addEventListener('click', close);
-      lightbox.addEventListener('click', (e) => { if(e.target === lightbox) close(); });
+      lbClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeLightbox();
+      });
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target.id === 'lightbox-content') closeLightbox();
+      });
+
+      window.addEventListener('popstate', () => {
+        if (lightbox.classList.contains('open')) {
+          lightbox.classList.remove('open');
+          document.body.style.overflow = '';
+          lbImg.src = '';
+        }
+      });
     }
   });
 })();
