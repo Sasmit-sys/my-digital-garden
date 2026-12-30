@@ -875,3 +875,94 @@ select, textarea {
         padding: 20px;
     }
 }
+
+/* ========================================
+   COMPACT AUTO-ROTATING CARDS (Overrides)
+   ======================================== */
+
+/* Make the main card padding smaller */
+.auto-card {
+    padding: 16px !important;
+}
+
+.auto-card-header {
+    margin-bottom: 12px !important;
+    padding-bottom: 8px !important;
+}
+
+.auto-card-header h3 {
+    font-size: 1rem !important; /* Smaller, compact heading */
+}
+
+.auto-card-content {
+    min-height: 130px !important; /* Much shorter height */
+}
+
+/* 1. Compact Notes (Matches your original .note-row) */
+.note-carousel-item {
+    padding: 10px 0 !important;
+}
+.note-carousel-title {
+    font-size: 0.95rem !important;
+    margin-bottom: 4px !important;
+}
+.note-carousel-excerpt {
+    display: none !important; /* Hide excerpt to keep it compact */
+}
+.note-carousel-meta {
+    margin-top: 0 !important;
+    font-size: 0.75rem !important;
+}
+
+/* 2. Compact Gallery */
+.gallery-carousel-img {
+    aspect-ratio: 16/9 !important;
+    height: 100px !important; /* Smaller image */
+    margin-bottom: 8px !important;
+}
+.gallery-carousel-title {
+    font-size: 0.95rem !important;
+    margin-bottom: 2px !important;
+}
+.gallery-carousel-desc {
+    font-size: 0.8rem !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 1 !important; /* Only 1 line of text */
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+}
+
+/* 3. Compact Tools */
+.tool-carousel-item {
+    padding: 8px 0 !important;
+    gap: 12px !important;
+}
+.tool-carousel-icon {
+    font-size: 1.5rem !important;
+    width: 36px !important;
+    height: 36px !important;
+}
+.tool-carousel-title {
+    font-size: 0.95rem !important;
+    margin-bottom: 2px !important;
+}
+.tool-carousel-desc {
+    font-size: 0.8rem !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 1 !important; /* Only 1 line of text */
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+}
+
+/* Smaller carousel dots */
+.carousel-dots {
+    margin-top: 12px !important;
+    padding-top: 8px !important;
+}
+.carousel-dot {
+    width: 6px !important;
+    height: 6px !important;
+}
+.carousel-dot.active {
+    width: 18px !important;
+}
