@@ -21,7 +21,7 @@
         data.items.forEach(item => {
           const imgSrc = item.image || item.url || '';
           if (!imgSrc) return;
-          html += '<figure class="polaroid gallery-item">' +
+          html += '<figure class="polaroid gallery-item" style="cursor:pointer;">' +
                   '<img src="' + imgSrc + '" alt="' + (item.title || 'Photo') + '" loading="lazy">' +
                   '<figcaption>' + (item.title || '') + '</figcaption>' +
                   '</figure>';
@@ -38,14 +38,14 @@
     function openLightbox(src, cap) {
       lbImg.src = src;
       lbCap.textContent = cap || '';
-      lightbox.classList.add('open');
+      lightbox.style.display = 'flex';
       document.body.style.overflow = 'hidden';
     }
 
     function closeLightbox() {
-      lightbox.classList.remove('open');
+      lightbox.style.display = 'none';
+      lbImg.src = '';
       document.body.style.overflow = '';
-      setTimeout(() => { lbImg.src = ''; }, 300);
     }
 
     function bindLightbox() {
@@ -61,7 +61,6 @@
 
       lbClose.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
       lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-      window.addEventListener('popstate', () => { if (lightbox.classList.contains('open')) closeLightbox(); });
     }
   });
 })();
