@@ -2314,44 +2314,41 @@ h3 { font-size: var(--text-2xl); }
     color: var(--accent);
 }
 
-/* 7. Status Messages */
-.status-message {
 /* ========================================
-   HALLMARK DESIGN UPGRADES (Stronger)
+   HALLMARK DESIGN UPGRADES (Clean & Valid)
    ======================================== */
 
-/* Enhanced Typography */
+/* 1. Refined Typography & Spacing */
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif !important;
     -webkit-font-smoothing: antialiased !important;
     -moz-osx-font-smoothing: grayscale !important;
-    text-rendering: optimizeLegibility !important;
 }
 
 h1, h2, h3, h4, h5, h6 {
     font-weight: 700 !important;
     line-height: 1.25 !important;
-    letter-spacing: -0.025em !important;
+    letter-spacing: -0.02em !important;
 }
 
-/* Enhanced Tool Cards */
+/* 2. Enhanced Tool Cards */
 .tool-card {
     background: var(--bg-secondary) !important;
     border: 1px solid var(--border) !important;
     border-radius: 16px !important;
     padding: 2rem !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
 }
 
 .tool-card:hover {
-    transform: translateY(-4px) !important;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+    transform: translateY(-6px) !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
     border-color: var(--accent) !important;
 }
 
-/* Enhanced Buttons */
-.tool-button {
+/* 3. Enhanced Buttons */
+.tool-button, .btn {
     font-weight: 600 !important;
     padding: 0.875rem 1.75rem !important;
     border-radius: 12px !important;
@@ -2359,39 +2356,39 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--bg-primary) !important;
     border: none !important;
     cursor: pointer !important;
-    transition: all 0.15s ease !important;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
 }
 
-.tool-button:hover {
+.tool-button:hover, .btn:hover {
     background: var(--accent-hover) !important;
     transform: translateY(-2px) !important;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    box-shadow: 0 8px 15px -3px rgba(245, 158, 11, 0.3) !important;
 }
 
-.tool-button:active {
+.tool-button:active, .btn:active {
     transform: translateY(0) !important;
 }
 
-/* Enhanced Inputs */
-.tool-input, .tool-textarea {
+/* 4. Enhanced Inputs */
+.tool-input, .tool-textarea, input[type="text"], input[type="number"], select, textarea {
     padding: 0.875rem 1rem !important;
     border: 2px solid var(--border) !important;
     border-radius: 12px !important;
     background: var(--bg-primary) !important;
     color: var(--text-primary) !important;
-    transition: all 0.15s ease !important;
+    transition: all 0.2s ease !important;
 }
 
-.tool-input:focus, .tool-textarea:focus {
+.tool-input:focus, .tool-textarea:focus, input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
     outline: none !important;
     border-color: var(--accent) !important;
-    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1) !important;
+    box-shadow: 0 0 0 4px var(--accent-light) !important;
 }
 
-/* Enhanced Privacy Notice */
+/* 5. Enhanced Privacy Notice */
 .privacy-notice {
-    background: rgba(245, 158, 11, 0.05) !important;
+    background: var(--accent-light) !important;
     border: 2px solid var(--accent) !important;
     border-radius: 16px !important;
     padding: 1.75rem !important;
@@ -2407,36 +2404,39 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--accent) !important;
 }
 
-/* Enhanced Back Button */
+/* 6. Enhanced Back Button */
+.back-button {
+    margin-bottom: 1.5rem !important;
+}
+
 .back-button a {
     display: inline-flex !important;
     align-items: center !important;
     gap: 0.5rem !important;
     color: var(--text-secondary) !important;
     text-decoration: none !important;
-    font-weight: 500 !important;
-    transition: color 0.15s ease !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
 }
 
 .back-button a:hover {
     color: var(--accent) !important;
+    transform: translateX(-4px) !important;
 }
 
-/* Enhanced Tool Section */
+/* 7. Enhanced Tool Section & Titles */
 .tool-section {
     max-width: 1200px !important;
     margin: 0 auto !important;
     padding: 3rem 1.5rem !important;
 }
 
-/* Enhanced Tool Page Title */
 .tool-page-title {
     font-size: 2.25rem !important;
     margin-bottom: 1.5rem !important;
     line-height: 1.25 !important;
 }
 
-/* Enhanced Tool Description */
 .tool-description {
     font-size: 1.125rem !important;
     color: var(--text-secondary) !important;
@@ -2444,7 +2444,7 @@ h1, h2, h3, h4, h5, h6 {
     margin-bottom: 2rem !important;
 }
 
-/* Enhanced Form Groups */
+/* 8. Enhanced Form Groups */
 .form-group {
     margin-bottom: 1.5rem !important;
 }
@@ -2459,7 +2459,7 @@ h1, h2, h3, h4, h5, h6 {
     text-transform: uppercase !important;
 }
 
-/* Enhanced Status Messages */
+/* 9. Status Messages (Fixed!) */
 .status-message {
     padding: 0.875rem 1rem !important;
     border-radius: 12px !important;
@@ -2468,7 +2468,7 @@ h1, h2, h3, h4, h5, h6 {
     margin-top: 1rem !important;
 }
 
-/* Mobile Improvements */
+/* 10. Mobile Improvements */
 @media (max-width: 768px) {
     .tool-page-title {
         font-size: 1.75rem !important;
@@ -2483,7 +2483,7 @@ h1, h2, h3, h4, h5, h6 {
     }
 }
 
-/* Accessibility: Focus Visible */
+/* 11. Accessibility: Focus Visible */
 *:focus-visible {
     outline: 2px solid var(--accent) !important;
     outline-offset: 2px !important;
