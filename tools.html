@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <!-- Updated SEO Title & Meta Tags for all new tools -->
     <title>Free Online Tools | Sasmit Adhikari - Image Compressor, Age Calculator, Nepali Converter & More</title>
     <meta name="description" content="Free, 100% private online tools by Sasmit Adhikari. Image compressor, Nepali Roman to Unicode converter, age calculator (AD/BS), QR generator, EXIF data stripper, and more. No signup required.">
     <meta name="keywords" content="free online tools, image compressor, nepali roman to unicode, age calculator, AD to BS converter, QR code generator, EXIF data remover, nepali number to words, color picker, color blender">
@@ -12,24 +11,21 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://sasmitadhikari.com.np/tools.html">
     
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sasmitadhikari.com.np/tools.html">
     <meta property="og:title" content="Free Online Tools | Sasmit Adhikari">
     <meta property="og:description" content="Free, private online tools: Image compressor, Nepali converter, age calculator, QR generator, EXIF stripper, and more.">
     <meta property="og:image" content="https://sasmitadhikari.com.np/favicon.svg">
     
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Online Tools | Sasmit Adhikari">
     <meta name="twitter:description" content="Free, private online tools: Image compressor, Nepali converter, age calculator, QR generator, EXIF stripper, and more.">
     
     <meta name="theme-color" content="#f59e0b">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    <script src="theme.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
     
-    <!-- Structured Data for Tools (Updated) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -49,52 +45,73 @@
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
-    </header>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <img src="https://via.placeholder.com/56" alt="Avatar" class="sidebar-avatar">
+            <h1 class="sidebar-name">Sasmit Adhikari</h1>
+            <span class="sidebar-badge">Digital Garden</span>
+            <p class="sidebar-bio" id="site-bio">Loading bio...</p>
+            
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link"><i data-lucide="home" style="width: 18px; height: 18px;"></i> Home</a>
+                <a href="notes.html" class="nav-link"><i data-lucide="file-text" style="width: 18px; height: 18px;"></i> Notes</a>
+                <a href="gallery.html" class="nav-link"><i data-lucide="image" style="width: 18px; height: 18px;"></i> Gallery</a>
+                <a href="tools.html" class="nav-link active"><i data-lucide="wrench" style="width: 18px; height: 18px;"></i> Tools</a>
+            </nav>
+            
+            <footer class="sidebar-footer" id="sidebar-footer-content">
+                <p style="color: var(--text-muted);">Loading footer...</p>
+            </footer>
+        </aside>
 
-    <section class="tools-section">
-        <h2 class="page-title">Useful Tools</h2>
-        <p class="tools-intro">Handy, 100% private utilities to make your life easier.</p>
-        
-        <!-- Live Search Bar -->
-        <div style="max-width: 500px; margin: 1.5rem auto;">
-            <input type="text" id="toolsSearch" placeholder="🔍 Search tools (e.g., 'compress', 'nepali', 'qr')..." 
-                style="width: 100%; padding: 0.85rem 1.25rem; border: 2px solid var(--border); border-radius: 50px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; outline: none; transition: all 0.2s; box-shadow: var(--shadow);"
-                aria-label="Search tools">
+        <div class="main-content">
+            <header class="top-bar">
+                <button class="search-trigger" onclick="document.getElementById('toolsSearch').focus()">
+                    <i data-lucide="search" style="width: 16px; height: 16px;"></i>
+                    <span>Search tools...</span>
+                </button>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <i data-lucide="sun" class="sun-icon" style="width: 20px; height: 20px;"></i>
+                    <i data-lucide="moon" class="moon-icon" style="width: 20px; height: 20px; display: none;"></i>
+                </button>
+            </header>
+
+            <main class="tools-section">
+                <h1 class="page-title">Useful Tools</h1>
+                <p class="tools-intro">Handy, 100% private utilities to make your life easier.</p>
+                
+                <div class="notes-controls">
+                    <input type="text" id="toolsSearch" class="search-input" placeholder="🔍 Search tools (e.g., 'compress', 'nepali', 'qr')..." aria-label="Search tools">
+                </div>
+                
+                <div id="toolsGrid" class="tools-grid">
+                    <div class="tools-loading">
+                        <div class="spinner"></div>
+                        <p>Loading tools...</p>
+                    </div>
+                </div>
+            </main>
         </div>
-        
-        <div id="toolsGrid" class="tools-grid"></div>
-    </section>
+    </div>
 
-    <!-- STATIC FOOTER (Best for SEO & Accessibility) -->
-    <footer class="site-footer">
-        <!-- Social Media Icons (Populated by footer.js) -->
-        <div class="footer-social" id="footerSocial"></div>
-        
-        <!-- Privacy & Terms Links (Populated by footer.js) -->
-        <div class="footer-links" id="footerLinks"></div>
-        
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+    <nav class="floating-dock">
+        <a href="index.html" class="dock-item" title="Home"><i data-lucide="home" style="width: 20px; height: 20px;"></i></a>
+        <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text" style="width: 20px; height: 20px;"></i></a>
+        <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image" style="width: 20px; height: 20px;"></i></a>
+        <a href="tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench" style="width: 20px; height: 20px;"></i></a>
+    </nav>
 
-    <!-- SCRIPTS -->
-    <script src="footer.js"></script>
-    <script src="tools.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
+    <script src="js/tools.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/footer.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/protection.js"></script>
+    <script src="js/app.js"></script>
+    
+    <script>
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    </script>
 </body>
 </html>
