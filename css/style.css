@@ -66,7 +66,7 @@ button{font-family:inherit}
 .social-row a, .social-row button{color:var(--text-muted);transition:var(--t);display:inline-flex;background:none;border:none;cursor:pointer;padding:0;}
 .social-row a:hover, .social-row button:hover{color:var(--accent);transform:translateY(-2px)}
 .social-row svg{width:18px;height:18px}
-.foot-line{font-size:0.65rem;color:var(--text-muted);line-height:1.6;text-align:center;}
+.foot-line{font-size:0.65rem;color:var(--text-muted);line-height:1.4;letter-spacing:0.5px;margin:0;}
 .foot-line a{transition:var(--t);font-weight:500;}
 .foot-line a:hover{color:var(--accent);}
 .foot-line .dot{margin:0 4px;opacity:0.4;}
