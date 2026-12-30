@@ -79,27 +79,29 @@ button{font-family:inherit}
 .search-trigger kbd{font-family:var(--font-mono);font-size:.7rem;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:4px;padding:1px 5px;color:var(--text-muted)}
 
 .theme-toggle {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-primary);
-    width: 38px;
-    height: 38px;
-    border-radius: var(--r-md);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: var(--t);
-    padding: 0;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: var(--r-md) !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: var(--t) !important;
+    padding: 0 !important;
+    box-shadow: none !important;
 }
 .theme-toggle:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: var(--bg-canvas);
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    background: var(--bg-canvas) !important;
 }
-.theme-toggle svg {
-    width: 18px;
-    height: 18px;
+.theme-toggle svg, .theme-toggle i {
+    width: 18px !important;
+    height: 18px !important;
+    color: inherit !important;
 }
 
 .hero-quote{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--r-lg);padding:80px 40px;text-align:center;margin-bottom:28px;box-shadow:var(--shadow-sm);min-height:320px;display:flex;align-items:center;justify-content:center;}
