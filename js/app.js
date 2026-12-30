@@ -47,7 +47,7 @@
         var html = '';
         (s.socialMedia || []).forEach(function (it) {
           var key = (it.name || '').toLowerCase(); var ic = map[key] || 'link';
-          if (key === 'email') { html += '<button class="social-feedback" id="socialMail" title="Send Feedback" style="background:none;border:none;cursor:pointer;color:inherit;display:inline-flex;padding:0"><i data-lucide="' + ic + '"></i></button>'; } 
+          if (key === 'email') { html += '<button class="social-feedback" id="socialMail" title="Send Feedback" style="background:none;border:none;cursor:pointer;color:inherit;display:inline-flex;padding:0"><i data-lucide="' + ic + '"></i></button>'; }
           else { html += '<a href="' + it.url + '" target="_blank" rel="noopener" title="' + it.name + '"><i data-lucide="' + ic + '"></i></a>'; }
         });
         sr.innerHTML = html;
@@ -112,14 +112,21 @@
     if (!modal) return;
     var input = document.getElementById('searchInput');
     var res = document.getElementById('searchResults');
-    
-    // Detect current page
-    var path = window.location.pathname.split('/').pop();
-    var currentPage = path ? path : 'index.html';
 
-    function open() { modal.classList.add('open'); setTimeout(function () { input.focus(); }, 50); }
-    function close() { modal.classList.remove('open'); input.value = ''; }
-    
+    var path = window.location.pathname.split('/').pop() || 'index.html';
+    var pageKey = path.replace('.html', '') || 'index';
+    var ctx = {
+      index:   { ph: 'Search notes, photos, tools...', empty: 'Type to search across your garden.' },
+      notes:   { ph: 'Search notes...',               empty: 'Type to search your notes.' },
+      gallery: { ph: 'Search photos...',              empty: 'Type to search your gallery.' },
+      tools:   { ph: 'Search tools...',               empty: 'Type to search your tools.' }
+    }[pageKey] || { ph: 'Search...', empty: 'Type to search.' };
+
+    input.placeholder = ctx.ph;
+
+    function open() { modal.classList.add('open'); input.placeholder = ctx.ph; setTimeout(function () { input.focus(); }, 50); }
+    function close() { modal.classList.remove('open'); input.value = ''; res.innerHTML = '<div class="search-empty">' + ctx.empty + '</div>'; }
+
     var b1 = document.getElementById('searchBtn');
     var b2 = document.getElementById('mobileSearch');
     if (b1) b1.addEventListener('click', open);
@@ -127,43 +134,31 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
     document.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); modal.classList.contains('open') ? close() : open(); }
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') { close(); closeFeedback(); }
     });
+
+    res.innerHTML = '<div class="search-empty">' + ctx.empty + '</div>';
 
     input.addEventListener('input', function () {
       var q = input.value.trim().toLowerCase();
-      if (!q) { res.innerHTML = '<div class="search-empty">Type to search across your garden.</div>'; return; }
-      
+      if (!q) { res.innerHTML = '<div class="search-empty">' + ctx.empty + '</div>'; return; }
       var out = '';
-      // Determine what to search based on the current page
-      var searchNotes = (currentPage === 'index.html' || currentPage === 'notes.html');
-      var searchGallery = (currentPage === 'index.html' || currentPage === 'gallery.html');
-      var searchTools = (currentPage === 'index.html' || currentPage === 'tools.html');
+      var searchNotes = (pageKey === 'index' || pageKey === 'notes');
+      var searchGallery = (pageKey === 'index' || pageKey === 'gallery');
+      var searchTools = (pageKey === 'index' || pageKey === 'tools');
 
       if (searchNotes && notesData.length) {
         var nHits = notesData.filter(function (n) { return ((n.title || '') + (n.excerpt || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-        if (nHits.length) {
-          out += '<div class="search-group-label">Notes</div>';
-          nHits.forEach(function (n) { out += '<a class="search-item" href="note.html?slug=' + encodeURIComponent(n.slug || '') + '"><span class="search-item-title">' + (n.title || '') + '</span><span class="search-item-type">note</span></a>'; });
-        }
+        if (nHits.length) { out += '<div class="search-group-label">Notes</div>'; nHits.forEach(function (n) { out += '<a class="search-item" href="note.html?slug=' + encodeURIComponent(n.slug || '') + '"><span class="search-item-title">' + (n.title || '') + '</span><span class="search-item-type">note</span></a>'; }); }
       }
-      
       if (searchGallery && galleryData.length) {
         var gHits = galleryData.filter(function (g) { return ((g.title || '') + (g.description || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-        if (gHits.length) {
-          out += '<div class="search-group-label">Gallery</div>';
-          gHits.forEach(function (g) { out += '<a class="search-item" href="gallery.html"><span class="search-item-title">' + (g.title || '') + '</span><span class="search-item-type">photo</span></a>'; });
-        }
+        if (gHits.length) { out += '<div class="search-group-label">Gallery</div>'; gHits.forEach(function (g) { out += '<a class="search-item" href="gallery.html"><span class="search-item-title">' + (g.title || '') + '</span><span class="search-item-type">photo</span></a>'; }); }
       }
-
       if (searchTools && toolsData.length) {
         var tHits = toolsData.filter(function (t) { return (t.title || '').toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-        if (tHits.length) {
-          out += '<div class="search-group-label">Tools</div>';
-          tHits.forEach(function (t) { out += '<a class="search-item" href="tools/' + t.file + '"><span class="search-item-title">' + (t.title || '') + '</span><span class="search-item-type">tool</span></a>'; });
-        }
+        if (tHits.length) { out += '<div class="search-group-label">Tools</div>'; tHits.forEach(function (t) { out += '<a class="search-item" href="tools/' + t.file + '"><span class="search-item-title">' + (t.title || '') + '</span><span class="search-item-type">tool</span></a>'; }); }
       }
-
       res.innerHTML = out ? out : '<div class="search-empty">No results for "' + q + '".</div>';
     });
   }
