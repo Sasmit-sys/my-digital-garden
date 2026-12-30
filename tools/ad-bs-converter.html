@@ -9,146 +9,87 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        :root, [data-theme="light"] {
-            --tool-bg: #fffbf2;
-            --tool-card: #ffffff;
-            --tool-border: #f3e3c3;
-            --tool-text: #1f2937;
-            --tool-muted: #6b7280;
-            --tool-accent: #f59e0b;
-            --tool-accent-hover: #d97706;
-            --tool-glow: rgba(245, 158, 11, 0.45);
-            --tool-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-        }
-        [data-theme="dark"] {
-            --tool-bg: #0f172a;
-            --tool-card: #1e293b;
-            --tool-border: #334155;
-            --tool-text: #f1f5f9;
-            --tool-muted: #94a3b8;
-            --tool-accent: #f59e0b;
-            --tool-accent-hover: #fbbf24;
-            --tool-glow: rgba(245, 158, 11, 0.45);
-            --tool-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-        }
-        #tool-app { max-width: 900px; margin: 0 auto; padding: 0 0 2rem; }
-        .page-header { text-align: center; margin-bottom: 2rem; }
-        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--tool-accent); margin: 0 0 0.5rem; }
-        .page-header p { color: var(--tool-muted); font-size: 1.1rem; margin: 0; }
+        /* Tool-Specific Styles matching Warm Paper / Late Night Desk */
+        body { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; }
+        
+        .tool-page { max-width: 720px; margin: 0 auto; }
+        
+        .page-head { margin-bottom: 28px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
 
-        .today-info {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.04));
-            padding: 1.75rem 1.5rem;
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            text-align: center;
-            border: 2px solid var(--tool-accent);
-            margin-bottom: 1.5rem;
-            box-shadow: var(--tool-shadow);
+            padding: 24px;
+            margin-bottom: 24px;
         }
-        .today-info .label { color: var(--tool-muted); font-size: 0.9rem; margin-bottom: 1.25rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-        .today-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.25rem; align-items: center; }
-        .today-col { background: var(--tool-bg); border: 1px solid var(--tool-border); border-radius: 12px; padding: 1.1rem 0.75rem; }
-        .today-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; color: var(--tool-bg); background: var(--tool-accent); padding: 0.2rem 0.7rem; border-radius: 50px; margin-bottom: 0.6rem; }
-        .today-info .date { font-size: 1.5rem; color: var(--tool-accent); font-weight: 800; line-height: 1.25; }
-        .today-sub { color: var(--tool-muted); font-size: 0.95rem; margin-top: 0.35rem; }
-        .today-arrow { font-size: 1.6rem; color: var(--tool-accent); font-weight: 700; }
 
-        .swap-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin: 1.5rem 0; }
-        .swap-btn {
-            display: inline-flex; align-items: center; gap: 0.6rem;
-            padding: 0.85rem 1.8rem; border-radius: 50px; border: 2px solid var(--tool-accent);
-            background: var(--tool-card); color: var(--tool-accent); font-size: 1rem; font-weight: 700;
-            cursor: pointer; transition: all 0.3s;
-        }
-        .swap-btn:hover { background: var(--tool-accent); color: var(--tool-bg); box-shadow: 0 0 25px var(--tool-glow); transform: translateY(-2px); }
-        .swap-btn .swap-icon { display: inline-block; transition: transform 0.4s; font-size: 1.2rem; }
-        .swap-btn.flipped .swap-icon { transform: rotate(180deg); }
-        .swap-mode { color: var(--tool-muted); font-size: 0.9rem; font-weight: 600; }
-        .swap-mode strong { color: var(--tool-accent); }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
 
-        .converter-card {
-            background: var(--tool-bg);
-            padding: 2rem;
-            border-radius: 16px;
-            border: 2px solid rgba(245, 158, 11, 0.15);
-            margin-bottom: 1.5rem;
-            transition: all 0.3s;
-        }
-        .converter-card.active { border-color: var(--tool-accent); box-shadow: var(--tool-shadow); }
-        .converter-card.inactive { opacity: 0.75; }
-        .converter-card.hidden { display: none; }
-
-        .card-title {
-            font-size: 1.4rem; color: var(--tool-accent); margin: 0 0 1.5rem 0; padding-bottom: 1rem;
-            border-bottom: 2px solid rgba(245, 158, 11, 0.1); font-weight: 700;
-            display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
-        }
-        .role-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 50px; border: 1px solid var(--tool-border); color: var(--tool-muted); }
-        .converter-card.active .role-badge { background: var(--tool-accent); color: var(--tool-bg); border-color: var(--tool-accent); }
-
-        .date-inputs { display: grid; grid-template-columns: 1fr 1.5fr 1.5fr; gap: 1rem; margin-bottom: 1.5rem; }
-        .input-group { margin-bottom: 0; }
-        .input-group label { display: block; color: var(--tool-text); font-size: 1rem; margin-bottom: 0.5rem; font-weight: 600; }
+        .date-inputs { display: grid; grid-template-columns: 1fr 1.5fr 1.5fr; gap: 12px; margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
         .input-group input, .input-group select {
-            width: 100%; padding: 0.9rem 1rem; background: var(--tool-card);
-            border: 2px solid rgba(245, 158, 11, 0.3); border-radius: 10px;
-            color: var(--tool-text); font-size: 1rem; transition: all 0.3s; font-family: inherit;
+            width: 100%; padding: 10px 12px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle); border-radius: 10px;
+            color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t);
         }
-        .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--tool-accent); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1); }
-        .input-group input:disabled, .input-group select:disabled { opacity: 0.7; cursor: not-allowed; border-style: dashed; }
+        .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--accent); }
 
-        .action-buttons { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
-        .btn { padding: 0.9rem 2rem; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.3s; border: none; font-size: 1rem; font-family: inherit; }
-        .btn-primary { background: var(--tool-accent); color: var(--tool-bg); }
-        .btn-primary:hover { box-shadow: 0 0 25px var(--tool-glow); transform: translateY(-2px); }
-        .btn-secondary { background: transparent; border: 2px solid rgba(245, 158, 11, 0.3); color: var(--tool-text); }
-        .btn-secondary:hover { background: var(--tool-card); border-color: var(--tool-accent); }
+        .swap-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px 0; padding: 12px; background: var(--bg-canvas); border-radius: 10px; }
+        .swap-btn {
+            display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px;
+            color: var(--text-primary); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: var(--t);
+        }
+        .swap-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .swap-btn .swap-icon { display: inline-block; transition: transform 0.3s; }
+        .swap-btn.flipped .swap-icon { transform: rotate(180deg); }
+        .swap-mode { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted); }
+        .swap-mode strong { color: var(--accent); }
 
-        .output-section { margin-top: 2rem; }
-        .section-title { font-size: 1.2rem; color: var(--tool-accent); margin: 0 0 1rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
-        .result-box {
-            padding: 1.5rem; background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.02));
-            border-radius: 12px; border: 2px solid rgba(245, 158, 11, 0.2); min-height: 100px;
-        }
-        .result-box.hidden { display: none; }
-        .result-main { text-align: center; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 2px solid rgba(245, 158, 11, 0.15); }
-        .result-nepali { font-size: 2rem; font-weight: 700; color: var(--tool-accent); margin-bottom: 0.5rem; line-height: 1.3; }
-        .result-english { font-size: 1.1rem; color: var(--tool-muted); }
-        .result-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-        .detail-item { background: var(--tool-card); padding: 1.2rem; border-radius: 10px; text-align: center; border-left: 4px solid var(--tool-accent); }
-        .detail-label { display: block; font-size: 0.8rem; color: var(--tool-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.4rem; font-weight: 600; }
-        .detail-value { display: block; font-size: 1.2rem; font-weight: 700; color: var(--tool-text); }
-        .copy-result-btn {
-            width: 100%; padding: 0.9rem; background: transparent; border: 2px solid var(--tool-accent); color: var(--tool-accent);
-            border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.3s; font-size: 1rem; font-family: inherit;
-        }
-        .copy-result-btn:hover { background: var(--tool-accent); color: var(--tool-bg); }
+        .action-buttons { display: flex; gap: 12px; }
+        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        .result-main { text-align: center; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border-subtle); }
+        .result-nepali { font-family: 'Newsreader', serif; font-size: 1.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+        .result-english { font-size: 0.9rem; color: var(--text-muted); }
+        
+        .result-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .detail-item { background: var(--bg-canvas); padding: 12px; border-radius: 10px; text-align: center; }
+        .detail-label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+        .detail-value { display: block; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+        
+        .copy-btn { width: 100%; padding: 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: var(--t); }
+        .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
 
         .toast {
-            position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
-            background: var(--tool-accent); color: var(--tool-bg); padding: 1rem 2rem; border-radius: 50px;
-            font-weight: 700; z-index: 10000; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+            background: var(--accent); color: var(--accent-text); padding: 8px 16px; border-radius: 999px;
+            font-size: 0.85rem; font-weight: 600; z-index: 10000; box-shadow: var(--shadow-md);
             animation: slideUp 0.3s ease;
         }
-        @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
         @media (max-width: 600px) {
-            .today-grid { grid-template-columns: 1fr; gap: 0.75rem; }
-            .today-arrow { transform: rotate(90deg); }
             .date-inputs { grid-template-columns: 1fr; }
-            .result-nepali { font-size: 1.5rem; }
-            .converter-card { padding: 1.5rem; }
-            .page-header h1 { font-size: 1.75rem; }
+            .page-head h1 { font-size: 1.6rem; }
         }
     </style>
 </head>
 <body>
 
 <div class="app-shell">
-
   <aside class="sidebar">
     <div class="sidebar-id">
       <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
@@ -174,62 +115,55 @@
     </header>
 
     <main>
-      <div class="page-head">
-        <h1>📅 BS to AD Date Converter</h1>
-        <p>Convert dates between AD (English) and BS (Nepali) calendars with 100% accurate data.</p>
-      </div>
-
-      <div id="tool-app">
-        <div class="today-info">
-            <div class="label">📅 Today's Date / आजको मिति</div>
-            <div class="today-grid">
-                <div class="today-col">
-                    <span class="today-tag">AD · Gregorian</span>
-                    <div class="date" id="todayDisplayAD">Loading...</div>
-                    <div class="today-sub" id="todaySubAD"></div>
-                </div>
-                <div class="today-arrow">⇄</div>
-                <div class="today-col">
-                    <span class="today-tag">BS · Bikram Sambat</span>
-                    <div class="date" id="todayDisplayBS">Loading...</div>
-                    <div class="today-sub" id="todaySubBS"></div>
-                </div>
-            </div>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>📅 BS to AD Date Converter</h1>
+          <p>Convert dates between AD (English) and BS (Nepali) calendars with 100% accurate data.</p>
         </div>
 
-        <div class="swap-wrap">
-            <button id="swapBtn" class="swap-btn" type="button" title="Swap conversion direction">
-                <span class="swap-icon">⇅</span> Swap
+        <!-- Input Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3 id="cardTitle">🔄 BS (Nepali) → AD (English)</h3>
+            <span class="badge">Input</span>
+          </div>
+          
+          <div class="date-inputs">
+            <div class="input-group">
+              <label for="inDay">Day / गते</label>
+              <input type="text" id="inDay" placeholder="DD" min="1" max="32" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="input-group">
+              <label for="inMonth">Month / महिना</label>
+              <select id="inMonth"></select>
+            </div>
+            <div class="input-group">
+              <label for="inYear">Year / वर्ष</label>
+              <input type="text" id="inYear" placeholder="YYYY" min="2000" max="2090" inputmode="numeric" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="swap-row">
+            <button id="swapBtn" class="swap-btn" type="button">
+              <span class="swap-icon">⇅</span> Swap Direction
             </button>
             <div class="swap-mode" id="swapMode">Mode: <strong>BS → AD</strong></div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="convertBtn" class="btn btn-primary" type="button" style="flex:1;">Convert</button>
+            <button id="setTodayBtn" class="btn btn-ghost" type="button">Use Today</button>
+          </div>
         </div>
 
-        <div class="converter-card active" id="converterCard">
-            <h3 class="card-title"><span id="cardTitle">🔄 BS (Nepali) → AD (English)</span><span class="role-badge">Input</span></h3>
-            <div class="date-inputs">
-                <div class="input-group">
-                    <label for="inDay">Day / गते</label>
-                    <input type="text" id="inDay" placeholder="DD" min="1" max="32" inputmode="numeric" autocomplete="off">
-                </div>
-                <div class="input-group">
-                    <label for="inMonth">Month / महिना</label>
-                    <select id="inMonth"></select>
-                </div>
-                <div class="input-group">
-                    <label for="inYear">Year / वर्ष</label>
-                    <input type="text" id="inYear" placeholder="YYYY" min="2000" max="2090" inputmode="numeric" autocomplete="off">
-                </div>
-            </div>
-            <div class="action-buttons">
-                <button id="convertBtn" class="btn btn-primary" type="button">Convert to AD</button>
-                <button id="setTodayBtn" class="btn btn-secondary" type="button">Use Today / आजको मिति</button>
-            </div>
-        </div>
-
-        <div class="output-section">
-            <h3 class="section-title">📊 Conversion Result / नतिजा</h3>
-            <div id="bsResult" class="result-box hidden"></div>
-            <div id="adResult" class="result-box"></div>
+        <!-- Result Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>📊 Conversion Result</h3>
+            <span class="badge">Output</span>
+          </div>
+          <div id="bsResult" class="result-box hidden"></div>
+          <div id="adResult" class="result-box"></div>
         </div>
       </div>
     </main>
@@ -303,19 +237,15 @@
 
     const MS_PER_DAY = 86400000;
     const REF_UTC_MS = Date.UTC(1943, 3, 14);
-
     const DEVANAGARI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
-    function toDevanagariNum(num) {
-        return String(num).replace(/[0-9]/g, d => DEVANAGARI_DIGITS[Number(d)]);
-    }
-
+    
+    function toDevanagariNum(num) { return String(num).replace(/[0-9]/g, d => DEVANAGARI_DIGITS[Number(d)]); }
     function isValidGregorianDate(year, month, day) {
         if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
         if (month < 1 || month > 12 || day < 1 || day > 31) return false;
         const dt = new Date(Date.UTC(year, month - 1, day));
         return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
     }
-
     function parseStrictInt(raw) {
         const trimmed = String(raw ?? '').trim();
         if (!/^\d+$/.test(trimmed)) return NaN;
@@ -338,17 +268,12 @@
     }
 
     function init() {
-        const today = new Date();
-        renderToday(today);
-
         document.getElementById('convertBtn').addEventListener('click', convert);
         document.getElementById('setTodayBtn').addEventListener('click', () => { fillToday(); convert(); });
         document.getElementById('swapBtn').addEventListener('click', swapMode);
-
-        document.querySelectorAll('#converterCard input').forEach(inp => {
+        document.querySelectorAll('.date-inputs input').forEach(inp => {
             inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') convert(); });
         });
-
         fillToday();
         convert();
     }
@@ -362,47 +287,15 @@
     function fillToday() {
         const now = new Date();
         const d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();
-        if (mode === 'ad2bs') {
-            setInputs(d, m, y);
-        } else {
-            const bs = adToBs(d, m, y);
-            if (bs) setInputs(bs.day, bs.month, bs.year);
-        }
+        if (mode === 'ad2bs') { setInputs(d, m, y); } 
+        else { const bs = adToBs(d, m, y); if (bs) setInputs(bs.day, bs.month, bs.year); }
     }
 
-    function convert() {
-        mode === 'ad2bs' ? convertAdToBs() : convertBsToAd();
-    }
-
-    function renderToday(today) {
-        const d = today.getDate(), m = today.getMonth() + 1, y = today.getFullYear();
-        const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-
-        document.getElementById('todayDisplayAD').textContent = `${d} ${MONTHS_AD[m - 1]} ${y}`;
-        document.getElementById('todaySubAD').textContent = `${DAYS_EN[weekday]} · ${formatDateDisplay(d, m, y)}`;
-
-        const bs = adToBs(d, m, y);
-        if (bs) {
-            const bsDayNp = toDevanagariNum(bs.day);
-            const bsMonthNp = MONTHS_NP[bs.month - 1];
-            const bsYearNp = toDevanagariNum(bs.year);
-            const dayNp = DAYS_NP[weekday];
-
-            document.getElementById('todayDisplayBS').textContent = `${bsDayNp} ${bsMonthNp} ${bsYearNp}`;
-            document.getElementById('todaySubBS').textContent = `${dayNp} · ${toDevanagariNum(formatDateDisplay(bs.day, bs.month, bs.year))}`;
-        } else {
-            document.getElementById('todayDisplayBS').textContent = toDevanagariNum(formatDateDisplay(d, m, y));
-            document.getElementById('todaySubBS').textContent = 'यस मितिको लागि BS मिति उपलब्ध छैन';
-        }
-    }
+    function convert() { mode === 'ad2bs' ? convertAdToBs() : convertBsToAd(); }
 
     function swapMode() {
         const current = getCurrentInputSnapshot();
-        const inputsEditedAfterConvert =
-            lastResult &&
-            lastInputSnapshot &&
-            (current.day !== lastInputSnapshot.day || current.month !== lastInputSnapshot.month || current.year !== lastInputSnapshot.year);
-
+        const inputsEditedAfterConvert = lastResult && lastInputSnapshot && (current.day !== lastInputSnapshot.day || current.month !== lastInputSnapshot.month || current.year !== lastInputSnapshot.year);
         const prev = !inputsEditedAfterConvert ? lastResult : null;
         mode = mode === 'ad2bs' ? 'bs2ad' : 'ad2bs';
         applyMode();
@@ -413,45 +306,28 @@
     function applyMode() {
         const isAd = mode === 'ad2bs';
         document.getElementById('inMonth').innerHTML = isAd ? AD_MONTH_OPTIONS : BS_MONTH_OPTIONS;
-
         const dayEl = document.getElementById('inDay');
         const yearEl = document.getElementById('inYear');
         dayEl.max = isAd ? 31 : 32;
         yearEl.min = isAd ? 1943 : 2000;
         yearEl.max = isAd ? 2034 : 2090;
-
         document.getElementById('cardTitle').textContent = isAd ? '🔄 AD (English) → BS (Nepali)' : '🔄 BS (Nepali) → AD (English)';
-        document.getElementById('convertBtn').textContent = isAd ? 'BS मा रूपान्तरण गर्नुहोस् (Convert to BS)' : 'AD मा रूपान्तरण गर्नुहोस् (Convert to AD)';
-
+        document.getElementById('convertBtn').textContent = isAd ? 'Convert to BS' : 'Convert to AD';
         const bsBox = document.getElementById('bsResult');
         const adBox = document.getElementById('adResult');
         bsBox.classList.toggle('hidden', !isAd);
         adBox.classList.toggle('hidden', isAd);
         if (isAd) adBox.replaceChildren(); else bsBox.replaceChildren();
-
         document.getElementById('swapBtn').classList.toggle('flipped', !isAd);
         document.getElementById('swapMode').innerHTML = `Mode: <strong>${isAd ? 'AD → BS' : 'BS → AD'}</strong>`;
     }
 
     function renderError(resultBox, message) {
-        const p = document.createElement('p');
-        p.style.color = '#ef4444';
-        p.style.textAlign = 'center';
-        p.textContent = message;
-        resultBox.replaceChildren(p);
+        resultBox.innerHTML = `<p style="color:#ef4444; text-align:center; margin:0;">${message}</p>`;
     }
 
     function buildDetailItem(label, value) {
-        const item = document.createElement('div');
-        item.className = 'detail-item';
-        const lbl = document.createElement('span');
-        lbl.className = 'detail-label';
-        lbl.textContent = label;
-        const val = document.createElement('span');
-        val.className = 'detail-value';
-        val.textContent = value;
-        item.append(lbl, val);
-        return item;
+        return `<div class="detail-item"><span class="detail-label">${label}</span><span class="detail-value">${value}</span></div>`;
     }
 
     function convertAdToBs() {
@@ -462,40 +338,34 @@
         lastResult = null; lastInputSnapshot = null;
 
         if (Number.isNaN(day) || Number.isNaN(month) || Number.isNaN(year)) {
-            renderError(resultBox, 'कृपया पूर्ण AD मिति प्रविष्ट गर्नुहोस् (Please enter complete AD date)');
-            return;
+            renderError(resultBox, 'Please enter a complete AD date.'); return;
         }
-
         const bsDate = adToBs(day, month, year);
-        if (!bsDate) { renderError(resultBox, 'मिति दायरा बाहिर छ वा अमान्य मिति (Invalid or out of range: 1943-2034 AD)'); return; }
+        if (!bsDate) { renderError(resultBox, 'Invalid or out of range (1943-2034 AD).'); return; }
 
         const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-        const dayNp = DAYS_NP[weekday]; const dayEn = DAYS_EN[weekday];
         lastResult = bsDate; lastInputSnapshot = { day, month, year };
-
         const bsDayNp = toDevanagariNum(bsDate.day);
         const bsMonthNp = MONTHS_NP[bsDate.month - 1];
         const bsYearNp = toDevanagariNum(bsDate.year);
         const fullDateNp = `${bsDayNp} ${bsMonthNp} ${bsYearNp}`;
         const formattedDateNp = toDevanagariNum(formatDateDisplay(bsDate.day, bsDate.month, bsDate.year));
 
-        const main = document.createElement('div'); main.className = 'result-main';
-        const nepali = document.createElement('div'); nepali.className = 'result-nepali'; nepali.textContent = fullDateNp;
-        const english = document.createElement('div'); english.className = 'result-english'; english.textContent = `${dayNp} / ${dayEn}`;
-        main.append(nepali, english);
-
-        const details = document.createElement('div'); details.className = 'result-details';
-        details.append(
-            buildDetailItem('Year (वर्ष)', bsYearNp), buildDetailItem('Month (महिना)', bsMonthNp),
-            buildDetailItem('Month (EN)', MONTHS_EN[bsDate.month - 1]), buildDetailItem('Day (गते)', bsDayNp),
-            buildDetailItem('Day of Week', dayNp), buildDetailItem('Full Date', fullDateNp)
-        );
-
-        const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'copy-result-btn';
-        copyBtn.textContent = '📋 नतिजा प्रतिलिपि गर्नुहोस् (Copy)';
-        copyBtn.addEventListener('click', () => copyText(formattedDateNp));
-
-        resultBox.replaceChildren(main, details, copyBtn);
+        resultBox.innerHTML = `
+            <div class="result-main">
+                <div class="result-nepali">${fullDateNp}</div>
+                <div class="result-english">${DAYS_NP[weekday]} / ${DAYS_EN[weekday]}</div>
+            </div>
+            <div class="result-details">
+                ${buildDetailItem('Year', bsYearNp)}
+                ${buildDetailItem('Month', bsMonthNp)}
+                ${buildDetailItem('Month (EN)', MONTHS_EN[bsDate.month - 1])}
+                ${buildDetailItem('Day', bsDayNp)}
+                ${buildDetailItem('Day of Week', DAYS_NP[weekday])}
+                ${buildDetailItem('Full Date', fullDateNp)}
+            </div>
+            <button type="button" class="copy-btn" onclick="copyText('${formattedDateNp}')">📋 Copy Result</button>
+        `;
     }
 
     function convertBsToAd() {
@@ -506,62 +376,50 @@
         lastResult = null; lastInputSnapshot = null;
 
         if (Number.isNaN(day) || Number.isNaN(month) || Number.isNaN(year)) {
-            renderError(resultBox, 'कृपया पूर्ण BS मिति प्रविष्ट गर्नुहोस् (Please enter complete BS date)');
-            return;
+            renderError(resultBox, 'Please enter a complete BS date.'); return;
         }
-
         const adDate = bsToAd(day, month, year);
-        if (!adDate) { renderError(resultBox, 'अमान्य BS मिति (Invalid BS date)'); return; }
+        if (!adDate) { renderError(resultBox, 'Invalid BS date.'); return; }
 
         const weekday = new Date(Date.UTC(adDate.year, adDate.month - 1, adDate.day)).getUTCDay();
-        const dayEn = DAYS_EN[weekday]; const dayNp = DAYS_NP[weekday];
         lastResult = adDate; lastInputSnapshot = { day, month, year };
-
         const fullDateEn = `${adDate.day} ${MONTHS_AD[adDate.month - 1]} ${adDate.year}`;
         const formattedDateEn = formatDateDisplay(adDate.day, adDate.month, adDate.year);
 
-        const main = document.createElement('div'); main.className = 'result-main';
-        const nepali = document.createElement('div'); nepali.className = 'result-nepali'; nepali.textContent = fullDateEn;
-        const english = document.createElement('div'); english.className = 'result-english'; english.textContent = `${dayEn} / ${dayNp}`;
-        main.append(nepali, english);
-
-        const details = document.createElement('div'); details.className = 'result-details';
-        details.append(
-            buildDetailItem('Year', String(adDate.year)), buildDetailItem('Month', String(adDate.month)),
-            buildDetailItem('Month Name', MONTHS_AD[adDate.month - 1]), buildDetailItem('Day', String(adDate.day)),
-            buildDetailItem('Day of Week', dayEn), buildDetailItem('Full Date', fullDateEn)
-        );
-
-        const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'copy-result-btn';
-        copyBtn.textContent = '📋 नतिजा प्रतिलिपि गर्नुहोस् (Copy)';
-        copyBtn.addEventListener('click', () => copyText(formattedDateEn));
-
-        resultBox.replaceChildren(main, details, copyBtn);
+        resultBox.innerHTML = `
+            <div class="result-main">
+                <div class="result-nepali">${fullDateEn}</div>
+                <div class="result-english">${DAYS_EN[weekday]} / ${DAYS_NP[weekday]}</div>
+            </div>
+            <div class="result-details">
+                ${buildDetailItem('Year', String(adDate.year))}
+                ${buildDetailItem('Month', String(adDate.month))}
+                ${buildDetailItem('Month Name', MONTHS_AD[adDate.month - 1])}
+                ${buildDetailItem('Day', String(adDate.day))}
+                ${buildDetailItem('Day of Week', DAYS_EN[weekday])}
+                ${buildDetailItem('Full Date', fullDateEn)}
+            </div>
+            <button type="button" class="copy-btn" onclick="copyText('${formattedDateEn}')">📋 Copy Result</button>
+        `;
     }
 
     function adToBs(adDay, adMonth, adYear) {
         if (!isValidGregorianDate(adYear, adMonth, adDay)) return null;
         const targetUtcMs = Date.UTC(adYear, adMonth - 1, adDay);
         if (targetUtcMs < REF_UTC_MS) return null;
-
         const totalDays = Math.floor((targetUtcMs - REF_UTC_MS) / MS_PER_DAY);
         let bsYear = 2000, bsMonth = 1, bsDay = 1;
         let remainingDays = totalDays;
-
         while (remainingDays > 0) {
             if (bsYear > 2090 || !BS_DATA[bsYear]) return null;
             const daysInCurrentMonth = BS_DATA[bsYear][bsMonth - 1];
             if (bsYear === 2090 && bsMonth === 12 && remainingDays >= daysInCurrentMonth) return null;
-
             if (remainingDays >= daysInCurrentMonth) {
                 remainingDays -= daysInCurrentMonth;
                 bsMonth++;
                 if (bsMonth > 12) { bsMonth = 1; bsYear++; }
                 bsDay = 1;
-            } else {
-                bsDay = remainingDays + 1;
-                remainingDays = 0;
-            }
+            } else { bsDay = remainingDays + 1; remainingDays = 0; }
         }
         return { year: bsYear, month: bsMonth, day: bsDay };
     }
@@ -572,24 +430,20 @@
         if (bsMonth < 1 || bsMonth > 12) return null;
         if (!BS_DATA[bsYear]) return null;
         if (bsDay < 1 || bsDay > BS_DATA[bsYear][bsMonth - 1]) return null;
-
         let totalDays = 0;
         for (let y = 2000; y < bsYear; y++) { for (let m = 0; m < 12; m++) totalDays += BS_DATA[y][m]; }
         for (let m = 0; m < bsMonth - 1; m++) { totalDays += BS_DATA[bsYear][m]; }
         totalDays += bsDay - 1;
-
         const adDate = new Date(REF_UTC_MS + totalDays * MS_PER_DAY);
         return { year: adDate.getUTCFullYear(), month: adDate.getUTCMonth() + 1, day: adDate.getUTCDate() };
     }
 
-    function formatDateDisplay(day, month, year) {
-        return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
-    }
+    function formatDateDisplay(day, month, year) { return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`; }
 
     function showCopyToast() {
         const toast = document.createElement('div');
         toast.className = 'toast';
-        toast.textContent = '✓ Copied! / प्रतिलिपि गरियो!';
+        toast.textContent = '✓ Copied!';
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 2000);
     }
