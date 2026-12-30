@@ -109,11 +109,17 @@
 
   function initSearch() {
     var modal = document.getElementById('searchModal');
+    if (!modal) return;
     var input = document.getElementById('searchInput');
     var res = document.getElementById('searchResults');
-    if (!modal) return;
+    
+    // Detect current page
+    var path = window.location.pathname.split('/').pop();
+    var currentPage = path ? path : 'index.html';
+
     function open() { modal.classList.add('open'); setTimeout(function () { input.focus(); }, 50); }
     function close() { modal.classList.remove('open'); input.value = ''; }
+    
     var b1 = document.getElementById('searchBtn');
     var b2 = document.getElementById('mobileSearch');
     if (b1) b1.addEventListener('click', open);
@@ -121,19 +127,44 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
     document.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); modal.classList.contains('open') ? close() : open(); }
-      if (e.key === 'Escape') { close(); closeFeedback(); }
+      if (e.key === 'Escape') close();
     });
+
     input.addEventListener('input', function () {
       var q = input.value.trim().toLowerCase();
       if (!q) { res.innerHTML = '<div class="search-empty">Type to search across your garden.</div>'; return; }
-      var out = '', count = 0;
-      var nHits = notesData.filter(function (n) { return ((n.title || '') + (n.excerpt || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-      if (nHits.length) { out += '<div class="search-group-label">Notes</div>'; nHits.forEach(function (n) { count++; out += '<a class="search-item" href="note.html?slug=' + encodeURIComponent(n.slug || '') + '"><span class="search-item-title">' + (n.title || '') + '</span><span class="search-item-type">note</span></a>'; }); }
-      var gHits = galleryData.filter(function (g) { return ((g.title || '') + (g.description || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-      if (gHits.length) { out += '<div class="search-group-label">Gallery</div>'; gHits.forEach(function (g) { count++; out += '<a class="search-item" href="gallery.html"><span class="search-item-title">' + (g.title || '') + '</span><span class="search-item-type">photo</span></a>'; }); }
-      var tHits = toolsData.filter(function (t) { return (t.title || '').toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-      if (tHits.length) { out += '<div class="search-group-label">Tools</div>'; tHits.forEach(function (t) { count++; out += '<a class="search-item" href="tools/' + t.file + '"><span class="search-item-title">' + (t.title || '') + '</span><span class="search-item-type">tool</span></a>'; }); }
-      res.innerHTML = count ? out : '<div class="search-empty">No results for "' + q + '".</div>';
+      
+      var out = '';
+      // Determine what to search based on the current page
+      var searchNotes = (currentPage === 'index.html' || currentPage === 'notes.html');
+      var searchGallery = (currentPage === 'index.html' || currentPage === 'gallery.html');
+      var searchTools = (currentPage === 'index.html' || currentPage === 'tools.html');
+
+      if (searchNotes && notesData.length) {
+        var nHits = notesData.filter(function (n) { return ((n.title || '') + (n.excerpt || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 5);
+        if (nHits.length) {
+          out += '<div class="search-group-label">Notes</div>';
+          nHits.forEach(function (n) { out += '<a class="search-item" href="note.html?slug=' + encodeURIComponent(n.slug || '') + '"><span class="search-item-title">' + (n.title || '') + '</span><span class="search-item-type">note</span></a>'; });
+        }
+      }
+      
+      if (searchGallery && galleryData.length) {
+        var gHits = galleryData.filter(function (g) { return ((g.title || '') + (g.description || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 5);
+        if (gHits.length) {
+          out += '<div class="search-group-label">Gallery</div>';
+          gHits.forEach(function (g) { out += '<a class="search-item" href="gallery.html"><span class="search-item-title">' + (g.title || '') + '</span><span class="search-item-type">photo</span></a>'; });
+        }
+      }
+
+      if (searchTools && toolsData.length) {
+        var tHits = toolsData.filter(function (t) { return (t.title || '').toLowerCase().indexOf(q) > -1; }).slice(0, 5);
+        if (tHits.length) {
+          out += '<div class="search-group-label">Tools</div>';
+          tHits.forEach(function (t) { out += '<a class="search-item" href="tools/' + t.file + '"><span class="search-item-title">' + (t.title || '') + '</span><span class="search-item-type">tool</span></a>'; });
+        }
+      }
+
+      res.innerHTML = out ? out : '<div class="search-empty">No results for "' + q + '".</div>';
     });
   }
 
