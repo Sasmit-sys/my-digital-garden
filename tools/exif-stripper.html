@@ -5,375 +5,352 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EXIF Data Stripper | Sasmit Adhikari</title>
     <meta name="description" content="Free, private EXIF data remover. Strip hidden metadata, GPS location, and camera info from your photos instantly in your browser.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- THEME SCRIPT - MUST be in head to prevent flash and enable toggle -->
-    <script src="theme.js"></script>
-    
-    <!-- Lightweight EXIF Reader -->
-    <script src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js"></script>
-    
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.min.js"></script>
     <style>
-        .tool-container { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
-        .page-header { text-align: center; margin-bottom: 2rem; }
-        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
-        .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
-        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
-        .back-link:hover { color: var(--accent); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 820px; margin: 0 auto; }
+        .page-head { margin-bottom: 28px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
 
         .privacy-badge {
-            display: inline-flex; align-items: center; gap: 0.5rem;
-            background: rgba(34, 197, 94, 0.1); color: #16a34a;
-            padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600;
-            margin-bottom: 1.5rem; border: 1px solid rgba(34, 197, 94, 0.2);
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
         }
-        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
 
-        .tool-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); }
-        
-        /* Drop Zone */
         .drop-zone {
-            border: 2px dashed var(--border); border-radius: 12px; padding: 3rem 2rem;
-            text-align: center; transition: all 0.3s; cursor: pointer; background: var(--bg-primary);
-            position: relative;
+            border: 2px dashed var(--border-subtle); border-radius: 12px; padding: 40px 20px;
+            text-align: center; transition: var(--t); cursor: pointer; background: var(--bg-canvas);
         }
-        .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(245, 158, 11, 0.05); }
+        .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: var(--bg-card); }
         .drop-zone.processing { pointer-events: none; opacity: 0.7; }
-        .drop-zone-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.7; }
-        .drop-zone-text { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; }
-        .drop-zone-sub { font-size: 0.9rem; color: var(--text-secondary); }
+        .drop-zone-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.6; }
+        .drop-zone-text { font-weight: 600; color: var(--text-primary); margin-bottom: 4px; font-size: 1rem; }
+        .drop-zone-sub { font-size: 0.85rem; color: var(--text-muted); }
         .file-input { display: none; }
 
-        /* Results Area */
-        .results-area { display: none; margin-top: 2rem; animation: fadeIn 0.4s ease; }
+        .results-area { display: none; margin-top: 24px; animation: fadeIn 0.4s ease; }
         .results-area.show { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
-        .info-panel { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
-        .info-panel h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+        .info-panel { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; }
+        .info-panel h3 { font-family: 'Newsreader', serif; font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 12px 0; display: flex; align-items: center; gap: 6px; }
         
         .meta-list { list-style: none; padding: 0; margin: 0; }
-        .meta-list li { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .meta-list li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; }
         .meta-list li:last-child { border-bottom: none; }
-        .meta-label { color: var(--text-secondary); font-weight: 500; }
-        .meta-value { color: var(--text-primary); font-weight: 600; text-align: right; max-width: 60%; word-break: break-word; }
-        .meta-value.redacted { color: #ef4444; font-style: italic; }
+        .meta-label { color: var(--text-muted); font-weight: 500; }
+        .meta-value { color: var(--text-primary); font-weight: 600; text-align: right; max-width: 60%; word-break: break-word; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+        .meta-value.redacted { color: var(--accent); font-style: italic; }
 
-        .preview-img { width: 100%; max-height: 250px; object-fit: contain; border-radius: 8px; background: repeating-conic-gradient(var(--border) 0% 25%, transparent 0% 50%) 50% / 20px 20px; margin-bottom: 1rem; }
+        .preview-img { width: 100%; max-height: 200px; object-fit: contain; border-radius: 8px; background: repeating-conic-gradient(var(--border-subtle) 0% 25%, transparent 0% 50%) 50% / 16px 16px; margin-bottom: 12px; border: 1px solid var(--border-subtle); }
 
-        .action-bar { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-        .btn { padding: 0.85rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
-        .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
-        .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .action-bar { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-subtle); }
+        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .status-msg { text-align: center; margin-top: 1rem; font-size: 0.95rem; font-weight: 600; min-height: 1.5rem; }
-        .status-msg.success { color: #16a34a; }
-        .status-msg.error { color: #ef4444; }
+        .status-msg { text-align: center; margin-top: 16px; font-size: 0.9rem; font-weight: 600; min-height: 1.5rem; color: var(--accent); }
 
         @media (max-width: 768px) {
             .comparison-grid { grid-template-columns: 1fr; }
-            .page-header h1 { font-size: 1.75rem; }
+            .page-head h1 { font-size: 1.6rem; }
         }
     </style>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <div class="tool-container">
-        <a href="tools.html" class="back-link">← Back to Tools</a>
-        
-        <div class="page-header">
-            <h1>🛡️ EXIF Data Stripper</h1>
-            <p>Remove hidden metadata, GPS location, and camera details from your photos instantly.</p>
-            <div style="margin-top: 1rem;">
-                <span class="privacy-badge">🔒 100% Client-Side. Your images never leave your browser.</span>
-            </div>
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🛡️ EXIF Data Stripper</h1>
+          <p>Remove hidden metadata, GPS location, and camera details from your photos instantly.</p>
+          <div class="privacy-badge">🔒 100% Client-Side. Your images never leave your browser.</div>
         </div>
 
+        <!-- Upload Card -->
         <div class="tool-card">
-            <!-- Upload Area -->
-            <div class="drop-zone" id="dropZone">
-                <div class="drop-zone-icon">📁</div>
-                <div class="drop-zone-text" id="dropZoneText">Drag & Drop your image here</div>
-                <div class="drop-zone-sub">or click to browse (JPEG, PNG, WebP)</div>
-                <input type="file" id="fileInput" class="file-input" accept="image/jpeg, image/png, image/webp" aria-label="Upload image file">
-            </div>
-
-            <!-- Results Area -->
-            <div class="results-area" id="resultsArea">
-                <div class="comparison-grid">
-                    <!-- Original Info -->
-                    <div class="info-panel">
-                        <h3>📸 Original Image</h3>
-                        <img id="originalPreview" class="preview-img" alt="Original">
-                        <ul class="meta-list" id="originalMeta">
-                            <!-- Populated by JS -->
-                        </ul>
-                    </div>
-
-                    <!-- Cleaned Info -->
-                    <div class="info-panel">
-                        <h3>✨ Cleaned Image</h3>
-                        <img id="cleanedPreview" class="preview-img" alt="Cleaned">
-                        <ul class="meta-list">
-                            <li><span class="meta-label">File Size</span><span class="meta-value" id="cleanSize">-</span></li>
-                            <li><span class="meta-label">Dimensions</span><span class="meta-value" id="cleanDimensions">-</span></li>
-                            <li><span class="meta-label">EXIF Data</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
-                            <li><span class="meta-label">GPS Location</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
-                            <li><span class="meta-label">Camera Info</span><span class="meta-value redacted">🚫 Completely Removed</span></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="status-msg" id="statusMsg"></div>
-
-                <div class="action-bar">
-                    <a id="downloadBtn" class="btn btn-primary" download="cleaned-image.jpg">📥 Download Clean Image</a>
-                    <button id="resetBtn" class="btn btn-secondary">🗑️ Process Another</button>
-                </div>
-            </div>
+          <div class="card-header">
+            <h3>📁 Upload Image</h3>
+            <span class="badge">Step 1</span>
+          </div>
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-zone-icon">📁</div>
+            <div class="drop-zone-text" id="dropZoneText">Drag & Drop your image here</div>
+            <div class="drop-zone-sub">or click to browse (JPEG, PNG, WebP)</div>
+            <input type="file" id="fileInput" class="file-input" accept="image/jpeg, image/png, image/webp" aria-label="Upload image file">
+          </div>
         </div>
-    </div>
 
-    <!-- STATIC FOOTER HTML -->
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+        <!-- Results Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>✨ Results</h3>
+            <span class="badge">Step 2</span>
+          </div>
+          
+          <div class="results-area" id="resultsArea">
+            <div class="comparison-grid">
+              <div class="info-panel">
+                <h3>📸 Original Image</h3>
+                <img id="originalPreview" class="preview-img" alt="Original">
+                <ul class="meta-list" id="originalMeta"></ul>
+              </div>
+              <div class="info-panel">
+                <h3>🧹 Cleaned Image</h3>
+                <img id="cleanedPreview" class="preview-img" alt="Cleaned">
+                <ul class="meta-list">
+                  <li><span class="meta-label">File Size</span><span class="meta-value" id="cleanSize">-</span></li>
+                  <li><span class="meta-label">Dimensions</span><span class="meta-value" id="cleanDimensions">-</span></li>
+                  <li><span class="meta-label">EXIF Data</span><span class="meta-value redacted">🚫 Removed</span></li>
+                  <li><span class="meta-label">GPS Location</span><span class="meta-value redacted">🚫 Removed</span></li>
+                  <li><span class="meta-label">Camera Info</span><span class="meta-value redacted">🚫 Removed</span></li>
+                </ul>
+              </div>
+            </div>
 
-    <!-- SCRIPTS -->
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
+            <div class="status-msg" id="statusMsg"></div>
 
-    <script>
-        const dropZone = document.getElementById('dropZone');
-        const dropZoneText = document.getElementById('dropZoneText');
-        const fileInput = document.getElementById('fileInput');
-        const resultsArea = document.getElementById('resultsArea');
-        const originalPreview = document.getElementById('originalPreview');
-        const cleanedPreview = document.getElementById('cleanedPreview');
-        const originalMeta = document.getElementById('originalMeta');
-        const cleanSize = document.getElementById('cleanSize');
-        const cleanDimensions = document.getElementById('cleanDimensions');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const statusMsg = document.getElementById('statusMsg');
+            <div class="action-bar">
+              <a id="downloadBtn" class="btn btn-primary" download="cleaned-image.jpg">📥 Download Clean Image</a>
+              <button id="resetBtn" class="btn btn-ghost">🗑️ Process Another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
 
-        let cleanedBlobUrl = null;
-        let originalObjectUrl = null;
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-        // Drag and Drop Events
-        dropZone.addEventListener('click', () => {
-            if (!dropZone.classList.contains('processing')) fileInput.click();
-        });
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const dropZoneText = document.getElementById('dropZoneText');
+    const fileInput = document.getElementById('fileInput');
+    const resultsArea = document.getElementById('resultsArea');
+    const originalPreview = document.getElementById('originalPreview');
+    const cleanedPreview = document.getElementById('cleanedPreview');
+    const originalMeta = document.getElementById('originalMeta');
+    const cleanSize = document.getElementById('cleanSize');
+    const cleanDimensions = document.getElementById('cleanDimensions');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let cleanedBlobUrl = null;
+    let originalObjectUrl = null;
+
+    dropZone.addEventListener('click', () => {
+        if (!dropZone.classList.contains('processing')) fileInput.click();
+    });
+    
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!dropZone.classList.contains('processing')) dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length && !dropZone.classList.contains('processing')) {
+            handleFile(e.dataTransfer.files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+
+    resetBtn.addEventListener('click', () => {
+        resultsArea.classList.remove('show');
+        fileInput.value = '';
+        dropZone.classList.remove('processing');
+        dropZoneText.textContent = 'Drag & Drop your image here';
         
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            if (!dropZone.classList.contains('processing')) dropZone.classList.add('dragover');
-        });
+        if (cleanedBlobUrl) { URL.revokeObjectURL(cleanedBlobUrl); cleanedBlobUrl = null; }
+        if (originalObjectUrl) { URL.revokeObjectURL(originalObjectUrl); originalObjectUrl = null; }
+        
+        statusMsg.textContent = '';
+        originalMeta.innerHTML = '';
+    });
 
-        dropZone.addEventListener('dragleave', () => {
-            dropZone.classList.remove('dragover');
-        });
+    function handleFile(file) {
+        if (!file.type.match('image.*')) {
+            showStatus('Please select a valid image file (JPEG, PNG, WebP).');
+            return;
+        }
+        if (file.size > 15 * 1024 * 1024) {
+            showStatus('File is too large. Maximum size is 15MB.');
+            return;
+        }
 
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('dragover');
-            if (e.dataTransfer.files.length && !dropZone.classList.contains('processing')) {
-                handleFile(e.dataTransfer.files[0]);
-            }
-        });
+        dropZone.classList.add('processing');
+        dropZoneText.textContent = 'Processing image...';
+        showStatus('Reading metadata and stripping EXIF data...');
 
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length) {
-                handleFile(e.target.files[0]);
-            }
-        });
+        originalObjectUrl = URL.createObjectURL(file);
+        originalPreview.src = originalObjectUrl;
+        
+        if (typeof EXIF !== 'undefined') {
+            EXIF.getData(file, function() {
+                try {
+                    const allTags = EXIF.getAllTags(this);
+                    renderOriginalMeta(allTags, file);
+                } catch (e) { renderFallbackMeta(file); }
+                stripMetadata(file, originalObjectUrl);
+            });
+        } else {
+            renderFallbackMeta(file);
+            stripMetadata(file, originalObjectUrl);
+        }
+    }
 
-        resetBtn.addEventListener('click', () => {
-            resultsArea.classList.remove('show');
-            fileInput.value = '';
+    function renderFallbackMeta(file) {
+        originalMeta.innerHTML = '';
+        addMetaItem('File Size', (file.size / (1024 * 1024)).toFixed(2) + ' MB');
+        addMetaItem('Camera', 'Unable to read');
+        addMetaItem('Date Taken', 'Unable to read');
+        addMetaItem('GPS Data', 'Unable to read');
+    }
+
+    function renderOriginalMeta(tags, file) {
+        originalMeta.innerHTML = '';
+        addMetaItem('File Size', (file.size / (1024 * 1024)).toFixed(2) + ' MB');
+        
+        const make = tags.Make || 'Unknown';
+        const model = tags.Model || 'Unknown';
+        const dateTime = tags.DateTimeOriginal || tags.DateTime || 'Unknown';
+        let gps = 'Not Found';
+        
+        if (tags.GPSLatitude && tags.GPSLongitude) gps = '📍 Embedded';
+
+        addMetaItem('Camera', `${make} ${model}`);
+        addMetaItem('Date Taken', dateTime !== 'Unknown' ? formatExifDate(dateTime) : 'Unknown');
+        addMetaItem('GPS Data', gps);
+        
+        if (tags.ISOSpeedRatings) addMetaItem('ISO', tags.ISOSpeedRatings);
+        if (tags.ExposureTime) addMetaItem('Exposure', `1/${Math.round(1/tags.ExposureTime)}s`);
+        if (tags.FNumber) addMetaItem('Aperture', `f/${tags.FNumber}`);
+    }
+
+    function addMetaItem(label, value) {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="meta-label">${label}</span><span class="meta-value">${value}</span>`;
+        originalMeta.appendChild(li);
+    }
+
+    function formatExifDate(dateStr) {
+        return dateStr.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3');
+    }
+
+    function stripMetadata(file, objectUrl) {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            const outputMimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            const quality = outputMimeType === 'image/jpeg' ? 0.95 : 1.0;
+
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    showStatus('Error processing image.');
+                    dropZone.classList.remove('processing');
+                    dropZoneText.textContent = 'Drag & Drop your image here';
+                    return;
+                }
+
+                if (cleanedBlobUrl) URL.revokeObjectURL(cleanedBlobUrl);
+                cleanedBlobUrl = URL.createObjectURL(blob);
+                
+                cleanedPreview.src = cleanedBlobUrl;
+                cleanSize.textContent = (blob.size / (1024 * 1024)).toFixed(2) + ' MB';
+                cleanDimensions.textContent = `${img.width} × ${img.height} px`;
+                
+                const cleanName = file.name.replace(/\.[^/.]+$/, "");
+                downloadBtn.href = cleanedBlobUrl;
+                downloadBtn.download = `cleaned-${cleanName}.jpg`;
+                
+                resultsArea.classList.add('show');
+                showStatus('✅ Metadata successfully stripped! Ready to download.');
+                
+                dropZone.classList.remove('processing');
+                dropZoneText.textContent = 'Drag & Drop another image here';
+                
+            }, outputMimeType, quality);
+        };
+        
+        img.onerror = () => {
+            showStatus('Error loading image. The file may be corrupt.');
             dropZone.classList.remove('processing');
             dropZoneText.textContent = 'Drag & Drop your image here';
-            
-            if (cleanedBlobUrl) {
-                URL.revokeObjectURL(cleanedBlobUrl);
-                cleanedBlobUrl = null;
-            }
-            if (originalObjectUrl) {
-                URL.revokeObjectURL(originalObjectUrl);
-                originalObjectUrl = null;
-            }
-            statusMsg.textContent = '';
-            statusMsg.className = 'status-msg';
-            originalMeta.innerHTML = '';
-        });
+        };
+        
+        img.src = objectUrl;
+    }
 
-        function handleFile(file) {
-            if (!file.type.match('image.*')) {
-                showStatus('Please select a valid image file (JPEG, PNG, WebP).', 'error');
-                return;
-            }
-
-            if (file.size > 15 * 1024 * 1024) {
-                showStatus('File is too large. Maximum size is 15MB.', 'error');
-                return;
-            }
-
-            // Set processing state
-            dropZone.classList.add('processing');
-            dropZoneText.textContent = 'Processing image...';
-            showStatus('Reading metadata and stripping EXIF data...', 'success');
-
-            // 1. Show Original Preview & Read EXIF
-            originalObjectUrl = URL.createObjectURL(file);
-            originalPreview.src = originalObjectUrl;
-            
-            // UPGRADE: Check if EXIF library loaded successfully
-            if (typeof EXIF !== 'undefined') {
-                EXIF.getData(file, function() {
-                    try {
-                        const allTags = EXIF.getAllTags(this);
-                        renderOriginalMeta(allTags, file);
-                    } catch (e) {
-                        renderFallbackMeta(file);
-                    }
-                    // 2. Strip Metadata using Canvas
-                    stripMetadata(file, originalObjectUrl);
-                });
-            } else {
-                // Fallback if library failed to load
-                renderFallbackMeta(file);
-                stripMetadata(file, originalObjectUrl);
-            }
-        }
-
-        function renderFallbackMeta(file) {
-            originalMeta.innerHTML = '';
-            const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-            addMetaItem('File Size', sizeMB);
-            addMetaItem('Camera', 'Unable to read');
-            addMetaItem('Date Taken', 'Unable to read');
-            addMetaItem('GPS Data', 'Unable to read');
-        }
-
-        function renderOriginalMeta(tags, file) {
-            originalMeta.innerHTML = '';
-            const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-            addMetaItem('File Size', sizeMB);
-            
-            const make = tags.Make || 'Unknown';
-            const model = tags.Model || 'Unknown';
-            const dateTime = tags.DateTimeOriginal || tags.DateTime || 'Unknown';
-            
-            let gps = 'Not Found';
-            if (tags.GPSLatitude && tags.GPSLongitude) {
-                gps = '📍 Embedded (Removed in clean version)';
-            }
-
-            addMetaItem('Camera', `${make} ${model}`);
-            addMetaItem('Date Taken', dateTime !== 'Unknown' ? formatExifDate(dateTime) : 'Unknown');
-            addMetaItem('GPS Data', gps);
-            
-            if (tags.ISOSpeedRatings) addMetaItem('ISO', tags.ISOSpeedRatings);
-            if (tags.ExposureTime) addMetaItem('Exposure', `1/${Math.round(1/tags.ExposureTime)}s`);
-            if (tags.FNumber) addMetaItem('Aperture', `f/${tags.FNumber}`);
-        }
-
-        function addMetaItem(label, value) {
-            const li = document.createElement('li');
-            li.innerHTML = `<span class="meta-label">${label}</span><span class="meta-value">${value}</span>`;
-            originalMeta.appendChild(li);
-        }
-
-        function formatExifDate(dateStr) {
-            return dateStr.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3');
-        }
-
-        function stripMetadata(file, objectUrl) {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.width;
-                canvas.height = img.height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0);
-
-                const outputMimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-                const quality = outputMimeType === 'image/jpeg' ? 0.95 : 1.0;
-
-                canvas.toBlob((blob) => {
-                    if (!blob) {
-                        showStatus('Error processing image. Please try a different file.', 'error');
-                        dropZone.classList.remove('processing');
-                        dropZoneText.textContent = 'Drag & Drop your image here';
-                        return;
-                    }
-
-                    if (cleanedBlobUrl) URL.revokeObjectURL(cleanedBlobUrl);
-                    cleanedBlobUrl = URL.createObjectURL(blob);
-                    
-                    cleanedPreview.src = cleanedBlobUrl;
-                    cleanSize.textContent = (blob.size / (1024 * 1024)).toFixed(2) + ' MB';
-                    cleanDimensions.textContent = `${img.width} × ${img.height} px`;
-                    
-                    const cleanName = file.name.replace(/\.[^/.]+$/, "");
-                    downloadBtn.href = cleanedBlobUrl;
-                    downloadBtn.download = `cleaned-${cleanName}.jpg`;
-                    
-                    resultsArea.classList.add('show');
-                    showStatus('✅ Metadata successfully stripped! Ready to download.', 'success');
-                    
-                    // Reset drop zone state
-                    dropZone.classList.remove('processing');
-                    dropZoneText.textContent = 'Drag & Drop another image here';
-                    
-                }, outputMimeType, quality);
-            };
-            
-            img.onerror = () => {
-                showStatus('Error loading image. The file may be corrupt.', 'error');
-                dropZone.classList.remove('processing');
-                dropZoneText.textContent = 'Drag & Drop your image here';
-            };
-            
-            img.src = objectUrl;
-        }
-
-        function showStatus(msg, type) {
-            statusMsg.textContent = msg;
-            statusMsg.className = `status-msg ${type}`;
-        }
-
-        // Initialize year
-        document.getElementById('currentYear').textContent = new Date().getFullYear();
-    </script>
+    function showStatus(msg) {
+        statusMsg.textContent = msg;
+    }
+</script>
 </body>
 </html>
