@@ -3,646 +3,497 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geological Time Scale Explorer & Calculator | Sasmit Adhikari</title>
+    <title>Geological Time Scale Explorer | Sasmit Adhikari</title>
     <meta name="description" content="Interactive ICS geological time scale explorer, deep time calculator, radiometric dating tool, and era comparator. Client-side processing.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- THEME SCRIPT - Moved to head to prevent flashing -->
-    <script src="theme.js"></script>
-    
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* FALLBACK THEME VARIABLES */
-        :root, [data-theme="light"] {
-            --bg-primary: #fffbf2;
-            --bg-secondary: #ffffff;
-            --border: #f3e3c3;
-            --text-primary: #1f2937;
-            --text-secondary: #6b7280;
-            --accent: #f59e0b;
-            --accent-hover: #d97706;
-            --accent-glow: rgba(245, 158, 11, 0.45);
-            --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-        }
-        [data-theme="dark"] {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --border: #334155;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --accent: #f59e0b;
-            --accent-hover: #fbbf24;
-            --accent-glow: rgba(245, 158, 11, 0.45);
-            --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        /* =========================================
+           TOOL SPECIFIC STYLES
+           ========================================= */
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 900px; margin: 0 auto; }
+        .page-head { margin-bottom: 28px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
         }
 
-        .tool-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
-        .page-header { text-align: center; margin-bottom: 2rem; }
-        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
-        .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
-        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
-        .back-link:hover { color: var(--accent); }
-        
-        /* FIX: Dark mode contrast for privacy badge */
-        .privacy-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(34, 197, 94, 0.1); color: #16a34a; padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; margin-bottom: 1.5rem; border: 1px solid rgba(34, 197, 94, 0.2); }
-        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
-        
-        /* Tabs with full ARIA support */
-        .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; background: var(--bg-secondary); padding: 0.5rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; }
-        .tool-tab { flex: 1; min-width: 120px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
-        .tool-tab:hover { background: var(--bg-primary); color: var(--text-primary); }
-        .tool-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
-        .tool-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        /* Search & Tabs */
+        .search-box { position: relative; margin-bottom: 20px; }
+        .search-input { width: 100%; padding: 10px 12px 10px 36px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t); }
+        .search-input:focus { outline: none; border-color: var(--accent); }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 1rem; }
+        .search-hint { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-muted); background: var(--bg-card); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-subtle); }
+
+        .tool-tabs { display: flex; gap: 8px; margin-bottom: 24px; background: var(--bg-canvas); padding: 6px; border-radius: 12px; flex-wrap: wrap; }
+        .tool-tab { flex: 1; min-width: 120px; padding: 10px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-radius: 8px; cursor: pointer; transition: var(--t); font-size: 0.9rem; font-family: inherit; }
+        .tool-tab:hover { color: var(--text-primary); }
+        .tool-tab.active { background: var(--accent); color: var(--accent-text); box-shadow: var(--shadow-sm); }
         .tab-panel { display: none; animation: fadeIn 0.3s ease; }
         .tab-panel.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Timeline & Sparkline */
-        .timeline-wrapper { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; overflow-x: auto; }
-        .sparkline-container { height: 60px; margin-bottom: 1rem; position: relative; }
-        .sparkline-container svg { width: 100%; height: 100%; }
-        .sparkline-label { position: absolute; font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
-        .timeline-bar { display: flex; height: 50px; border-radius: 8px; overflow: hidden; }
-        .time-segment { display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); transition: flex-grow 0.3s, filter 0.2s, outline 0.2s; position: relative; overflow: hidden; white-space: nowrap; cursor: pointer; }
+        /* Timeline */
+        .timeline-wrapper { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; margin-bottom: 24px; overflow-x: auto; }
+        .timeline-bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; margin-top: 12px; }
+        .time-segment { display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); transition: flex-grow 0.3s, filter 0.2s; position: relative; overflow: hidden; white-space: nowrap; cursor: pointer; }
         .time-segment:hover { filter: brightness(1.2); flex-grow: 1.5 !important; }
-        .time-segment.active { outline: 3px solid var(--accent); outline-offset: 2px; z-index: 10; }
-        .time-segment:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-        .extinction-marker { position: absolute; right: 0; top: 0; bottom: 0; width: 4px; background: #ef4444; z-index: 5; }
-        .extinction-marker::after { content: '💀'; position: absolute; right: -6px; top: -10px; font-size: 1rem; }
+        .time-segment.active { outline: 2px solid var(--text-primary); outline-offset: 2px; z-index: 10; }
+        .extinction-marker { position: absolute; right: 0; top: 0; bottom: 0; width: 3px; background: #ef4444; z-index: 5; }
 
-        /* Info Panel */
-        .info-panel { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
-        .info-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem; }
-        .info-title { font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin: 0; }
-        .info-subtitle { color: var(--text-secondary); font-size: 0.9rem; }
-        .copy-btn, .export-btn { padding: 0.5rem 1rem; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
-        .copy-btn:hover, .export-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
-        .info-card { background: var(--bg-primary); padding: 1rem; border-radius: 10px; border-left: 4px solid var(--accent); }
-        .info-card .label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 0.25rem; }
-        .info-card .value { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
-        .regional-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(59, 130, 246, 0.1); color: #3b82f6; padding: 0.3rem 0.6rem; border-radius: 50px; font-size: 0.8rem; font-weight: 700; margin-top: 0.5rem; }
+        /* Info & Calc Grids */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+        .info-card { background: var(--bg-canvas); padding: 14px; border-radius: 10px; border-left: 3px solid var(--accent); }
+        .info-card .label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+        .info-card .value { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
 
-        /* Calculators */
-        .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-        .calc-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
-        .calc-card h3 { margin-top: 0; color: var(--accent); font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
-        .form-group { margin-bottom: 1rem; }
-        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.4rem; }
-        .form-group select, .form-group input { width: 100%; padding: 0.75rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem; font-family: inherit; box-sizing: border-box; }
+        .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group select, .form-group input { width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t); }
         .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
-        .calc-result { margin-top: 1rem; padding: 1rem; background: rgba(245, 158, 11, 0.08); border-radius: 8px; border: 1px solid var(--accent); text-align: center; }
-        .calc-result .value { font-size: 1.5rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
-        .calc-error { margin-top: 0.5rem; padding: 0.5rem; background: rgba(239, 68, 68, 0.1); color: #ef4444; border-radius: 6px; font-size: 0.85rem; display: none; }
 
-        /* Compare */
-        .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-        @media (max-width: 768px) { .compare-grid { grid-template-columns: 1fr; } }
-        .compare-select { margin-bottom: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
-        .compare-select select { flex: 1; min-width: 200px; padding: 0.75rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); }
+        .calc-result { margin-top: 16px; padding: 16px; background: var(--bg-canvas); border-radius: 10px; border: 1px solid var(--border-subtle); text-align: center; }
+        .calc-result .value { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 600; color: var(--accent); }
+        .calc-error { margin-top: 12px; padding: 10px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border-radius: 8px; font-size: 0.85rem; display: none; }
+
+        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
         /* Quiz */
-        .quiz-container { max-width: 600px; margin: 0 auto; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; text-align: center; color: var(--text-primary); }
-        .quiz-question { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.5rem; }
-        .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
-        .quiz-option { padding: 1rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: left; font-weight: 600; color: var(--text-primary); font-family: inherit; font-size: 1rem; }
+        .quiz-container { max-width: 600px; margin: 0 auto; text-align: center; }
+        .quiz-question { font-family: 'Newsreader', serif; font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option { padding: 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; cursor: pointer; transition: var(--t); text-align: left; font-weight: 500; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; }
         .quiz-option:hover:not(:disabled) { border-color: var(--accent); }
         .quiz-option.correct { background: rgba(34, 197, 94, 0.1); border-color: #16a34a; color: #16a34a; }
         .quiz-option.wrong { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: #ef4444; }
-        .quiz-score { font-size: 2rem; font-weight: 800; color: var(--accent); margin: 1rem 0; }
-        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-family: inherit; }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); }
-
-        .search-box { margin-bottom: 1.5rem; position: relative; }
-        .search-input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem; box-sizing: border-box; }
-        .search-input:focus { outline: none; border-color: var(--accent); }
-        .search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
-        .search-hint { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--text-secondary); background: var(--bg-secondary); padding: 0.1rem 0.4rem; border-radius: 4px; border: 1px solid var(--border); pointer-events: none; }
+        .quiz-score { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 600; color: var(--accent); margin: 20px 0; }
 
         @media (max-width: 768px) {
-            .page-header h1 { font-size: 1.75rem; }
+            .page-head h1 { font-size: 1.6rem; }
             .timeline-bar { flex-direction: column; height: auto; }
-            .time-segment { padding: 0.5rem; justify-content: flex-start; }
+            .time-segment { padding: 8px; justify-content: flex-start; }
             .search-hint { display: none; }
         }
     </style>
 </head>
 <body>
-    <header class="site-header">
-        <div class="brand">
-            <!-- FIX: Changed h1 to span to prevent duplicate h1 hierarchy -->
-            <span class="logo">Sasmit Adhikari</span>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <div class="tool-container">
-        <a href="tools.html" class="back-link">← Back to Tools</a>
-        <div class="page-header">
-            <h1>🌍 Geological Time Scale Explorer</h1>
-            <p>Explore Earth's 4.54 billion-year history, calculate deep time, date radiometric samples, and compare eras.</p>
-            <!-- FIX: Updated text to accurately reflect client-side processing without claiming 100% offline (due to fonts/scripts) -->
-            <div style="margin-top: 1rem;"><span class="privacy-badge">🔒 Client-Side Processing. No data leaves your browser.</span></div>
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🌍 Geological Time Scale Explorer</h1>
+          <p>Explore Earth's 4.54 billion-year history, calculate deep time, date radiometric samples, and compare eras.</p>
+          <div class="privacy-badge">🔒 Client-Side Processing. No data leaves your browser.</div>
         </div>
 
         <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="globalSearch" class="search-input" placeholder="Search periods, events, or regional context..." aria-label="Search geological periods">
-            <span class="search-hint">Press /</span>
+          <span class="search-icon">🔍</span>
+          <input type="text" id="globalSearch" class="search-input" placeholder="Search periods, events, or regional context..." aria-label="Search geological periods">
+          <span class="search-hint">Press /</span>
         </div>
 
         <div class="tool-tabs" role="tablist">
-            <button class="tool-tab active" data-tab="explorer" role="tab" aria-selected="true" aria-controls="panel-explorer" id="tab-explorer">📜 Explorer</button>
-            <button class="tool-tab" data-tab="calculators" role="tab" aria-selected="false" aria-controls="panel-calculators" id="tab-calculators">🧮 Calculators</button>
-            <button class="tool-tab" data-tab="compare" role="tab" aria-selected="false" aria-controls="panel-compare" id="tab-compare">⚖️ Compare Eras</button>
-            <button class="tool-tab" data-tab="quiz" role="tab" aria-selected="false" aria-controls="panel-quiz" id="tab-quiz">🧠 Quiz Mode</button>
+          <button class="tool-tab active" data-tab="explorer" role="tab">📜 Explorer</button>
+          <button class="tool-tab" data-tab="calculators" role="tab">🧮 Calculators</button>
+          <button class="tool-tab" data-tab="compare" role="tab">⚖️ Compare Eras</button>
+          <button class="tool-tab" data-tab="quiz" role="tab">🧠 Quiz Mode</button>
         </div>
 
         <!-- EXPLORER TAB -->
-        <div class="tab-panel active" id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <h3 style="margin: 0; color: var(--text-primary);">Phanerozoic Eon Timeline</h3>
-                <button class="export-btn" id="exportCsvBtn" aria-label="Export timeline data to CSV">📥 Export CSV</button>
+        <div class="tab-panel active" id="panel-explorer">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>Phanerozoic Eon Timeline</h3>
+              <button class="btn btn-ghost" id="exportCsvBtn" style="font-size: 0.8rem; padding: 6px 12px;">📥 Export CSV</button>
             </div>
             <div class="timeline-wrapper">
-                <div class="sparkline-container">
-                    <span class="sparkline-label" style="top: 0; left: 0;">High O₂</span>
-                    <span class="sparkline-label" style="bottom: 0; right: 0;">Modern O₂</span>
-                    <svg viewBox="0 0 540 60" preserveAspectRatio="none">
-                        <path d="M0,40 Q50,45 100,30 T200,10 T300,35 T400,15 T540,25" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
-                        <path d="M0,40 Q50,45 100,30 T200,10 T300,35 T400,15 T540,25 L540,60 L0,60 Z" fill="var(--accent)" opacity="0.1"/>
-                    </svg>
-                </div>
-                <!-- FIX: Event delegation will be attached to this container -->
-                <div class="timeline-bar" id="timelineBar" role="list" aria-label="Geological periods timeline"></div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem; font-weight: 600;">
-                    <span>541 Ma (Cambrian)</span>
-                    <span>Present</span>
-                </div>
+              <div class="timeline-bar" id="timelineBar" role="list"></div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; font-family: 'JetBrains Mono', monospace;">
+                <span>541 Ma (Cambrian)</span>
+                <span>Present</span>
+              </div>
             </div>
-            <div class="info-panel" id="infoPanel">
-                <div class="info-header">
-                    <div>
-                        <h2 class="info-title" id="infoName">Select a Period</h2>
-                        <div class="info-subtitle" id="infoEra">Click on the timeline above or use ← → arrow keys</div>
-                    </div>
-                    <button class="copy-btn" id="copyBtn" style="display:none;" aria-label="Copy period summary to clipboard">📋 Copy Summary</button>
-                </div>
-                <div class="info-grid" id="infoGrid">
-                    <div class="info-card"><div class="label">Duration</div><div class="value" id="infoDuration">-</div></div>
-                    <div class="info-card"><div class="label">Time Span</div><div class="value" id="infoSpan">-</div></div>
-                    <div class="info-card"><div class="label">Boundary Type</div><div class="value" id="infoBoundary">-</div></div>
-                    <div class="info-card"><div class="label">Key Events</div><div class="value" id="infoEvents">-</div></div>
-                    <div class="info-card"><div class="label">Dominant Life</div><div class="value" id="infoLife">-</div></div>
-                </div>
-                <div id="regionalBadgeContainer"></div>
+            
+            <div class="info-grid">
+              <div class="info-card" style="grid-column: 1 / -1; border-left-color: var(--accent);">
+                <div class="label">Selected Period</div>
+                <div class="value" id="infoName" style="font-size: 1.2rem; font-family: 'Newsreader', serif;">Select a Period</div>
+                <div class="value" id="infoEra" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Click on the timeline above</div>
+              </div>
+              <div class="info-card"><div class="label">Duration</div><div class="value" id="infoDuration">-</div></div>
+              <div class="info-card"><div class="label">Time Span</div><div class="value" id="infoSpan">-</div></div>
+              <div class="info-card"><div class="label">Boundary Type</div><div class="value" id="infoBoundary">-</div></div>
+              <div class="info-card"><div class="label">Key Events</div><div class="value" id="infoEvents">-</div></div>
+              <div class="info-card" style="grid-column: 1 / -1;"><div class="label">Dominant Life</div><div class="value" id="infoLife">-</div></div>
+              <div class="info-card" style="grid-column: 1 / -1; display: none;" id="regionalCard"><div class="label">Regional Correlation</div><div class="value" id="infoRegional">-</div></div>
             </div>
+            <button class="btn btn-ghost" id="copyBtn" style="display:none; margin-top: 16px; width: 100%; justify-content: center;">📋 Copy Summary</button>
+          </div>
         </div>
 
         <!-- CALCULATORS TAB -->
-        <div class="tab-panel" id="panel-calculators" role="tabpanel" aria-labelledby="tab-calculators">
-            <div class="calc-grid">
-                <div class="calc-card">
-                    <h3>⏱️ Stratigraphic Gap Calculator</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">Calculates the hiatus (gap) or overlap between the end of the older period and the start of the younger period.</p>
-                    <div class="form-group">
-                        <label for="gapStart">Older Period</label>
-                        <select id="gapStart"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="gapEnd">Younger Period</label>
-                        <select id="gapEnd"></select>
-                    </div>
-                    <button class="btn btn-primary" id="calcGapBtn" style="width:100%; justify-content:center;">Calculate Gap</button>
-                    <div class="calc-error" id="gapError"></div>
-                    <div class="calc-result" id="gapResult" style="display:none;">
-                        <div class="value" id="gapValue">0 Myr</div>
-                        <div style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.5rem;" id="gapContext"></div>
-                    </div>
-                </div>
-
-                <div class="calc-card">
-                    <h3>☢️ Radiometric Dating Calculator</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">$t = \frac{1}{\lambda} \ln(\frac{N_0}{N})$. Maps calculated age to the correct ICS interval $[end, start]$.</p>
-                    <div class="form-group">
-                        <label for="radIsotope">Isotope System</label>
-                        <select id="radIsotope">
-                            <option value="5730">Carbon-14 (Half-life: 5,730 yrs)</option>
-                            <option value="1250000000">Potassium-40 (Half-life: 1.25 Billion yrs)</option>
-                            <option value="4470000000">Uranium-238 (Half-life: 4.47 Billion yrs)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="radPercent">Parent Atoms Remaining (%)</label>
-                        <input type="number" id="radPercent" min="0.1" max="100" value="25" step="0.1">
-                    </div>
-                    <button class="btn btn-primary" id="calcRadBtn" style="width:100%; justify-content:center;">Calculate Age</button>
-                    <div class="calc-error" id="radError"></div>
-                    <div class="calc-result" id="radResult" style="display:none;">
-                        <div class="value" id="radValue">0</div>
-                        <div style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.5rem;" id="radContext"></div>
-                    </div>
-                </div>
+        <div class="tab-panel" id="panel-calculators">
+          <div class="calc-grid">
+            <div class="tool-card">
+              <div class="card-header"><h3>⏱️ Stratigraphic Gap</h3></div>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Calculates the hiatus (gap) or overlap between periods.</p>
+              <div class="form-group">
+                <label for="gapStart">Older Period</label>
+                <select id="gapStart"></select>
+              </div>
+              <div class="form-group">
+                <label for="gapEnd">Younger Period</label>
+                <select id="gapEnd"></select>
+              </div>
+              <button class="btn btn-primary" id="calcGapBtn" style="width:100%; justify-content:center;">Calculate Gap</button>
+              <div class="calc-error" id="gapError"></div>
+              <div class="calc-result" id="gapResult" style="display:none;">
+                <div class="value" id="gapValue">0 Myr</div>
+                <div style="font-size:0.85rem; color:var(--text-muted); margin-top:8px;" id="gapContext"></div>
+              </div>
             </div>
+
+            <div class="tool-card">
+              <div class="card-header"><h3>☢️ Radiometric Dating</h3></div>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Calculate age based on parent atoms remaining.</p>
+              <div class="form-group">
+                <label for="radIsotope">Isotope System</label>
+                <select id="radIsotope">
+                  <option value="5730">Carbon-14 (Half-life: 5,730 yrs)</option>
+                  <option value="1250000000">Potassium-40 (Half-life: 1.25 Billion yrs)</option>
+                  <option value="4470000000">Uranium-238 (Half-life: 4.47 Billion yrs)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="radPercent">Parent Atoms Remaining (%)</label>
+                <input type="number" id="radPercent" min="0.1" max="100" value="25" step="0.1">
+              </div>
+              <button class="btn btn-primary" id="calcRadBtn" style="width:100%; justify-content:center;">Calculate Age</button>
+              <div class="calc-error" id="radError"></div>
+              <div class="calc-result" id="radResult" style="display:none;">
+                <div class="value" id="radValue">0</div>
+                <div style="font-size:0.85rem; color:var(--text-muted); margin-top:8px;" id="radContext"></div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- COMPARE TAB -->
-        <div class="tab-panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare">
-            <div class="compare-select">
-                <select id="compareA" aria-label="Select first period to compare"></select>
-                <select id="compareB" aria-label="Select second period to compare"></select>
-                <button class="btn btn-primary" id="renderCompareBtn">Compare</button>
+        <div class="tab-panel" id="panel-compare">
+          <div class="tool-card">
+            <div class="card-header"><h3>⚖️ Compare Eras</h3></div>
+            <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+              <select id="compareA" style="flex:1; min-width: 200px; padding: 10px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary);"></select>
+              <select id="compareB" style="flex:1; min-width: 200px; padding: 10px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary);"></select>
+              <button class="btn btn-primary" id="renderCompareBtn">Compare</button>
             </div>
-            <div class="compare-grid" id="compareGrid"></div>
+            <div class="calc-grid" id="compareGrid"></div>
+          </div>
         </div>
 
         <!-- QUIZ TAB -->
-        <div class="tab-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz">
-            <div class="quiz-container" id="quizContainer">
-                <h3 style="color:var(--accent); margin-top:0;">🧠 Deep Time Quiz</h3>
-                <p style="color:var(--text-secondary); margin-bottom:1.5rem;">Test your knowledge of Earth's history!</p>
-                <button class="btn btn-primary" id="startQuizBtn">Start 5-Question Quiz</button>
-            </div>
+        <div class="tab-panel" id="panel-quiz">
+          <div class="tool-card quiz-container" id="quizContainer">
+            <h3 style="font-family: 'Newsreader', serif; color: var(--accent); margin-top:0;">🧠 Deep Time Quiz</h3>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">Test your knowledge of Earth's history!</p>
+            <button class="btn btn-primary" id="startQuizBtn">Start 5-Question Quiz</button>
+          </div>
         </div>
-    </div>
 
-    <!-- STATIC FOOTER HTML -->
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+      </div>
+    </main>
+  </div>
+</div>
 
-    <!-- SCRIPTS -->
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
-    <script>
-        // FIX: Upgraded ICS Data Model with uncertainties, boundary types, and ranks
-        const GEO_DATA = [
-            { id: 'cambrian', name: 'Cambrian', rank: 'Period', era: 'Paleozoic', start: 541.0, end: 485.4, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#2ca02c', events: 'Cambrian Explosion, first hard-shelled animals', life: 'Trilobites, early marine life', o2: 12, regional: '' },
-            { id: 'ordovician', name: 'Ordovician', rank: 'Period', era: 'Paleozoic', start: 485.4, end: 443.8, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#1a7a1a', events: 'Diversification of marine life, first land plants', life: 'Brachiopods, cephalopods', o2: 13, regional: '', extinction: true },
-            { id: 'silurian', name: 'Silurian', rank: 'Period', era: 'Paleozoic', start: 443.8, end: 419.2, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#006400', events: 'First vascular plants, jawed fish appear', life: 'Eurypterids, early fish', o2: 14, regional: '' },
-            { id: 'devonian', name: 'Devonian', rank: 'Period', era: 'Paleozoic', start: 419.2, end: 358.9, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#004d00', events: '"Age of Fishes", first forests and amphibians', life: 'Lobe-finned fish, early tetrapods', o2: 15, regional: '', extinction: true },
-            { id: 'carboniferous', name: 'Carboniferous', rank: 'Period', era: 'Paleozoic', start: 358.9, end: 298.9, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#8B4513', events: 'Vast coal swamps, giant insects due to high O₂', life: 'Giant dragonflies, early reptiles', o2: 35, regional: '' },
-            { id: 'permian', name: 'Permian', rank: 'Period', era: 'Paleozoic', start: 298.9, end: 251.9, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#A0522D', events: 'Formation of Pangea, largest mass extinction', life: 'Synapsids (mammal ancestors)', o2: 15, regional: '', extinction: true },
-            { id: 'triassic', name: 'Triassic', rank: 'Period', era: 'Mesozoic', start: 251.9, end: 201.3, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#FFA500', events: 'Recovery from extinction, first dinosaurs', life: 'Early dinosaurs, first mammals', o2: 15, regional: '', extinction: true },
-            { id: 'jurassic', name: 'Jurassic', rank: 'Period', era: 'Mesozoic', start: 201.3, end: 145.0, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#008000', events: 'Pangea breaks up, dominance of dinosaurs', life: 'Sauropods, first birds (Archaeopteryx)', o2: 26, regional: '' },
-            { id: 'cretaceous', name: 'Cretaceous', rank: 'Period', era: 'Mesozoic', start: 145.0, end: 66.0, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#006400', events: 'Flowering plants appear, K-Pg extinction', life: 'T-Rex, Triceratops, marine reptiles', o2: 30, regional: '', extinction: true },
-            { id: 'paleogene', name: 'Paleogene', rank: 'Period', era: 'Cenozoic', start: 66.0, end: 23.0, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#FFFF00', events: 'Mammals diversify, first primates', life: 'Early mammals, birds', o2: 21, regional: 'Initial Himalayan uplift begins' },
-            { id: 'neogene', name: 'Neogene', rank: 'Period', era: 'Cenozoic', start: 23.0, end: 2.58, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#FFD700', events: 'Grasslands expand, hominids appear', life: 'Mastodons, early hominids', o2: 21, regional: 'Tethys Sea closes, Himalayas rise' },
-            { id: 'quaternary', name: 'Quaternary', rank: 'Period', era: 'Cenozoic', start: 2.58, end: 0, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#FFA07A', events: 'Ice ages, rise of modern humans', life: 'Homo sapiens, megafauna', o2: 21, regional: 'Modern Himalayan geography' }
-        ];
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-        let currentIndex = 0;
-        let quizState = { questions: [], current: 0, score: 0 };
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
 
-        document.addEventListener('DOMContentLoaded', () => {
-            renderTimeline();
-            populateDropdowns();
-            selectPeriod(0);
-            setupEventListeners();
-            document.getElementById('currentYear').textContent = new Date().getFullYear();
+<script>
+    const GEO_DATA = [
+        { id: 'cambrian', name: 'Cambrian', rank: 'Period', era: 'Paleozoic', start: 541.0, end: 485.4, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#2ca02c', events: 'Cambrian Explosion, first hard-shelled animals', life: 'Trilobites, early marine life', o2: 12, regional: '' },
+        { id: 'ordovician', name: 'Ordovician', rank: 'Period', era: 'Paleozoic', start: 485.4, end: 443.8, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#1a7a1a', events: 'Diversification of marine life, first land plants', life: 'Brachiopods, cephalopods', o2: 13, regional: '', extinction: true },
+        { id: 'silurian', name: 'Silurian', rank: 'Period', era: 'Paleozoic', start: 443.8, end: 419.2, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#006400', events: 'First vascular plants, jawed fish appear', life: 'Eurypterids, early fish', o2: 14, regional: '' },
+        { id: 'devonian', name: 'Devonian', rank: 'Period', era: 'Paleozoic', start: 419.2, end: 358.9, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#004d00', events: '"Age of Fishes", first forests and amphibians', life: 'Lobe-finned fish, early tetrapods', o2: 15, regional: '', extinction: true },
+        { id: 'carboniferous', name: 'Carboniferous', rank: 'Period', era: 'Paleozoic', start: 358.9, end: 298.9, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#8B4513', events: 'Vast coal swamps, giant insects due to high O₂', life: 'Giant dragonflies, early reptiles', o2: 35, regional: '' },
+        { id: 'permian', name: 'Permian', rank: 'Period', era: 'Paleozoic', start: 298.9, end: 251.9, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#A0522D', events: 'Formation of Pangea, largest mass extinction', life: 'Synapsids (mammal ancestors)', o2: 15, regional: '', extinction: true },
+        { id: 'triassic', name: 'Triassic', rank: 'Period', era: 'Mesozoic', start: 251.9, end: 201.3, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#FFA500', events: 'Recovery from extinction, first dinosaurs', life: 'Early dinosaurs, first mammals', o2: 15, regional: '', extinction: true },
+        { id: 'jurassic', name: 'Jurassic', rank: 'Period', era: 'Mesozoic', start: 201.3, end: 145.0, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#008000', events: 'Pangea breaks up, dominance of dinosaurs', life: 'Sauropods, first birds (Archaeopteryx)', o2: 26, regional: '' },
+        { id: 'cretaceous', name: 'Cretaceous', rank: 'Period', era: 'Mesozoic', start: 145.0, end: 66.0, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#006400', events: 'Flowering plants appear, K-Pg extinction', life: 'T-Rex, Triceratops, marine reptiles', o2: 30, regional: '', extinction: true },
+        { id: 'paleogene', name: 'Paleogene', rank: 'Period', era: 'Cenozoic', start: 66.0, end: 23.0, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#FFFF00', events: 'Mammals diversify, first primates', life: 'Early mammals, birds', o2: 21, regional: 'Initial Himalayan uplift begins' },
+        { id: 'neogene', name: 'Neogene', rank: 'Period', era: 'Cenozoic', start: 23.0, end: 2.58, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#FFD700', events: 'Grasslands expand, hominids appear', life: 'Mastodons, early hominids', o2: 21, regional: 'Tethys Sea closes, Himalayas rise' },
+        { id: 'quaternary', name: 'Quaternary', rank: 'Period', era: 'Cenozoic', start: 2.58, end: 0, startUnc: 1.0, endUnc: 1.0, boundaryType: 'GSSP', color: '#FFA07A', events: 'Ice ages, rise of modern humans', life: 'Homo sapiens, megafauna', o2: 21, regional: 'Modern Himalayan geography' }
+    ];
+
+    let currentIndex = 0;
+    let quizState = { questions: [], current: 0, score: 0 };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderTimeline();
+        populateDropdowns();
+        selectPeriod(0);
+        setupEventListeners();
+    });
+
+    document.querySelectorAll('.tool-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+        });
+    });
+
+    function renderTimeline() {
+        const bar = document.getElementById('timelineBar');
+        const totalDuration = GEO_DATA[0].start - GEO_DATA[GEO_DATA.length - 1].end;
+        bar.innerHTML = GEO_DATA.map((p, i) => {
+            const widthPct = ((p.start - p.end) / totalDuration) * 100;
+            const extMarker = p.extinction ? '<div class="extinction-marker" title="Mass Extinction"></div>' : '';
+            // Fix text color for light backgrounds like Yellow
+            const textColor = (p.id === 'paleogene' || p.id === 'neogene') ? '#000' : '#fff';
+            return `<div class="time-segment" style="flex-grow: ${widthPct}; background-color: ${p.color}; color: ${textColor};" data-index="${i}" role="listitem" tabindex="0">${p.name}${extMarker}</div>`;
+        }).join('');
+    }
+
+    function selectPeriod(index) {
+        currentIndex = index;
+        const p = GEO_DATA[index];
+        document.querySelectorAll('.time-segment').forEach(el => el.classList.remove('active'));
+        const seg = document.querySelector(`.time-segment[data-index="${index}"]`);
+        if (seg) seg.classList.add('active');
+        
+        document.getElementById('infoName').textContent = p.name + ' ' + p.rank;
+        document.getElementById('infoEra').textContent = p.era + ' Era';
+        document.getElementById('infoDuration').textContent = (p.start - p.end).toFixed(1) + ' Million Years';
+        document.getElementById('infoSpan').textContent = `${p.start} ± ${p.startUnc} Ma to ${p.end} ± ${p.endUnc} Ma`;
+        document.getElementById('infoBoundary').textContent = p.boundaryType;
+        document.getElementById('infoEvents').textContent = p.events;
+        document.getElementById('infoLife').textContent = p.life;
+        document.getElementById('copyBtn').style.display = 'inline-flex';
+        
+        const regCard = document.getElementById('regionalCard');
+        if (p.regional) {
+            regCard.style.display = 'block';
+            document.getElementById('infoRegional').textContent = p.regional;
+        } else {
+            regCard.style.display = 'none';
+        }
+    }
+
+    function setupEventListeners() {
+        document.getElementById('timelineBar').addEventListener('click', (e) => {
+            const seg = e.target.closest('.time-segment');
+            if (seg) selectPeriod(parseInt(seg.dataset.index));
         });
 
-        // FIX: Full ARIA tab switching
-        document.querySelectorAll('.tool-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tool-tab').forEach(t => {
-                    t.classList.remove('active');
-                    t.setAttribute('aria-selected', 'false');
-                });
-                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-                
-                tab.classList.add('active');
-                tab.setAttribute('aria-selected', 'true');
-                document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            const p = GEO_DATA[currentIndex];
+            const text = `${p.name} ${p.rank} (${p.era} Era)\nTime: ${p.start} to ${p.end} Ma\nEvents: ${p.events}\nLife: ${p.life}`;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const orig = btn.innerHTML;
+                btn.innerHTML = '✓ Copied!';
+                setTimeout(() => btn.innerHTML = orig, 1500);
             });
         });
 
-        function renderTimeline() {
-            const bar = document.getElementById('timelineBar');
-            const totalDuration = GEO_DATA[0].start - GEO_DATA[GEO_DATA.length - 1].end;
-            bar.innerHTML = GEO_DATA.map((p, i) => {
-                const widthPct = ((p.start - p.end) / totalDuration) * 100;
-                const extMarker = p.extinction ? '<div class="extinction-marker" title="Mass Extinction"></div>' : '';
-                return `<div class="time-segment" style="flex-grow: ${widthPct}; background-color: ${p.color};" data-index="${i}" role="listitem" tabindex="0" aria-label="Select ${p.name} period, ${p.start} to ${p.end} Ma">
-                    ${p.name} ${extMarker}
-                </div>`;
-            }).join('');
-        }
+        document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
+        document.getElementById('calcGapBtn').addEventListener('click', calcGap);
+        document.getElementById('calcRadBtn').addEventListener('click', calcRadiometric);
+        document.getElementById('renderCompareBtn').addEventListener('click', renderCompare);
+        document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
 
-        function selectPeriod(index) {
-            currentIndex = index;
-            const p = GEO_DATA[index];
-            document.querySelectorAll('.time-segment').forEach(el => el.classList.remove('active'));
-            const seg = document.querySelector(`.time-segment[data-index="${index}"]`);
-            if (seg) {
-                seg.classList.add('active');
-                seg.focus(); // Roving focus
-            }
-            
-            document.getElementById('infoName').textContent = p.name + ' ' + p.rank;
-            document.getElementById('infoEra').textContent = p.era + ' Era';
-            document.getElementById('infoDuration').textContent = (p.start - p.end).toFixed(1) + ' Million Years';
-            document.getElementById('infoSpan').textContent = `${p.start} ± ${p.startUnc} Ma to ${p.end} ± ${p.endUnc} Ma`;
-            document.getElementById('infoBoundary').textContent = p.boundaryType;
-            document.getElementById('infoEvents').textContent = p.events;
-            document.getElementById('infoLife').textContent = p.life;
-            document.getElementById('copyBtn').style.display = 'inline-flex';
-            
-            const regContainer = document.getElementById('regionalBadgeContainer');
-            if (p.regional) {
-                regContainer.innerHTML = `<div class="regional-badge">🏔️ Regional Correlation: ${p.regional}</div>`;
-            } else {
-                regContainer.innerHTML = '';
-            }
-        }
-
-        // FIX: Comprehensive Event Listeners (No inline handlers, proper delegation)
-        function setupEventListeners() {
-            // Timeline delegation
-            document.getElementById('timelineBar').addEventListener('click', (e) => {
-                const seg = e.target.closest('.time-segment');
-                if (seg) selectPeriod(parseInt(seg.dataset.index));
+        document.getElementById('quizContainer').addEventListener('click', (e) => {
+            const btn = e.target.closest('.quiz-option');
+            if (!btn || btn.disabled) return;
+            const selected = btn.dataset.value;
+            const correct = btn.dataset.correct;
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.disabled = true;
+                if (opt.dataset.value === correct) opt.classList.add('correct');
+                else if (opt === btn) opt.classList.add('wrong');
             });
+            if (selected === correct) quizState.score++;
+            setTimeout(() => { quizState.current++; renderQuizQuestion(); }, 1200);
+        });
 
-            document.getElementById('timelineBar').addEventListener('keydown', (e) => {
-                const seg = e.target.closest('.time-segment');
-                if (!seg) return;
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    selectPeriod(parseInt(seg.dataset.index));
-                }
+        const searchInput = document.getElementById('globalSearch');
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            document.querySelectorAll('.time-segment').forEach(seg => {
+                const p = GEO_DATA[parseInt(seg.dataset.index)];
+                const match = !term || p.name.toLowerCase().includes(term) || p.events.toLowerCase().includes(term);
+                seg.style.opacity = match ? '1' : '0.2';
             });
+        });
 
-            // Copy button
-            document.getElementById('copyBtn').addEventListener('click', () => {
-                const p = GEO_DATA[currentIndex];
-                const text = `${p.name} ${p.rank} (${p.era} Era)\nTime: ${p.start} ± ${p.startUnc} Ma to ${p.end} ± ${p.endUnc} Ma\nDuration: ${(p.start - p.end).toFixed(1)} Myr\nEvents: ${p.events}\nLife: ${p.life}${p.regional ? '\nRegional: ' + p.regional : ''}`;
-                navigator.clipboard.writeText(text).then(() => {
-                    const btn = document.getElementById('copyBtn');
-                    const orig = btn.innerHTML;
-                    btn.innerHTML = '✓ Copied!';
-                    setTimeout(() => btn.innerHTML = orig, 1500);
-                });
-            });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement !== searchInput) { e.preventDefault(); searchInput.focus(); }
+            if (e.key === 'Escape' && document.activeElement === searchInput) { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); searchInput.blur(); }
+        });
+    }
 
-            // Export CSV
-            document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
+    function populateDropdowns() {
+        const opts = GEO_DATA.map(p => `<option value="${p.id}">${p.name} (${p.start} Ma)</option>`).join('');
+        document.getElementById('gapStart').innerHTML = opts;
+        document.getElementById('gapEnd').innerHTML = opts;
+        document.getElementById('gapEnd').value = 'cretaceous';
+        document.getElementById('compareA').innerHTML = opts;
+        document.getElementById('compareB').innerHTML = opts;
+        document.getElementById('compareB').value = 'jurassic';
+    }
 
-            // Calculators
-            document.getElementById('calcGapBtn').addEventListener('click', calcGap);
-            document.getElementById('calcRadBtn').addEventListener('click', calcRadiometric);
-            document.getElementById('renderCompareBtn').addEventListener('click', renderCompare);
-            
-            // Quiz delegation
-            document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
-            document.getElementById('quizContainer').addEventListener('click', (e) => {
-                const btn = e.target.closest('.quiz-option');
-                if (!btn || btn.disabled) return;
-                
-                const selected = btn.dataset.value;
-                const correct = btn.dataset.correct;
-                const options = document.querySelectorAll('.quiz-option');
-                
-                options.forEach(opt => {
-                    opt.disabled = true;
-                    if (opt.dataset.value === correct) opt.classList.add('correct');
-                    else if (opt === btn) opt.classList.add('wrong');
-                });
-                
-                if (selected === correct) quizState.score++;
-                
-                setTimeout(() => {
-                    quizState.current++;
-                    renderQuizQuestion();
-                }, 1200);
-            });
-
-            // FIX: Robust Search with / focus and Esc clear
-            const searchInput = document.getElementById('globalSearch');
-            searchInput.addEventListener('input', (e) => {
-                const term = e.target.value.toLowerCase().trim();
-                document.querySelectorAll('.time-segment').forEach(seg => {
-                    const p = GEO_DATA[parseInt(seg.dataset.index)];
-                    const match = !term || 
-                                  p.name.toLowerCase().includes(term) || 
-                                  p.events.toLowerCase().includes(term) || 
-                                  (p.regional && p.regional.toLowerCase().includes(term));
-                    seg.style.opacity = match ? '1' : '0.2';
-                    seg.style.filter = match ? 'none' : 'grayscale(100%)';
-                });
-            });
-
-            document.addEventListener('keydown', (e) => {
-                // Focus search on '/'
-                if (e.key === '/' && document.activeElement !== searchInput && document.activeElement.tagName !== 'INPUT') {
-                    e.preventDefault();
-                    searchInput.focus();
-                }
-                // Clear search on 'Esc'
-                if (e.key === 'Escape' && document.activeElement === searchInput) {
-                    searchInput.value = '';
-                    searchInput.dispatchEvent(new Event('input'));
-                    searchInput.blur();
-                }
-                // Roving focus for timeline
-                if (document.activeElement.classList.contains('time-segment')) {
-                    if (e.key === 'ArrowRight') {
-                        e.preventDefault();
-                        currentIndex = (currentIndex + 1) % GEO_DATA.length;
-                        selectPeriod(currentIndex);
-                    }
-                    if (e.key === 'ArrowLeft') {
-                        e.preventDefault();
-                        currentIndex = (currentIndex - 1 + GEO_DATA.length) % GEO_DATA.length;
-                        selectPeriod(currentIndex);
-                    }
-                }
-            });
+    function calcGap() {
+        const p1 = GEO_DATA.find(p => p.id === document.getElementById('gapStart').value);
+        const p2 = GEO_DATA.find(p => p.id === document.getElementById('gapEnd').value);
+        const errorEl = document.getElementById('gapError');
+        if (p1.id === p2.id) { errorEl.textContent = 'Please select two different periods.'; errorEl.style.display = 'block'; document.getElementById('gapResult').style.display = 'none'; return; }
+        errorEl.style.display = 'none';
+        const older = p1.start > p2.start ? p1 : p2;
+        const younger = p1.start > p2.start ? p2 : p1;
+        const gap = older.end - younger.start;
+        document.getElementById('gapResult').style.display = 'block';
+        if (gap > 0) {
+            document.getElementById('gapValue').textContent = gap.toFixed(1) + ' Million Years';
+            document.getElementById('gapContext').textContent = `Hiatus between end of ${older.name} and start of ${younger.name}.`;
+        } else if (gap < 0) {
+            document.getElementById('gapValue').textContent = Math.abs(gap).toFixed(1) + ' Myr Overlap';
+            document.getElementById('gapContext').textContent = `These periods overlap in this simplified model.`;
+        } else {
+            document.getElementById('gapValue').textContent = '0 Million Years';
+            document.getElementById('gapContext').textContent = `Perfect boundary match (GSSP).`;
         }
+    }
 
-        function populateDropdowns() {
-            const opts = GEO_DATA.map(p => `<option value="${p.id}">${p.name} (${p.start} Ma)</option>`).join('');
-            document.getElementById('gapStart').innerHTML = opts;
-            document.getElementById('gapEnd').innerHTML = opts;
-            document.getElementById('gapEnd').value = 'cretaceous';
-            document.getElementById('compareA').innerHTML = opts;
-            document.getElementById('compareB').innerHTML = opts;
-            document.getElementById('compareB').value = 'jurassic';
-        }
+    function calcRadiometric() {
+        const halfLife = parseFloat(document.getElementById('radIsotope').value);
+        const percent = parseFloat(document.getElementById('radPercent').value);
+        const errorEl = document.getElementById('radError');
+        if (isNaN(percent) || percent <= 0 || percent > 100) { errorEl.textContent = 'Please enter a valid percentage between 0.1 and 100.'; errorEl.style.display = 'block'; document.getElementById('radResult').style.display = 'none'; return; }
+        errorEl.style.display = 'none';
+        const lambda = Math.log(2) / halfLife;
+        const age = Math.log(100 / percent) / lambda;
+        let ageStr = age < 10000 ? Math.round(age).toLocaleString() + ' years' : age < 1000000 ? (age / 1000).toFixed(1) + ' Thousand years' : (age / 1000000).toFixed(2) + ' Million years';
+        const ageMa = age / 1000000;
+        const match = GEO_DATA.find(p => ageMa >= p.end && ageMa <= p.start);
+        const matchName = match ? `${match.name} Period` : 'Outside defined Phanerozoic scale';
+        document.getElementById('radResult').style.display = 'block';
+        document.getElementById('radValue').textContent = ageStr;
+        document.getElementById('radContext').textContent = `Roughly corresponds to the ${matchName}.`;
+    }
 
-        // FIX: Proper boundary-to-boundary gap calculation (hiatus vs overlap)
-        function calcGap() {
-            const p1 = GEO_DATA.find(p => p.id === document.getElementById('gapStart').value);
-            const p2 = GEO_DATA.find(p => p.id === document.getElementById('gapEnd').value);
-            const errorEl = document.getElementById('gapError');
-            
-            if (p1.id === p2.id) {
-                errorEl.textContent = 'Please select two different periods.';
-                errorEl.style.display = 'block';
-                document.getElementById('gapResult').style.display = 'none';
-                return;
-            }
-            errorEl.style.display = 'none';
-
-            // Ensure p1 is older (higher start Ma)
-            const older = p1.start > p2.start ? p1 : p2;
-            const younger = p1.start > p2.start ? p2 : p1;
-            
-            // Gap is the time between the end of the older period and the start of the younger
-            const gap = older.end - younger.start;
-            
-            document.getElementById('gapResult').style.display = 'block';
-            if (gap > 0) {
-                document.getElementById('gapValue').textContent = gap.toFixed(1) + ' Million Years';
-                document.getElementById('gapContext').textContent = `Hiatus/Gap between the end of the ${older.name} (${older.end} Ma) and the start of the ${younger.name} (${younger.start} Ma).`;
-            } else if (gap < 0) {
-                document.getElementById('gapValue').textContent = Math.abs(gap).toFixed(1) + ' Million Years Overlap';
-                document.getElementById('gapContext').textContent = `These periods overlap in this simplified model by ${Math.abs(gap).toFixed(1)} Myr.`;
-            } else {
-                document.getElementById('gapValue').textContent = '0 Million Years';
-                document.getElementById('gapContext').textContent = `Perfect boundary match (GSSP).`;
-            }
-        }
-
-        // FIX: No alert(), proper [end, start] interval mapping, inline error handling
-        function calcRadiometric() {
-            const halfLife = parseFloat(document.getElementById('radIsotope').value);
-            const percent = parseFloat(document.getElementById('radPercent').value);
-            const errorEl = document.getElementById('radError');
-            
-            if (isNaN(percent) || percent <= 0 || percent > 100) {
-                errorEl.textContent = 'Please enter a valid percentage between 0.1 and 100.';
-                errorEl.style.display = 'block';
-                document.getElementById('radResult').style.display = 'none';
-                return;
-            }
-            errorEl.style.display = 'none';
-            
-            const lambda = Math.log(2) / halfLife;
-            const age = Math.log(100 / percent) / lambda; // t = (1/lambda) * ln(N0/N)
-            
-            let ageStr = '';
-            if (age < 10000) ageStr = Math.round(age).toLocaleString() + ' years';
-            else if (age < 1000000) ageStr = (age / 1000).toFixed(1) + ' Thousand years';
-            else ageStr = (age / 1000000).toFixed(2) + ' Million years';
-
-            const ageMa = age / 1000000;
-            // FIX: Map to correct [end, start] interval
-            const match = GEO_DATA.find(p => ageMa >= p.end && ageMa <= p.start);
-            const matchName = match ? `${match.name} Period (${match.start}–${match.end} Ma)` : 'Outside defined Phanerozoic scale (>541 Ma or <0 Ma)';
-            
-            document.getElementById('radResult').style.display = 'block';
-            document.getElementById('radValue').textContent = ageStr;
-            document.getElementById('radContext').textContent = `This age roughly corresponds to the ${matchName}.`;
-        }
-
-        function renderCompare() {
-            const p1 = GEO_DATA.find(p => p.id === document.getElementById('compareA').value);
-            const p2 = GEO_DATA.find(p => p.id === document.getElementById('compareB').value);
-            const grid = document.getElementById('compareGrid');
-            
-            const makeCard = (p) => `
-                <div class="calc-card" style="border-top: 4px solid ${p.color}">
-                    <h3 style="color:${p.color}">${p.name} ${p.rank}</h3>
-                    <div class="info-grid" style="margin-top:0">
-                        <div class="info-card"><div class="label">Duration</div><div class="value">${(p.start - p.end).toFixed(1)} Myr</div></div>
-                        <div class="info-card"><div class="label">Est. O₂ Level</div><div class="value">${p.o2}%</div></div>
-                        <div class="info-card" style="grid-column: 1/-1"><div class="label">Key Events</div><div class="value">${p.events}</div></div>
-                        <div class="info-card" style="grid-column: 1/-1"><div class="label">Dominant Life</div><div class="value">${p.life}</div></div>
-                        ${p.regional ? `<div class="info-card" style="grid-column: 1/-1"><div class="label">Regional Context</div><div class="value">${p.regional}</div></div>` : ''}
-                    </div>
+    function renderCompare() {
+        const p1 = GEO_DATA.find(p => p.id === document.getElementById('compareA').value);
+        const p2 = GEO_DATA.find(p => p.id === document.getElementById('compareB').value);
+        const grid = document.getElementById('compareGrid');
+        const makeCard = (p) => `
+            <div class="tool-card" style="border-top: 4px solid ${p.color}; margin-bottom: 0;">
+                <div class="card-header"><h3 style="color:${p.color}">${p.name} ${p.rank}</h3></div>
+                <div class="info-grid" style="margin-top:0">
+                    <div class="info-card"><div class="label">Duration</div><div class="value">${(p.start - p.end).toFixed(1)} Myr</div></div>
+                    <div class="info-card"><div class="label">Est. O₂ Level</div><div class="value">${p.o2}%</div></div>
+                    <div class="info-card" style="grid-column: 1/-1"><div class="label">Key Events</div><div class="value">${p.events}</div></div>
+                    <div class="info-card" style="grid-column: 1/-1"><div class="label">Dominant Life</div><div class="value">${p.life}</div></div>
                 </div>
-            `;
-            grid.innerHTML = makeCard(p1) + makeCard(p2);
-        }
+            </div>
+        `;
+        grid.innerHTML = makeCard(p1) + makeCard(p2);
+    }
 
-        function startQuiz() {
-            quizState = { current: 0, score: 0 };
-            quizState.questions = [];
-            const shuffled = [...GEO_DATA].sort(() => 0.5 - Math.random()).slice(0, 5);
-            shuffled.forEach(p => {
-                const type = Math.random() > 0.5 ? 'duration' : 'event';
-                if (type === 'duration') {
-                    const wrong = GEO_DATA.filter(x => x.id !== p.id).sort(() => 0.5 - Math.random()).slice(0, 3).map(x => x.name);
-                    quizState.questions.push({
-                        q: `Which period lasted approximately ${(p.start - p.end).toFixed(1)} million years?`,
-                        correct: p.name,
-                        options: [...wrong, p.name].sort(() => 0.5 - Math.random())
-                    });
-                } else {
-                    const wrong = GEO_DATA.filter(x => x.id !== p.id).sort(() => 0.5 - Math.random()).slice(0, 3).map(x => x.name);
-                    quizState.questions.push({
-                        q: `During which period did this occur: "${p.events}"?`,
-                        correct: p.name,
-                        options: [...wrong, p.name].sort(() => 0.5 - Math.random())
-                    });
-                }
-            });
-            renderQuizQuestion();
-        }
-
-        function renderQuizQuestion() {
-            const container = document.getElementById('quizContainer');
-            if (quizState.current >= quizState.questions.length) {
-                container.innerHTML = `
-                    <h3 style="color:var(--accent)">Quiz Complete!</h3>
-                    <div class="quiz-score">${quizState.score} / 5</div>
-                    <p style="color:var(--text-secondary)">Great job exploring deep time!</p>
-                    <button class="btn btn-primary" id="restartQuizBtn">Try Again</button>
-                `;
-                document.getElementById('restartQuizBtn').addEventListener('click', startQuiz);
-                return;
+    function startQuiz() {
+        quizState = { current: 0, score: 0 };
+        quizState.questions = [];
+        const shuffled = [...GEO_DATA].sort(() => 0.5 - Math.random()).slice(0, 5);
+        shuffled.forEach(p => {
+            const type = Math.random() > 0.5 ? 'duration' : 'event';
+            const wrong = GEO_DATA.filter(x => x.id !== p.id).sort(() => 0.5 - Math.random()).slice(0, 3).map(x => x.name);
+            if (type === 'duration') {
+                quizState.questions.push({ q: `Which period lasted approximately ${(p.start - p.end).toFixed(1)} million years?`, correct: p.name, options: [...wrong, p.name].sort(() => 0.5 - Math.random()) });
+            } else {
+                quizState.questions.push({ q: `During which period did this occur: "${p.events}"?`, correct: p.name, options: [...wrong, p.name].sort(() => 0.5 - Math.random()) });
             }
-            const q = quizState.questions[quizState.current];
-            // FIX: No inline onclick, using data-* attributes for safe delegation
-            container.innerHTML = `
-                <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">Question ${quizState.current + 1} of 5</div>
-                <div class="quiz-question">${q.q}</div>
-                <div class="quiz-options">
-                    ${q.options.map(opt => `<button class="quiz-option" data-value="${opt}" data-correct="${q.correct}">${opt}</button>`).join('')}
-                </div>
-            `;
-        }
+        });
+        renderQuizQuestion();
+    }
 
-        // FIX: Added CSV Export functionality for lab/GIS workflows
-        function exportToCSV() {
-            const headers = ['ID', 'Name', 'Rank', 'Era', 'Start_Ma', 'Start_Uncertainty', 'End_Ma', 'End_Uncertainty', 'Boundary_Type', 'Events', 'Life', 'Regional_Correlation'];
-            const rows = GEO_DATA.map(p => [
-                p.id, p.name, p.rank, p.era, p.start, p.startUnc, p.end, p.endUnc, p.boundaryType,
-                `"${p.events.replace(/"/g, '""')}"`, `"${p.life.replace(/"/g, '""')}"`, `"${(p.regional || '').replace(/"/g, '""')}"`
-            ]);
-            
-            // RFC-4180 with UTF-8 BOM for Excel compatibility
-            const bom = '\uFEFF';
-            const csv = bom + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'ics_geological_time_scale.csv';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+    function renderQuizQuestion() {
+        const container = document.getElementById('quizContainer');
+        if (quizState.current >= quizState.questions.length) {
+            container.innerHTML = `<h3 style="font-family: 'Newsreader', serif; color:var(--accent)">Quiz Complete!</h3><div class="quiz-score">${quizState.score} / 5</div><p style="color:var(--text-muted)">Great job exploring deep time!</p><button class="btn btn-primary" id="restartQuizBtn">Try Again</button>`;
+            document.getElementById('restartQuizBtn').addEventListener('click', startQuiz);
+            return;
         }
-    </script>
+        const q = quizState.questions[quizState.current];
+        container.innerHTML = `<div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px; font-family: 'JetBrains Mono', monospace;">Question ${quizState.current + 1} of 5</div><div class="quiz-question">${q.q}</div><div class="quiz-options">${q.options.map(opt => `<button class="quiz-option" data-value="${opt}" data-correct="${q.correct}">${opt}</button>`).join('')}</div>`;
+    }
+
+    function exportToCSV() {
+        const headers = ['ID', 'Name', 'Rank', 'Era', 'Start_Ma', 'End_Ma', 'Events', 'Life'];
+        const rows = GEO_DATA.map(p => [p.id, p.name, p.rank, p.era, p.start, p.end, `"${p.events}"`, `"${p.life}"`]);
+        const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = 'geological_time_scale.csv';
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+</script>
 </body>
 </html>
