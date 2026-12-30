@@ -1,52 +1,133 @@
-<section class="desk-grid">
-    <!-- Left: Auto-Rotating Notes Card -->
-    <div class="auto-card notes-card">
-        <div class="auto-card-header">
-            <h3>Latest Notes</h3>
-            <a href="notes.html" class="view-all">View all →</a>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sasmit's Digital Garden</title>
+    <meta name="description" content="A hybrid knowledge base and offline-first utility suite.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div class="app-shell">
+        <!-- 1. SIDEBAR -->
+        <aside class="sidebar">
+            <img src="https://via.placeholder.com/56" alt="Avatar" class="sidebar-avatar">
+            <h1 class="sidebar-name">Sasmit Adhikari</h1>
+            <span class="sidebar-badge">Digital Garden</span>
+            <p class="sidebar-bio">All that is, ever was, or ever will be. Building tools and notes for Himalayan researchers and developers.</p>
+            
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link active"><i data-lucide="home" style="width: 18px; height: 18px;"></i> Home</a>
+                <a href="notes.html" class="nav-link"><i data-lucide="file-text" style="width: 18px; height: 18px;"></i> Notes</a>
+                <a href="gallery.html" class="nav-link"><i data-lucide="image" style="width: 18px; height: 18px;"></i> Gallery</a>
+                <a href="tools.html" class="nav-link"><i data-lucide="wrench" style="width: 18px; height: 18px;"></i> Tools</a>
+            </nav>
+            
+            <footer class="sidebar-footer">
+                <p>Kathmandu • UTC+5:45</p>
+                <div style="display: flex; gap: 12px; margin-top: 12px;">
+                    <a href="https://github.com/Sasmit-sys" target="_blank"><i data-lucide="github" style="width: 18px; height: 18px;"></i></a>
+                    <a href="mailto:contact@sasmitadhikari.com.np"><i data-lucide="mail" style="width: 18px; height: 18px;"></i></a>
+                </div>
+            </footer>
+        </aside>
+
+        <!-- 2. MAIN CONTENT -->
+        <div class="main-content">
+            <header class="top-bar">
+                <button class="search-trigger" onclick="alert('Search coming soon!')">
+                    <i data-lucide="search" style="width: 16px; height: 16px;"></i>
+                    <span>Search garden... (⌘K)</span>
+                </button>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <i data-lucide="sun" class="sun-icon" style="width: 20px; height: 20px;"></i>
+                    <i data-lucide="moon" class="moon-icon" style="width: 20px; height: 20px; display: none;"></i>
+                </button>
+            </header>
+
+            <main>
+                <section class="hero-card">
+                    <p class="hero-eyebrow">"All that is, ever was, or ever will be."</p>
+                    <h1 class="hero-title">Welcome to my digital garden.</h1>
+                    <p class="hero-intro">This is a hybrid knowledge base and offline-first utility suite, purpose-built for Himalayan researchers, geologists, and Nepali developers.</p>
+                    <div style="display: flex; gap: 12px;">
+                        <a href="tools.html" class="btn"><i data-lucide="wrench" style="width: 18px; height: 18px;"></i> Explore Tools</a>
+                        <a href="notes.html" class="btn btn-secondary">Read Notes</a>
+                    </div>
+                </section>
+
+                <section class="desk-grid">
+                    <!-- Left: Auto-Rotating Notes Card -->
+                    <div class="auto-card notes-card">
+                        <div class="auto-card-header">
+                            <h3>Latest Notes</h3>
+                            <a href="notes.html" class="view-all">View all →</a>
+                        </div>
+                        <div class="auto-card-content" id="notes-carousel">
+                            <div class="loading-state">
+                                <div class="spinner"></div>
+                                <p>Loading notes...</p>
+                            </div>
+                        </div>
+                        <div class="carousel-dots" id="notes-dots"></div>
+                    </div>
+
+                    <!-- Right: Two Stacked Cards -->
+                    <div class="stacked-cards">
+                        <!-- Auto-Rotating Gallery Card -->
+                        <div class="auto-card gallery-card">
+                            <div class="auto-card-header">
+                                <h3>Gallery</h3>
+                                <a href="gallery.html" class="view-all">View all →</a>
+                            </div>
+                            <div class="auto-card-content" id="gallery-carousel">
+                                <div class="loading-state">
+                                    <div class="spinner"></div>
+                                    <p>Loading gallery...</p>
+                                </div>
+                            </div>
+                            <div class="carousel-dots" id="gallery-dots"></div>
+                        </div>
+
+                        <!-- Auto-Rotating Tools Card -->
+                        <div class="auto-card tools-card">
+                            <div class="auto-card-header">
+                                <h3>Tools</h3>
+                                <a href="tools.html" class="view-all">View all →</a>
+                            </div>
+                            <div class="auto-card-content" id="tools-carousel">
+                                <div class="loading-state">
+                                    <div class="spinner"></div>
+                                    <p>Loading tools...</p>
+                                </div>
+                            </div>
+                            <div class="carousel-dots" id="tools-dots"></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
         </div>
-        <div class="auto-card-content" id="notes-carousel">
-            <!-- Notes will be injected here by JavaScript -->
-            <div class="loading-state">
-                <div class="spinner"></div>
-                <p>Loading notes...</p>
-            </div>
-        </div>
-        <div class="carousel-dots" id="notes-dots"></div>
     </div>
 
-    <!-- Right: Two Stacked Cards -->
-    <div class="stacked-cards">
-        <!-- Auto-Rotating Gallery Card -->
-        <div class="auto-card gallery-card">
-            <div class="auto-card-header">
-                <h3>Gallery</h3>
-                <a href="gallery.html" class="view-all">View all →</a>
-            </div>
-            <div class="auto-card-content" id="gallery-carousel">
-                <!-- Gallery images will be injected here -->
-                <div class="loading-state">
-                    <div class="spinner"></div>
-                    <p>Loading gallery...</p>
-                </div>
-            </div>
-            <div class="carousel-dots" id="gallery-dots"></div>
-        </div>
+    <!-- 3. FLOATING DOCK -->
+    <nav class="floating-dock">
+        <a href="index.html" class="dock-item active" title="Home"><i data-lucide="home" style="width: 20px; height: 20px;"></i></a>
+        <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text" style="width: 20px; height: 20px;"></i></a>
+        <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image" style="width: 20px; height: 20px;"></i></a>
+        <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench" style="width: 20px; height: 20px;"></i></a>
+    </nav>
 
-        <!-- Auto-Rotating Tools Card -->
-        <div class="auto-card tools-card">
-            <div class="auto-card-header">
-                <h3>Tools</h3>
-                <a href="tools.html" class="view-all">View all →</a>
-            </div>
-            <div class="auto-card-content" id="tools-carousel">
-                <!-- Tools will be injected here -->
-                <div class="loading-state">
-                    <div class="spinner"></div>
-                    <p>Loading tools...</p>
-                </div>
-            </div>
-            <div class="carousel-dots" id="tools-dots"></div>
-        </div>
-    </div>
-</section>
+    <!-- SCRIPTS -->
+    <script src="tools.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
