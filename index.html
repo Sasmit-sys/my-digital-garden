@@ -86,14 +86,9 @@
                     <p class="hero-intro" id="hero-intro">A quiet corner of the internet where I tend to my thoughts, and capture moments. Take your time, look around.</p>
                 </section>
 
-                <section class="about-section">
-                    <div class="about-photo-container">
-                        <div class="photo-placeholder" id="photo-placeholder"></div>
-                    </div>
-                    <div class="about-text-container">
-                        <h3 class="about-heading" id="about-heading">About Me</h3>
-                        <p class="about-content" id="about-content">I am Sasmit Adhikari. This is my space to share notes, visual stories, and useful tools. I believe in building things that are meaningful, beautiful, and built to last.</p>
-                    </div>
+                <section class="about-section" style="display: block; text-align: center; padding: 2rem 5%; max-width: 800px; margin: 0 auto;">
+                    <h3 class="about-heading" id="about-heading" style="display: inline-block; margin-bottom: 1rem;">About Me</h3>
+                    <p class="about-content" id="about-content">I am Sasmit Adhikari. This is my space to share notes, visual stories, and useful tools. I believe in building things that are meaningful, beautiful, and built to last.</p>
                 </section>
 
                 <section class="desk-grid" style="margin-top: 4rem;">
@@ -152,14 +147,6 @@
                 if (data.hero_intro) document.getElementById('hero-intro').textContent = data.hero_intro;
                 if (data.about_heading) document.getElementById('about-heading').textContent = data.about_heading;
                 if (data.about_text) document.getElementById('about-content').textContent = data.about_text;
-                if (data.profile_photo && data.profile_photo.trim() !== "") {
-                    const photoContainer = document.getElementById('photo-placeholder');
-                    const img = document.createElement('img');
-                    img.src = data.profile_photo;
-                    img.alt = 'Profile photo of Sasmit Adhikari';
-                    img.className = 'profile-img';
-                    photoContainer.appendChild(img);
-                }
             } catch (error) {
                 console.error('Error loading home content:', error);
             }
