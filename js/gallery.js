@@ -40,28 +40,24 @@
       if (!lightbox || !lbImg) return;
 
       grid.querySelectorAll('.gallery-item').forEach(fig => {
-        fig.addEventListener('click', (e) => {
-          e.preventDefault();
-          const realImg = fig.querySelector('img');
-          if (!realImg || !realImg.src) return;
-          lbImg.src = realImg.src;
-          lbCap.textContent = fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '';
-          lightbox.classList.add('open');
-          document.body.style.overflow = 'hidden';
+        fig.addEventListener('click', () => {
+          const img = fig.querySelector('img');
+          const cap = fig.querySelector('figcaption');
+          if (img && img.src) {
+            lbImg.src = img.src;
+            lbCap.textContent = cap ? cap.textContent : '';
+            lightbox.classList.add('open');
+            document.body.style.overflow = 'hidden';
+          }
         });
       });
 
-      const closeLightbox = () => {
+      const close = () => {
         lightbox.classList.remove('open');
         document.body.style.overflow = '';
-        setTimeout(() => { lbImg.src = ''; }, 300);
       };
-
-      if (lbClose) lbClose.addEventListener('click', closeLightbox);
-      lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox || e.target.tagName === 'DIV') closeLightbox();
-      });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+      lbClose.addEventListener('click', close);
+      lightbox.addEventListener('click', (e) => { if(e.target === lightbox) close(); });
     }
   });
 })();
