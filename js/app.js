@@ -1,8 +1,46 @@
 /* ========================================
-   SIMPLE CONTENT CYCLERS (Keeps original compact size)
+   SHARED APP LOGIC (Complete)
    ======================================== */
 
-// 1. Cycle Notes
+// 1. Theme Toggle Logic
+const themeToggle = document.getElementById('themeToggle');
+const html = document.documentElement;
+const sunIcon = document.querySelector('.sun-icon');
+const moonIcon = document.querySelector('.moon-icon');
+
+const currentTheme = localStorage.getItem('theme') || 'light';
+html.setAttribute('data-theme', currentTheme);
+updateThemeIcons(currentTheme);
+
+if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+        const newTheme = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcons(newTheme);
+    });
+}
+
+function updateThemeIcons(theme) {
+    if (!sunIcon || !moonIcon) return;
+    if (theme === 'dark') {
+        sunIcon.style.display = 'block';
+        moonIcon.style.display = 'none';
+    } else {
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block';
+    }
+}
+
+// 2. Active Link Highlighting
+const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+document.querySelectorAll('.dock-item, .nav-link').forEach(item => {
+    if (item.getAttribute('href') === currentPath) {
+        item.classList.add('active');
+    }
+});
+
+// 3. Compact Content Cyclers (Homepage)
 async function cycleNotes() {
     const container = document.getElementById('compact-notes-container');
     if (!container) return;
@@ -11,7 +49,7 @@ async function cycleNotes() {
         const response = await fetch('content/notes-manifest.json');
         if (!response.ok) throw new Error('Not found');
         const notes = await response.json();
-        const latestNotes = Array.isArray(notes) ? notes.slice(0, 10) : []; // Get up to 10
+        const latestNotes = Array.isArray(notes) ? notes.slice(0, 10) : [];
         
         if (latestNotes.length === 0) {
             container.innerHTML = '<p style="color: var(--text-muted); padding: 1rem;">No notes yet.</p>';
@@ -20,11 +58,6 @@ async function cycleNotes() {
 
         let noteIndex = 0;
         function updateNote() {
-            const note = latestNotes[noteIndex];
-            const title = note.title || note.slug || 'Untitled';
-            const date = note.date || '';
-            
-            // Build 3 rows to fill the box nicely
             let html = '';
             for (let i = 0; i < 3; i++) {
                 const n = latestNotes[(noteIndex + i) % latestNotes.length];
@@ -33,7 +66,7 @@ async function cycleNotes() {
                 html += `
                     <a href="note.html?slug=${n.slug}" class="note-row">
                         <span class="note-row-title">${nTitle}</span>
-                        <span class="note-row-date">${nDate}</3span>
+                        <span class="note-row-date">${nDate}</span>
                     </a>
                 `;
             }
@@ -42,14 +75,13 @@ async function cycleNotes() {
         }
 
         updateNote();
-        setInterval(updateNote, 4000); // Cycle every 4 seconds
+        setInterval(updateNote, 4000);
 
     } catch (error) {
         container.innerHTML = '<p style="color: var(--text-muted); padding: 1rem;">Unable to load notes.</p>';
     }
 }
 
-// 2. Cycle Polaroid
 async function cyclePolaroid() {
     const imgEl = document.getElementById('polaroid-img');
     const captionEl = document.getElementById('polaroid-caption');
@@ -76,14 +108,13 @@ async function cyclePolaroid() {
         }
 
         updatePic();
-        setInterval(updatePic, 5000); // Cycle every 5 seconds
+        setInterval(updatePic, 5000);
 
     } catch (error) {
         captionEl.textContent = 'Unable to load gallery.';
     }
 }
 
-// 3. Cycle Tool
 function cycleTool() {
     const iconEl = document.getElementById('tool-icon');
     const titleEl = document.getElementById('tool-title');
@@ -92,7 +123,7 @@ function cycleTool() {
     
     if (!iconEl || typeof TOOLS_LIST === 'undefined') return;
 
-    const tools = TOOLS_LIST.slice(0, 10).map(filename => {
+    const tools = TOOLS_LIST.filter(f => f.endsWith('.html')).slice(0, 10).map(filename => {
         const meta = HTML_TOOLS_META[filename] || {};
         return {
             filename,
@@ -115,7 +146,7 @@ function cycleTool() {
     }
 
     updateTool();
-    setInterval(updateTool, 4500); // Cycle every 4.5 seconds
+    setInterval(updateTool, 4500);
 }
 
 // Initialize on load
