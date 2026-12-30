@@ -253,6 +253,7 @@
     syncThemeIcon();
     loadSettings();
     loadThought();
+    initSearch();
 
     var fc = document.getElementById('fbCancel');
     var fs = document.getElementById('fbSend');
