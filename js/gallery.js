@@ -1,6 +1,6 @@
 (function() {
   'use strict';
-  
+
   document.addEventListener('DOMContentLoaded', function() {
     const grid = document.getElementById('galleryGrid');
     if (!grid) return;
@@ -12,13 +12,12 @@
           grid.innerHTML = '<div class="loading-state">No photos yet.</div>';
           return;
         }
-        
         let html = '';
         data.items.forEach(item => {
-          // Ensure we use the correct image property
           const imgSrc = item.image || item.url || '';
+          if (!imgSrc) return;
           html += `
-            <figure class="polaroid gallery-item" data-src="${imgSrc}" data-title="${item.title || ''}">
+            <figure class="polaroid gallery-item">
               <img src="${imgSrc}" alt="${item.title || 'Photo'}" loading="lazy">
               <figcaption>${item.title || ''}</figcaption>
             </figure>
@@ -43,14 +42,12 @@
       grid.querySelectorAll('.gallery-item').forEach(fig => {
         fig.addEventListener('click', (e) => {
           e.preventDefault();
-          const src = fig.getAttribute('data-src');
-          const title = fig.getAttribute('data-title');
-          if (src) {
-            lbImg.src = src;
-            lbCap.textContent = title;
-            lightbox.classList.add('open');
-            document.body.style.overflow = 'hidden'; // Stop background scrolling
-          }
+          const realImg = fig.querySelector('img');
+          if (!realImg || !realImg.src) return;
+          lbImg.src = realImg.src;
+          lbCap.textContent = fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '';
+          lightbox.classList.add('open');
+          document.body.style.overflow = 'hidden';
         });
       });
 
@@ -62,7 +59,7 @@
 
       if (lbClose) lbClose.addEventListener('click', closeLightbox);
       lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox || e.target === lightbox.querySelector('div')) closeLightbox();
+        if (e.target === lightbox || e.target.tagName === 'DIV') closeLightbox();
       });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
     }
