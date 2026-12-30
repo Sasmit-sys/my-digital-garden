@@ -32,7 +32,8 @@
   }
 
   function loadSettings() {
-    fetch('settings.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+    // FIX: Added / to look in the root folder
+    fetch('/settings.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
       if (!s) return;
       var sr = document.getElementById('social-row');
       if (sr) {
@@ -47,13 +48,14 @@
         var sm = document.getElementById('socialMail'); if (sm) sm.addEventListener('click', openFeedback);
       }
       var fl = document.getElementById('foot-line');
-      if (fl) { fl.innerHTML = '<a href="legal.html?page=privacy" style="color:inherit;text-decoration:none;">Privacy</a> <span class="dot">·</span> <a href="legal.html?page=terms" style="color:inherit;text-decoration:none;">Terms of Use</a><br>© 2026 Sasmit Adhikari'; }
+      if (fl) { fl.innerHTML = '<a href="/legal.html?page=privacy" style="color:inherit;text-decoration:none;">Privacy</a> <span class="dot">·</span> <a href="/legal.html?page=terms" style="color:inherit;text-decoration:none;">Terms of Use</a><br>© 2026 Sasmit Adhikari'; }
       renderIcons();
     }).catch(function () {});
   }
 
   function loadThought() {
-    fetch('content/home.md').then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+    // FIX: Added / to look in the root folder
+    fetch('/content/home.md').then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
       if (!t) return;
       var m = t.match(/thought_of_the_day:\s*["']?([^"'\n]+)["']?/);
       if (m) { var el = document.getElementById('thought-text'); if (el) el.textContent = '"' + m[1].trim() + '"'; }
@@ -63,8 +65,12 @@
   }
 
   var notesData = [], galleryData = [], toolsData = [];
-  function loadNotes() { return fetch('content/notes.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { notesData = (d && d.notes) ? d.notes.slice(0, 9) : []; }).catch(function () { notesData = []; }); }
-  function loadGallery() { return fetch('content/gallery.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { galleryData = (d && d.items) ? d.items.slice(0, 9) : []; }).catch(function () { galleryData = []; }); }
+  function loadNotes() { 
+    return fetch('/content/notes.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { notesData = (d && d.notes) ? d.notes.slice(0, 9) : []; }).catch(function () { notesData = []; }); 
+  }
+  function loadGallery() { 
+    return fetch('/content/gallery.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { galleryData = (d && d.items) ? d.items.slice(0, 9) : []; }).catch(function () { galleryData = []; }); 
+  }
   function loadTools() { if (typeof TOOLS_LIST === 'undefined') { toolsData = []; return; } toolsData = TOOLS_LIST.filter(function (f) { return f.endsWith('.html'); }).slice(0, 9).map(function (f) { var m = (typeof HTML_TOOLS_META !== 'undefined' && HTML_TOOLS_META[f]) || {}; return { file: f, title: m.title || f.replace('.html', ''), icon: m.icon || '🔧', description: m.description || "" }; }); }
 
   function renderNotes() {
@@ -73,7 +79,7 @@
     var html = '';
     for (var i = 0; i < Math.min(3, notesData.length); i++) {
       var n = notesData[(noteIdx + i) % notesData.length]; var st = stageFor(n.slug || n.title);
-      html += '<a class="note-row" href="note.html?slug=' + encodeURIComponent(n.slug || '') + '"><div><span class="note-row-title">' + (n.title || 'Untitled') + '</span><span class="note-row-date">' + fmtDate(n.date) + '</span></div><span class="stage-pill ' + st[1] + '">' + st[0] + '</span></a>';
+      html += '<a class="note-row" href="/note.html?slug=' + encodeURIComponent(n.slug || '') + '"><div><span class="note-row-title">' + (n.title || 'Untitled') + '</span><span class="note-row-date">' + fmtDate(n.date) + '</span></div><span class="stage-pill ' + st[1] + '">' + st[0] + '</span></a>';
     }
     box.innerHTML = html;
   }
@@ -142,15 +148,15 @@
 
       if (searchNotes && notesData.length) {
         var nHits = notesData.filter(function (n) { return ((n.title || '') + (n.excerpt || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-        if (nHits.length) { out += '<div class="search-group-label">Notes</div>'; nHits.forEach(function (n) { out += '<a class="search-item" href="note.html?slug=' + encodeURIComponent(n.slug || '') + '"><span class="search-item-title">' + (n.title || '') + '</span><span class="search-item-type">note</span></a>'; }); }
+        if (nHits.length) { out += '<div class="search-group-label">Notes</div>'; nHits.forEach(function (n) { out += '<a class="search-item" href="/note.html?slug=' + encodeURIComponent(n.slug || '') + '"><span class="search-item-title">' + (n.title || '') + '</span><span class="search-item-type">note</span></a>'; }); }
       }
       if (searchGallery && galleryData.length) {
         var gHits = galleryData.filter(function (g) { return ((g.title || '') + (g.description || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-        if (gHits.length) { out += '<div class="search-group-label">Gallery</div>'; gHits.forEach(function (g) { out += '<a class="search-item" href="gallery.html"><span class="search-item-title">' + (g.title || '') + '</span><span class="search-item-type">photo</span></a>'; }); }
+        if (gHits.length) { out += '<div class="search-group-label">Gallery</div>'; gHits.forEach(function (g) { out += '<a class="search-item" href="/gallery.html"><span class="search-item-title">' + (g.title || '') + '</span><span class="search-item-type">photo</span></a>'; }); }
       }
       if (searchTools && toolsData.length) {
         var tHits = toolsData.filter(function (t) { return (t.title || '').toLowerCase().indexOf(q) > -1; }).slice(0, 5);
-        if (tHits.length) { out += '<div class="search-group-label">Tools</div>'; tHits.forEach(function (t) { out += '<a class="search-item" href="tools/' + t.file + '"><span class="search-item-title">' + (t.title || '') + '</span><span class="search-item-type">tool</span></a>'; }); }
+        if (tHits.length) { out += '<div class="search-group-label">Tools</div>'; tHits.forEach(function (t) { out += '<a class="search-item" href="/tools/' + t.file + '"><span class="search-item-title">' + (t.title || '') + '</span><span class="search-item-type">tool</span></a>'; }); }
       }
       res.innerHTML = out ? out : '<div class="search-empty">No results for "' + q + '".</div>';
     });
