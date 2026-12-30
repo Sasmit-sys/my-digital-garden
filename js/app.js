@@ -84,8 +84,19 @@ function renderNotes(){
 var noteIdx=0,picIdx=0,toolIdx=0,noteTimer,picTimer,toolTimer;
 function cycleNotes(){noteIdx=(noteIdx+1)%notesData.length;renderNotes();}
 function cyclePic(){var im=document.getElementById('polaroid-img'),cap=document.getElementById('polaroid-cap');if(!im||!galleryData.length)return;var g=galleryData[picIdx];im.style.opacity=0;setTimeout(function(){im.src=g.image||'https://via.placeholder.com/300';im.alt=g.title||'Photo';cap.textContent=g.title||'Untitled';im.style.transition='opacity .4s ease';im.style.opacity=1;},200);picIdx=(picIdx+1)%galleryData.length;}
-function cycleTool(){var tEl=document.getElementById('tool-title');if(!tEl||!toolsData.length)return;var tl=toolsData[toolIdx];tEl.textContent=tl.title;var link=document.getElementById('toolCard');if(link)link.setAttribute('data-href','tools/'+tl.file);toolIdx=(toolIdx+1)%toolsData.length;}
-
+function cycleTool(){
+  var tEl=document.getElementById('tool-title');
+  var dEl=document.getElementById('tool-desc');
+  var icEl=document.getElementById('tool-icon-display');
+  if(!tEl||!toolsData.length)return;
+  var tl=toolsData[toolIdx];
+  tEl.textContent=tl.title;
+  if(dEl) dEl.textContent=tl.description;
+  if(icEl) icEl.textContent=tl.icon;
+  var link=document.getElementById('toolCard');if(link)link.setAttribute('data-href','tools/'+tl.file);
+  toolIdx=(toolIdx+1)%toolsData.length;
+}
+                                                                                                                                                                               
 function startTimers(){
   // SLOWED DOWN: 8 seconds for notes/tools, 10 seconds for photos
   if(notesData.length>3) noteTimer = setInterval(cycleNotes, 8000);
