@@ -68,7 +68,7 @@ function loadThought(){
 var notesData=[],galleryData=[],toolsData=[];
 function loadNotes(){return fetch('content/notes.json').then(function(r){return r.ok?r.json():null;}).then(function(d){notesData=(d&&d.notes)?d.notes.slice(0,9):[];}).catch(function(){notesData=[];});}
 function loadGallery(){return fetch('content/gallery.json').then(function(r){return r.ok?r.json():null;}).then(function(d){galleryData=(d&&d.items)?d.items.slice(0,9):[];}).catch(function(){galleryData=[];});}
-function loadTools(){if(typeof TOOLS_LIST==='undefined'){toolsData=[];return;}toolsData=TOOLS_LIST.filter(function(f){return f.endsWith('.html');}).slice(0,9).map(function(f){var m=(typeof HTML_TOOLS_META!=='undefined'&&HTML_TOOLS_META[f])||{};return {file:f,title:m.title||f.replace('.html',''),icon:m.icon||'🔧'};});}
+function loadTools(){if(typeof TOOLS_LIST==='undefined'){toolsData=[];return;}toolsData=TOOLS_LIST.filter(function(f){return f.endsWith('.html');}).slice(0,9).map(function(f){var m=(typeof HTML_TOOLS_META!=='undefined'&&HTML_TOOLS_META[f])||{};return {file:f,title:m.title||f.replace('.html',''),icon:m.icon||'🔧',description:m.description||"};});}
 
 function renderNotes(){
   var box=document.getElementById('notes-list');if(!box)return;
