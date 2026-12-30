@@ -5,6 +5,13 @@
     const grid = document.getElementById('galleryGrid');
     if (!grid) return;
 
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-cap');
+    const lbClose = document.getElementById('lightbox-close');
+
+    if (lightbox) lightbox.style.display = 'none';
+
     fetch('content/gallery.json')
       .then(res => res.ok ? res.json() : null)
       .then(data => {
@@ -16,12 +23,10 @@
         data.items.forEach(item => {
           const imgSrc = item.image || item.url || '';
           if (!imgSrc) return;
-          html += `
-            <figure class="polaroid gallery-item">
-              <img src="${imgSrc}" alt="${item.title || 'Photo'}" loading="lazy">
-              <figcaption>${item.title || ''}</figcaption>
-            </figure>
-          `;
+          html += '<figure class="polaroid gallery-item">' +
+                  '<img src="' + imgSrc + '" alt="' + (item.title || 'Photo') + '" loading="lazy">' +
+                  '<figcaption>' + (item.title || '') + '</figcaption>' +
+                  '</figure>';
         });
         grid.innerHTML = html;
         bindLightbox();
@@ -32,53 +37,32 @@
         grid.innerHTML = '<div class="loading-state">Failed to load gallery.</div>';
       });
 
+    function openLightbox(src, cap) {
+      lbImg.src = src;
+      lbCap.textContent = cap || '';
+      lightbox.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      history.pushState({ lb: 1 }, '');
+    }
+    function closeLightbox() {
+      lightbox.style.display = 'none';
+      lbImg.src = '';
+      document.body.style.overflow = '';
+    }
+
     function bindLightbox() {
-      const lightbox = document.getElementById('lightbox');
-      const lbImg = document.getElementById('lightbox-img');
-      const lbCap = document.getElementById('lightbox-cap');
-      const lbClose = document.getElementById('lightbox-close');
       if (!lightbox || !lbImg || !lbClose) return;
-
-      const openLightbox = (src, cap) => {
-        lbImg.src = src;
-        lbCap.textContent = cap;
-        lightbox.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        history.pushState({lightbox: true}, "");
-      };
-
-      const closeLightbox = () => {
-        lightbox.classList.remove('open');
-        document.body.style.overflow = '';
-        lbImg.src = '';
-        if (history.state && history.state.lightbox) {
-          history.back();
-        }
-      };
-
       grid.querySelectorAll('.gallery-item').forEach(fig => {
         fig.addEventListener('click', () => {
           const img = fig.querySelector('img');
           const cap = fig.querySelector('figcaption');
-          if (img) openLightbox(img.src, cap ? cap.textContent : '');
+          if (img && img.src) openLightbox(img.src, cap ? cap.textContent : '');
         });
       });
-
-      lbClose.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeLightbox();
-      });
-
-      lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox || e.target.id === 'lightbox-content') closeLightbox();
-      });
-
+      lbClose.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
       window.addEventListener('popstate', () => {
-        if (lightbox.classList.contains('open')) {
-          lightbox.classList.remove('open');
-          document.body.style.overflow = '';
-          lbImg.src = '';
-        }
+        if (lightbox.style.display === 'flex') closeLightbox();
       });
     }
   });
