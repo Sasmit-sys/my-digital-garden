@@ -5,7 +5,7 @@
 // Features: Case-insensitive matching, caching, XSS protection, and graceful fallbacks.
 (function () {
     'use strict';
-    
+
     // Guard against double execution
     if (window.__footerLoaded) return;
     window.__footerLoaded = true;
@@ -85,7 +85,7 @@
         // Fetch fresh data
         const response = await fetch(CONFIG.settingsUrl);
         if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        
+
         const settings = await response.json();
 
         // Store in cache
@@ -105,9 +105,10 @@
     // MAIN LOGIC
     // ========================================
     document.addEventListener('DOMContentLoaded', async () => {
-        
+
         // 1. Ensure footer structure exists (inject only if missing)
-        if (!document.querySelector('.site-footer')) {
+        // CHANGED: skip injection on new .app-shell pages so it doesn't duplicate the sidebar footer
+        if (!document.querySelector('.site-footer') && !document.querySelector('.app-shell')) {
             const footerHTML = `
                 <footer class="site-footer" role="contentinfo" aria-label="Site footer">
                     <div class="footer-social" id="footerSocial"></div>
@@ -126,14 +127,14 @@
             const socialEl = document.getElementById('footerSocial');
             if (socialEl && Array.isArray(settings.socialMedia)) {
                 const activeSocials = settings.socialMedia.filter(s => s && s.active);
-                
+
                 if (activeSocials.length > 0) {
                     socialEl.innerHTML = activeSocials.map(s => {
                         const name = s.name || 'Unknown';
                         const url = s.url || '#';
                         const icon = getIcon(name);
                         const external = isExternalUrl(url);
-                        
+
                         return `<a href="${escapeHtml(url)}" 
                             ${external ? 'target="_blank" rel="noopener noreferrer"' : ''} 
                             class="social-icon" 
@@ -149,7 +150,7 @@
             const linksEl = document.getElementById('footerLinks');
             if (linksEl && Array.isArray(settings.footerLinks)) {
                 const activeLinks = settings.footerLinks.filter(l => l && l.active);
-                
+
                 if (activeLinks.length > 0) {
                     linksEl.innerHTML = activeLinks.map(l => {
                         const name = l.name || 'Link';
@@ -165,10 +166,10 @@
 
         } catch (err) {
             console.error('[Footer.js] Failed to load settings:', err);
-            
+
             // Graceful Fallback
             updateYear();
-            
+
             const linksEl = document.getElementById('footerLinks');
             if (linksEl && !linksEl.innerHTML.trim()) {
                 linksEl.innerHTML = '<a href="legal.html?page=privacy" class="footer-link-item">Privacy</a>';
