@@ -10,10 +10,11 @@ async function initNotesCarousel() {
 
     try {
         const response = await fetch('content/notes-manifest.json');
+        if (!response.ok) throw new Error('Manifest not found');
         const notes = await response.json();
         
         // Get latest 5 notes
-        const latestNotes = notes.slice(0, 5);
+        const latestNotes = Array.isArray(notes) ? notes.slice(0, 5) : [];
         
         if (latestNotes.length === 0) {
             container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 2rem;">No notes yet.</p>';
@@ -21,47 +22,30 @@ async function initNotesCarousel() {
         }
 
         // Create carousel items
-        container.innerHTML = latestNotes.map((note, index) => `
-            <a href="note.html?slug=${note.slug}" class="carousel-item ${index === 0 ? 'active' : ''} note-carousel-item">
-                <div class="note-carousel-title">${note.title}</div>
-                <div class="note-carousel-excerpt">${note.excerpt || 'Click to read more...'}</div>
-                <div class="note-carousel-meta">
-                    <span>${note.date}</span>
-                    ${note.category ? `<span>• ${note.category}</span>` : ''}
-                </div>
-            </a>
-        `).join('');
+        container.innerHTML = latestNotes.map((note, index) => {
+            const title = note.title || note.slug || 'Untitled';
+            const excerpt = note.excerpt || note.description || 'Click to read more...';
+            const date = note.date || '';
+            const category = note.category || '';
+            
+            return `
+                <a href="note.html?slug=${note.slug}" class="carousel-item ${index === 0 ? 'active' : ''} note-carousel-item">
+                    <div class="note-carousel-title">${title}</div>
+                    <div class="note-carousel-excerpt">${excerpt}</div>
+                    <div class="note-carousel-meta">
+                        ${date ? `<span>${date}</span>` : ''}
+                        ${category ? `<span>• ${category}</span>` : ''}
+                    </div>
+                </a>
+            `;
+        }).join('');
 
         // Create dots
         dotsContainer.innerHTML = latestNotes.map((_, index) => `
             <button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}"></button>
         `).join('');
 
-        // Auto-rotate
-        let currentIndex = 0;
-        const items = container.querySelectorAll('.carousel-item');
-        const dots = dotsContainer.querySelectorAll('.carousel-dot');
-
-        function showNote(index) {
-            items.forEach(item => item.classList.remove('active'));
-            dots.forEach(dot => dot.classList.remove('active'));
-            items[index].classList.add('active');
-            dots[index].classList.add('active');
-        }
-
-        // Dot click handlers
-        dots.forEach(dot => {
-            dot.addEventListener('click', () => {
-                currentIndex = parseInt(dot.dataset.index);
-                showNote(currentIndex);
-            });
-        });
-
-        // Auto-rotate every 4 seconds
-        setInterval(() => {
-            currentIndex = (currentIndex + 1) % latestNotes.length;
-            showNote(currentIndex);
-        }, 4000);
+        startCarousel(container, dotsContainer, latestNotes.length, 4000);
 
     } catch (error) {
         console.error('Error loading notes:', error);
@@ -77,55 +61,35 @@ async function initGalleryCarousel() {
 
     try {
         const response = await fetch('content/gallery-manifest.json');
+        if (!response.ok) throw new Error('Manifest not found');
         const gallery = await response.json();
         
-        // Get latest 5 gallery items
-        const latestGallery = gallery.slice(0, 5);
+        const latestGallery = Array.isArray(gallery) ? gallery.slice(0, 5) : [];
         
         if (latestGallery.length === 0) {
             container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 2rem;">No gallery items yet.</p>';
             return;
         }
 
-        // Create carousel items
-        container.innerHTML = latestGallery.map((item, index) => `
-            <a href="gallery.html#${item.slug}" class="carousel-item ${index === 0 ? 'active' : ''} gallery-carousel-item">
-                <img src="${item.image}" alt="${item.title}" class="gallery-carousel-img" loading="lazy">
-                <div class="gallery-carousel-title">${item.title}</div>
-                <div class="gallery-carousel-desc">${item.description || ''}</div>
-            </a>
-        `).join('');
+        container.innerHTML = latestGallery.map((item, index) => {
+            const title = item.title || item.slug || 'Untitled';
+            const desc = item.description || item.caption || '';
+            const image = item.image || item.thumbnail || item.cover || 'https://via.placeholder.com/400x250?text=No+Image';
+            
+            return `
+                <a href="gallery.html" class="carousel-item ${index === 0 ? 'active' : ''} gallery-carousel-item">
+                    <img src="${image}" alt="${title}" class="gallery-carousel-img" loading="lazy">
+                    <div class="gallery-carousel-title">${title}</div>
+                    ${desc ? `<div class="gallery-carousel-desc">${desc}</div>` : ''}
+                </a>
+            `;
+        }).join('');
 
-        // Create dots
         dotsContainer.innerHTML = latestGallery.map((_, index) => `
             <button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}"></button>
         `).join('');
 
-        // Auto-rotate
-        let currentIndex = 0;
-        const items = container.querySelectorAll('.carousel-item');
-        const dots = dotsContainer.querySelectorAll('.carousel-dot');
-
-        function showGallery(index) {
-            items.forEach(item => item.classList.remove('active'));
-            dots.forEach(dot => dot.classList.remove('active'));
-            items[index].classList.add('active');
-            dots[index].classList.add('active');
-        }
-
-        // Dot click handlers
-        dots.forEach(dot => {
-            dot.addEventListener('click', () => {
-                currentIndex = parseInt(dot.dataset.index);
-                showGallery(currentIndex);
-            });
-        });
-
-        // Auto-rotate every 5 seconds
-        setInterval(() => {
-            currentIndex = (currentIndex + 1) % latestGallery.length;
-            showGallery(currentIndex);
-        }, 5000);
+        startCarousel(container, dotsContainer, latestGallery.length, 5000);
 
     } catch (error) {
         console.error('Error loading gallery:', error);
@@ -137,9 +101,15 @@ async function initGalleryCarousel() {
 function initToolsCarousel() {
     const container = document.getElementById('tools-carousel');
     const dotsContainer = document.getElementById('tools-dots');
-    if (!container || typeof TOOLS_LIST === 'undefined') return;
+    if (!container) return;
 
-    // Get first 5 tools
+    // Check if tools.js is loaded
+    if (typeof TOOLS_LIST === 'undefined' || typeof HTML_TOOLS_META === 'undefined') {
+        console.error('tools.js not loaded');
+        container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 2rem;">Tools not available.</p>';
+        return;
+    }
+
     const featuredTools = TOOLS_LIST.slice(0, 5).map(filename => {
         const meta = HTML_TOOLS_META[filename] || {};
         return {
@@ -155,7 +125,6 @@ function initToolsCarousel() {
         return;
     }
 
-    // Create carousel items
     container.innerHTML = featuredTools.map((tool, index) => `
         <a href="${tool.filename}" class="carousel-item ${index === 0 ? 'active' : ''} tool-carousel-item">
             <div class="tool-carousel-icon">${tool.icon}</div>
@@ -166,41 +135,44 @@ function initToolsCarousel() {
         </a>
     `).join('');
 
-    // Create dots
     dotsContainer.innerHTML = featuredTools.map((_, index) => `
         <button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}"></button>
     `).join('');
 
-    // Auto-rotate
+    startCarousel(container, dotsContainer, featuredTools.length, 4500);
+}
+
+// Universal carousel rotation function
+function startCarousel(container, dotsContainer, itemCount, interval) {
     let currentIndex = 0;
     const items = container.querySelectorAll('.carousel-item');
     const dots = dotsContainer.querySelectorAll('.carousel-dot');
 
-    function showTool(index) {
+    function showItem(index) {
         items.forEach(item => item.classList.remove('active'));
         dots.forEach(dot => dot.classList.remove('active'));
         items[index].classList.add('active');
         dots[index].classList.add('active');
     }
 
-    // Dot click handlers
     dots.forEach(dot => {
         dot.addEventListener('click', () => {
             currentIndex = parseInt(dot.dataset.index);
-            showTool(currentIndex);
+            showItem(currentIndex);
         });
     });
 
-    // Auto-rotate every 4.5 seconds
     setInterval(() => {
-        currentIndex = (currentIndex + 1) % featuredTools.length;
-        showTool(currentIndex);
-    }, 4500);
+        currentIndex = (currentIndex + 1) % itemCount;
+        showItem(currentIndex);
+    }, interval);
 }
 
-// Initialize all carousels when page loads
-if (document.getElementById('notes-carousel')) {
-    initNotesCarousel();
-    initGalleryCarousel();
-    initToolsCarousel();
-}
+// Initialize all carousels
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('notes-carousel')) {
+        initNotesCarousel();
+        initGalleryCarousel();
+        initToolsCarousel();
+    }
+});
