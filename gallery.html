@@ -1,85 +1,54 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>Gallery | Sasmit Adhikari - Photography & Visual Stories</title>
-    <meta name="description" content="Explore the visual gallery of Sasmit Adhikari. Photography, videos, and visual stories capturing moments and emotions.">
-    <meta name="keywords" content="Sasmit Adhikari gallery, photography, photos, videos, visual stories, Nepali photographer">
-    <meta name="author" content="Sasmit Adhikari">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://sasmitadhikari.com.np/gallery.html">
-    
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://sasmitadhikari.com.np/gallery.html">
-    <meta property="og:title" content="Gallery | Sasmit Adhikari">
-    <meta property="og:description" content="Photography and visual stories by Sasmit Adhikari.">
-    <meta property="og:image" content="https://sasmitadhikari.com.np/favicon.svg">
-    
-    <!-- FIX 1: Added missing 'content=' attribute for Twitter card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Gallery | Sasmit Adhikari">
-    <meta name="twitter:description" content="Photography and visual stories by Sasmit Adhikari.">
-    
-    <meta name="theme-color" content="#f59e0b">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- Theme script correctly placed in head -->
-    <script src="theme.js"></script>
-</head>
-<body>
+(function() {
+  'use strict';
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    const grid = document.getElementById('galleryGrid');
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-cap');
+    const lbClose = document.getElementById('lightbox-close');
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <!-- UPGRADE: Added aria-label for accessibility -->
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link active">Gallery</a>
-            <a href="tools.html" class="nav-link">Tools</a>
-        </nav>
-    </header>
+    if (!grid) return;
 
-    <main class="gallery-section">
-        <h2 class="page-title">Visual Stories</h2>
+    fetch('content/gallery.json')
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (!data || !data.items || !data.items.length) {
+          grid.innerHTML = '<div class="loading-state">No photos yet.</div>';
+          return;
+        }
         
-        <div class="gallery-controls">
-            <button class="filter-btn active" data-filter="all" aria-label="Show all gallery items">All</button>
-            <button class="filter-btn" data-filter="photo" aria-label="Show only photos">Photos</button>
-            <button class="filter-btn" data-filter="video" aria-label="Show only videos">Videos</button>
-        </div>
+        let html = '';
+        data.items.forEach(item => {
+          html += `
+            <figure class="polaroid gallery-item" data-src="${item.image}" data-title="${item.title || ''}">
+              <img src="${item.image}" alt="${item.title || 'Photo'}" loading="lazy">
+              <figcaption>${item.title || ''}</figcaption>
+            </figure>
+          `;
+        });
+        grid.innerHTML = html;
 
-        <div id="galleryGrid" class="gallery-grid" role="region" aria-label="Gallery content"></div>
-    </main>
-
-    <!-- Lightbox Modal -->
-    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
-        <span class="lightbox-close" aria-label="Close image viewer">&times;</span>
-        <img id="lightbox-img" class="lightbox-content" src="" alt="Gallery Image">
-        <video id="lightbox-video" class="lightbox-content" controls style="display:none;"></video>
-        <div id="lightbox-caption" class="lightbox-caption"></div>
-    </div>
-
-    <!-- STATIC FOOTER HTML -->
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
-
-    <!-- SCRIPTS -->
-    <script src="footer.js"></script>
-    <script src="gallery.js?v=2"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
-</body>
-</html>
+        // Lightbox Logic
+        if (lightbox && lbImg && lbCap && lbClose) {
+          grid.querySelectorAll('.gallery-item').forEach(fig => {
+            fig.addEventListener('click', () => {
+              lbImg.src = fig.dataset.src;
+              lbCap.textContent = fig.dataset.title;
+              lightbox.classList.add('open');
+            });
+          });
+          lbClose.addEventListener('click', () => lightbox.classList.remove('open'));
+          lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) lightbox.classList.remove('open');
+          });
+        }
+        
+        if (window.lucide) lucide.createIcons();
+      })
+      .catch(err => {
+        console.error('Failed to load gallery:', err);
+        grid.innerHTML = '<div class="loading-state">Failed to load gallery.</div>';
+      });
+  });
+})();
