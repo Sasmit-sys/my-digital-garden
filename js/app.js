@@ -179,13 +179,15 @@
             localStorage.setItem('theme', newTheme);
         });
     }
-    // ------------------------
-
-    var fc = document.getElementById('fbCancel'); var fs = document.getElementById('fbSend'); var fm = document.getElementById('feedbackModal');
-    if (fc) fc.addEventListener('click', closeFeedback); if (fs) fs.addEventListener('click', sendFeedback); if (fm) fm.addEventListener('click', function (e) { if (e.target === fm) closeFeedback(); });
-    Promise.all([loadNotes(), loadGallery()]).then(function () {
-      loadTools(); renderNotes(); cyclePic(); cycleTool(); bindToolCard(); startTimers();
-      pause(document.getElementById('notesCard'), 'n'); pause(document.getElementById('polaroidCard'), 'p'); pause(document.getElementById('toolCard'), 't');
-      renderIcons();
+       // --- THEME TOGGLE FIX (Works for all buttons on all pages) ---
+    var themeBtns = document.querySelectorAll('.theme-toggle');
+    themeBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var newTheme = isDark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            syncThemeIcon(); // Updates the moon/sun icon
+        });
     });
-  }
+    // -------------------------------------------------------------
