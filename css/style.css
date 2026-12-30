@@ -53,7 +53,7 @@ button{font-family:inherit}
 .sidebar{position:sticky;top:0;height:100vh;background:var(--bg-sidebar);border-right:1px solid var(--border-subtle);display:flex;flex-direction:column;padding:32px 24px;overflow-y:auto}
 .sidebar-id{text-align:center;margin-bottom:28px}
 .sidebar-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;margin:0 auto 14px;border:2px solid var(--border-subtle);background:var(--bg-card)}
-.sidebar-name{font-family:var(--font-cursive);font-size:2.2rem;font-weight:700;line-height:1;color:var(--text-primary);letter-spacing:1px;}
+.sidebar-name{font-family:var(--font-cursive);font-size:1.8rem;font-weight:700;line-height:1;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sidebar-motto{font-style:italic;font-size:0.7rem;color:var(--text-muted);margin-top:4px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sidebar-nav{display:flex;flex-direction:column;gap:4px}
 .nav-link{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r-md);font-size:.95rem;font-weight:500;color:var(--text-muted);transition:var(--t)}
@@ -115,9 +115,9 @@ button{font-family:inherit}
 .tool-note{background:#fff;padding:20px 18px 22px;border-radius:var(--r-sm);box-shadow:var(--shadow-md);transform:rotate(1.5deg);transition:transform .25s ease,box-shadow .25s ease;position:relative;cursor:pointer;text-align:center}
 .tool-note:hover{transform:rotate(0) translateY(-4px);box-shadow:var(--shadow-lg)}
 .tool-note .tn-icon{width:42px;height:42px;margin:0 auto 12px;background:var(--bg-canvas);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;color:var(--accent)}
-.tool-note .tn-icon svg{width:20px;height:20px}
-.tool-note .tn-title{font-weight:600;font-size:1rem;color:var(--text-primary);line-height:1.3}
-.tool-note .tn-label{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;color:var(--text-muted);margin-top:8px;text-transform:uppercase}
+.tool-note .tn-icon{font-size:2.2rem;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;}
+.tool-note .tn-title{font-weight:600;font-size:1rem;color:var(--text-primary);line-height:1.3;margin-bottom:4px;}
+.tool-note .tn-desc{font-size:0.75rem;color:var(--text-muted);line-height:1.4;margin-bottom:8px;min-height:2.1rem;}
 [data-theme="dark"] .tool-note{background:#26282e}
 
 .floating-dock{display:flex;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-subtle);border-radius:var(--r-full);padding:10px 20px;gap:12px;box-shadow:var(--shadow-lg);z-index:100}
