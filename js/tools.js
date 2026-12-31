@@ -1,7 +1,12 @@
 // ========================================
 // TOOLS.JS
 // ========================================
+// Loads and renders all tools from TOOLS_LIST and HTML_TOOLS_META
+// Supports both HTML tools and Markdown-based tools from GitHub
 
+// ========================================
+// 1. CONFIGURATION
+// ========================================
 const CONFIG = {
     REPO_OWNER: 'Sasmit-sys',
     REPO_NAME: 'my-digital-garden',
@@ -11,7 +16,7 @@ const CONFIG = {
 };
 
 // ========================================
-// DATA & METADATA
+// 2. TOOLS LIST
 // ========================================
 const TOOLS_LIST = [
     'dehydration-engine.html',
@@ -36,42 +41,165 @@ const TOOLS_LIST = [
     'color-studio.html'
 ];
 
+// ========================================
+// 3. TOOLS METADATA
+// ========================================
 const HTML_TOOLS_META = {
-    'dehydration-engine.html': { title: 'Dehydration Science Engine', icon: '🔬', description: 'Professional-grade tool for multi-phase drying profiles, water activity (aw) calculation, HACCP validation, and defect diagnostics.', keywords: ['dehydration', 'drying', 'food science', 'haccp', 'water activity', 'moisture', 'calculator'] },
-    'age-calculator.html': { title: 'Advanced Age Calculator (AD & BS)', icon: '🎂', description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats.', keywords: ['age', 'calculator', 'nepali', 'bs', 'ad', 'birthday', 'zodiac'] },
-    'qr-generator.html': { title: 'Free QR Code Generator', icon: '🔳', description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and WiFi.', keywords: ['qr', 'code', 'generator', 'url', 'text', 'wifi'] },
-    'ad-bs-converter.html': { title: 'BS to AD Date Converter', icon: '📅', description: 'Convert dates between AD (English) and BS (Nepali) calendars instantly.', keywords: ['date', 'converter', 'bs', 'ad', 'nepali', 'calendar'] },
-    'exif-stripper.html': { title: 'EXIF Data Stripper', icon: '🛡️', description: 'Remove hidden metadata, GPS location, and camera details from your photos.', keywords: ['exif', 'metadata', 'remover', 'gps', 'privacy', 'photo'] },
-    'nepali-number-to-words.html': { title: 'Nepali Number to Words', icon: '🔢', description: 'Convert numbers to words in English and Nepali. Supports Lakh, Crore, Arba.', keywords: ['number', 'words', 'nepali', 'cheque', 'lakh', 'crore'] },
-    'image-compressor.html': { title: 'Free Image Compressor', icon: '🗜️', description: 'Reduce image file size by up to 90% without losing visible quality.', keywords: ['image', 'compressor', 'reduce', 'size', 'jpg', 'png'] },
-    'image-resizer-converter.html': { title: 'Image Resizer & Converter', icon: '📐', description: 'Resize images and convert between JPG, PNG, WebP formats in one step.', keywords: ['image', 'resizer', 'convert', 'resize', 'dimensions'] },
-    'youtube-thumbnail-downloader.html': { title: 'YouTube Thumbnail Downloader', icon: '📺', description: 'Download high-quality thumbnails from any YouTube video instantly.', keywords: ['youtube', 'thumbnail', 'downloader', 'video', 'image'] },
-    'strike-dip-converter.html': { title: 'Strike & Dip Converter', icon: '🧭', description: 'Convert geological measurements between Quadrant and Azimuth notation.', keywords: ['strike', 'dip', 'geology', 'converter', 'azimuth'] },
-    'mineral-identifier.html': { title: 'Mineral Identification Helper', icon: '🔬', description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, and luster.', keywords: ['mineral', 'identification', 'geology', 'rock', 'mohs'] },
-    'geological-time.html': { title: 'Geological Time Scale Explorer', icon: '🌍', description: 'Interactive time scale with deep time calculator, radiometric dating, and quiz.', keywords: ['geological', 'time', 'scale', 'explorer', 'dating', 'history'] },
-    'himalayan-geology-tools.html': { title: 'Himalayan Geology Field Tools', icon: '🏔️', description: 'Siwalik classifier, thrust dip calculator, and offline field log.', keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log'] },
-    'color-studio.html': { title: 'Advanced Color Blender', icon: '🌈', description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.', keywords: ['color', 'blending', 'css', 'design', 'oklab'] },
-    'pdf-toolkit.html': { title: 'Privacy-First PDF Toolkit', icon: '🛡️', description: 'Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.', keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'privacy', 'toolkit', 'document'] },
-    'citizenship-pdf-maker.html': { title: 'Citizenship PDF Maker (नागरिकता)', icon: '🇳🇵', description: 'Join front and back of Nepali citizenship on one A4 PDF, or compress images for online forms. 100% private.', keywords: ['citizenship', 'नागरिकता', 'pdf', 'nepal', 'front', 'back', 'compress', 'image'] },
-    'signature-remover.html': { title: 'Signature Background Remover', icon: '✍️', description: 'Remove paper background from signature photos and download a transparent PNG. 100% private.', keywords: ['signature', 'हस्ताक्षर', 'background', 'remover', 'transparent', 'png', 'document'] },
-    'passport-photo-sheet.html': { title: 'Passport Photo Print Sheet', icon: '📸', description: 'Make multiple copies of a passport photo on 4x6 or A4 paper. Includes drag-to-crop and zoom. 100% private.', keywords: ['passport', 'photo', 'print', 'sheet', 'crop', 'a4', '4x6', 'nepal', 'नागरिकता'] },
-    'nepali-application-maker.html': { title: 'Nepali Application Letter Maker', icon: '📝', description: 'Generate formal Nepali application letters for Ward offices, banks, schools, and more. 100% private.', keywords: ['nepali', 'application', 'letter', 'निवेदन', 'ward', 'bank', 'school', 'format', 'maker'] },
-    'rent-receipt-maker.html': { title: 'House Rent Receipt Maker', icon: '🧾', description: 'Generate monthly house rent receipts with electricity, water, and waste calculations. Saves details locally.', keywords: ['rent', 'receipt', 'bhada', 'rasid', 'घर भाडा', 'landlord', 'tenant', 'nepal', 'calculator'] }
+    'dehydration-engine.html': {
+        title: 'Dehydration Science Engine',
+        icon: '🔬',
+        description: 'Professional-grade tool for multi-phase drying profiles, water activity (aw) calculation, HACCP validation, and defect diagnostics.',
+        keywords: ['dehydration', 'drying', 'food science', 'haccp', 'water activity', 'moisture', 'calculator']
+    },
+    'age-calculator.html': {
+        title: 'Advanced Age Calculator (AD & BS)',
+        icon: '🎂',
+        description: 'Calculate exact age with live seconds, birthday countdown, zodiac sign, and life stats.',
+        keywords: ['age', 'calculator', 'nepali', 'bs', 'ad', 'birthday', 'zodiac']
+    },
+    'qr-generator.html': {
+        title: 'Free QR Code Generator',
+        icon: '🔳',
+        description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and WiFi.',
+        keywords: ['qr', 'code', 'generator', 'url', 'text', 'wifi']
+    },
+    'ad-bs-converter.html': {
+        title: 'BS to AD Date Converter',
+        icon: '📅',
+        description: 'Convert dates between AD (English) and BS (Nepali) calendars instantly.',
+        keywords: ['date', 'converter', 'bs', 'ad', 'nepali', 'calendar']
+    },
+    'exif-stripper.html': {
+        title: 'EXIF Data Stripper',
+        icon: '🛡️',
+        description: 'Remove hidden metadata, GPS location, and camera details from your photos.',
+        keywords: ['exif', 'metadata', 'remover', 'gps', 'privacy', 'photo']
+    },
+    'nepali-number-to-words.html': {
+        title: 'Nepali Number to Words',
+        icon: '🔢',
+        description: 'Convert numbers to words in English and Nepali. Supports Lakh, Crore, Arba.',
+        keywords: ['number', 'words', 'nepali', 'cheque', 'lakh', 'crore']
+    },
+    'image-compressor.html': {
+        title: 'Free Image Compressor',
+        icon: '🗜️',
+        description: 'Reduce image file size by up to 90% without losing visible quality.',
+        keywords: ['image', 'compressor', 'reduce', 'size', 'jpg', 'png']
+    },
+    'image-resizer-converter.html': {
+        title: 'Image Resizer & Converter',
+        icon: '📐',
+        description: 'Resize images and convert between JPG, PNG, WebP formats in one step.',
+        keywords: ['image', 'resizer', 'convert', 'resize', 'dimensions']
+    },
+    'youtube-thumbnail-downloader.html': {
+        title: 'YouTube Thumbnail Downloader',
+        icon: '📺',
+        description: 'Download high-quality thumbnails from any YouTube video instantly.',
+        keywords: ['youtube', 'thumbnail', 'downloader', 'video', 'image']
+    },
+    'strike-dip-converter.html': {
+        title: 'Strike & Dip Converter',
+        icon: '🧭',
+        description: 'Convert geological measurements between Quadrant and Azimuth notation.',
+        keywords: ['strike', 'dip', 'geology', 'converter', 'azimuth']
+    },
+    'mineral-identifier.html': {
+        title: 'Mineral Identification Helper',
+        icon: '🔬',
+        description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, and luster.',
+        keywords: ['mineral', 'identification', 'geology', 'rock', 'mohs']
+    },
+    'geological-time.html': {
+        title: 'Geological Time Scale Explorer',
+        icon: '🌍',
+        description: 'Interactive time scale with deep time calculator, radiometric dating, and quiz.',
+        keywords: ['geological', 'time', 'scale', 'explorer', 'dating', 'history']
+    },
+    'himalayan-geology-tools.html': {
+        title: 'Himalayan Geology Field Tools',
+        icon: '🏔️',
+        description: 'Siwalik classifier, thrust dip calculator, and offline field log.',
+        keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log']
+    },
+    'color-studio.html': {
+        title: 'Advanced Color Blender',
+        icon: '🌈',
+        description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.',
+        keywords: ['color', 'blending', 'css', 'design', 'oklab']
+    },
+    'pdf-toolkit.html': {
+        title: 'Privacy-First PDF Toolkit',
+        icon: '🛡️',
+        description: 'Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.',
+        keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'privacy', 'toolkit', 'document']
+    },
+    'citizenship-pdf-maker.html': {
+        title: 'Citizenship PDF Maker (नागरिकता)',
+        icon: '🇳🇵',
+        description: 'Join front and back of Nepali citizenship on one A4 PDF, or compress images for online forms. 100% private.',
+        keywords: ['citizenship', 'नागरिकता', 'pdf', 'nepal', 'front', 'back', 'compress', 'image']
+    },
+    'signature-remover.html': {
+        title: 'Signature Background Remover',
+        icon: '✍️',
+        description: 'Remove paper background from signature photos and download a transparent PNG. 100% private.',
+        keywords: ['signature', 'हस्ताक्षर', 'background', 'remover', 'transparent', 'png', 'document']
+    },
+    'passport-photo-sheet.html': {
+        title: 'Passport Photo Print Sheet',
+        icon: '📸',
+        description: 'Make multiple copies of a passport photo on 4x6 or A4 paper. Includes drag-to-crop and zoom. 100% private.',
+        keywords: ['passport', 'photo', 'print', 'sheet', 'crop', 'a4', '4x6', 'nepal', 'नागरिकता']
+    },
+    'nepali-application-maker.html': {
+        title: 'Nepali Application Letter Maker',
+        icon: '📝',
+        description: 'Generate formal Nepali application letters for Ward offices, banks, schools, and more. 100% private.',
+        keywords: ['nepali', 'application', 'letter', 'निवेदन', 'ward', 'bank', 'school', 'format', 'maker']
+    },
+    'rent-receipt-maker.html': {
+        title: 'House Rent Receipt Maker',
+        icon: '🧾',
+        description: 'Generate monthly house rent receipts with electricity, water, and waste calculations. Saves details locally.',
+        keywords: ['rent', 'receipt', 'bhada', 'rasid', 'घर भाडा', 'landlord', 'tenant', 'nepal', 'calculator']
+    }
 };
 
+// ========================================
+// 4. CATEGORY MAP
+// ========================================
 const CATEGORY_MAP = {
-    'dehydration-engine.html': 'SCIENCE', 'strike-dip-converter.html': 'SCIENCE', 'mineral-identifier.html': 'SCIENCE', 'geological-time.html': 'SCIENCE', 'himalayan-geology-tools.html': 'SCIENCE',
-    'age-calculator.html': 'UTILITY', 'ad-bs-converter.html': 'UTILITY', 'qr-generator.html': 'UTILITY',
+    'dehydration-engine.html': 'SCIENCE',
+    'strike-dip-converter.html': 'SCIENCE',
+    'mineral-identifier.html': 'SCIENCE',
+    'geological-time.html': 'SCIENCE',
+    'himalayan-geology-tools.html': 'SCIENCE',
+    'age-calculator.html': 'UTILITY',
+    'ad-bs-converter.html': 'UTILITY',
+    'qr-generator.html': 'UTILITY',
     'exif-stripper.html': 'PRIVACY',
-    'image-compressor.html': 'MEDIA', 'image-resizer-converter.html': 'MEDIA', 'youtube-thumbnail-downloader.html': 'MEDIA',
-    'pdf-toolkit.html': 'DOCUMENTS', 'citizenship-pdf-maker.html': 'DOCUMENTS', 'signature-remover.html': 'DOCUMENTS', 'passport-photo-sheet.html': 'DOCUMENTS', 'nepali-application-maker.html': 'DOCUMENTS', 'rent-receipt-maker.html': 'DOCUMENTS',
+    'image-compressor.html': 'MEDIA',
+    'image-resizer-converter.html': 'MEDIA',
+    'youtube-thumbnail-downloader.html': 'MEDIA',
+    'pdf-toolkit.html': 'DOCUMENTS',
+    'citizenship-pdf-maker.html': 'DOCUMENTS',
+    'signature-remover.html': 'DOCUMENTS',
+    'passport-photo-sheet.html': 'DOCUMENTS',
+    'nepali-application-maker.html': 'DOCUMENTS',
+    'rent-receipt-maker.html': 'DOCUMENTS',
     'nepali-number-to-words.html': 'WRITING',
     'color-studio.html': 'DESIGN'
+};
 
+// ========================================
+// 5. STATE
+// ========================================
 let allTools = [];
 
 // ========================================
-// INITIALIZATION
+// 6. INITIALIZATION
 // ========================================
 document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('toolsGrid');
@@ -81,13 +209,14 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ========================================
-// HIGH-PERFORMANCE LOADING
+// 7. HIGH-PERFORMANCE LOADING
 // ========================================
 async function loadTools() {
     const grid = document.getElementById('toolsGrid');
     if (!grid) return;
 
     try {
+        // Load HTML tools from metadata
         TOOLS_LIST.filter(f => f.endsWith('.html')).forEach(filename => {
             const meta = HTML_TOOLS_META[filename] || {};
             allTools.push({
@@ -102,6 +231,7 @@ async function loadTools() {
             });
         });
 
+        // Load Markdown tools from GitHub (if any)
         const mdFiles = TOOLS_LIST.filter(f => f.endsWith('.md'));
         const fetchPromises = mdFiles.map(async (filename) => {
             try {
@@ -144,7 +274,7 @@ async function loadTools() {
 }
 
 // ========================================
-// RENDERING
+// 8. RENDERING
 // ========================================
 function showLoadingState() {
     const grid = document.getElementById('toolsGrid');
@@ -168,7 +298,10 @@ function renderTools(tools) {
 
     let html = '';
     tools.forEach(tool => {
-        const href = tool.isHtml ? (CONFIG.TOOLS_BASE + tool.filename) : ('tool.html?slug=' + tool.slug);
+        const href = tool.isHtml
+            ? (CONFIG.TOOLS_BASE + tool.filename)
+            : ('tool.html?slug=' + tool.slug);
+
         html += `
             <a href="${href}" class="tool-card" aria-label="Open ${tool.title}">
                 <div class="tc-top">
@@ -185,7 +318,7 @@ function renderTools(tools) {
 }
 
 // ========================================
-// ROBUST FRONTMATTER PARSER
+// 9. ROBUST FRONTMATTER PARSER
 // ========================================
 function parseFrontmatter(text) {
     const result = {};
@@ -201,8 +334,12 @@ function parseFrontmatter(text) {
 
     const saveCurrentKey = () => {
         if (currentKey) {
-            let value = isMultiline ? multilineBuffer.join('\n').trim() : multilineBuffer.join(' ').trim();
-            if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+            let value = isMultiline
+                ? multilineBuffer.join('\n').trim()
+                : multilineBuffer.join(' ').trim();
+
+            if ((value.startsWith('"') && value.endsWith('"')) ||
+                (value.startsWith("'") && value.endsWith("'"))) {
                 value = value.slice(1, -1);
             }
             result[currentKey] = value;
@@ -212,10 +349,12 @@ function parseFrontmatter(text) {
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const keyMatch = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
+
         if (keyMatch) {
             saveCurrentKey();
             currentKey = keyMatch[1];
             const val = keyMatch[2].trim();
+
             if (val === '|' || val === '|-' || val === '>' || val === '>-') {
                 isMultiline = true;
                 multilineBuffer = [];
