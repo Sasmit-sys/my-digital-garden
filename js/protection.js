@@ -2,7 +2,8 @@
 // PROTECTION.JS (Professional, Smart & Tool-Friendly)
 // ========================================
 // Protects your content without breaking the user's browser, accessibility, or your own tools.
-// Upgrades: Selective image protection (allows saving tool outputs), smarter clipboard handling, and passive event listeners.
+// Upgrades: Selective image protection (allows saving tool outputs & gallery lightbox), 
+// smarter clipboard handling, and passive event listeners.
 
 (function () {
     'use strict';
@@ -14,8 +15,8 @@
         siteUrl: window.location.origin,
         siteName: 'Sasmit Adhikari',
         enableConsoleWarning: true,
-        // Excludes elements where copying/saving should be allowed (e.g., your tools)
-        allowSelectors: '.tool-output, .tool-card-internal, [data-allow-save="true"]'
+        // Excludes elements where copying/saving should be allowed (e.g., your tools, forms, and gallery lightbox)
+        allowSelectors: '.tool-output, .tool-card-internal, .lightbox, .lightbox-content, [data-allow-save="true"]'
     };
 
     // ========================================
@@ -32,7 +33,7 @@
             return; 
         }
 
-        const citation = `\n\n---------------------------------\nRead more at ${CONFIG.siteUrl} | © ${CONFIG.siteName}`;
+        const citation = `\n\n---------------------------------\nRead more at ${CONFIG.siteUrl} | © ${new Date().getFullYear()} ${CONFIG.siteName}`;
         e.clipboardData.setData('text/plain', selectedText + citation);
         e.preventDefault();
     }, { passive: false });
@@ -40,12 +41,12 @@
     // ========================================
     // 2. SELECTIVE IMAGE PROTECTION
     // ========================================
-    // Protects site images, but allows users to save generated tool outputs (like signatures or passport photos).
+    // Protects site images, but allows users to save generated tool outputs and gallery lightbox images.
     document.addEventListener('DOMContentLoaded', () => {
         const images = document.querySelectorAll('img');
         
         images.forEach(img => {
-            // Skip protection for images inside tools or explicitly marked as safe
+            // Skip protection for images inside tools, the lightbox, or explicitly marked as safe
             if (img.closest(CONFIG.allowSelectors) || img.hasAttribute('data-allow-save')) {
                 return;
             }
