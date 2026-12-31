@@ -4,56 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page Not Found | Sasmit Adhikari</title>
-    
-    
     <meta name="robots" content="noindex, follow">
-    
+    <meta name="description" content="The page you are looking for does not exist.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    
-    
-    <script src="theme.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        /* 404 Specific Styles */
+        .not-found-container {
+            max-width: 600px;
+            margin: 40px auto;
+            text-align: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 48px 32px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .not-found-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.8;
+        }
+
+        .not-found-code {
+            font-family: 'Newsreader', serif;
+            font-size: 7rem;
+            font-weight: 600;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 8px;
+            letter-spacing: -2px;
+        }
+
+        .not-found-title {
+            font-family: 'Newsreader', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .not-found-text {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 32px;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .not-found-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .not-found-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: var(--t);
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .not-found-code { font-size: 5rem; }
+            .not-found-title { font-size: 1.6rem; }
+            .not-found-container { padding: 32px 20px; margin: 20px; }
+        }
+    </style>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-          
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link">Tools</a>
-        </nav>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="tools.html" class="nav-link"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <div style="flex: 1;"></div> <!-- Spacer -->
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <main class="not-found-page">
+    <main>
+      <div class="not-found-container">
+        <div class="not-found-icon">🍂</div>
         <div class="not-found-code">404</div>
-        <h2 class="not-found-title">Page Not Found</h2>
+        <h2 class="not-found-title">Lost in the Garden</h2>
         <p class="not-found-text">
-            Oops! The page you're looking for seems to have wandered off into the digital garden. 
-            Perhaps it's taking a quiet moment among the thoughts and notes.
+          The path you followed seems to have overgrown. The page you're looking for might have been moved, deleted, or perhaps it never existed in this season.
         </p>
-        <a href="index.html" class="not-found-btn">← Return Home</a>
+        <div class="not-found-actions">
+          <a href="index.html" class="not-found-btn btn-primary">
+            <i data-lucide="home" style="width: 18px; height: 18px;"></i> Return Home
+          </a>
+          <a href="tools.html" class="not-found-btn btn-ghost">
+            <i data-lucide="wrench" style="width: 18px; height: 18px;"></i> Explore Tools
+          </a>
+        </div>
+      </div>
     </main>
+  </div>
+</div>
 
-    
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+<nav class="floating-dock">
+  <a href="index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-   
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/app.js"></script>
+<script src="js/footer.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/protection.js"></script>
 </body>
 </html>
