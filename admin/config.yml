@@ -77,15 +77,25 @@ collections:
       - { label: "Featured Image", name: "image", widget: "image", required: false }
       - { label: "Content", name: "body", widget: "markdown" }
 
-  # ==========================================
-  # 5. GALLERY (JSON)
+   # ==========================================
+  # 5. GALLERY (Markdown Files)
   # ==========================================
   - name: "gallery"
     label: "🖼️ Gallery"
-    file: "content/gallery.json"
+    folder: "content/gallery"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    summary: "{{title}}"
     fields:
-      - { label: "Gallery Items", name: "items", widget: "list", summary: "{{fields.title}}", fields: [ { label: "Title", name: "title", widget: "string" }, { label: "Type", name: "type", widget: "select", options: ["photo","video"], default: "photo" }, { label: "Description", name: "description", widget: "text", required: false }, { label: "Image", name: "image", widget: "image", required: false }, { label: "YouTube URL", name: "video_url", widget: "string", required: false }, { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false } ] }
-
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Type", name: "type", widget: "select", options: ["photo", "video"], default: "photo" }
+      - { label: "Description", name: "description", widget: "text", required: false }
+      - { label: "Image", name: "image", widget: "image", required: false }
+      - { label: "YouTube URL", name: "video_url", widget: "string", required: false }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      
   # ==========================================
   # 6. TOOLS (Markdown Files)
   # ==========================================
