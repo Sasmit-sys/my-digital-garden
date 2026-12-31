@@ -53,26 +53,33 @@
     }).catch(function () {});
   }
 
-   function loadThought() {
-    fetch('/content/home.md').then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
-      if (!t) return;
-      
-      // 1. Load Thought of the Day
-      var m = t.match(/thought_of_the_day:\s*["']?([^"'\n]+)["']?/);
-      if (m) { var el = document.getElementById('thought-text'); if (el) el.textContent = '"' + m[1].trim() + '"'; }
-      
-      // 2. Load Motto
-      var mo = t.match(/motto:\s*["']?([^"'\n]+)["']?/);
-      if (mo) { var me = document.getElementById('site-motto'); if (me) me.textContent = mo[1].trim(); }
+function loadHomepage() {
+  fetch('/content/home.md', { cache: 'no-store' })
+    .then(r => r.ok ? r.text() : null)
+    .then(text => {
+      if (!text) return;
+      const get = (key) => {
+        const m = text.match(new RegExp('^' + key + ':\\s*(.*)$', 'm'));
+        if (!m) return '';
+        let v = m[1].trim();
+        if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+        return v;
+      };
 
-      // 3. Load Profile Photo from CMS
-      var photo = t.match(/profile_photo:\s*["']?([^"'\n]+)["']?/);
-      if (photo) {
-        var avatars = document.querySelectorAll('.sidebar-avatar');
-        avatars.forEach(function(img) { img.src = photo[1].trim(); });
-      }
-    }).catch(function () {});
-  }
+      const motto = get('motto');
+      if (motto) { const el = document.getElementById('site-motto'); if (el) el.textContent = motto; }
+
+      const thought = get('thought_of_the_day');
+      if (thought) { const el = document.getElementById('thought-text'); if (el) el.textContent = '"' + thought + '"'; }
+
+      const photo = get('profile_photo');
+      document.querySelectorAll('.sidebar-avatar').forEach(img => {
+        img.src = photo || 'https://via.placeholder.com/56';
+      });
+    })
+    .catch(() => {});
+}
+loadHomepage();
 
   var notesData = [], galleryData = [], toolsData = [];
   function loadNotes() { 
