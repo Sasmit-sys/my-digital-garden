@@ -1,6 +1,10 @@
 (function () {
   "use strict";
 
+  // ==========================================
+  // UTILITY FUNCTIONS
+  // ==========================================
+  
   function stageFor(slug) {
     var h = 0;
     for (var i = 0; i < slug.length; i++) { h = (h * 31 + slug.charCodeAt(i)) >>> 0; }
@@ -17,6 +21,38 @@
 
   function renderIcons() { if (window.lucide) lucide.createIcons(); }
 
+  // ==========================================
+  // FRONTMATTER PARSER
+  // Extracts metadata from markdown files
+  // ==========================================
+  
+  function parseFrontmatter(text) {
+    const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!match) return { body: text };
+    
+    const frontmatter = match[1];
+    const body = text.slice(match[0].length).trim();
+    const data = { body };
+    
+    frontmatter.split('\n').forEach(line => {
+      const colonIndex = line.indexOf(':');
+      if (colonIndex > -1) {
+        const key = line.slice(0, colonIndex).trim();
+        let value = line.slice(colonIndex + 1).trim();
+        if ((value.startsWith('"') && value.endsWith('"')) || 
+            (value.startsWith("'") && value.endsWith("'"))) {
+          value = value.slice(1, -1);
+        }
+        data[key] = value;
+      }
+    });
+    return data;
+  }
+
+  // ==========================================
+  // FEEDBACK MODAL
+  // ==========================================
+  
   function openFeedback() {
     var m = document.getElementById('feedbackModal');
     if (m) { m.classList.add('open'); var t = document.getElementById('fbText'); if (t) setTimeout(function () { t.focus(); }, 50); }
@@ -31,8 +67,11 @@
     closeFeedback();
   }
 
+  // ==========================================
+  // LOAD SETTINGS (Social & Footer)
+  // ==========================================
+  
   function loadSettings() {
-    // FIX: Added / to look in the root folder
     fetch('/settings.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
       if (!s) return;
       var sr = document.getElementById('social-row');
@@ -53,43 +92,113 @@
     }).catch(function () {});
   }
 
-function loadHomepage() {
-  fetch('/content/home.md', { cache: 'no-store' })
-    .then(r => r.ok ? r.text() : null)
-    .then(text => {
-      if (!text) return;
-      const get = (key) => {
-        const m = text.match(new RegExp('^' + key + ':\\s*(.*)$', 'm'));
-        if (!m) return '';
-        let v = m[1].trim();
-        if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
-        return v;
-      };
+  // ==========================================
+  // LOAD HOMEPAGE CONTENT (Motto, Thought, Avatar)
+  // ==========================================
+  
+  function loadHomepage() {
+    fetch('/content/home.md', { cache: 'no-store' })
+      .then(r => r.ok ? r.text() : null)
+      .then(text => {
+        if (!text) return;
+        const get = (key) => {
+          const m = text.match(new RegExp('^' + key + ':\\s*(.*)$', 'm'));
+          if (!m) return '';
+          let v = m[1].trim();
+          if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+          return v;
+        };
 
-      const motto = get('motto');
-      if (motto) { const el = document.getElementById('site-motto'); if (el) el.textContent = motto; }
+        const motto = get('motto');
+        if (motto) { const el = document.getElementById('site-motto'); if (el) el.textContent = motto; }
 
-      const thought = get('thought_of_the_day');
-      if (thought) { const el = document.getElementById('thought-text'); if (el) el.textContent = '"' + thought + '"'; }
+        const thought = get('thought_of_the_day');
+        if (thought) { const el = document.getElementById('thought-text'); if (el) el.textContent = '"' + thought + '"'; }
 
-      const photo = get('profile_photo');
-      document.querySelectorAll('.sidebar-avatar').forEach(img => {
-        img.src = photo || 'https://via.placeholder.com/56';
+        const photo = get('profile_photo');
+        document.querySelectorAll('.sidebar-avatar').forEach(img => {
+          img.src = photo || 'https://via.placeholder.com/56';
+        });
+      })
+      .catch(() => {});
+  }
+
+  // ==========================================
+  // LOAD NOTES (Manifest + Markdown)
+  // ==========================================
+  
+  var notesData = [];
+  
+  async function loadNotes() {
+    try {
+      const manifestRes = await fetch('/content/notes-manifest.json', { cache: 'no-store' });
+      if (!manifestRes.ok) { notesData = []; return; }
+      const manifest = await manifestRes.json();
+      
+      const notePromises = (manifest.notes || []).map(async (slug) => {
+        const res = await fetch('/content/notes/' + slug + '.md', { cache: 'no-store' });
+        if (!res.ok) return null;
+        const text = await res.text();
+        const meta = parseFrontmatter(text);
+        return { slug: slug, ...meta };
       });
-    })
-    .catch(() => {});
-}
-loadHomepage();
 
-  var notesData = [], galleryData = [], toolsData = [];
-  function loadNotes() { 
-    return fetch('/content/notes.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { notesData = (d && d.notes) ? d.notes.slice(0, 9) : []; }).catch(function () { notesData = []; }); 
+      const notes = (await Promise.all(notePromises)).filter(n => n !== null);
+      notes.sort((a, b) => new Date(b.date) - new Date(a.date));
+      notesData = notes.slice(0, 9);
+    } catch (error) {
+      console.error('Error loading notes:', error);
+      notesData = [];
+    }
   }
-  function loadGallery() { 
-    return fetch('/content/gallery.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { galleryData = (d && d.items) ? d.items.slice(0, 9) : []; }).catch(function () { galleryData = []; }); 
-  }
-  function loadTools() { if (typeof TOOLS_LIST === 'undefined') { toolsData = []; return; } toolsData = TOOLS_LIST.filter(function (f) { return f.endsWith('.html'); }).slice(0, 9).map(function (f) { var m = (typeof HTML_TOOLS_META !== 'undefined' && HTML_TOOLS_META[f]) || {}; return { file: f, title: m.title || f.replace('.html', ''), icon: m.icon || '🔧', description: m.description || "" }; }); }
 
+  // ==========================================
+  // LOAD GALLERY (Manifest + Markdown)
+  // ==========================================
+  
+  var galleryData = [];
+  
+  async function loadGallery() {
+    try {
+      const manifestRes = await fetch('/content/gallery-manifest.json', { cache: 'no-store' });
+      if (!manifestRes.ok) { galleryData = []; return; }
+      const manifest = await manifestRes.json();
+      
+      const galleryPromises = (manifest.items || []).map(async (slug) => {
+        const res = await fetch('/content/gallery/' + slug + '.md', { cache: 'no-store' });
+        if (!res.ok) return null;
+        const text = await res.text();
+        const meta = parseFrontmatter(text);
+        return { slug: slug, ...meta };
+      });
+
+      const items = (await Promise.all(galleryPromises)).filter(g => g !== null);
+      items.sort((a, b) => new Date(b.date) - new Date(a.date));
+      galleryData = items.slice(0, 9);
+    } catch (error) {
+      console.error('Error loading gallery:', error);
+      galleryData = [];
+    }
+  }
+
+  // ==========================================
+  // LOAD TOOLS
+  // ==========================================
+  
+  var toolsData = [];
+  
+  function loadTools() { 
+    if (typeof TOOLS_LIST === 'undefined') { toolsData = []; return; } 
+    toolsData = TOOLS_LIST.filter(function (f) { return f.endsWith('.html'); }).slice(0, 9).map(function (f) { 
+      var m = (typeof HTML_TOOLS_META !== 'undefined' && HTML_TOOLS_META[f]) || {}; 
+      return { file: f, title: m.title || f.replace('.html', ''), icon: m.icon || '🔧', description: m.description || "" }; 
+    }); 
+  }
+
+  // ==========================================
+  // RENDER & CYCLE FUNCTIONS
+  // ==========================================
+  
   function renderNotes() {
     var box = document.getElementById('notes-list'); if (!box) return;
     if (!notesData.length) { box.innerHTML = '<div class="loading-state">No notes yet.</div>'; return; }
@@ -102,15 +211,24 @@ loadHomepage();
   }
 
   var noteIdx = 0, picIdx = 0, toolIdx = 0, noteTimer, picTimer, toolTimer;
+  
   function cycleNotes() { noteIdx = (noteIdx + 1) % notesData.length; renderNotes(); }
+  
   function cyclePic() {
     var im = document.getElementById('polaroid-img'), cap = document.getElementById('polaroid-cap');
     if (!im || !galleryData.length) return;
     var g = galleryData[picIdx];
     im.style.opacity = 0;
-    setTimeout(function () { im.src = g.image || 'https://via.placeholder.com/300'; im.alt = g.title || 'Photo'; cap.textContent = g.title || 'Untitled'; im.style.transition = 'opacity .4s ease'; im.style.opacity = 1; }, 200);
+    setTimeout(function () { 
+      im.src = g.image || 'https://via.placeholder.com/300'; 
+      im.alt = g.title || 'Photo'; 
+      cap.textContent = g.title || 'Untitled'; 
+      im.style.transition = 'opacity .4s ease'; 
+      im.style.opacity = 1; 
+    }, 200);
     picIdx = (picIdx + 1) % galleryData.length;
   }
+  
   function cycleTool() {
     var tEl = document.getElementById('tool-title'); var dEl = document.getElementById('tool-desc'); var icEl = document.getElementById('tool-icon-display');
     if (!tEl || !toolsData.length) return;
@@ -119,10 +237,32 @@ loadHomepage();
     var link = document.getElementById('toolCard'); if (link) link.setAttribute('data-href', 'tools/' + tl.file);
     toolIdx = (toolIdx + 1) % toolsData.length;
   }
-  function startTimers() { if (notesData.length > 3) noteTimer = setInterval(cycleNotes, 8000); if (galleryData.length > 1) picTimer = setInterval(cyclePic, 10000); if (toolsData.length > 1) toolTimer = setInterval(cycleTool, 8000); }
-  function pause(el, which) { if (!el) return; el.addEventListener('mouseenter', function () { clearInterval(which === 'n' ? noteTimer : which === 'p' ? picTimer : toolTimer); }); el.addEventListener('mouseleave', startTimers); }
-  function bindToolCard() { var c = document.getElementById('toolCard'); if (!c) return; c.addEventListener('click', function () { var h = c.getAttribute('data-href'); if (h) window.location.href = h; }); }
+  
+  function startTimers() { 
+    if (notesData.length > 3) noteTimer = setInterval(cycleNotes, 8000); 
+    if (galleryData.length > 1) picTimer = setInterval(cyclePic, 10000); 
+    if (toolsData.length > 1) toolTimer = setInterval(cycleTool, 8000); 
+  }
+  
+  function pause(el, which) { 
+    if (!el) return; 
+    el.addEventListener('mouseenter', function () { clearInterval(which === 'n' ? noteTimer : which === 'p' ? picTimer : toolTimer); }); 
+    el.addEventListener('mouseleave', startTimers); 
+  }
+  
+  function bindToolCard() { 
+    var c = document.getElementById('toolCard'); 
+    if (!c) return; 
+    c.addEventListener('click', function () { 
+      var h = c.getAttribute('data-href'); 
+      if (h) window.location.href = h; 
+    }); 
+  }
 
+  // ==========================================
+  // SEARCH FUNCTIONALITY
+  // ==========================================
+  
   function initSearch() {
     var modal = document.getElementById('searchModal');
     if (!modal) return;
@@ -179,18 +319,24 @@ loadHomepage();
     });
   }
 
+  // ==========================================
+  // INITIALIZATION
+  // ==========================================
+  
   function init() {
     loadSettings();
-    loadThought();
+    loadHomepage();
     initSearch();
 
     var fc = document.getElementById('fbCancel'); var fs = document.getElementById('fbSend'); var fm = document.getElementById('feedbackModal');
     if (fc) fc.addEventListener('click', closeFeedback); if (fs) fs.addEventListener('click', sendFeedback); if (fm) fm.addEventListener('click', function (e) { if (e.target === fm) closeFeedback(); });
+    
     Promise.all([loadNotes(), loadGallery()]).then(function () {
       loadTools(); renderNotes(); cyclePic(); cycleTool(); bindToolCard(); startTimers();
       pause(document.getElementById('notesCard'), 'n'); pause(document.getElementById('polaroidCard'), 'p'); pause(document.getElementById('toolCard'), 't');
       renderIcons();
     });
   }
+  
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
