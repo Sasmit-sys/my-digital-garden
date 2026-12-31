@@ -5,215 +5,292 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>निवेदन लेख्ने | Nepali Application Letter Maker | Sasmit Adhikari</title>
     <meta name="description" content="बैंक, विद्यालय र वडा कार्यालयका लागि नेपाली निवेदन तयार गर्नुहोस्। Free Nepali application letter maker. Your details stay on your device.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    <script src="theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @media print {
             body { background: #fff !important; color: #000 !important; }
-            .site-header, .back-button, .privacy-notice, .tool-card-internal > p, 
-            .form-group, #pr, #cp, #msg, .site-footer, .theme-toggle, .mobile-menu-toggle,
-            .tool-page-title {
+            .sidebar, .top-bar, .floating-dock, .privacy-badge, .card-header, .form-group, .action-row, #msg, .info-note {
                 display: none !important;
             }
-            #print-area {
+            .workspace { max-width: 100%; padding: 0; margin: 0; }
+            .tool-card { border: none; box-shadow: none; padding: 0; margin: 0; }
+            #letter {
                 display: block !important;
                 white-space: pre-wrap;
                 font-size: 12pt;
                 line-height: 1.8;
                 font-family: 'Noto Sans Devanagari', system-ui, sans-serif;
+                border: none;
+                background: transparent;
+                min-height: auto;
+                resize: none;
                 padding: 20mm;
             }
+        }
+
+        body { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; }
+        .tool-page { max-width: 820px; margin: 0 auto; }
+        .page-head { margin-bottom: 28px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group select, .form-group input, .form-group textarea {
+            width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t);
+        }
+        .form-group select:focus, .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
+        .form-group textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+
+        #fields { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+
+        .tool-textarea {
+            min-height: 400px;
+            font-family: 'Noto Sans Devanagari', system-ui, sans-serif;
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .action-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; flex: 1; justify-content: center; }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        #msg { margin-top: 16px; font-weight: 600; color: var(--accent); min-height: 1.5em; text-align: center; font-size: 0.9rem; }
+
+        .info-note { margin-top: 20px; padding: 16px; background: var(--bg-canvas); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        .info-note strong { color: var(--text-primary); }
+
+        @media (max-width: 768px) {
+            .page-head h1 { font-size: 1.6rem; }
+            .action-row { flex-direction: column; }
         }
     </style>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <section class="tool-section">
-        <div class="back-button">
-            <a href="tools.html">← Back to Tools</a>
-        </div>
-        
-        <h1 class="tool-page-title">📝 नेपाली निवेदन लेख्नुहोस्<br><span style="font-size: 1.2rem; font-weight: 400;">Nepali Application Letter Maker</span></h1>
-        
-        <div class="privacy-notice">
-            <strong>🔒 १००% निजी र सुरक्षित</strong><br>
-            तपाईंको विवरण कतै पठाइँदैन वा सेभ गरिँदैन। सबै प्रक्रिया तपाईंको ब्राउजरमै हुन्छ।<br>
-            Your details stay on your device and are never uploaded.
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>📝 नेपाली निवेदन लेख्नुहोस्</h1>
+          <p>Nepali Application Letter Maker — बैंक, विद्यालय र वडा कार्यालयका लागि नेपाली निवेदन तयार गर्नुहोस्।</p>
+          <div class="privacy-badge">🔒 १००% निजी र सुरक्षित। तपाईंको विवरण कतै पठाइँदैन।</div>
         </div>
 
-        <div class="tool-card-internal">
-            <p class="tool-description">तलको फारम भर्नुहोस्, पत्र जाँच्नुहोस्, र सिधै प्रिन्ट वा PDF सेभ गर्नुहोस्। <br><small style="color: var(--text-muted);">यी सामान्य नमुना हुन्। कतिपय कार्यालयले आफ्नै तोकिएको फाराम माग्न सक्छन्, त्यसैले पेस गर्नुअघि सोध्नुहोस्।</small></p>
-            
-            <div class="form-group">
-                <label for="type">निवेदनको प्रकार (Application Type)</label>
-                <select id="type" class="tool-input"></select>
-            </div>
-
-            <div id="fields" style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;"></div>
-
-            <div class="form-group">
-                <label for="letter">तयार पत्र (यहीँ सच्याउन सकिन्छ / Editable Preview)</label>
-                <textarea id="letter" class="tool-textarea" style="min-height: 400px; font-family: 'Noto Sans Devanagari', system-ui, sans-serif; line-height: 1.8;"></textarea>
-            </div>
-
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
-                <button id="pr" class="tool-button" style="flex: 1;">🖨️ प्रिन्ट / PDF सेभ गर्नुहोस्</button>
-                <button id="cp" class="tool-button btn-secondary" style="flex: 1;">📋 पत्र कपी गर्नुहोस्</button>
-            </div>
-            <p id="msg" role="status" style="margin-top: 1rem; font-weight: 600; color: var(--accent); min-height: 1.5em; text-align: center;"></p>
+        <!-- Type Selection Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>📋 निवेदनको प्रकार छान्नुहोस्</h3>
+            <span class="badge">Step 1</span>
+          </div>
+          <div class="form-group">
+            <label for="type">निवेदनको प्रकार (Application Type)</label>
+            <select id="type" class="tool-input"></select>
+          </div>
+          <p class="info-note" style="margin-top: 0; border-left: none; background: var(--bg-canvas); border-radius: 8px;">
+            तलको फारम भर्नुहोस्, पत्र जाँच्नुहोस्, र सिधै प्रिन्ट वा PDF सेभ गर्नुहोस्।<br>
+            <small style="color: var(--text-muted);">यी सामान्य नमुना हुन्। कतिपय कार्यालयले आफ्नै तोकिएको फाराम माग्न सक्छन्, त्यसैले पेस गर्नुअघि सोध्नुहोस्।</small>
+          </p>
         </div>
-    </section>
 
-    <!-- Hidden print area -->
-    <div id="print-area" style="display: none;"></div>
+        <!-- Form Fields Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>✏️ विवरण भर्नुहोस्</h3>
+            <span class="badge">Step 2</span>
+          </div>
+          <div id="fields"></div>
+        </div>
 
-    <!-- STATIC FOOTER HTML -->
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+        <!-- Letter Preview Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>📄 तयार पत्र (Editable Preview)</h3>
+            <span class="badge">Step 3</span>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <textarea id="letter" class="tool-textarea"></textarea>
+          </div>
+          <div class="action-row">
+            <button id="pr" class="btn btn-primary">🖨️ प्रिन्ट / PDF सेभ गर्नुहोस्</button>
+            <button id="cp" class="btn btn-ghost">📋 पत्र कपी गर्नुहोस्</button>
+          </div>
+          <p id="msg" role="status"></p>
+        </div>
 
-    <!-- SCRIPTS -->
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
-    <script>
-        document.getElementById('currentYear').textContent = new Date().getFullYear();
+      </div>
+    </main>
+  </div>
+</div>
 
-        const $ = id => document.getElementById(id);
-        const common = [
-            ['date', 'मिति (वि.सं.)', '२०८३/०९/१४'],
-            ['office', 'कार्यालय / बैंक / विद्यालयको नाम', ''],
-            ['place', 'कार्यालयको ठेगाना', ''],
-            ['name', 'तपाईंको पूरा नाम', ''],
-            ['addr', 'तपाईंको ठेगाना', ''],
-            ['phone', 'सम्पर्क नम्बर', '']
-        ];
-        
-        const F = {
-            why: 'प्रयोजन', reason: 'कारण', from: 'कहिलेदेखि (मिति)', till: 'कहिलेसम्म (मिति)',
-            days: 'कति दिन', acc: 'खाता नम्बर', on: 'घटना भएको मिति', where: 'स्थान',
-            cls: 'कक्षा र रोल नम्बर', year: 'अध्ययन गरेको / उत्तीर्ण साल',
-            ctz: 'नागरिकता नम्बर र जारी जिल्ला', person: 'सम्बन्धित व्यक्तिको नाम',
-            rel: 'निवेदकसँगको नाता', name1: 'पहिलो कागजातको विवरण', name2: 'अर्को कागजातमा फरक विवरण',
-            old: 'पुरानो ठेगाना वा नम्बर', neu: 'नयाँ ठेगाना वा नम्बर', land: 'जग्गाको कित्ता नं. र क्षेत्रफल',
-            item: 'हराएको वस्तु वा कागजात', veh: 'सवारी नम्बर, रङ र किसिम', biz: 'व्यवसायको नाम, किसिम र ठेगाना',
-            post: 'पद', source: 'विज्ञापन कहाँ देख्नुभयो', edu: 'शैक्षिक योग्यता', exp: 'अनुभव',
-            cust: 'ग्राहक वा मिटर नम्बर', amt: 'रकम (रु.)', title: 'विषय', detail: 'मुख्य व्यहोरा', docs: 'संलग्न कागजात'
-        };
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-        const W = 'वडा अध्यक्ष', C = 'प्रमुख जिल्ला अधिकारी', B = 'शाखा प्रबन्धक', H = 'प्रधानाध्यापक / क्याम्पस प्रमुख', O = 'कार्यालय प्रमुख', P = 'कार्यालय प्रमुख';
-        
-        const T = {
-            ctzrec: ['वडा कार्यालय', 'नागरिकता सिफारिस', W, 'नेपाली नागरिकताको सिफारिस पाऊँ', 'person rel docs', 'म यस वडाको बासिन्दा हुँ। मेरो {rel} {person} को नाता तथा विवरणका आधारमा मलाई नेपाली नागरिकताको प्रमाणपत्र लिन आवश्यक सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            nata: ['वडा कार्यालय', 'नाता प्रमाणित', W, 'नाता प्रमाणित गरी पाऊँ', 'person rel why docs', '{person} सँग मेरो {rel} को नाता रहेको छ। {why} प्रयोजनका लागि उक्त नाता प्रमाणित गरिदिनुहुन अनुरोध गर्दछु।'],
-            resid: ['वडा कार्यालय', 'बसोबास प्रमाणित', W, 'बसोबास प्रमाणित गरी पाऊँ', 'from why docs', 'म मिति {from} देखि यस वडामा बसोबास गर्दै आएको छु। {why} प्रयोजनका लागि बसोबास प्रमाणित गरी सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            migrate: ['वडा कार्यालय', 'बसाइँसराइ', W, 'बसाइँसराइ प्रमाणपत्र पाऊँ', 'old neu on reason docs', '{reason} म परिवारसहित {old} बाट {neu} मा मिति {on} मा बसाइँ सर्ने भएकाले बसाइँसराइ दर्ता गरी प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            birth: ['वडा कार्यालय', 'जन्म दर्ता', W, 'जन्म दर्ता गरी पाऊँ', 'person rel on where docs', 'मेरो {rel} {person} को जन्म मिति {on} मा {where} मा भएको हो। उक्त जन्म दर्ता गरी प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            marr: ['वडा कार्यालय', 'विवाह दर्ता', W, 'विवाह दर्ता गरी पाऊँ', 'person on where docs', '{person} र मेरो विवाह मिति {on} मा {where} मा सम्पन्न भएको हो। उक्त विवाह दर्ता गरी प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            death: ['वडा कार्यालय', 'मृत्यु दर्ता', W, 'मृत्यु दर्ता गरी पाऊँ', 'person rel on where docs', 'मेरो {rel} {person} को मिति {on} मा {where} मा निधन भएकाले मृत्यु दर्ता गरी प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            single: ['वडा कार्यालय', 'अविवाहित प्रमाणित', W, 'अविवाहित प्रमाणित गरी पाऊँ', 'why docs', 'म हालसम्म अविवाहित रहेको व्यहोरा अनुरोधसाथ जानकारी गराउँछु। {why} प्रयोजनका लागि सोको प्रमाणित सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            income: ['वडा कार्यालय', 'आय प्रमाणित', W, 'वार्षिक आय प्रमाणित गरी पाऊँ', 'amt reason why docs', 'मेरो वार्षिक आय करिब रु. {amt} रहेको छ। आयको स्रोत: {reason}। {why} प्रयोजनका लागि आय प्रमाणित गरिदिनुहुन अनुरोध गर्दछु।'],
-            road: ['वडा कार्यालय', 'घरबाटो सिफारिस', W, 'घरबाटो सिफारिस पाऊँ', 'land why docs', 'यस वडामा रहेको मेरो जग्गा ({land}) को {why} प्रयोजनका लागि स्थलगत निरीक्षण गरी घरबाटो सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            biz: ['वडा कार्यालय', 'व्यवसाय दर्ता', W, 'व्यवसाय दर्ता गरी पाऊँ', 'biz from docs', 'म {biz} मिति {from} देखि सञ्चालन गर्न चाहन्छु। प्रचलित नियमअनुसार उक्त व्यवसाय दर्ता गरिदिनुहुन अनुरोध गर्दछु।'],
-            ward: ['वडा कार्यालय', 'अन्य वडा सिफारिस', W, 'सिफारिस पाऊँ', 'title why docs', 'म यस वडाको बासिन्दा हुँ। {why} प्रयोजनका लागि मलाई {title} सम्बन्धी सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            ctzcopy: ['जिल्ला प्रशासन', 'नागरिकताको प्रतिलिपि', C, 'नागरिकताको प्रतिलिपि पाऊँ', 'ctz reason docs', 'मेरो नागरिकता प्रमाणपत्र (नं. {ctz}) {reason} भएकाले त्यसको प्रतिलिपि उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            twoname: ['जिल्ला प्रशासन', 'दुई नामथर एकै व्यक्ति', C, 'दुई नामथर प्रमाणित गरी पाऊँ', 'name1 name2 docs', 'मेरो कागजातमा "{name1}" र "{name2}" गरी फरक विवरण उल्लेख भएको छ। दुवै विवरण एकै व्यक्तिको भएको प्रमाणित गरिदिनुहुन अनुरोध गर्दछु।'],
-            edufix: ['जिल्ला प्रशासन', 'शैक्षिक प्रमाणपत्र संशोधन सिफारिस', C, 'शैक्षिक प्रमाणपत्रको विवरण संशोधन सम्बन्धमा', 'name1 name2 docs', 'मेरो नागरिकतामा "{name1}" र शैक्षिक प्रमाणपत्रमा "{name2}" उल्लेख भएको छ। नागरिकताअनुसार शैक्षिक प्रमाणपत्र संशोधनका लागि आवश्यक सिफारिस गरिदिनुहुन अनुरोध गर्दछु।'],
-            lost: ['प्रहरी', 'हराएको कागजात वा सामान', O, 'हराएको विवरण दर्ता गरी पाऊँ', 'item on where docs', 'मिति {on} मा {where} क्षेत्रमा मेरो {item} हराएको र खोजी गर्दा फेला नपरेको हुँदा विवरण दर्ता गरी आवश्यक कारबाही तथा सिफारिस गरिदिनुहुन अनुरोध गर्दछु।'],
-            vehicle: ['प्रहरी', 'हराएको सवारी साधन', O, 'हराएको सवारी साधन खोजी गरी पाऊँ', 'veh on where docs', 'मिति {on} मा {where} मा राखेको मेरो सवारी साधन ({veh}) हराएको र हालसम्म फेला नपरेको हुँदा खोजी तथा आवश्यक कारबाही गरिदिनुहुन अनुरोध गर्दछु।'],
-            stmt: ['बैंक', 'बैंक स्टेटमेन्ट', B, 'खाता विवरण (स्टेटमेन्ट) पाऊँ', 'acc from till why', 'मेरो खाता नम्बर {acc} को मिति {from} देखि {till} सम्मको विवरण {why} प्रयोजनका लागि उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            atm: ['बैंक', 'हराएको ATM कार्ड', B, 'ATM कार्ड रोक्का गरी नयाँ कार्ड पाऊँ', 'acc on', 'मेरो खाता नम्बर {acc} को ATM कार्ड मिति {on} मा हराएकाले तुरुन्त रोक्का गरी नयाँ कार्ड उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            cheque: ['बैंक', 'नयाँ चेकबुक', B, 'नयाँ चेकबुक पाऊँ', 'acc', 'मेरो खाता नम्बर {acc} का लागि नयाँ चेकबुक उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            mobile: ['बैंक', 'मोबाइल नम्बर परिवर्तन', B, 'खातामा मोबाइल नम्बर परिवर्तन गरी पाऊँ', 'acc old neu docs', 'मेरो खाता नम्बर {acc} मा रहेको मोबाइल नम्बर {old} को सट्टा {neu} कायम गरिदिनुहुन अनुरोध गर्दछु।'],
-            close: ['बैंक', 'खाता बन्द', B, 'खाता बन्द गरी पाऊँ', 'acc reason', '{reason} मेरो खाता नम्बर {acc} बन्द गरी बाँकी रकम नियमानुसार फिर्ता दिनुहुन अनुरोध गर्दछु।'],
-            leave: ['विद्यालय / क्याम्पस', 'विद्यालय बिदा', H, 'बिदा पाऊँ', 'cls from days reason', 'म कक्षा तथा रोल नम्बर {cls} को विद्यार्थी हुँ। {reason} म मिति {from} देखि {days} दिन उपस्थित हुन सक्दिनँ। उक्त अवधिको बिदा स्वीकृत गरिदिनुहुन अनुरोध गर्दछु।'],
-            charac: ['विद्यालय / क्याम्पस', 'चारित्रिक प्रमाणपत्र', H, 'चारित्रिक प्रमाणपत्र पाऊँ', 'cls year why', 'मैले यस शिक्षण संस्थामा {year} मा अध्ययन गरेको हुँ (कक्षा तथा रोल नम्बर: {cls})। {why} प्रयोजनका लागि चारित्रिक प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            transc: ['विद्यालय / क्याम्पस', 'ट्रान्सक्रिप्ट / स्थानान्तरण पत्र', H, 'आवश्यक शैक्षिक कागजात पाऊँ', 'cls year title why', 'म कक्षा तथा रोल नम्बर {cls} ({year}) को विद्यार्थी हुँ। {why} प्रयोजनका लागि मलाई {title} उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            schol: ['विद्यालय / क्याम्पस', 'छात्रवृत्ति / शुल्क मिनाहा', H, 'छात्रवृत्ति वा शुल्क मिनाहा पाऊँ', 'cls reason docs', 'म कक्षा तथा रोल नम्बर {cls} को विद्यार्थी हुँ। {reason} पूरा शुल्क तिर्न कठिनाइ भएकाले छात्रवृत्ति वा शुल्क मिनाहाको व्यवस्था गरिदिनुहुन अनुरोध गर्दछु।'],
-            job: ['जागिर / कार्यालय', 'जागिरको निवेदन', O, 'रोजगारीका लागि निवेदन', 'post source edu exp docs', '{source} मार्फत तहाँ {post} पद रिक्त रहेको जानकारी पाएकाले यो निवेदन पेस गर्दछु। मेरो शैक्षिक योग्यता {edu} र अनुभव {exp} रहेको छ। मलाई उक्त पदका लागि अवसर दिनुहुन अनुरोध गर्दछु।'],
-            oleave: ['जागिर / कार्यालय', 'कार्यालय बिदा', O, 'बिदा पाऊँ', 'post from days reason', 'म यस कार्यालयमा {post} पदमा कार्यरत छु। {reason} मिति {from} देखि {days} दिनको बिदा स्वीकृत गरिदिनुहुन अनुरोध गर्दछु।'],
-            resign: ['जागिर / कार्यालय', 'राजीनामा', O, 'राजीनामा स्वीकृत गरी पाऊँ', 'post from reason', 'म {post} पदमा कार्यरत छु। {reason} मिति {from} देखि लागू हुने गरी पदबाट राजीनामा दिन्छु। राजीनामा स्वीकृत गरिदिनुहुन अनुरोध गर्दछु।'],
-            expl: ['जागिर / कार्यालय', 'अनुभव पत्र', O, 'कार्य अनुभव पत्र पाऊँ', 'post from till why', 'मैले यस संस्थामा {post} पदमा मिति {from} देखि {till} सम्म काम गरेको छु। {why} प्रयोजनका लागि अनुभव पत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            advance: ['जागिर / कार्यालय', 'तलब पेस्की', O, 'तलब पेस्की पाऊँ', 'post amt reason', 'म {post} पदमा कार्यरत छु। {reason} रु. {amt} तलब पेस्की आवश्यक परेको छ। नियमानुसार तलबबाट कट्टा हुने गरी पेस्की उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
-            meter: ['बिजुली / पानी / इन्टरनेट', 'नयाँ बिजुली मिटर', P, 'नयाँ विद्युत् मिटर जडान गरी पाऊँ', 'where why docs', '{where} मा रहेको घरमा {why} प्रयोजनका लागि नयाँ विद्युत् मिटर जडान गरिदिनुहुन अनुरोध गर्दछु।'],
-            water: ['बिजुली / पानी / इन्टरनेट', 'खानेपानी धारा', P, 'नयाँ खानेपानी धारा जडान गरी पाऊँ', 'where docs', '{where} मा रहेको घरमा नयाँ खानेपानी धारा जडान गरिदिनुहुन अनुरोध गर्दछु।'],
-            fault: ['बिजुली / पानी / इन्टरनेट', 'सेवा समस्या / उजुरी', P, 'सेवाको समस्या समाधान गरी पाऊँ', 'cust title from', 'मेरो ग्राहक वा मिटर नम्बर {cust} मा मिति {from} देखि "{title}" समस्या देखिएको छ। यथाशीघ्र समाधान गरिदिनुहुन अनुरोध गर्दछु।'],
-            stop: ['बिजुली / पानी / इन्टरनेट', 'सेवा बन्द', P, 'सेवा बन्द गरी पाऊँ', 'cust from reason', '{reason} मेरो ग्राहक नम्बर {cust} को सेवा मिति {from} देखि बन्द गरिदिनुहुन अनुरोध गर्दछु।'],
-            custom: ['अन्य', 'आफ्नै निवेदन', O, '{title}', 'title detail docs', '{detail}']
-        };
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
 
-        const groups = {};
-        for (const k in T) {
-            const g = T[k][0];
-            if (!groups[g]) {
-                groups[g] = document.createElement('optgroup');
-                groups[g].label = g;
-                $('type').append(groups[g]);
-            }
-            groups[g].append(new Option(T[k][1], k));
+<script>
+    const $ = id => document.getElementById(id);
+    const common = [
+        ['date', 'मिति (वि.सं.)', '२०८३/०९/१४'],
+        ['office', 'कार्यालय / बैंक / विद्यालयको नाम', ''],
+        ['place', 'कार्यालयको ठेगाना', ''],
+        ['name', 'तपाईंको पूरा नाम', ''],
+        ['addr', 'तपाईंको ठेगाना', ''],
+        ['phone', 'सम्पर्क नम्बर', '']
+    ];
+    
+    const F = {
+        why: 'प्रयोजन', reason: 'कारण', from: 'कहिलेदेखि (मिति)', till: 'कहिलेसम्म (मिति)',
+        days: 'कति दिन', acc: 'खाता नम्बर', on: 'घटना भएको मिति', where: 'स्थान',
+        cls: 'कक्षा र रोल नम्बर', year: 'अध्ययन गरेको / उत्तीर्ण साल',
+        ctz: 'नागरिकता नम्बर र जारी जिल्ला', person: 'सम्बन्धित व्यक्तिको नाम',
+        rel: 'निवेदकसँगको नाता', name1: 'पहिलो कागजातको विवरण', name2: 'अर्को कागजातमा फरक विवरण',
+        old: 'पुरानो ठेगाना वा नम्बर', neu: 'नयाँ ठेगाना वा नम्बर', land: 'जग्गाको कित्ता नं. र क्षेत्रफल',
+        item: 'हराएको वस्तु वा कागजात', veh: 'सवारी नम्बर, रङ र किसिम', biz: 'व्यवसायको नाम, किसिम र ठेगाना',
+        post: 'पद', source: 'विज्ञापन कहाँ देख्नुभयो', edu: 'शैक्षिक योग्यता', exp: 'अनुभव',
+        cust: 'ग्राहक वा मिटर नम्बर', amt: 'रकम (रु.)', title: 'विषय', detail: 'मुख्य व्यहोरा', docs: 'संलग्न कागजात'
+    };
+
+    const W = 'वडा अध्यक्ष', C = 'प्रमुख जिल्ला अधिकारी', B = 'शाखा प्रबन्धक', H = 'प्रधानाध्यापक / क्याम्पस प्रमुख', O = 'कार्यालय प्रमुख', P = 'कार्यालय प्रमुख';
+    
+    const T = {
+        ctzrec: ['वडा कार्यालय', 'नागरिकता सिफारिस', W, 'नेपाली नागरिकताको सिफारिस पाऊँ', 'person rel docs', 'म यस वडाको बासिन्दा हुँ। मेरो {rel} {person} को नाता तथा विवरणका आधारमा मलाई नेपाली नागरिकताको प्रमाणपत्र लिन आवश्यक सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        nata: ['वडा कार्यालय', 'नाता प्रमाणित', W, 'नाता प्रमाणित गरी पाऊँ', 'person rel why docs', '{person} सँग मेरो {rel} को नाता रहेको छ। {why} प्रयोजनका लागि उक्त नाता प्रमाणित गरिदिनुहुन अनुरोध गर्दछु।'],
+        resid: ['वडा कार्यालय', 'बसोबास प्रमाणित', W, 'बसोबास प्रमाणित गरी पाऊँ', 'from why docs', 'म मिति {from} देखि यस वडामा बसोबास गर्दै आएको छु। {why} प्रयोजनका लागि बसोबास प्रमाणित गरी सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        migrate: ['वडा कार्यालय', 'बसाइँसराइ', W, 'बसाइँसराइ प्रमाणपत्र पाऊँ', 'old neu on reason docs', '{reason} म परिवारसहित {old} बाट {neu} मा मिति {on} मा बसाइँ सर्ने भएकाले बसाइँसराइ दर्ता गरी प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        birth: ['वडा कार्यालय', 'जन्म दर्ता', W, 'जन्म दर्ता गरी पाऊँ', 'person rel on where docs', 'मेरो {rel} {person} को जन्म मिति {on} मा {where} मा भएको हो। उक्त जन्म दर्ता गरी प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        marr: ['वडा कार्यालय', 'विवाह दर्ता', W, 'विवाह दर्ता गरी पाऊँ', 'person on where docs', '{person} र मेरो विवाह मिति {on} मा {where} मा सम्पन्न भएको हो। उक्त विवाह दर्ता गरी प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        death: ['वडा कार्यालय', 'मृत्यु दर्ता', W, 'मृत्यु दर्ता गरी पाऊँ', 'person rel on where docs', 'मेरो {rel} {person} को मिति {on} मा {where} मा निधन भएकाले मृत्यु दर्ता गरी प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        single: ['वडा कार्यालय', 'अविवाहित प्रमाणित', W, 'अविवाहित प्रमाणित गरी पाऊँ', 'why docs', 'म हालसम्म अविवाहित रहेको व्यहोरा अनुरोधसाथ जानकारी गराउँछु। {why} प्रयोजनका लागि सोको प्रमाणित सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        income: ['वडा कार्यालय', 'आय प्रमाणित', W, 'वार्षिक आय प्रमाणित गरी पाऊँ', 'amt reason why docs', 'मेरो वार्षिक आय करिब रु. {amt} रहेको छ। आयको स्रोत: {reason}। {why} प्रयोजनका लागि आय प्रमाणित गरिदिनुहुन अनुरोध गर्दछु।'],
+        road: ['वडा कार्यालय', 'घरबाटो सिफारिस', W, 'घरबाटो सिफारिस पाऊँ', 'land why docs', 'यस वडामा रहेको मेरो जग्गा ({land}) को {why} प्रयोजनका लागि स्थलगत निरीक्षण गरी घरबाटो सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        biz: ['वडा कार्यालय', 'व्यवसाय दर्ता', W, 'व्यवसाय दर्ता गरी पाऊँ', 'biz from docs', 'म {biz} मिति {from} देखि सञ्चालन गर्न चाहन्छु। प्रचलित नियमअनुसार उक्त व्यवसाय दर्ता गरिदिनुहुन अनुरोध गर्दछु।'],
+        ward: ['वडा कार्यालय', 'अन्य वडा सिफारिस', W, 'सिफारिस पाऊँ', 'title why docs', 'म यस वडाको बासिन्दा हुँ। {why} प्रयोजनका लागि मलाई {title} सम्बन्धी सिफारिस उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        ctzcopy: ['जिल्ला प्रशासन', 'नागरिकताको प्रतिलिपि', C, 'नागरिकताको प्रतिलिपि पाऊँ', 'ctz reason docs', 'मेरो नागरिकता प्रमाणपत्र (नं. {ctz}) {reason} भएकाले त्यसको प्रतिलिपि उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        twoname: ['जिल्ला प्रशासन', 'दुई नामथर एकै व्यक्ति', C, 'दुई नामथर प्रमाणित गरी पाऊँ', 'name1 name2 docs', 'मेरो कागजातमा "{name1}" र "{name2}" गरी फरक विवरण उल्लेख भएको छ। दुवै विवरण एकै व्यक्तिको भएको प्रमाणित गरिदिनुहुन अनुरोध गर्दछु।'],
+        edufix: ['जिल्ला प्रशासन', 'शैक्षिक प्रमाणपत्र संशोधन सिफारिस', C, 'शैक्षिक प्रमाणपत्रको विवरण संशोधन सम्बन्धमा', 'name1 name2 docs', 'मेरो नागरिकतामा "{name1}" र शैक्षिक प्रमाणपत्रमा "{name2}" उल्लेख भएको छ। नागरिकताअनुसार शैक्षिक प्रमाणपत्र संशोधनका लागि आवश्यक सिफारिस गरिदिनुहुन अनुरोध गर्दछु।'],
+        lost: ['प्रहरी', 'हराएको कागजात वा सामान', O, 'हराएको विवरण दर्ता गरी पाऊँ', 'item on where docs', 'मिति {on} मा {where} क्षेत्रमा मेरो {item} हराएको र खोजी गर्दा फेला नपरेको हुँदा विवरण दर्ता गरी आवश्यक कारबाही तथा सिफारिस गरिदिनुहुन अनुरोध गर्दछु।'],
+        vehicle: ['प्रहरी', 'हराएको सवारी साधन', O, 'हराएको सवारी साधन खोजी गरी पाऊँ', 'veh on where docs', 'मिति {on} मा {where} मा राखेको मेरो सवारी साधन ({veh}) हराएको र हालसम्म फेला नपरेको हुँदा खोजी तथा आवश्यक कारबाही गरिदिनुहुन अनुरोध गर्दछु।'],
+        stmt: ['बैंक', 'बैंक स्टेटमेन्ट', B, 'खाता विवरण (स्टेटमेन्ट) पाऊँ', 'acc from till why', 'मेरो खाता नम्बर {acc} को मिति {from} देखि {till} सम्मको विवरण {why} प्रयोजनका लागि उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        atm: ['बैंक', 'हराएको ATM कार्ड', B, 'ATM कार्ड रोक्का गरी नयाँ कार्ड पाऊँ', 'acc on', 'मेरो खाता नम्बर {acc} को ATM कार्ड मिति {on} मा हराएकाले तुरुन्त रोक्का गरी नयाँ कार्ड उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        cheque: ['बैंक', 'नयाँ चेकबुक', B, 'नयाँ चेकबुक पाऊँ', 'acc', 'मेरो खाता नम्बर {acc} का लागि नयाँ चेकबुक उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        mobile: ['बैंक', 'मोबाइल नम्बर परिवर्तन', B, 'खातामा मोबाइल नम्बर परिवर्तन गरी पाऊँ', 'acc old neu docs', 'मेरो खाता नम्बर {acc} मा रहेको मोबाइल नम्बर {old} को सट्टा {neu} कायम गरिदिनुहुन अनुरोध गर्दछु।'],
+        close: ['बैंक', 'खाता बन्द', B, 'खाता बन्द गरी पाऊँ', 'acc reason', '{reason} मेरो खाता नम्बर {acc} बन्द गरी बाँकी रकम नियमानुसार फिर्ता दिनुहुन अनुरोध गर्दछु।'],
+        leave: ['विद्यालय / क्याम्पस', 'विद्यालय बिदा', H, 'बिदा पाऊँ', 'cls from days reason', 'म कक्षा तथा रोल नम्बर {cls} को विद्यार्थी हुँ। {reason} म मिति {from} देखि {days} दिन उपस्थित हुन सक्दिनँ। उक्त अवधिको बिदा स्वीकृत गरिदिनुहुन अनुरोध गर्दछु।'],
+        charac: ['विद्यालय / क्याम्पस', 'चारित्रिक प्रमाणपत्र', H, 'चारित्रिक प्रमाणपत्र पाऊँ', 'cls year why', 'मैले यस शिक्षण संस्थामा {year} मा अध्ययन गरेको हुँ (कक्षा तथा रोल नम्बर: {cls})। {why} प्रयोजनका लागि चारित्रिक प्रमाणपत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        transc: ['विद्यालय / क्याम्पस', 'ट्रान्सक्रिप्ट / स्थानान्तरण पत्र', H, 'आवश्यक शैक्षिक कागजात पाऊँ', 'cls year title why', 'म कक्षा तथा रोल नम्बर {cls} ({year}) को विद्यार्थी हुँ। {why} प्रयोजनका लागि मलाई {title} उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        schol: ['विद्यालय / क्याम्पस', 'छात्रवृत्ति / शुल्क मिनाहा', H, 'छात्रवृत्ति वा शुल्क मिनाहा पाऊँ', 'cls reason docs', 'म कक्षा तथा रोल नम्बर {cls} को विद्यार्थी हुँ। {reason} पूरा शुल्क तिर्न कठिनाइ भएकाले छात्रवृत्ति वा शुल्क मिनाहाको व्यवस्था गरिदिनुहुन अनुरोध गर्दछु।'],
+        job: ['जागिर / कार्यालय', 'जागिरको निवेदन', O, 'रोजगारीका लागि निवेदन', 'post source edu exp docs', '{source} मार्फत तहाँ {post} पद रिक्त रहेको जानकारी पाएकाले यो निवेदन पेस गर्दछु। मेरो शैक्षिक योग्यता {edu} र अनुभव {exp} रहेको छ। मलाई उक्त पदका लागि अवसर दिनुहुन अनुरोध गर्दछु।'],
+        oleave: ['जागिर / कार्यालय', 'कार्यालय बिदा', O, 'बिदा पाऊँ', 'post from days reason', 'म यस कार्यालयमा {post} पदमा कार्यरत छु। {reason} मिति {from} देखि {days} दिनको बिदा स्वीकृत गरिदिनुहुन अनुरोध गर्दछु।'],
+        resign: ['जागिर / कार्यालय', 'राजीनामा', O, 'राजीनामा स्वीकृत गरी पाऊँ', 'post from reason', 'म {post} पदमा कार्यरत छु। {reason} मिति {from} देखि लागू हुने गरी पदबाट राजीनामा दिन्छु। राजीनामा स्वीकृत गरिदिनुहुन अनुरोध गर्दछु।'],
+        expl: ['जागिर / कार्यालय', 'अनुभव पत्र', O, 'कार्य अनुभव पत्र पाऊँ', 'post from till why', 'मैले यस संस्थामा {post} पदमा मिति {from} देखि {till} सम्म काम गरेको छु। {why} प्रयोजनका लागि अनुभव पत्र उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        advance: ['जागिर / कार्यालय', 'तलब पेस्की', O, 'तलब पेस्की पाऊँ', 'post amt reason', 'म {post} पदमा कार्यरत छु। {reason} रु. {amt} तलब पेस्की आवश्यक परेको छ। नियमानुसार तलबबाट कट्टा हुने गरी पेस्की उपलब्ध गराइदिनुहुन अनुरोध गर्दछु।'],
+        meter: ['बिजुली / पानी / इन्टरनेट', 'नयाँ बिजुली मिटर', P, 'नयाँ विद्युत् मिटर जडान गरी पाऊँ', 'where why docs', '{where} मा रहेको घरमा {why} प्रयोजनका लागि नयाँ विद्युत् मिटर जडान गरिदिनुहुन अनुरोध गर्दछु।'],
+        water: ['बिजुली / पानी / इन्टरनेट', 'खानेपानी धारा', P, 'नयाँ खानेपानी धारा जडान गरी पाऊँ', 'where docs', '{where} मा रहेको घरमा नयाँ खानेपानी धारा जडान गरिदिनुहुन अनुरोध गर्दछु।'],
+        fault: ['बिजुली / पानी / इन्टरनेट', 'सेवा समस्या / उजुरी', P, 'सेवाको समस्या समाधान गरी पाऊँ', 'cust title from', 'मेरो ग्राहक वा मिटर नम्बर {cust} मा मिति {from} देखि "{title}" समस्या देखिएको छ। यथाशीघ्र समाधान गरिदिनुहुन अनुरोध गर्दछु।'],
+        stop: ['बिजुली / पानी / इन्टरनेट', 'सेवा बन्द', P, 'सेवा बन्द गरी पाऊँ', 'cust from reason', '{reason} मेरो ग्राहक नम्बर {cust} को सेवा मिति {from} देखि बन्द गरिदिनुहुन अनुरोध गर्दछु।'],
+        custom: ['अन्य', 'आफ्नै निवेदन', O, '{title}', 'title detail docs', '{detail}']
+    };
+
+    const groups = {};
+    for (const k in T) {
+        const g = T[k][0];
+        if (!groups[g]) {
+            groups[g] = document.createElement('optgroup');
+            groups[g].label = g;
+            $('type').append(groups[g]);
         }
+        groups[g].append(new Option(T[k][1], k));
+    }
 
-        const vals = {};
+    const vals = {};
 
-        function fields() {
-            $('fields').innerHTML = '';
-            const k = $('type').value;
-            for (const [id, label, hint] of [...common, ...T[k][4].split(' ').map(x => [x, F[x]])]) {
-                const l = document.createElement('label');
-                const isTextarea = id === 'detail';
-                const i = document.createElement(isTextarea ? 'textarea' : 'input');
-                
-                l.htmlFor = i.id = 'x_' + id;
-                l.textContent = label;
-                l.style.fontWeight = '600';
-                l.style.marginBottom = '0.5rem';
-                l.style.color = 'var(--text-primary)';
-                
-                i.placeholder = hint || '';
-                i.className = 'tool-input';
-                if (isTextarea) {
-                    i.className = 'tool-textarea';
-                    i.style.minHeight = '120px';
-                }
-                
-                const key = common.some(c => c[0] === id) && !['office', 'place'].includes(id) ? id : k + '_' + id;
-                i.value = vals[key] || '';
-                i.oninput = () => { vals[key] = i.value; write(); };
-                
-                $('fields').append(l, i);
-            }
-            write();
-        }
-
-        function write() {
-            const [, , to, sub, f, body] = T[$('type').value];
-            const v = {};
-            for (const id of [...common.map(c => c[0]), ...f.split(' ')]) {
-                v[id] = $('x_' + id).value.trim() || '..........';
-            }
-            const fill = t => t.replace(/\{(\w+)\}/g, (m, id) => v[id]);
+    function fields() {
+        $('fields').innerHTML = '';
+        const k = $('type').value;
+        for (const [id, label, hint] of [...common, ...T[k][4].split(' ').map(x => [x, F[x]])]) {
+            const l = document.createElement('label');
+            const isTextarea = id === 'detail';
+            const i = document.createElement(isTextarea ? 'textarea' : 'input');
             
-            $('letter').value = `मिति: ${v.date}
+            l.htmlFor = i.id = 'x_' + id;
+            l.textContent = label;
+            
+            i.placeholder = hint || '';
+            i.className = isTextarea ? 'tool-textarea' : 'tool-input';
+            if (isTextarea) i.style.minHeight = '120px';
+            
+            const key = common.some(c => c[0] === id) && !['office', 'place'].includes(id) ? id : k + '_' + id;
+            i.value = vals[key] || '';
+            i.oninput = () => { vals[key] = i.value; write(); };
+            
+            $('fields').append(l, i);
+        }
+        write();
+    }
+
+    function write() {
+        const [, , to, sub, f, body] = T[$('type').value];
+        const v = {};
+        for (const id of [...common.map(c => c[0]), ...f.split(' ')]) {
+            v[id] = $('x_' + id).value.trim() || '..........';
+        }
+        const fill = t => t.replace(/\{(\w+)\}/g, (m, id) => v[id]);
+        
+        $('letter').value = `मिति: ${v.date}
 
 श्रीमान् ${to}ज्यू,
 ${v.office},
@@ -231,28 +308,25 @@ ${f.split(' ').includes('docs') ? '\nसंलग्न कागजात: ' + 
 नाम: ${v.name}
 ठेगाना: ${v.addr}
 सम्पर्क नम्बर: ${v.phone}`;
+    }
+
+    $('type').onchange = fields;
+    
+    $('pr').onclick = () => { window.print(); };
+    
+    $('cp').onclick = async () => {
+        try {
+            await navigator.clipboard.writeText($('letter').value);
+            $('msg').textContent = '✅ पत्र सफलतापूर्वक कपी भयो!';
+        } catch (e) {
+            $('letter').select();
+            document.execCommand('copy');
+            $('msg').textContent = '✅ पत्र कपी भयो!';
         }
+        setTimeout(() => $('msg').textContent = '', 3000);
+    };
 
-        $('type').onchange = fields;
-        
-        $('pr').onclick = () => {
-            $('print-area').textContent = $('letter').value;
-            window.print();
-        };
-        
-        $('cp').onclick = async () => {
-            try {
-                await navigator.clipboard.writeText($('letter').value);
-                $('msg').textContent = '✅ पत्र सफलतापूर्वक कपी भयो!';
-            } catch (e) {
-                $('letter').select();
-                document.execCommand('copy');
-                $('msg').textContent = '✅ पत्र कपी भयो!';
-            }
-            setTimeout(() => $('msg').textContent = '', 3000);
-        };
-
-        fields();
-    </script>
+    fields();
+</script>
 </body>
 </html>
