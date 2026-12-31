@@ -1,6 +1,25 @@
 (function() {
   'use strict';
 
+  // Helper to extract data from Markdown files
+  function parseFrontmatter(text) {
+    const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!match) return {};
+    const data = {};
+    match[1].split('\n').forEach(line => {
+      const colonIndex = line.indexOf(':');
+      if (colonIndex > -1) {
+        const key = line.slice(0, colonIndex).trim();
+        let value = line.slice(colonIndex + 1).trim();
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+          value = value.slice(1, -1);
+        }
+        data[key] = value;
+      }
+    });
+    return data;
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
     const grid = document.getElementById('galleryGrid');
     if (!grid) return;
@@ -10,23 +29,38 @@
     const lbCap = document.getElementById('lightbox-cap');
     const lbClose = document.getElementById('lightbox-close');
 
-    fetch('content/gallery.json')
+    // 1. Fetch the Manifest
+    fetch('content/gallery-manifest.json?t=' + Date.now())
       .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (!data || !data.items || !data.items.length) {
+      .then(async (manifest) => {
+        if (!manifest || !manifest.items || !manifest.items.length) {
           grid.innerHTML = '<div class="loading-state">No photos yet.</div>';
           return;
         }
+
+        // 2. Fetch each individual Markdown file
+        const fetchPromises = manifest.items.map(slug => 
+          fetch(`content/gallery/${slug}.md?t=${Date.now()}`).then(r => r.ok ? r.text() : null)
+        );
+
+        const texts = await Promise.all(fetchPromises);
+        
         let html = '';
-        data.items.forEach(item => {
-          const imgSrc = item.image || item.url || '';
-          if (!imgSrc) return;
-          html += '<figure class="polaroid gallery-item" style="cursor:pointer;">' +
-                  '<img src="' + imgSrc + '" alt="' + (item.title || 'Photo') + '" loading="lazy">' +
-                  '<figcaption>' + (item.title || '') + '</figcaption>' +
-                  '</figure>';
+        texts.forEach(text => {
+          if (!text) return;
+          const meta = parseFrontmatter(text);
+          const imgSrc = meta.image || '';
+          
+          // Only render if there is an image
+          if (imgSrc) {
+            html += '<figure class="polaroid gallery-item" style="cursor:pointer;">' +
+                    '<img src="' + imgSrc + '" alt="' + (meta.title || 'Photo') + '" loading="lazy">' +
+                    '<figcaption>' + (meta.title || '') + '</figcaption>' +
+                    '</figure>';
+          }
         });
-        grid.innerHTML = html;
+
+        grid.innerHTML = html || '<div class="loading-state">No photos yet.</div>';
         bindLightbox();
         if (window.lucide) lucide.createIcons();
       })
@@ -35,7 +69,9 @@
         grid.innerHTML = '<div class="loading-state">Failed to load gallery.</div>';
       });
 
+    // --- Lightbox Logic (Unchanged) ---
     function openLightbox(src, cap) {
+      if (!lbImg || !lbCap || !lightbox) return;
       lbImg.src = src;
       lbCap.textContent = cap || '';
       lightbox.style.display = 'flex';
@@ -43,6 +79,7 @@
     }
 
     function closeLightbox() {
+      if (!lightbox || !lbImg) return;
       lightbox.style.display = 'none';
       lbImg.src = '';
       document.body.style.overflow = '';
@@ -61,6 +98,7 @@
 
       lbClose.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
       lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
     }
   });
 })();
