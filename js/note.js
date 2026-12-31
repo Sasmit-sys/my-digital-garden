@@ -1,6 +1,59 @@
 (function() {
   'use strict';
-  
+
+  // Robust Frontmatter Parser
+  function parseFrontmatter(text) {
+    const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!match) return { body: text };
+    const frontmatter = match[1];
+    const body = text.slice(match[0].length).trim();
+    const data = { body };
+
+    frontmatter.split('\n').forEach(line => {
+      const colonIndex = line.indexOf(':');
+      if (colonIndex > -1) {
+        const key = line.slice(0, colonIndex).trim();
+        let value = line.slice(colonIndex + 1).trim();
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+          value = value.slice(1, -1);
+        }
+        data[key] = value;
+      }
+    });
+    return data;
+  }
+
+  // Clean Markdown to HTML Parser
+  function formatBody(md) {
+    if (!md) return '';
+    let html = md;
+    
+    // Headers
+    html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>')
+               .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+               .replace(/^# (.*$)/gim, '<h1>$1</h1>');
+
+    // Bold & Italic
+    html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+               .replace(/\*(.*?)\*/gim, '<em>$1</em>');
+
+    // Links [text](url)
+    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+    // Smart Paragraphs (prevents nesting <p> inside <h1>)
+    html = html.split(/\n\n+/).map(block => {
+      block = block.trim();
+      if (!block) return '';
+      if (block.startsWith('<h1>') || block.startsWith('<h2>') || block.startsWith('<h3>') || 
+          block.startsWith('<ul>') || block.startsWith('<ol>') || block.startsWith('<blockquote>')) {
+        return block;
+      }
+      return '<p>' + block.replace(/\n/g, '<br>') + '</p>';
+    }).join('\n');
+
+    return html;
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
     const params = new URLSearchParams(window.location.search);
     const slug = params.get('slug');
@@ -14,61 +67,38 @@
       return;
     }
 
-    fetch(`content/notes/${slug}.md`)
+    // Fetch with cache-busting (?t=...)
+    fetch(`content/notes/${slug}.md?t=${Date.now()}`)
       .then(res => res.ok ? res.text() : null)
       .then(text => {
         if (!text) {
-          contentEl.innerHTML = '<p>Could not load this note.</p>';
+          contentEl.innerHTML = '<p>Could not load this note. It may have been moved or deleted.</p>';
           return;
         }
 
-        const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-        let body = text;
-        let meta = {};
+        const meta = parseFrontmatter(text);
 
-        if (match) {
-          const fm = match[1];
-          body = text.substring(match[0].length).trim();
-          
-          const getVal = (key) => {
-            const m = fm.match(new RegExp(key + ':\\s*["\']?([^"\'\\n]+)["\']?'));
-            return m ? m[1].trim() : '';
-          };
-          meta.title = getVal('title');
-          meta.date = getVal('date');
-          meta.category = getVal('category');
-        }
+        if (meta.title && titleEl) titleEl.textContent = meta.title;
 
-        if (meta.title) titleEl.textContent = meta.title;
-        if (meta.date) {
+        if (meta.date && dateEl) {
           const d = new Date(meta.date);
           dateEl.textContent = isNaN(d) ? meta.date : d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
         }
-        if (meta.category) {
+
+        if (meta.category && catEl) {
           catEl.textContent = meta.category;
-          catEl.className = 'stage-pill stage-budding';
+          catEl.className = 'stage-pill stage-budding'; // Keep your existing styling class
         }
 
-        contentEl.innerHTML = formatBody(body);
+        if (meta.body) {
+          contentEl.innerHTML = formatBody(meta.body);
+        }
+
         if (window.lucide) lucide.createIcons();
       })
       .catch(err => {
-        console.error(err);
-        contentEl.innerHTML = '<p>Failed to load note.</p>';
+        console.error('Error loading note:', err);
+        contentEl.innerHTML = '<p>Failed to load note. Please check your connection.</p>';
       });
   });
-
-  function formatBody(md) {
-    let html = md;
-    
-    html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>')
-               .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-               .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-               .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
-               .replace(/\*(.*)\*/gim, '<em>$1</em>')
-               .replace(/\n\n/g, '</p><p>')
-               .replace(/\n/g, '<br>');
-
-    return '<p>' + html + '</p>';
-  }
 })();
