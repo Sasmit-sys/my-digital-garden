@@ -53,14 +53,24 @@
     }).catch(function () {});
   }
 
-  function loadThought() {
-    // FIX: Added / to look in the root folder
+   function loadThought() {
     fetch('/content/home.md').then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
       if (!t) return;
+      
+      // 1. Load Thought of the Day
       var m = t.match(/thought_of_the_day:\s*["']?([^"'\n]+)["']?/);
       if (m) { var el = document.getElementById('thought-text'); if (el) el.textContent = '"' + m[1].trim() + '"'; }
+      
+      // 2. Load Motto
       var mo = t.match(/motto:\s*["']?([^"'\n]+)["']?/);
       if (mo) { var me = document.getElementById('site-motto'); if (me) me.textContent = mo[1].trim(); }
+
+      // 3. Load Profile Photo from CMS
+      var photo = t.match(/profile_photo:\s*["']?([^"'\n]+)["']?/);
+      if (photo) {
+        var avatars = document.querySelectorAll('.sidebar-avatar');
+        avatars.forEach(function(img) { img.src = photo[1].trim(); });
+      }
     }).catch(function () {});
   }
 
