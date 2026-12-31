@@ -5,348 +5,505 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal Dehydration Science Engine | Sasmit Adhikari</title>
     <meta name="description" content="Professional-grade dehydration planning tool: multi-phase kinetics, water activity (aw) calculation, HACCP CCP validation, and defect diagnostics.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     
-    <!-- Digital Garden Styles -->
-    <link rel="stylesheet" href="style.css">
-    <script src="theme.js"></script>
-    
-    <!-- Dehydration Engine Styles -->
-    <link rel="stylesheet" href="css/dehydration-engine.css">
+    <style>
+        /* Tool-Specific Layout Overrides */
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 1200px; margin: 0 auto; } /* Wider layout for complex tool */
+        .page-head { margin-bottom: 28px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+
+        /* Tabs */
+        .tool-tabs { display: flex; gap: 8px; margin-bottom: 24px; background: var(--bg-canvas); padding: 6px; border-radius: 12px; flex-wrap: wrap; overflow-x: auto; }
+        .tool-tab { flex: 1; min-width: 140px; padding: 10px 12px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-radius: 8px; cursor: pointer; transition: var(--t); font-size: 0.85rem; font-family: inherit; white-space: nowrap; }
+        .tool-tab:hover { color: var(--text-primary); }
+        .tool-tab.active { background: var(--accent); color: var(--accent-text); box-shadow: var(--shadow-sm); }
+        .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards & Grids */
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
+
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+        @media (max-width: 900px) { .calc-grid { grid-template-columns: 1fr; } }
+
+        /* Forms */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group select, .form-group input[type="text"], .form-group input[type="number"] {
+            width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t);
+        }
+        .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
+        .form-group textarea {
+            width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; resize: vertical; min-height: 80px;
+        }
+        .hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; font-style: italic; }
+        
+        input[type="range"] {
+            width: 100%; height: 6px; background: var(--border-subtle); border-radius: 3px;
+            outline: none; -webkit-appearance: none; appearance: none; margin: 8px 0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 18px; height: 18px; background: var(--accent); border-radius: 50%; cursor: pointer;
+        }
+
+        /* Results Grid */
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+        .result-card {
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px;
+            padding: 14px; text-align: center; transition: var(--t);
+        }
+        .result-card:hover { border-color: var(--accent); }
+        .result-card .label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+        .result-card .value { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; margin-bottom: 2px; }
+        .result-card .unit { font-size: 0.75rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        .result-card.success .value { color: #16a34a; }
+        .result-card.warning .value { color: #f59e0b; }
+        .result-card.info .value { color: #3b82f6; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-full { width: 100%; justify-content: center; margin-top: 12px; }
+
+        /* Recommendation Box */
+        .recommendation-box {
+            background: var(--bg-canvas); border-left: 3px solid var(--accent);
+            border-radius: 0 10px 10px 0; padding: 16px; margin-top: 16px;
+        }
+        .recommendation-box h4 { font-family: 'Newsreader', serif; font-size: 1.05rem; color: var(--accent); margin: 0 0 12px 0; font-weight: 600; }
+        .recommendation-box ul { margin: 0; padding-left: 20px; color: var(--text-primary); font-size: 0.9rem; line-height: 1.6; }
+        .recommendation-box li { margin-bottom: 6px; }
+
+        .toggle-group { display: flex; align-items: center; gap: 10px; margin: 16px 0; padding: 12px; background: var(--bg-canvas); border-radius: 10px; border: 1px solid var(--border-subtle); }
+        .toggle-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+        .toggle-group label { margin: 0; cursor: pointer; font-size: 0.9rem; color: var(--text-primary); font-weight: 500; }
+
+        @media (max-width: 768px) {
+            .page-head h1 { font-size: 1.6rem; }
+            .tool-tabs { flex-direction: column; }
+            .tool-tab { min-width: 100%; }
+        }
+    </style>
 </head>
 <body>
 
-    <!-- DIGITAL GARDEN HEADER -->
-    <header class="site-header">
-        <div class="brand">
-            <span class="logo">Sasmit Adhikari</span>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <!-- DEHYDRATION ENGINE WRAPPER -->
-    <div class="tool-container" style="max-width: 1400px; margin: 0 auto; padding: 2rem 5%;">
-        <a href="tools.html" class="back-link" style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; transition: 0.2s;">← Back to Tools</a>
-        
-        <div class="page-header" style="text-align: center; margin-bottom: 2rem;">
-            <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem;">🔬 Universal Dehydration Science Engine</h1>
-            <p style="color: var(--text-secondary); font-size: 1.1rem; max-width: 750px; margin: 0 auto;">Advanced planning tool using composite food matrix archetypes, multi-phase kinetics, and international hygiene standards.</p>
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🔬 Universal Dehydration Science Engine</h1>
+          <p>Advanced planning tool using composite food matrix archetypes, multi-phase kinetics, and international hygiene standards.</p>
+          <div class="privacy-badge">🔒 100% Client-Side. Works offline in the field.</div>
         </div>
 
-        <!-- ============================================ -->
-        <!-- START OF DEHYDRATION ENGINE APP              -->
-        <!-- ============================================ -->
         <div id="dehydration-engine">
-            <div class="tool-container-inner">
-                <div class="tool-tabs" role="tablist">
-                    <button class="tool-tab active" data-tab="planner">🧭 Process Planner</button>
-                    <button class="tool-tab" data-tab="environment">🌡️ Environment & Airflow</button>
-                    <button class="tool-tab" data-tab="quality">🔍 Quality & Sensory</button>
-                    <button class="tool-tab" data-tab="facility">🧼 Facility & Hygiene</button>
-                    <button class="tool-tab" data-tab="batchlog">📋 Batch Log & QA</button>
+          
+          <!-- Tabs -->
+          <div class="tool-tabs" role="tablist">
+            <button class="tool-tab active" data-tab="planner">🧭 Process Planner</button>
+            <button class="tool-tab" data-tab="environment">🌡️ Environment</button>
+            <button class="tool-tab" data-tab="quality">🔍 Quality & Sensory</button>
+            <button class="tool-tab" data-tab="facility">🧼 Facility & Hygiene</button>
+            <button class="tool-tab" data-tab="batchlog">📋 Batch Log</button>
+          </div>
+
+          <!-- TAB 1: PROCESS PLANNER -->
+          <div class="tab-panel active" id="panel-planner">
+            <div class="calc-grid">
+              <!-- Inputs -->
+              <div class="tool-card">
+                <div class="card-header">
+                  <h3>📥 Input Parameters</h3>
+                  <span class="badge">Step 1</span>
+                </div>
+                <button class="btn btn-ghost btn-full" id="loadExampleBtn" style="margin-top: 0; margin-bottom: 16px;">💡 Load Example: 10kg Mango Slices</button>
+
+                <div class="form-group">
+                  <label for="matrixClass">Composite Food Matrix Archetype</label>
+                  <select id="matrixClass"></select>
+                  <div class="hint" id="matrixHint">Selecting a class auto-loads scientific defaults.</div>
                 </div>
 
-                <!-- TAB 1: PROCESS PLANNER -->
-                <div class="tab-panel active" id="panel-planner">
-                    <div class="calc-grid">
-                        <div class="card">
-                            <h3>📥 Input Parameters</h3>
-                            <button class="btn btn-secondary" id="loadExampleBtn" style="width: 100%; justify-content: center; margin-bottom: 1rem; font-size: 0.9rem;">💡 Load Example: 10kg Mango Slices (2-Phase)</button>
-
-                            <div class="form-group">
-                                <label for="matrixClass">Composite Food Matrix Archetype (Category)</label>
-                                <select id="matrixClass"></select>
-                                <div class="hint" id="matrixHint">Selecting a class auto-loads scientific defaults for physics and safety.</div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="customCropName">Custom Crop Name (Optional)</label>
-                                <input type="text" id="customCropName" placeholder="e.g., Dragon Fruit, Jackfruit...">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="enzymeGate">🛑 Pre-treatment Applied?</label>
-                                <select id="enzymeGate">
-                                    <option value="yes">Yes — Applied (Blanching, Citric Acid, Sulfite, etc.)</option>
-                                    <option value="no">No — Skipping Pre-treatment</option>
-                                </select>
-                                <div class="hint">Skipping pre-treatment on high-phenol/sugar crops requires a specific initial drying phase to deactivate enzymes.</div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="initialWeight">Initial Edible Weight (kg)</label>
-                                <input type="number" id="initialWeight" value="10" min="0.1" step="0.1">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Initial Moisture Content (Wet Basis %): <span id="mcInitVal" style="font-weight:bold; color:var(--accent);">85%</span></label>
-                                <input type="range" id="mcInit" min="30" max="98" value="85" step="0.5" style="width:100%; accent-color: var(--accent);">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Target Final Moisture (Wet Basis %): <span id="mcFinalVal" style="font-weight:bold; color:var(--accent);">15%</span></label>
-                                <input type="range" id="mcFinal" min="5" max="30" value="15" step="0.5" style="width:100%; accent-color: var(--accent);">
-                                <div class="hint" id="mcFinalHint">Safe storage usually requires &lt; 20% WB.</div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="mcEq">Equilibrium Moisture Content, M<sub>e</sub> (Wet Basis %)</label>
-                                <input type="number" id="mcEq" value="3.5" min="0" max="15" step="0.5">
-                                <div class="hint">
-                                    <strong>What is this?</strong> The lowest moisture level your product can reach in your current drying environment. 
-                                    <br><strong>Default:</strong> Auto-filled for typical warm, dry drying conditions (~15-20% RH). 
-                                    <br><strong>For Precision:</strong> EMC is dependent on your specific room's RH and Temp. For exact calculations, measure your product's water activity (a<sub>w</sub>) using the tool in Tab 3.
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="sliceThickness">Slice Thickness (mm)</label>
-                                <input type="number" id="sliceThickness" value="5" min="1" max="50" step="1">
-                            </div>
-
-                            <div class="toggle-group" style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-                                <input type="checkbox" id="hasExhaustControl" checked style="width: 18px; height: 18px; accent-color: var(--accent);">
-                                <label for="hasExhaustControl" style="margin: 0; cursor: pointer;">My dehydrator has adjustable air intake/exhaust (Damper/Recirculation)</label>
-                            </div>
-
-                            <div id="phaseBuilder" style="display:block;">
-                                <div class="form-group">
-                                    <label for="numPhases">Number of Drying Phases</label>
-                                    <select id="numPhases">
-                                        <option value="1">1 Phase (Constant Temperature)</option>
-                                        <option value="2" selected>2 Phases (Standard Two-Stage)</option>
-                                        <option value="3">3 Phases (Advanced Multi-Stage)</option>
-                                        <option value="4">4 Phases (Complex Protocol)</option>
-                                        <option value="5">5 Phases (Precision Control)</option>
-                                        <option value="6">6 Phases (High-Precision)</option>
-                                        <option value="7">7 Phases (Research-Grade)</option>
-                                        <option value="8">8 Phases (Maximum Control)</option>
-                                    </select>
-                                    <div class="hint">More phases allow finer control over temperature and airflow throughout the drying process.</div>
-                                </div>
-                                <div id="phaseInputsContainer"></div>
-                            </div>
-
-                            <button class="btn btn-primary" id="calcKineticsBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🧮 Simulate & Validate Drying Plan</button>
-                        </div>
-
-                        <div class="card">
-                            <h3>📊 Scientific Results</h3>
-                            <div class="result-grid">
-                                <div class="result-card success">
-                                    <div class="label">Final Dried Weight</div>
-                                    <div class="value" id="resFinalWeight">—</div>
-                                    <div class="unit">kg</div>
-                                </div>
-                                <div class="result-card">
-                                    <div class="label">Water Removed</div>
-                                    <div class="value" id="resWaterRemoved">—</div>
-                                    <div class="unit">kg</div>
-                                </div>
-                                <div class="result-card warning">
-                                    <div class="label">Yield Percentage</div>
-                                    <div class="value" id="resYield">—</div>
-                                    <div class="unit">%</div>
-                                </div>
-                                <div class="result-card info">
-                                    <div class="label">Total Est. Drying Time</div>
-                                    <div class="value" id="resTime">—</div>
-                                    <div class="unit">hours</div>
-                                </div>
-                                <div class="result-card">
-                                    <div class="label">Min. Evap. Energy</div>
-                                    <div class="value" id="resMinEnergy">—</div>
-                                    <div class="unit">kWh</div>
-                                </div>
-                            </div>
-                            <div id="phaseSchedule" style="margin-top: 1.5rem;"></div>
-                            <div class="recommendation-box" id="kineticsRecommendations" style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px; border-left: 4px solid var(--accent);">
-                                <h4 style="margin-top: 0; color: var(--accent);">💡 Scientific Recommendations</h4>
-                                <ul id="recList" style="margin: 0; padding-left: 1.2rem; color: var(--text-primary);">
-                                    <li>Run calculations to see personalized recommendations.</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
+                <div class="form-group">
+                  <label for="customCropName">Custom Crop Name (Optional)</label>
+                  <input type="text" id="customCropName" placeholder="e.g., Dragon Fruit, Jackfruit...">
                 </div>
 
-                <!-- TAB 2: ENVIRONMENT -->
-                <div class="tab-panel" id="panel-environment">
-                    <div class="calc-grid">
-                        <div class="card">
-                            <h3>🌡️ Drying Room Conditions</h3>
-                            <div class="form-group">
-                                <label for="altitude">Altitude (meters above sea level)</label>
-                                <input type="number" id="altitude" value="1350" min="0" max="9000" step="10">
-                                <div class="hint">Kathmandu ≈ 1350m, Pokhara ≈ 800m, Terai ≈ 100m</div>
-                            </div>
-                            <div class="form-group">
-                                <label for="roomTemp">Drying Room Temperature (°C)</label>
-                                <input type="number" id="roomTemp" value="45" min="20" max="80" step="0.5">
-                                <div class="hint">Current temperature inside your drying room.</div>
-                            </div>
-                            <div class="form-group">
-                                <label for="roomRH">Drying Room Relative Humidity (%)</label>
-                                <input type="number" id="roomRH" value="40" min="0" max="100" step="1">
-                                <div class="hint">Current humidity inside your drying room.</div>
-                            </div>
-                            <button class="btn btn-primary" id="calcEnvBtn" style="width: 100%; justify-content: center;">🌡️ Analyze Room Air Thirst</button>
-                            <div class="result-grid" style="margin-top: 1.5rem;">
-                                <div class="result-card"><div class="label">Barometric Pressure</div><div class="value" id="resPressure">—</div><div class="unit">kPa</div></div>
-                                <div class="result-card"><div class="label">Dew Point</div><div class="value" id="resDewPoint">—</div><div class="unit">°C</div></div>
-                                <div class="result-card warning"><div class="label">VPD (Air Thirst)</div><div class="value" id="resVPD">—</div><div class="unit">kPa</div></div>
-                                <div class="result-card info"><div class="label">Humidity Ratio (W)</div><div class="value" id="resAbsHumidity">—</div><div class="unit">g/kg</div></div>
-                                <div class="result-card"><div class="label">Abs. Humidity</div><div class="value" id="resVolHumidity">—</div><div class="unit">g/m³</div></div>
-                                <div class="result-card"><div class="label">Specific Enthalpy</div><div class="value" id="resEnthalpy">—</div><div class="unit">kJ/kg</div></div>
-                            </div>
-                        </div>
-                        <div class="card">
-                            <h3>⚙️ Equipment Recommendations</h3>
-                            <div id="roomAdvice" class="recommendation-box" style="padding: 1rem; background: var(--bg-primary); border-radius: 8px; border-left: 4px solid var(--accent);">
-                                <h4 style="margin-top: 0; color: var(--accent);">🏠 What You Can Do (Pick ONE)</h4>
-                                <ul id="roomList" style="margin: 0; padding-left: 1.2rem; color: var(--text-primary);"><li>Enter your drying room conditions to see recommendations.</li></ul>
-                            </div>
-                        </div>
-                    </div>
+                <div class="form-group">
+                  <label for="enzymeGate">🛑 Pre-treatment Applied?</label>
+                  <select id="enzymeGate">
+                    <option value="yes">Yes — Applied (Blanching, Acid, etc.)</option>
+                    <option value="no">No — Skipping Pre-treatment</option>
+                  </select>
+                  <div class="hint">Skipping pre-treatment on high-phenol crops requires a specific initial drying phase.</div>
                 </div>
 
-                <!-- TAB 3: QUALITY & SENSORY -->
-                <div class="tab-panel" id="panel-quality">
-                    <div class="card">
-                        <h3>🔍 Advanced Defect Diagnostic</h3>
-                        <div class="calc-grid">
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">👁️ Visual Appearance:</label><select id="defectVisual"><option value="uniform">✓ Uniform color, matte surface</option><option value="darkened">⚠ Darkened / Brown spots</option><option value="enzymatic_brown">⚠ Enzymatic browning</option><option value="glossy">⚠ Glossy / Sweating</option><option value="mold">🚨 Visible mold</option><option value="spotted">⚠ Uneven color</option><option value="shriveled">⚠ Severely shriveled</option></select></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">✋ Tactile / Bend Test:</label><select id="defectTactile"><option value="perfect">✓ Perfect pliable / leathery</option><option value="sticky">⚠ Sticky / Tacky</option><option value="hard_outside">⚠ Hard outside, soft inside</option><option value="brittle">⚠ Too brittle</option><option value="tough">⚠ Tough / Unpleasantly hard</option><option value="powdery">⚠ Powdery / Mealy</option></select></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">👃 Aroma / Smell:</label><select id="defectAroma"><option value="pleasant">✓ Pleasant, fresh aroma</option><option value="cooked">⚠ Cooked / Burnt sugar</option><option value="sour">🚨 Sour / Fermented</option><option value="rancid">🚨 Rancid / Oily</option><option value="none">⚠ No distinct aroma</option><option value="chemical">🚨 Chemical / Fuel smell</option></select></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">🫙 Jar Test (7-10 days):</label><select id="defectJar"><option value="clear">✓ Glass remains clear</option><option value="foggy">🚨 Foggy glass / Condensation</option><option value="not_done">? Haven't done the jar test</option></select></div>
-                        </div>
-                        <button class="btn btn-primary" id="calcDefectBtn" style="margin-top: 1rem; width: 100%; justify-content: center;">🔍 Analyze Defects</button>
-                        <div id="defectResult" class="recommendation-box" style="display:none; margin-top: 1rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px;"><h4 style="margin-top:0;">🧠 Defect Diagnosis</h4><div id="defectResultContent"></div></div>
-                    </div>
-
-                    <div class="card">
-                        <h3>🧪 Water Activity (a<sub>w</sub>) & Shelf-Life Risk</h3>
-                        <div class="form-group">
-                            <label for="awMethod">Determine a<sub>w</sub> Using:</label>
-                            <select id="awMethod"><option value="estimate">📊 Method 1: Quick Estimate (Planner Data)</option><option value="analyzer">⚖️ Method 2: Moisture Analyzer</option><option value="direct">🧪 Method 3: Direct a<sub>w</sub> Meter</option></select>
-                        </div>
-                        <div id="awAnalyzerInput" class="form-group" style="display:none;"><label for="awMeasuredMC">Measured Moisture Content (%)</label><input type="number" id="awMeasuredMC" placeholder="e.g., 12.5" min="0" max="100" step="0.1"></div>
-                        <div id="awDirectInput" class="form-group" style="display:none;"><label for="awDirectValue">Water Activity (a<sub>w</sub>) Reading</label><input type="number" id="awDirectValue" placeholder="e.g., 0.62" min="0" max="1" step="0.001"></div>
-                        <button class="btn btn-primary" id="calcAwBtn" style="width: 100%; justify-content: center; margin-top: 0.5rem;">🧪 Analyze Water Activity</button>
-                        <div id="awResult" class="recommendation-box" style="display:none; margin-top: 1rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px;"><div id="awResultContent"></div></div>
-                    </div>
-
-                    <div class="card">
-                        <h3>💧 Rehydration Ratio (RR) Calculator</h3>
-                        <div class="calc-grid">
-                            <div class="form-group"><label for="rrDryWeight">Weight of Dried Sample (g)</label><input type="number" id="rrDryWeight" placeholder="e.g., 10" min="0.1" step="0.1"></div>
-                            <div class="form-group"><label for="rrWetWeight">Weight After Rehydration (g)</label><input type="number" id="rrWetWeight" placeholder="e.g., 35" min="0.1" step="0.1"></div>
-                        </div>
-                        <button class="btn btn-primary" id="calcRRBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💧 Calculate Rehydration Ratio</button>
-                        <div id="rrResult" class="recommendation-box" style="display:none; margin-top: 1rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px;"><div id="rrResultContent"></div></div>
-                    </div>
-
-                    <div class="card">
-                        <h3>👅 Practical Mouthfeel Diagnostic</h3>
-                        <div class="form-group">
-                            <label style="font-size: 0.85rem; font-weight: 600;">Dominant Mouthfeel:</label>
-                            <select id="mouthfeelTexture"><option value="crispy">Perfectly Crispy / Brittle</option><option value="chewy">Perfectly Chewy / Leathery</option><option value="sticky">Sticky / Tacky</option><option value="tough">Tough / Unpleasantly hard</option><option value="gritty">Gritty / Mealy / Chalky</option></select>
-                        </div>
-                        <button class="btn btn-primary" id="calcMouthfeelBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">👅 Analyze Mouthfeel</button>
-                        <div id="mouthfeelResult" class="recommendation-box" style="display:none; margin-top: 1rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px;"><div id="mouthfeelResultContent"></div></div>
-                    </div>
+                <div class="form-group">
+                  <label for="initialWeight">Initial Edible Weight (kg)</label>
+                  <input type="number" id="initialWeight" value="10" min="0.1" step="0.1">
                 </div>
 
-                <!-- TAB 4: FACILITY & HYGIENE -->
-                <div class="tab-panel" id="panel-facility">
-                    <div class="card">
-                        <h3>🗺️ Dynamic Hazard Map (Codex CAC/RCP 5-1971)</h3>
-                        <button class="btn btn-primary" id="generateHazardBtn" style="width: 100%; justify-content: center;">🗺️ Generate Hazard Map for Selected Matrix</button>
-                        <div id="hazardMapResult" style="display:none; margin-top: 1rem;"></div>
-                    </div>
-                    <div class="card">
-                        <h3>🎯 Critical Control Point (CCP) Validator</h3>
-                        <div class="calc-grid">
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">CCP 1: Blanching Temp (°C)</label><input type="number" id="ccp1Temp" placeholder="e.g., 90" min="0" max="100" step="0.5"></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">CCP 1: Blanching Time (min)</label><input type="number" id="ccp1Time" placeholder="e.g., 3" min="0" max="30" step="0.5"></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Room RH (%)</label><input type="number" id="ccp2RH" placeholder="e.g., 35" min="0" max="100" step="1"></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Room Temp (°C)</label><input type="number" id="ccp2Temp" placeholder="e.g., 22" min="0" max="40" step="0.5"></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">CCP 2: Cooling Time (hours)</label><input type="number" id="ccp2Time" placeholder="e.g., 2" min="0" max="24" step="0.5"></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">CCP 3: Product Temp Before Sealing (°C)</label><input type="number" id="ccp3ProductTemp" placeholder="e.g., 25" min="0" max="60" step="0.5"></div>
-                            <div class="form-group"><label style="font-size: 0.85rem; font-weight: 600;">CCP 3: Packaging Type</label><select id="ccp3Packaging"><option value="permeable">Permeable bag</option><option value="sealed_plastic">Sealed plastic bag</option><option value="barrier">Moisture-barrier</option><option value="barrier_o2">Moisture-barrier + O2 absorber</option></select></div>
-                        </div>
-                        <button class="btn btn-primary" id="validateCCPBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">🎯 Validate CCPs</button>
-                        <div id="ccpResult" style="display:none; margin-top: 1rem;"></div>
-                    </div>
-                    <div class="card">
-                        <h3>📋 Codex-Aligned Hygiene SOP Generator</h3>
-                        <button class="btn btn-primary" id="generateSOPBtn" style="width: 100%; justify-content: center;">📋 Generate Hygiene SOPs</button>
-                        <div id="sopResult" style="display:none; margin-top: 1rem;"></div>
-                    </div>
+                <div class="form-group">
+                  <label>Initial Moisture Content (WB %): <span id="mcInitVal" style="color:var(--accent); font-weight:600; font-family: 'JetBrains Mono', monospace;">85%</span></label>
+                  <input type="range" id="mcInit" min="30" max="98" value="85" step="0.5">
                 </div>
 
-                <!-- TAB 5: BATCH LOG -->
-                <div class="tab-panel" id="panel-batchlog">
-                    <div class="card">
-                        <h3>📋 Batch Processing Log & Post-Mortem</h3>
-                        <div class="calc-grid">
-                            <div class="form-group"><label for="logCropName">Crop Name</label><input type="text" id="logCropName" placeholder="e.g., Mango Slices"></div>
-                            <div class="form-group"><label for="logInitialWeight">Initial Weight (kg)</label><input type="number" id="logInitialWeight" placeholder="e.g., 10" step="0.1"></div>
-                            <div class="form-group"><label for="logFinalWeight">Actual Final Weight (kg)</label><input type="number" id="logFinalWeight" placeholder="e.g., 1.2" step="0.01"></div>
-                            <div class="form-group"><label for="logActualTime">Actual Drying Time (Hours)</label><input type="number" id="logActualTime" placeholder="e.g., 14" step="0.5"></div>
-                            <div class="form-group"><label for="logTemp">Actual Drying Temp (°C)</label><input type="number" id="logTemp" placeholder="e.g., 55" step="1"></div>
-                            <div class="form-group"><label for="logThickness">Actual Slice Thickness (mm)</label><input type="number" id="logThickness" placeholder="e.g., 5" step="1"></div>
-                            <div class="form-group"><label for="logEnergy">Actual Energy Consumed (kWh)</label><input type="number" id="logEnergy" placeholder="e.g., 45" step="0.1"></div>
-                            <div class="form-group"><label for="logRoomRH">Room RH During Drying (%)</label><input type="number" id="logRoomRH" placeholder="e.g., 55" step="1"></div>
-                            <div class="form-group"><label for="logPreTreatment">Pre-treatment Used</label><select id="logPreTreatment"><option value="none">None</option><option value="blanching">Steam Blanching</option><option value="citric">Citric Acid Dip</option><option value="ascorbic">Ascorbic Acid Dip</option><option value="sulfite">Sulfite Dip</option></select></div>
-                            <div class="form-group"><label for="logFinalTexture">Final Texture / Mouthfeel</label><select id="logFinalTexture"><option value="perfect">Perfect</option><option value="sticky">Sticky / Soggy</option><option value="brittle">Too Brittle</option><option value="casehardened">Case Hardened</option><option value="moldy">Moldy / Spoiled</option><option value="discolored">Discolored</option></select></div>
-                            <div class="form-group"><label for="logQualityGrade">Quality Grade</label><select id="logQualityGrade"><option value="A">Grade A — Premium</option><option value="B">Grade B — Good</option><option value="C">Grade C — Acceptable</option><option value="D">Grade D — Below standard</option><option value="F">Grade F — Rejected</option></select></div>
-                            <div class="form-group" style="grid-column: 1 / -1;"><label for="logNotes">Notes / Observations</label><textarea id="logNotes" rows="3" placeholder="Any observations..."></textarea></div>
-                        </div>
-                        <button class="btn btn-primary" id="saveBatchBtn" style="width: 100%; justify-content: center; margin-top: 1rem;">💾 Save Batch & Analyze</button>
-                        <div id="troubleshootResult" class="recommendation-box" style="display:none; margin-top: 1.5rem; padding: 1rem; background: var(--bg-primary); border-radius: 8px;"><h4 style="margin-top:0;">🔍 Post-Mortem Diagnosis</h4><p id="troubleshootText"></p></div>
-                    </div>
-                    <div class="card">
-                        <h3>📚 Saved Batches</h3>
-                        <div id="batchLogList"><div style="text-align:center; color:var(--text-secondary); padding:2rem;">No batches saved yet.</div></div>
-                        <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                            <button class="btn btn-secondary" id="exportBatchLog">📥 Export CSV</button>
-                            <button class="btn btn-secondary" id="exportBatchJSON">📦 Export JSON</button>
-                            <button class="btn btn-danger" id="clearBatchLog" style="background: #ef4444; color: white; border: none;">🗑️ Clear All</button>
-                        </div>
-                    </div>
+                <div class="form-group">
+                  <label>Target Final Moisture (WB %): <span id="mcFinalVal" style="color:var(--accent); font-weight:600; font-family: 'JetBrains Mono', monospace;">15%</span></label>
+                  <input type="range" id="mcFinal" min="5" max="30" value="15" step="0.5">
+                  <div class="hint" id="mcFinalHint">Safe storage usually requires &lt; 20% WB.</div>
                 </div>
+
+                <div class="form-group">
+                  <label for="mcEq">Equilibrium Moisture Content, M<sub>e</sub> (WB %)</label>
+                  <input type="number" id="mcEq" value="3.5" min="0" max="15" step="0.5">
+                  <div class="hint">The lowest moisture level your product can reach in your current drying environment.</div>
+                </div>
+
+                <div class="form-group">
+                  <label for="sliceThickness">Slice Thickness (mm)</label>
+                  <input type="number" id="sliceThickness" value="5" min="1" max="50" step="1">
+                </div>
+
+                <div class="toggle-group">
+                  <input type="checkbox" id="hasExhaustControl" checked>
+                  <label for="hasExhaustControl">Dehydrator has adjustable air intake/exhaust</label>
+                </div>
+
+                <div id="phaseBuilder">
+                  <div class="form-group">
+                    <label for="numPhases">Number of Drying Phases</label>
+                    <select id="numPhases">
+                      <option value="1">1 Phase (Constant Temp)</option>
+                      <option value="2" selected>2 Phases (Standard Two-Stage)</option>
+                      <option value="3">3 Phases (Advanced)</option>
+                      <option value="4">4 Phases (Complex)</option>
+                      <option value="5">5 Phases (Precision)</option>
+                      <option value="6">6 Phases (High-Precision)</option>
+                      <option value="7">7 Phases (Research-Grade)</option>
+                      <option value="8">8 Phases (Maximum Control)</option>
+                    </select>
+                  </div>
+                  <div id="phaseInputsContainer"></div>
+                </div>
+
+                <button class="btn btn-primary btn-full" id="calcKineticsBtn">🧮 Simulate & Validate Drying Plan</button>
+              </div>
+
+              <!-- Results -->
+              <div class="tool-card">
+                <div class="card-header">
+                  <h3>📊 Scientific Results</h3>
+                  <span class="badge">Output</span>
+                </div>
+                <div class="result-grid">
+                  <div class="result-card success">
+                    <div class="label">Final Dried Weight</div>
+                    <div class="value" id="resFinalWeight">—</div>
+                    <div class="unit">kg</div>
+                  </div>
+                  <div class="result-card">
+                    <div class="label">Water Removed</div>
+                    <div class="value" id="resWaterRemoved">—</div>
+                    <div class="unit">kg</div>
+                  </div>
+                  <div class="result-card warning">
+                    <div class="label">Yield Percentage</div>
+                    <div class="value" id="resYield">—</div>
+                    <div class="unit">%</div>
+                  </div>
+                  <div class="result-card info">
+                    <div class="label">Total Est. Drying Time</div>
+                    <div class="value" id="resTime">—</div>
+                    <div class="unit">hours</div>
+                  </div>
+                  <div class="result-card">
+                    <div class="label">Min. Evap. Energy</div>
+                    <div class="value" id="resMinEnergy">—</div>
+                    <div class="unit">kWh</div>
+                  </div>
+                </div>
+                <div id="phaseSchedule" style="margin-top: 20px;"></div>
+                <div class="recommendation-box" id="kineticsRecommendations">
+                  <h4>💡 Scientific Recommendations</h4>
+                  <ul id="recList">
+                    <li>Run calculations to see personalized recommendations.</li>
+                  </ul>
+                </div>
+              </div>
             </div>
+          </div>
+
+          <!-- TAB 2: ENVIRONMENT -->
+          <div class="tab-panel" id="panel-environment">
+            <div class="calc-grid">
+              <div class="tool-card">
+                <div class="card-header">
+                  <h3>🌡️ Drying Room Conditions</h3>
+                  <span class="badge">Input</span>
+                </div>
+                <div class="form-group">
+                  <label for="altitude">Altitude (meters above sea level)</label>
+                  <input type="number" id="altitude" value="1350" min="0" max="9000" step="10">
+                  <div class="hint">Kathmandu ≈ 1350m, Pokhara ≈ 800m, Terai ≈ 100m</div>
+                </div>
+                <div class="form-group">
+                  <label for="roomTemp">Drying Room Temperature (°C)</label>
+                  <input type="number" id="roomTemp" value="45" min="20" max="80" step="0.5">
+                </div>
+                <div class="form-group">
+                  <label for="roomRH">Drying Room Relative Humidity (%)</label>
+                  <input type="number" id="roomRH" value="40" min="0" max="100" step="1">
+                </div>
+                <button class="btn btn-primary btn-full" id="calcEnvBtn">🌡️ Analyze Room Air Thirst</button>
+                
+                <div class="result-grid">
+                  <div class="result-card"><div class="label">Barometric Pressure</div><div class="value" id="resPressure">—</div><div class="unit">kPa</div></div>
+                  <div class="result-card"><div class="label">Dew Point</div><div class="value" id="resDewPoint">—</div><div class="unit">°C</div></div>
+                  <div class="result-card warning"><div class="label">VPD (Air Thirst)</div><div class="value" id="resVPD">—</div><div class="unit">kPa</div></div>
+                  <div class="result-card info"><div class="label">Humidity Ratio (W)</div><div class="value" id="resAbsHumidity">—</div><div class="unit">g/kg</div></div>
+                  <div class="result-card"><div class="label">Abs. Humidity</div><div class="value" id="resVolHumidity">—</div><div class="unit">g/m³</div></div>
+                  <div class="result-card"><div class="label">Specific Enthalpy</div><div class="value" id="resEnthalpy">—</div><div class="unit">kJ/kg</div></div>
+                </div>
+              </div>
+              <div class="tool-card">
+                <div class="card-header">
+                  <h3>⚙️ Equipment Recommendations</h3>
+                  <span class="badge">Advice</span>
+                </div>
+                <div class="recommendation-box" style="margin-top: 0;">
+                  <h4>🏠 What You Can Do (Pick ONE)</h4>
+                  <ul id="roomList"><li>Enter your drying room conditions to see recommendations.</li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: QUALITY & SENSORY -->
+          <div class="tab-panel" id="panel-quality">
+            <div class="tool-card">
+              <div class="card-header">
+                <h3>🔍 Advanced Defect Diagnostic</h3>
+                <span class="badge">QA</span>
+              </div>
+              <div class="calc-grid">
+                <div class="form-group"><label>👁️ Visual Appearance:</label><select id="defectVisual"><option value="uniform">✓ Uniform color, matte surface</option><option value="darkened">⚠ Darkened / Brown spots</option><option value="enzymatic_brown">⚠ Enzymatic browning</option><option value="glossy">⚠ Glossy / Sweating</option><option value="mold">🚨 Visible mold</option><option value="spotted">⚠ Uneven color</option><option value="shriveled">⚠ Severely shriveled</option></select></div>
+                <div class="form-group"><label>✋ Tactile / Bend Test:</label><select id="defectTactile"><option value="perfect">✓ Perfect pliable / leathery</option><option value="sticky">⚠ Sticky / Tacky</option><option value="hard_outside">⚠ Hard outside, soft inside</option><option value="brittle">⚠ Too brittle</option><option value="tough">⚠ Tough / Unpleasantly hard</option><option value="powdery">⚠ Powdery / Mealy</option></select></div>
+                <div class="form-group"><label>👃 Aroma / Smell:</label><select id="defectAroma"><option value="pleasant">✓ Pleasant, fresh aroma</option><option value="cooked">⚠ Cooked / Burnt sugar</option><option value="sour">🚨 Sour / Fermented</option><option value="rancid">🚨 Rancid / Oily</option><option value="none">⚠ No distinct aroma</option><option value="chemical">🚨 Chemical / Fuel smell</option></select></div>
+                <div class="form-group"><label>🫙 Jar Test (7-10 days):</label><select id="defectJar"><option value="clear">✓ Glass remains clear</option><option value="foggy">🚨 Foggy glass / Condensation</option><option value="not_done">? Haven't done the jar test</option></select></div>
+              </div>
+              <button class="btn btn-primary btn-full" id="calcDefectBtn">🔍 Analyze Defects</button>
+              <div id="defectResult" class="recommendation-box" style="display:none;"><h4>🧠 Defect Diagnosis</h4><div id="defectResultContent"></div></div>
+            </div>
+
+            <div class="tool-card">
+              <div class="card-header">
+                <h3>🧪 Water Activity (a<sub>w</sub>) & Shelf-Life Risk</h3>
+                <span class="badge">Safety</span>
+              </div>
+              <div class="form-group">
+                <label for="awMethod">Determine a<sub>w</sub> Using:</label>
+                <select id="awMethod"><option value="estimate">📊 Method 1: Quick Estimate (Planner Data)</option><option value="analyzer">⚖️ Method 2: Moisture Analyzer</option><option value="direct">🧪 Method 3: Direct a<sub>w</sub> Meter</option></select>
+              </div>
+              <div id="awAnalyzerInput" class="form-group" style="display:none;"><label for="awMeasuredMC">Measured Moisture Content (%)</label><input type="number" id="awMeasuredMC" placeholder="e.g., 12.5" min="0" max="100" step="0.1"></div>
+              <div id="awDirectInput" class="form-group" style="display:none;"><label for="awDirectValue">Water Activity (a<sub>w</sub>) Reading</label><input type="number" id="awDirectValue" placeholder="e.g., 0.62" min="0" max="1" step="0.001"></div>
+              <button class="btn btn-primary btn-full" id="calcAwBtn">🧪 Analyze Water Activity</button>
+              <div id="awResult" class="recommendation-box" style="display:none;"><div id="awResultContent"></div></div>
+            </div>
+
+            <div class="calc-grid">
+              <div class="tool-card">
+                <div class="card-header">
+                  <h3>💧 Rehydration Ratio (RR)</h3>
+                  <span class="badge">Metric</span>
+                </div>
+                <div class="form-group"><label for="rrDryWeight">Weight of Dried Sample (g)</label><input type="number" id="rrDryWeight" placeholder="e.g., 10" min="0.1" step="0.1"></div>
+                <div class="form-group"><label for="rrWetWeight">Weight After Rehydration (g)</label><input type="number" id="rrWetWeight" placeholder="e.g., 35" min="0.1" step="0.1"></div>
+                <button class="btn btn-primary btn-full" id="calcRRBtn">💧 Calculate Rehydration Ratio</button>
+                <div id="rrResult" class="recommendation-box" style="display:none;"><div id="rrResultContent"></div></div>
+              </div>
+              <div class="tool-card">
+                <div class="card-header">
+                  <h3>👅 Mouthfeel Diagnostic</h3>
+                  <span class="badge">Sensory</span>
+                </div>
+                <div class="form-group">
+                  <label>Dominant Mouthfeel:</label>
+                  <select id="mouthfeelTexture"><option value="crispy">Perfectly Crispy / Brittle</option><option value="chewy">Perfectly Chewy / Leathery</option><option value="sticky">Sticky / Tacky</option><option value="tough">Tough / Unpleasantly hard</option><option value="gritty">Gritty / Mealy / Chalky</option></select>
+                </div>
+                <button class="btn btn-primary btn-full" id="calcMouthfeelBtn">👅 Analyze Mouthfeel</button>
+                <div id="mouthfeelResult" class="recommendation-box" style="display:none;"><div id="mouthfeelResultContent"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: FACILITY & HYGIENE -->
+          <div class="tab-panel" id="panel-facility">
+            <div class="tool-card">
+              <div class="card-header">
+                <h3>🗺️ Dynamic Hazard Map (Codex CAC/RCP 5-1971)</h3>
+                <span class="badge">HACCP</span>
+              </div>
+              <button class="btn btn-primary btn-full" id="generateHazardBtn">🗺️ Generate Hazard Map for Selected Matrix</button>
+              <div id="hazardMapResult" style="display:none; margin-top: 1rem;"></div>
+            </div>
+            <div class="tool-card">
+              <div class="card-header">
+                <h3>🎯 Critical Control Point (CCP) Validator</h3>
+                <span class="badge">Validation</span>
+              </div>
+              <div class="calc-grid">
+                <div class="form-group"><label>CCP 1: Blanching Temp (°C)</label><input type="number" id="ccp1Temp" placeholder="e.g., 90" min="0" max="100" step="0.5"></div>
+                <div class="form-group"><label>CCP 1: Blanching Time (min)</label><input type="number" id="ccp1Time" placeholder="e.g., 3" min="0" max="30" step="0.5"></div>
+                <div class="form-group"><label>CCP 2: Cooling Room RH (%)</label><input type="number" id="ccp2RH" placeholder="e.g., 35" min="0" max="100" step="1"></div>
+                <div class="form-group"><label>CCP 2: Cooling Room Temp (°C)</label><input type="number" id="ccp2Temp" placeholder="e.g., 22" min="0" max="40" step="0.5"></div>
+                <div class="form-group"><label>CCP 2: Cooling Time (hours)</label><input type="number" id="ccp2Time" placeholder="e.g., 2" min="0" max="24" step="0.5"></div>
+                <div class="form-group"><label>CCP 3: Product Temp Before Sealing (°C)</label><input type="number" id="ccp3ProductTemp" placeholder="e.g., 25" min="0" max="60" step="0.5"></div>
+                <div class="form-group"><label>CCP 3: Packaging Type</label><select id="ccp3Packaging"><option value="permeable">Permeable bag</option><option value="sealed_plastic">Sealed plastic bag</option><option value="barrier">Moisture-barrier</option><option value="barrier_o2">Moisture-barrier + O2 absorber</option></select></div>
+              </div>
+              <button class="btn btn-primary btn-full" id="validateCCPBtn">🎯 Validate CCPs</button>
+              <div id="ccpResult" style="display:none; margin-top: 1rem;"></div>
+            </div>
+            <div class="tool-card">
+              <div class="card-header">
+                <h3>📋 Codex-Aligned Hygiene SOP Generator</h3>
+                <span class="badge">SOP</span>
+              </div>
+              <button class="btn btn-primary btn-full" id="generateSOPBtn">📋 Generate Hygiene SOPs</button>
+              <div id="sopResult" style="display:none; margin-top: 1rem;"></div>
+            </div>
+          </div>
+
+          <!-- TAB 5: BATCH LOG -->
+          <div class="tab-panel" id="panel-batchlog">
+            <div class="tool-card">
+              <div class="card-header">
+                <h3>📋 Batch Processing Log & Post-Mortem</h3>
+                <span class="badge">Log</span>
+              </div>
+              <div class="calc-grid">
+                <div class="form-group"><label for="logCropName">Crop Name</label><input type="text" id="logCropName" placeholder="e.g., Mango Slices"></div>
+                <div class="form-group"><label for="logInitialWeight">Initial Weight (kg)</label><input type="number" id="logInitialWeight" placeholder="e.g., 10" step="0.1"></div>
+                <div class="form-group"><label for="logFinalWeight">Actual Final Weight (kg)</label><input type="number" id="logFinalWeight" placeholder="e.g., 1.2" step="0.01"></div>
+                <div class="form-group"><label for="logActualTime">Actual Drying Time (Hours)</label><input type="number" id="logActualTime" placeholder="e.g., 14" step="0.5"></div>
+                <div class="form-group"><label for="logTemp">Actual Drying Temp (°C)</label><input type="number" id="logTemp" placeholder="e.g., 55" step="1"></div>
+                <div class="form-group"><label for="logThickness">Actual Slice Thickness (mm)</label><input type="number" id="logThickness" placeholder="e.g., 5" step="1"></div>
+                <div class="form-group"><label for="logEnergy">Actual Energy Consumed (kWh)</label><input type="number" id="logEnergy" placeholder="e.g., 45" step="0.1"></div>
+                <div class="form-group"><label for="logRoomRH">Room RH During Drying (%)</label><input type="number" id="logRoomRH" placeholder="e.g., 55" step="1"></div>
+                <div class="form-group"><label for="logPreTreatment">Pre-treatment Used</label><select id="logPreTreatment"><option value="none">None</option><option value="blanching">Steam Blanching</option><option value="citric">Citric Acid Dip</option><option value="ascorbic">Ascorbic Acid Dip</option><option value="sulfite">Sulfite Dip</option></select></div>
+                <div class="form-group"><label for="logFinalTexture">Final Texture / Mouthfeel</label><select id="logFinalTexture"><option value="perfect">Perfect</option><option value="sticky">Sticky / Soggy</option><option value="brittle">Too Brittle</option><option value="casehardened">Case Hardened</option><option value="moldy">Moldy / Spoiled</option><option value="discolored">Discolored</option></select></div>
+                <div class="form-group"><label for="logQualityGrade">Quality Grade</label><select id="logQualityGrade"><option value="A">Grade A — Premium</option><option value="B">Grade B — Good</option><option value="C">Grade C — Acceptable</option><option value="D">Grade D — Below standard</option><option value="F">Grade F — Rejected</option></select></div>
+                <div class="form-group" style="grid-column: 1 / -1;"><label for="logNotes">Notes / Observations</label><textarea id="logNotes" rows="3" placeholder="Any observations..."></textarea></div>
+              </div>
+              <button class="btn btn-primary btn-full" id="saveBatchBtn">💾 Save Batch & Analyze</button>
+              <div id="troubleshootResult" class="recommendation-box" style="display:none;"><h4>🔍 Post-Mortem Diagnosis</h4><p id="troubleshootText"></p></div>
+            </div>
+            <div class="tool-card">
+              <div class="card-header">
+                <h3>📚 Saved Batches</h3>
+                <span class="badge">History</span>
+              </div>
+              <div id="batchLogList"><div style="text-align:center; color:var(--text-muted); padding:32px; font-style:italic;">No batches saved yet.</div></div>
+              <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn btn-ghost" id="exportBatchLog">📥 Export CSV</button>
+                <button class="btn btn-ghost" id="exportBatchJSON">📦 Export JSON</button>
+                <button class="btn btn-danger" id="clearBatchLog">🗑️ Clear All</button>
+              </div>
+            </div>
+          </div>
+
         </div>
-        <!-- ============================================ -->
-        <!-- END OF DEHYDRATION ENGINE APP                -->
-        <!-- ============================================ -->
+      </div>
+    </main>
+  </div>
+</div>
 
-    </div>
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-    <!-- DIGITAL GARDEN FOOTER -->
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
 
-    <!-- GARDEN SCRIPTS -->
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
+<!-- DEHYDRATION ENGINE SCRIPT (Module) -->
+<script type="module" src="../js/dehydration-engine-ui.js"></script>
+
+<script>
+    // Simple Tab Switcher for this specific tool (in case the main UI JS doesn't handle it)
+    document.querySelectorAll('.tool-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Range slider value display updaters
+    const mcInit = document.getElementById('mcInit');
+    const mcInitVal = document.getElementById('mcInitVal');
+    if(mcInit) mcInit.addEventListener('input', () => mcInitVal.textContent = mcInit.value + '%');
     
-    <!-- DEHYDRATION ENGINE SCRIPT (Module) -->
-    <script type="module" src="js/dehydration-engine-ui.js"></script>
+    const mcFinal = document.getElementById('mcFinal');
+    const mcFinalVal = document.getElementById('mcFinalVal');
+    if(mcFinal) mcFinal.addEventListener('input', () => mcFinalVal.textContent = mcFinal.value + '%');
+</script>
 </body>
 </html>
