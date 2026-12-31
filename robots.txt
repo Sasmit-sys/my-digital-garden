@@ -54,9 +54,10 @@ Disallow: /admin/
 Disallow: /admin-nav.html
 Disallow: /analytics.html
 Disallow: /404.html
+Disallow: /feedback.html
 
 # Protect configuration and data files from being indexed or scraped
-Disallow: /*.json$
+Disallow: /*.json
 
 # ========================================
 # 3. SITEMAP
