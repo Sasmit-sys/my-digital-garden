@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   
   <!-- Branding & Theme -->
   <title>Admin Panel | Sasmit Adhikari</title>
   <meta name="description" content="Content management system for Sasmit Adhikari's Digital Garden">
-  <meta name="theme-color" content="#f59e0b" />
+  <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   
-  <!-- Fonts (Matches your main site for a cohesive feel) -->
+  <!-- Fonts (Matches your main site) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Sveltia CMS with a CDN fallback -->
   <script>
@@ -31,51 +31,118 @@
   ></script>
 
   <style>
-    /* Loading state before React hydrates */
+    /* Warm Paper Theme Variables */
+    :root {
+      --bg-canvas: #F6F4EF;
+      --bg-card: #FFFFFF;
+      --text-primary: #1E1E1C;
+      --text-muted: #6B6860;
+      --border-subtle: #E2DDD2;
+      --accent: #2C3E35;
+      --accent-text: #FFFFFF;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-heading: 'Newsreader', serif;
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #121316;
+      --bg-card: #1E2025;
+      --text-primary: #EDEDEB;
+      --text-muted: #9A9890;
+      --border-subtle: #2A2D34;
+      --accent: #D4A373;
+      --accent-text: #121316;
+    }
+
     body {
       margin: 0;
-      background-color: #0a0a0f; /* Matches your dark theme bg-primary */
-      color: #a1a1aa;
-      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
       display: flex;
       justify-content: center;
       align-items: center;
       height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
-    .loading-container {
+
+    .loading-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 48px 32px;
       text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+      max-width: 400px;
+      width: 90%;
     }
+
+    .logo-text {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 8px 0;
+    }
+
+    .loading-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0 0 24px 0;
+      line-height: 1.5;
+    }
+
     .spinner {
-      width: 40px;
-      height: 40px;
-      border: 3px solid rgba(245, 158, 11, 0.2);
-      border-top-color: #f59e0b;
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border-subtle);
+      border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
-      margin: 0 auto 1rem;
+      margin: 0 auto 24px auto;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: opacity 0.2s;
     }
+    .error-btn:hover { opacity: 0.9; }
   </style>
 </head>
 <body>
+
   <!-- Loading fallback (Sveltia CMS will replace this when ready) -->
-  <div class="loading-container" id="loading-fallback">
+  <div class="loading-card" id="loading-fallback">
     <div class="spinner"></div>
-    <p>Loading Content Manager...</p>
+    <h1 class="logo-text">Content Manager</h1>
+    <p class="loading-sub">Loading the Digital Garden tools...</p>
   </div>
+  
   <noscript>
-    <p>JavaScript is required to use the content manager.</p>
+    <div class="loading-card">
+      <p class="loading-sub">JavaScript is required to use the content manager.</p>
+    </div>
   </noscript>
+
   <script>
+    // Show error state if CMS takes longer than 20 seconds
     setTimeout(() => {
       const fallback = document.getElementById('loading-fallback');
       if (!fallback) return;
       fallback.innerHTML = `
-        <p>Content Manager could not load.</p>
-        <p>Please check your connection and refresh the page.</p>
-        <button type="button" onclick="location.reload()">Retry</button>
+        <div style="font-size: 2rem; margin-bottom: 16px;">⚠️</div>
+        <h1 class="logo-text">Unable to Load</h1>
+        <p class="loading-sub">Content Manager could not connect. Please check your connection and refresh.</p>
+        <button type="button" class="error-btn" onclick="location.reload()">Retry</button>
       `;
     }, 20000);
   </script>
