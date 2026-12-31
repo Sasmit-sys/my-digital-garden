@@ -5,226 +5,330 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Signature Background Remover (हस्ताक्षर) | Sasmit Adhikari</title>
     <meta name="description" content="Remove the background from a photo of your signature and download a transparent PNG. Free and private: the photo stays on your device.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    <script src="theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; }
+        .tool-page { max-width: 820px; margin: 0 auto; }
+        .page-head { margin-bottom: 28px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group select, .form-group input[type="file"] {
+            width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t);
+        }
+        .form-group select:focus { outline: none; border-color: var(--accent); }
+        .form-group input[type="file"] { padding: 8px; }
+
+        .range-row { display: flex; align-items: center; gap: 12px; }
+        .range-row input[type="range"] { flex: 1; }
+        .range-value { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--accent); font-weight: 600; min-width: 50px; text-align: right; }
+
+        input[type="range"] {
+            width: 100%; height: 6px; background: var(--border-subtle); border-radius: 3px;
+            outline: none; -webkit-appearance: none; appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
+            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.1); transition: transform 0.2s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
+            cursor: pointer; border: none;
+        }
+
+        .canvas-wrap {
+            text-align: center; margin: 16px 0;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px;
+        }
+        .canvas-wrap canvas {
+            max-width: 100%; height: auto; border-radius: 8px;
+            background: repeating-conic-gradient(var(--border-subtle) 0 25%, transparent 0 50%) 50% / 16px 16px;
+        }
+        .canvas-hint { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
+
+        .action-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; flex: 1; justify-content: center; }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .msg { font-weight: 600; color: var(--accent); min-height: 1.5em; margin-top: 16px; font-size: 0.9rem; text-align: center; }
+
+        .info-note { margin-top: 20px; padding: 16px; background: var(--bg-canvas); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        .info-note strong { color: var(--text-primary); }
+
+        @media (max-width: 768px) {
+            .page-head h1 { font-size: 1.6rem; }
+            .action-row { flex-direction: column; }
+        }
+    </style>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <section class="tool-section">
-        <div class="back-button">
-            <a href="tools.html">← Back to Tools</a>
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>✍️ Signature Background Remover</h1>
+          <p>हस्ताक्षरको पृष्ठभूमि हटाउनुहोस् — Remove the background from a photo of your signature and download a transparent PNG.</p>
+          <div class="privacy-badge">🔒 100% Private. Your photo is never uploaded. All processing happens in your browser.</div>
         </div>
+
+        <!-- Upload Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>📤 Upload Signature</h3>
+            <span class="badge">Step 1</span>
+          </div>
+          <div class="form-group">
+            <label for="file">Signature photo / फोटो</label>
+            <input type="file" id="file" accept="image/*">
+          </div>
+          <div class="info-note" style="margin-top: 0; border-left: none; background: var(--bg-canvas); border-radius: 8px;">
+            <strong>💡 Tip:</strong> Sign with a dark pen on plain white paper and take a close photo. This tool will remove the paper background and give you a transparent PNG.
+          </div>
+        </div>
+
+        <!-- Settings Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>⚙️ Cleaning Settings</h3>
+            <span class="badge">Step 2</span>
+          </div>
+
+          <div class="form-group">
+            <label for="str">Cleaning strength / सफाई शक्ति</label>
+            <div class="range-row">
+              <input type="range" id="str" min="5" max="70" value="22">
+              <span class="range-value" id="strVal">22</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ink">Ink colour / मसीको रङ</label>
+            <select id="ink">
+              <option value="">Original</option>
+              <option value="0,0,0">Black (कालो)</option>
+              <option value="20,50,160">Blue (निलो)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Preview Card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>👁️ Preview (Transparent)</h3>
+            <span class="badge">Result</span>
+          </div>
+          <div class="canvas-wrap">
+            <div class="canvas-hint">Checkerboard shows transparency</div>
+            <canvas id="out" width="600" height="200" aria-label="Result preview"></canvas>
+          </div>
+          <div class="action-row">
+            <button id="dl" class="btn btn-primary" disabled>📥 Download transparent PNG</button>
+          </div>
+          <p id="msg" role="status" class="msg"></p>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
+
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
+
+<script>
+    const $ = id => document.getElementById(id);
+    const out = $('out');
+    const strInput = $('str');
+    const strVal = $('strVal');
+    let src = null;
+
+    strInput.addEventListener('input', () => {
+        strVal.textContent = strInput.value;
+        render();
+    });
+
+    $('file').onchange = async e => {
+        src = null;
+        render();
+        const f = e.target.files[0];
+        if (!f) return;
         
-        <h1 class="tool-page-title">✍️ Signature Background Remover<br><span style="font-size: 1.2rem; font-weight: 400;">हस्ताक्षरको पृष्ठभूमि हटाउनुहोस्</span></h1>
-        
-        <div class="privacy-notice">
-            <strong>🔒 100% Private & Secure</strong><br>
-            Your photo is never uploaded. All processing happens entirely in your browser.
-        </div>
-
-        <div class="tool-card-internal">
-            <p class="tool-description">Sign with a dark pen on plain white paper and take a close photo. This tool will remove the paper background and give you a transparent PNG.</p>
-            
-            <div class="form-group">
-                <label for="file">Signature photo / फोटो</label>
-                <input type="file" id="file" accept="image/*" class="tool-input">
-            </div>
-
-            <div class="form-group">
-                <label for="str">Cleaning strength / सफाई शक्ति</label>
-                <input type="range" id="str" min="5" max="70" value="22" class="tool-range">
-                <span class="range-value" id="strVal">22</span>
-            </div>
-
-            <div class="form-group">
-                <label for="ink">Ink colour / मसीको रङ</label>
-                <select id="ink" class="tool-input">
-                    <option value="">Original</option>
-                    <option value="0,0,0">Black (कालो)</option>
-                    <option value="20,50,160">Blue (निलो)</option>
-                </select>
-            </div>
-
-            <div style="text-align: center; margin: 2rem 0;">
-                <p style="margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);">Preview (Checkerboard shows transparency)</p>
-                <!-- Checkerboard adapts to dark/light mode using CSS variables -->
-                <canvas id="out" width="600" height="200" aria-label="Result preview" style="max-width: 100%; height: auto; border: 2px solid var(--border); border-radius: var(--radius-md); background: repeating-conic-gradient(var(--bg-tertiary) 0 25%, var(--bg-secondary) 0 50%) 0 0 / 20px 20px;"></canvas>
-            </div>
-
-            <button id="dl" class="tool-button" disabled>Download transparent PNG</button>
-            <p id="msg" role="status" style="margin-top: 1rem; font-weight: 600; color: var(--accent); min-height: 1.5em;"></p>
-        </div>
-    </section>
-
-    <!-- STATIC FOOTER HTML -->
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
-
-    <!-- SCRIPTS -->
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
-
-    <script>
-        document.getElementById('currentYear').textContent = new Date().getFullYear();
-
-        const $ = id => document.getElementById(id);
-        const out = $('out');
-        const strInput = $('str');
-        const strVal = $('strVal');
-        let src = null;
-
-        // Update range value display in real-time
-        strInput.addEventListener('input', () => {
-            strVal.textContent = strInput.value;
+        const url = URL.createObjectURL(f);
+        const im = new Image();
+        try {
+            im.src = url;
+            await im.decode();
+            const s = Math.min(1, 1600 / Math.max(im.width, im.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(im.width * s);
+            c.height = Math.round(im.height * s);
+            const x = c.getContext('2d');
+            x.fillStyle = '#fff';
+            x.fillRect(0, 0, c.width, c.height);
+            x.drawImage(im, 0, 0, c.width, c.height);
+            src = x.getImageData(0, 0, c.width, c.height);
             render();
-        });
-
-        $('file').onchange = async e => {
-            src = null;
-            render();
-            const f = e.target.files[0];
-            if (!f) return;
-            
-            const url = URL.createObjectURL(f);
-            const im = new Image();
-            try {
-                im.src = url;
-                await im.decode();
-                const s = Math.min(1, 1600 / Math.max(im.width, im.height));
-                const c = document.createElement('canvas');
-                c.width = Math.round(im.width * s);
-                c.height = Math.round(im.height * s);
-                const x = c.getContext('2d');
-                x.fillStyle = '#fff';
-                x.fillRect(0, 0, c.width, c.height);
-                x.drawImage(im, 0, 0, c.width, c.height);
-                src = x.getImageData(0, 0, c.width, c.height);
-                render();
-            } catch (err) {
-                $('msg').textContent = 'Could not open this image. Please use a JPG or PNG.';
-            }
-            URL.revokeObjectURL(url);
-        };
-
-        function render() {
-            $('dl').disabled = true;
-            $('msg').textContent = '';
-            const x = out.getContext('2d');
-            
-            if (!src) {
-                x.clearRect(0, 0, out.width, out.height);
-                return;
-            }
-            
-            const { width: w, height: h, data: d } = src;
-            const n = w * h;
-            
-            // Brightness, plus a summed table to find the local paper brightness (handles shadows)
-            const g = new Float32Array(n);
-            const sum = new Float64Array((w + 1) * (h + 1));
-            
-            for (let y = 0; y < h; y++) {
-                let row = 0;
-                for (let i = 0; i < w; i++) {
-                    const p = y * w + i;
-                    g[p] = .299 * d[p * 4] + .587 * d[p * 4 + 1] + .114 * d[p * 4 + 2];
-                    row += g[p];
-                    sum[(y + 1) * (w + 1) + i + 1] = sum[y * (w + 1) + i + 1] + row;
-                }
-            }
-            
-            const r = Math.max(15, Math.round(Math.max(w, h) / 16));
-            const t = +$('str').value;
-            const ink = $('ink').value;
-            const res = new ImageData(w, h);
-            const o = res.data;
-            
-            let x0 = w, y0 = h, x1 = -1, y1 = -1;
-            
-            for (let y = 0; y < h; y++) {
-                for (let i = 0; i < w; i++) {
-                    const a = Math.max(0, i - r);
-                    const b = Math.min(w, i + r + 1);
-                    const c = Math.max(0, y - r);
-                    const e = Math.min(h, y + r + 1);
-                    
-                    const mean = (sum[e * (w + 1) + b] - sum[c * (w + 1) + b] - sum[e * (w + 1) + a] + sum[c * (w + 1) + a]) / ((b - a) * (e - c));
-                    const p = y * w + i;
-                    const alpha = Math.min(1, Math.max(0, (mean - g[p] - t) / 25));
-                    
-                    if (!alpha) continue;
-                    
-                    const q = p * 4;
-                    const col = ink ? ink.split(',').map(Number) : [d[q], d[q + 1], d[q + 2]];
-                    
-                    o[q] = col[0];
-                    o[q + 1] = col[1];
-                    o[q + 2] = col[2];
-                    o[q + 3] = alpha * 255;
-                    
-                    if (alpha > .5) {
-                        x0 = Math.min(x0, i);
-                        x1 = Math.max(x1, i);
-                        y0 = Math.min(y0, y);
-                        y1 = Math.max(y1, y);
-                    }
-                }
-            }
-            
-            if (x1 < 0) {
-                out.width = 600;
-                out.height = 200;
-                $('msg').textContent = 'No signature found. Move the slider left or retake the photo with better lighting.';
-                return;
-            }
-            
-            const m = 12;
-            x0 = Math.max(0, x0 - m);
-            y0 = Math.max(0, y0 - m);
-            x1 = Math.min(w - 1, x1 + m);
-            y1 = Math.min(h - 1, y1 + m);
-            
-            out.width = x1 - x0 + 1;
-            out.height = y1 - y0 + 1;
-            out.getContext('2d').putImageData(res, -x0, -y0);
-            $('dl').disabled = false;
+        } catch (err) {
+            $('msg').textContent = 'Could not open this image. Please use a JPG or PNG.';
         }
+        URL.revokeObjectURL(url);
+    };
 
-        $('ink').onchange = render;
+    function render() {
+        $('dl').disabled = true;
+        $('msg').textContent = '';
+        const x = out.getContext('2d');
+        
+        if (!src) {
+            x.clearRect(0, 0, out.width, out.height);
+            return;
+        }
+        
+        const { width: w, height: h, data: d } = src;
+        const n = w * h;
+        
+        const g = new Float32Array(n);
+        const sum = new Float64Array((w + 1) * (h + 1));
+        
+        for (let y = 0; y < h; y++) {
+            let row = 0;
+            for (let i = 0; i < w; i++) {
+                const p = y * w + i;
+                g[p] = .299 * d[p * 4] + .587 * d[p * 4 + 1] + .114 * d[p * 4 + 2];
+                row += g[p];
+                sum[(y + 1) * (w + 1) + i + 1] = sum[y * (w + 1) + i + 1] + row;
+            }
+        }
+        
+        const r = Math.max(15, Math.round(Math.max(w, h) / 16));
+        const t = +$('str').value;
+        const ink = $('ink').value;
+        const res = new ImageData(w, h);
+        const o = res.data;
+        
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        
+        for (let y = 0; y < h; y++) {
+            for (let i = 0; i < w; i++) {
+                const a = Math.max(0, i - r);
+                const b = Math.min(w, i + r + 1);
+                const c = Math.max(0, y - r);
+                const e = Math.min(h, y + r + 1);
+                
+                const mean = (sum[e * (w + 1) + b] - sum[c * (w + 1) + b] - sum[e * (w + 1) + a] + sum[c * (w + 1) + a]) / ((b - a) * (e - c));
+                const p = y * w + i;
+                const alpha = Math.min(1, Math.max(0, (mean - g[p] - t) / 25));
+                
+                if (!alpha) continue;
+                
+                const q = p * 4;
+                const col = ink ? ink.split(',').map(Number) : [d[q], d[q + 1], d[q + 2]];
+                
+                o[q] = col[0];
+                o[q + 1] = col[1];
+                o[q + 2] = col[2];
+                o[q + 3] = alpha * 255;
+                
+                if (alpha > .5) {
+                    x0 = Math.min(x0, i);
+                    x1 = Math.max(x1, i);
+                    y0 = Math.min(y0, y);
+                    y1 = Math.max(y1, y);
+                }
+            }
+        }
+        
+        if (x1 < 0) {
+            out.width = 600;
+            out.height = 200;
+            $('msg').textContent = 'No signature found. Move the slider left or retake the photo with better lighting.';
+            return;
+        }
+        
+        const m = 12;
+        x0 = Math.max(0, x0 - m);
+        y0 = Math.max(0, y0 - m);
+        x1 = Math.min(w - 1, x1 + m);
+        y1 = Math.min(h - 1, y1 + m);
+        
+        out.width = x1 - x0 + 1;
+        out.height = y1 - y0 + 1;
+        out.getContext('2d').putImageData(res, -x0, -y0);
+        $('dl').disabled = false;
+    }
 
-        $('dl').onclick = () => {
-            out.toBlob(b => {
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(b);
-                a.download = 'signature.png';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-            }, 'image/png');
-        };
-    </script>
+    $('ink').onchange = render;
+
+    $('dl').onclick = () => {
+        out.toBlob(b => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(b);
+            a.download = 'signature.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        }, 'image/png');
+    };
+</script>
 </body>
 </html>
