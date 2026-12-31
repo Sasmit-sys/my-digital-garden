@@ -5,602 +5,634 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy-First PDF Toolkit | Sasmit Adhikari</title>
     <meta name="description" content="100% client-side PDF merger, splitter, redactor, and multilingual OCR scanner. Your documents never leave your browser.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    <script src="theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- PDF Libraries (loaded from CDN, run entirely in browser) -->
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 820px; margin: 0 auto; }
+        .page-head { margin-bottom: 28px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+
+        /* Tabs */
+        .tool-tabs { display: flex; gap: 8px; margin-bottom: 24px; background: var(--bg-canvas); padding: 6px; border-radius: 12px; flex-wrap: wrap; }
+        .tool-tab { flex: 1; min-width: 100px; padding: 10px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-radius: 8px; cursor: pointer; transition: var(--t); font-size: 0.9rem; font-family: inherit; }
+        .tool-tab:hover { color: var(--text-primary); }
+        .tool-tab.active { background: var(--accent); color: var(--accent-text); box-shadow: var(--shadow-sm); }
+        .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group select, .form-group input[type="file"], .form-group input[type="text"] {
+            width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t);
+        }
+        .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
+        .form-group input[type="file"] { padding: 8px; }
+
+        .tool-textarea {
+            width: 100%; min-height: 200px; padding: 12px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px;
+            color: var(--text-primary); font-size: 0.95rem; font-family: inherit; resize: vertical; transition: var(--t);
+        }
+        .tool-textarea:focus { outline: none; border-color: var(--accent); }
+
+        .file-list { margin: 12px 0; padding: 12px; background: var(--bg-canvas); border-radius: 10px; border: 1px solid var(--border-subtle); font-size: 0.9rem; }
+        .file-list:empty { display: none; }
+
+        .canvas-container { margin: 16px 0; text-align: center; }
+        #pdfCanvas { border: 1px solid var(--border-subtle); border-radius: 10px; max-width: 100%; background: var(--bg-canvas); }
+        .redact-controls { margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+        .redact-controls span { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted); }
+
+        .status-message { margin-top: 12px; padding: 12px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; color: var(--accent); }
+        .status-message:empty { display: none; }
+
+        .action-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Language multi-select */
+        #ocrLang {
+            width: 100%; padding: 10px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle); border-radius: 10px;
+            color: var(--text-primary); font-size: 0.9rem; margin-bottom: 12px; cursor: pointer;
+        }
+        #ocrLang:focus { outline: none; border-color: var(--accent); }
+        #ocrLang option { padding: 6px; border-bottom: 1px solid var(--border-subtle); }
+        #ocrLang option:checked { background: var(--accent); color: var(--accent-text); }
+
+        .info-note { margin-top: 20px; padding: 16px; background: var(--bg-canvas); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        .info-note strong { color: var(--text-primary); }
+
+        @media (max-width: 768px) {
+            .page-head h1 { font-size: 1.6rem; }
+            .action-row { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <section class="tool-section">
-        <div class="back-button">
-            <a href="tools.html">← Back to Tools</a>
-        </div>
-        
-        <h1 class="tool-page-title">🛡️ Privacy-First PDF Toolkit</h1>
-        
-        <div class="privacy-notice">
-            <strong>🔒 100% Client-Side Processing</strong><br>
-            Your PDF files are processed entirely in your browser. Nothing is ever uploaded to any server. Your documents stay private.
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🛡️ Privacy-First PDF Toolkit</h1>
+          <p>100% client-side PDF merger, splitter, redactor, and multilingual OCR scanner. Your documents never leave your browser.</p>
+          <div class="privacy-badge">🔒 100% Client-Side Processing. Nothing is ever uploaded to any server.</div>
         </div>
 
-        <div class="tool-tabs">
-            <button class="tab-btn active" data-tab="merge">Merge</button>
-            <button class="tab-btn" data-tab="split">Split</button>
-            <button class="tab-btn" data-tab="redact">Redact</button>
-            <button class="tab-btn" data-tab="ocr">OCR Scan</button>
+        <!-- Tabs -->
+        <div class="tool-tabs" role="tablist">
+          <button class="tool-tab active" data-tab="merge">📄 Merge</button>
+          <button class="tool-tab" data-tab="split">✂️ Split</button>
+          <button class="tool-tab" data-tab="redact">⬛ Redact</button>
+          <button class="tool-tab" data-tab="ocr">🔍 OCR Scan</button>
         </div>
 
         <!-- MERGE TAB -->
-        <div class="tab-content active" id="merge-tab">
-            <h2>📄 Merge Multiple PDFs</h2>
-            <p class="tool-description">Combine multiple PDF files into a single document. Perfect for bundling field reports.</p>
-            <input type="file" id="mergeInput" multiple accept=".pdf" class="tool-input">
+        <div class="tab-panel active" id="merge-tab">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📄 Merge Multiple PDFs</h3>
+              <span class="badge">Combine</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Combine multiple PDF files into a single document. Perfect for bundling field reports.</p>
+            <div class="form-group">
+              <label for="mergeInput">Select PDF files</label>
+              <input type="file" id="mergeInput" multiple accept=".pdf">
+            </div>
             <div id="mergeFileList" class="file-list"></div>
-            <button id="mergeBtn" class="tool-button" disabled>Merge PDFs</button>
+            <div class="action-row">
+              <button id="mergeBtn" class="btn btn-primary" disabled>Merge PDFs</button>
+            </div>
             <div id="mergeStatus" class="status-message"></div>
+          </div>
         </div>
 
         <!-- SPLIT TAB -->
-        <div class="tab-content" id="split-tab">
-            <h2>✂️ Split PDF</h2>
-            <p class="tool-description">Extract specific pages from a PDF. Enter page numbers (e.g., "1,3,5-7").</p>
-            <input type="file" id="splitInput" accept=".pdf" class="tool-input">
-            <input type="text" id="splitPages" placeholder="Pages to extract (e.g., 1,3,5-7)" class="tool-input">
-            <button id="splitBtn" class="tool-button" disabled>Split PDF</button>
+        <div class="tab-panel" id="split-tab">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>✂️ Split PDF</h3>
+              <span class="badge">Extract</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Extract specific pages from a PDF. Enter page numbers (e.g., "1,3,5-7").</p>
+            <div class="form-group">
+              <label for="splitInput">Select PDF file</label>
+              <input type="file" id="splitInput" accept=".pdf">
+            </div>
+            <div class="form-group">
+              <label for="splitPages">Pages to extract</label>
+              <input type="text" id="splitPages" placeholder="e.g., 1,3,5-7">
+            </div>
+            <div class="action-row">
+              <button id="splitBtn" class="btn btn-primary" disabled>Split PDF</button>
+            </div>
             <div id="splitStatus" class="status-message"></div>
+          </div>
         </div>
 
         <!-- REDACT TAB -->
-        <div class="tab-content" id="redact-tab">
-            <h2>⬛ Redact Sensitive Information</h2>
-            <p class="tool-description">Draw black boxes over sensitive text. The downloaded copy is flattened to images, so covered content is permanently removed.</p>
-            <input type="file" id="redactInput" accept=".pdf" class="tool-input">
+        <div class="tab-panel" id="redact-tab">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>⬛ Redact Sensitive Information</h3>
+              <span class="badge">Secure</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Draw black boxes over sensitive text. The downloaded copy is flattened to images, so covered content is permanently removed.</p>
+            <div class="form-group">
+              <label for="redactInput">Select PDF file</label>
+              <input type="file" id="redactInput" accept=".pdf">
+            </div>
             <div id="redactCanvas" class="canvas-container" style="display:none;">
-                <div class="redact-controls">
-                    <button id="redactPrevBtn" class="tool-button btn-secondary">← Previous</button>
-                    <span id="redactPageInfo"></span>
-                    <button id="redactNextBtn" class="tool-button btn-secondary">Next →</button>
-                </div>
-                <canvas id="pdfCanvas"></canvas>
-                <div class="redact-controls">
-                    <button id="redactDrawBtn" class="tool-button">Start Drawing</button>
-                    <button id="redactClearBtn" class="tool-button btn-secondary">Clear This Page</button>
-                    <button id="redactApplyBtn" class="tool-button" disabled>Apply & Download</button>
-                </div>
+              <div class="redact-controls">
+                <button id="redactPrevBtn" class="btn btn-ghost">← Previous</button>
+                <span id="redactPageInfo"></span>
+                <button id="redactNextBtn" class="btn btn-ghost">Next →</button>
+              </div>
+              <canvas id="pdfCanvas"></canvas>
+              <div class="redact-controls">
+                <button id="redactDrawBtn" class="btn btn-primary">Start Drawing</button>
+                <button id="redactClearBtn" class="btn btn-ghost">Clear This Page</button>
+                <button id="redactApplyBtn" class="btn btn-primary" disabled>Apply & Download</button>
+              </div>
             </div>
             <div id="redactStatus" class="status-message"></div>
+          </div>
         </div>
 
         <!-- OCR TAB -->
-        <div class="tab-content" id="ocr-tab">
-            <h2>🔍 Advanced OCR Text Extraction</h2>
-            <p class="tool-description">Extract printed text from scanned PDFs or images. Automatically detects and corrects sideways or upside-down pages. Select the languages present in your document for the best accuracy.</p>
+        <div class="tab-panel" id="ocr-tab">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🔍 Advanced OCR Text Extraction</h3>
+              <span class="badge">Scan</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Extract printed text from scanned PDFs or images. Automatically detects and corrects sideways or upside-down pages. Select the languages present in your document for the best accuracy.</p>
             
-            <label for="ocrLang" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 600; font-size: 0.95rem;">Languages in your document (select up to 3). Hold Ctrl or ⌘ to pick multiple.</label>
-            <select id="ocrLang" class="tool-input" multiple size="6"></select>
+            <div class="form-group">
+              <label for="ocrLang">Languages in your document (select up to 3). Hold Ctrl or ⌘ to pick multiple.</label>
+              <select id="ocrLang" multiple size="6"></select>
+            </div>
             
-            <input type="file" id="ocrInput" accept=".pdf,image/*" class="tool-input" style="margin-top: 1rem;">
-            <button id="ocrBtn" class="tool-button" disabled>Extract Text</button>
+            <div class="form-group">
+              <label for="ocrInput">Select PDF or image file</label>
+              <input type="file" id="ocrInput" accept=".pdf,image/*">
+            </div>
+            
+            <div class="action-row">
+              <button id="ocrBtn" class="btn btn-primary" disabled>Extract Text</button>
+            </div>
             <div id="ocrStatus" class="status-message"></div>
-            <textarea id="ocrResult" class="tool-textarea" placeholder="Extracted text will appear here..." readonly style="min-height: 200px;"></textarea>
-            <button id="ocrCopyBtn" class="tool-button btn-secondary" style="display:none;">Copy to Clipboard</button>
+            
+            <div class="form-group" style="margin-top: 16px;">
+              <textarea id="ocrResult" class="tool-textarea" placeholder="Extracted text will appear here..." readonly></textarea>
+            </div>
+            <div class="action-row">
+              <button id="ocrCopyBtn" class="btn btn-ghost" style="display:none;">Copy to Clipboard</button>
+            </div>
+          </div>
         </div>
-    </section>
 
-    <!-- STATIC FOOTER HTML -->
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+      </div>
+    </main>
+  </div>
+</div>
 
-    <!-- SCRIPTS -->
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-    <script>
-        // Initialize year
-        document.getElementById('currentYear').textContent = new Date().getFullYear();
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
 
-        // Tab switching
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                btn.classList.add('active');
-                document.getElementById(`${btn.dataset.tab}-tab`).classList.add('active');
-            });
+<script>
+    // Tab switching
+    document.querySelectorAll('.tool-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tool-tab').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
         });
+    });
 
-        // Check if libraries loaded
-        function checkLibraries() {
-            if (typeof PDFLib === 'undefined') throw new Error('PDF library blocked. Please disable adblockers and refresh.');
-            if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js library blocked. Please disable adblockers and refresh.');
-            if (typeof Tesseract === 'undefined') throw new Error('Tesseract library blocked. Please disable adblockers and refresh.');
-        }
+    function checkLibraries() {
+        if (typeof PDFLib === 'undefined') throw new Error('PDF library blocked. Please disable adblockers and refresh.');
+        if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js library blocked. Please disable adblockers and refresh.');
+        if (typeof Tesseract === 'undefined') throw new Error('Tesseract library blocked. Please disable adblockers and refresh.');
+    }
 
-        // MERGE FUNCTIONALITY
-        const mergeInput = document.getElementById('mergeInput');
-        const mergeBtn = document.getElementById('mergeBtn');
-        const mergeFileList = document.getElementById('mergeFileList');
-        const mergeStatus = document.getElementById('mergeStatus');
-        let mergeFiles = [];
+    // MERGE
+    const mergeInput = document.getElementById('mergeInput');
+    const mergeBtn = document.getElementById('mergeBtn');
+    const mergeFileList = document.getElementById('mergeFileList');
+    const mergeStatus = document.getElementById('mergeStatus');
+    let mergeFiles = [];
 
-        mergeInput.addEventListener('change', (e) => {
-            mergeFiles = Array.from(e.target.files);
-            mergeFileList.innerHTML = mergeFiles.map(f => `<div>${f.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`).join('');
-            mergeBtn.disabled = mergeFiles.length < 2;
-        });
+    mergeInput.addEventListener('change', (e) => {
+        mergeFiles = Array.from(e.target.files);
+        mergeFileList.innerHTML = mergeFiles.map(f => '<div>' + f.name.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>').join('');
+        mergeBtn.disabled = mergeFiles.length < 2;
+    });
 
-        mergeBtn.addEventListener('click', async () => {
-            mergeStatus.textContent = 'Merging...';
-            try {
-                checkLibraries();
-                const { PDFDocument } = PDFLib;
-                const mergedPdf = await PDFDocument.create();
-                
-                for (const file of mergeFiles) {
-                    const arrayBuffer = await file.arrayBuffer();
-                    const pdf = await PDFDocument.load(arrayBuffer);
-                    const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-                    pages.forEach(page => mergedPdf.addPage(page));
-                }
-                
-                const pdfBytes = await mergedPdf.save();
-                downloadBlob(pdfBytes, 'merged.pdf');
-                mergeStatus.textContent = '✅ Merge complete!';
-            } catch (err) {
-                mergeStatus.textContent = '❌ Error: ' + err.message;
-            }
-        });
-
-        // SPLIT FUNCTIONALITY
-        const splitInput = document.getElementById('splitInput');
-        const splitPages = document.getElementById('splitPages');
-        const splitBtn = document.getElementById('splitBtn');
-        const splitStatus = document.getElementById('splitStatus');
-
-        splitInput.addEventListener('change', () => {
-            splitBtn.disabled = !splitInput.files[0];
-        });
-
-        splitBtn.addEventListener('click', async () => {
-            splitStatus.textContent = 'Splitting...';
-            try {
-                checkLibraries();
-                const { PDFDocument } = PDFLib;
-                const file = splitInput.files[0];
+    mergeBtn.addEventListener('click', async () => {
+        mergeStatus.textContent = 'Merging...';
+        try {
+            checkLibraries();
+            const { PDFDocument } = PDFLib;
+            const mergedPdf = await PDFDocument.create();
+            for (const file of mergeFiles) {
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await PDFDocument.load(arrayBuffer);
-                
-                const pageRanges = parsePageRanges(splitPages.value, pdf.getPageCount());
-                const newPdf = await PDFDocument.create();
-                const pages = await newPdf.copyPages(pdf, pageRanges);
-                pages.forEach(page => newPdf.addPage(page));
-                
-                const pdfBytes = await newPdf.save();
-                downloadBlob(pdfBytes, 'split.pdf');
-                splitStatus.textContent = '✅ Split complete!';
-            } catch (err) {
-                splitStatus.textContent = '❌ Error: ' + err.message;
+                const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                pages.forEach(page => mergedPdf.addPage(page));
             }
-        });
+            const pdfBytes = await mergedPdf.save();
+            downloadBlob(pdfBytes, 'merged.pdf');
+            mergeStatus.textContent = '✅ Merge complete!';
+        } catch (err) { mergeStatus.textContent = '❌ Error: ' + err.message; }
+    });
 
-        function parsePageRanges(input, maxPages) {
-            const pages = [];
-            const parts = input.split(',').map(p => p.trim()).filter(Boolean);
-            if (!parts.length) throw new Error('Enter the pages to extract, e.g., 1,3,5-7');
-            for (const part of parts) {
-                const match = part.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
-                if (!match) throw new Error(`"${part}" is not a valid page number or range`);
-                const start = Number(match[1]);
-                const end = Number(match[2] ?? match[1]);
-                if (start < 1 || end < start || end > maxPages) {
-                    throw new Error(`"${part}" is invalid: this PDF has ${maxPages} page(s)`);
-                }
-                for (let i = start; i <= end; i++) pages.push(i - 1);
-            }
-            return pages;
+    // SPLIT
+    const splitInput = document.getElementById('splitInput');
+    const splitPages = document.getElementById('splitPages');
+    const splitBtn = document.getElementById('splitBtn');
+    const splitStatus = document.getElementById('splitStatus');
+
+    splitInput.addEventListener('change', () => { splitBtn.disabled = !splitInput.files[0]; });
+
+    splitBtn.addEventListener('click', async () => {
+        splitStatus.textContent = 'Splitting...';
+        try {
+            checkLibraries();
+            const { PDFDocument } = PDFLib;
+            const file = splitInput.files[0];
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await PDFDocument.load(arrayBuffer);
+            const pageRanges = parsePageRanges(splitPages.value, pdf.getPageCount());
+            const newPdf = await PDFDocument.create();
+            const pages = await newPdf.copyPages(pdf, pageRanges);
+            pages.forEach(page => newPdf.addPage(page));
+            const pdfBytes = await newPdf.save();
+            downloadBlob(pdfBytes, 'split.pdf');
+            splitStatus.textContent = '✅ Split complete!';
+        } catch (err) { splitStatus.textContent = '❌ Error: ' + err.message; }
+    });
+
+    function parsePageRanges(input, maxPages) {
+        const pages = [];
+        const parts = input.split(',').map(p => p.trim()).filter(Boolean);
+        if (!parts.length) throw new Error('Enter the pages to extract, e.g., 1,3,5-7');
+        for (const part of parts) {
+            const match = part.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
+            if (!match) throw new Error('"' + part + '" is not a valid page number or range');
+            const start = Number(match[1]);
+            const end = Number(match[2] ?? match[1]);
+            if (start < 1 || end < start || end > maxPages) throw new Error('"' + part + '" is invalid: this PDF has ' + maxPages + ' page(s)');
+            for (let i = start; i <= end; i++) pages.push(i - 1);
         }
+        return pages;
+    }
 
-        // REDACT FUNCTIONALITY
-        const redactInput = document.getElementById('redactInput');
-        const redactCanvas = document.getElementById('redactCanvas');
-        const canvas = document.getElementById('pdfCanvas');
-        const ctx = canvas.getContext('2d');
-        const redactDrawBtn = document.getElementById('redactDrawBtn');
-        const redactClearBtn = document.getElementById('redactClearBtn');
-        const redactApplyBtn = document.getElementById('redactApplyBtn');
-        const redactPrevBtn = document.getElementById('redactPrevBtn');
-        const redactNextBtn = document.getElementById('redactNextBtn');
-        const redactPageInfo = document.getElementById('redactPageInfo');
-        const redactStatus = document.getElementById('redactStatus');
+    // REDACT
+    const redactInput = document.getElementById('redactInput');
+    const redactCanvas = document.getElementById('redactCanvas');
+    const canvas = document.getElementById('pdfCanvas');
+    const ctx = canvas.getContext('2d');
+    const redactDrawBtn = document.getElementById('redactDrawBtn');
+    const redactClearBtn = document.getElementById('redactClearBtn');
+    const redactApplyBtn = document.getElementById('redactApplyBtn');
+    const redactPrevBtn = document.getElementById('redactPrevBtn');
+    const redactNextBtn = document.getElementById('redactNextBtn');
+    const redactPageInfo = document.getElementById('redactPageInfo');
+    const redactStatus = document.getElementById('redactStatus');
 
-        let redactPdfDoc = null;
-        let redactBoxes = {};
-        let pageNum = 1;
-        let pageImage = null;
-        let drawMode = false;
-        let dragStart = null;
-        let loadId = 0;
+    let redactPdfDoc = null, redactBoxes = {}, pageNum = 1, pageImage = null, drawMode = false, dragStart = null, loadId = 0;
 
-        async function renderPage(pdf, num, scale) {
-            const page = await pdf.getPage(num);
-            const viewport = page.getViewport({ scale });
-            const c = document.createElement('canvas');
-            c.width = Math.floor(viewport.width);
-            c.height = Math.floor(viewport.height);
-            await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
-            return c;
+    async function renderPage(pdf, num, scale) {
+        const page = await pdf.getPage(num);
+        const viewport = page.getViewport({ scale });
+        const c = document.createElement('canvas');
+        c.width = Math.floor(viewport.width);
+        c.height = Math.floor(viewport.height);
+        await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+        return c;
+    }
+
+    function paintBoxes(context, width, height, boxes) {
+        context.fillStyle = 'black';
+        boxes.forEach(b => context.fillRect(b.x * width, b.y * height, b.w * width, b.h * height));
+    }
+
+    function redraw(preview) {
+        ctx.drawImage(pageImage, 0, 0);
+        paintBoxes(ctx, canvas.width, canvas.height, redactBoxes[pageNum] || []);
+        if (preview) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(preview.x * canvas.width, preview.y * canvas.height, preview.w * canvas.width, preview.h * canvas.height);
         }
+    }
 
-        function paintBoxes(context, width, height, boxes) {
-            context.fillStyle = 'black';
-            boxes.forEach(b => context.fillRect(b.x * width, b.y * height, b.w * width, b.h * height));
-        }
+    function updateApplyBtn() {
+        redactApplyBtn.disabled = !Object.values(redactBoxes).some(list => list && list.length);
+    }
 
-        function redraw(preview) {
-            ctx.drawImage(pageImage, 0, 0);
-            paintBoxes(ctx, canvas.width, canvas.height, redactBoxes[pageNum] || []);
-            if (preview) {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-                ctx.fillRect(preview.x * canvas.width, preview.y * canvas.height, preview.w * canvas.width, preview.h * canvas.height);
-            }
-        }
+    async function showPage(num) {
+        const id = ++loadId;
+        const image = await renderPage(redactPdfDoc, num, 1.5);
+        if (id !== loadId) return;
+        pageNum = num;
+        pageImage = image;
+        dragStart = null;
+        canvas.width = image.width;
+        canvas.height = image.height;
+        redraw();
+        redactPageInfo.textContent = 'Page ' + num + ' of ' + redactPdfDoc.numPages;
+        redactPrevBtn.disabled = num === 1;
+        redactNextBtn.disabled = num === redactPdfDoc.numPages;
+    }
 
-        function updateApplyBtn() {
-            redactApplyBtn.disabled = !Object.values(redactBoxes).some(list => list && list.length);
-        }
-
-        async function showPage(num) {
-            const id = ++loadId;
-            const image = await renderPage(redactPdfDoc, num, 1.5);
+    redactInput.addEventListener('change', async () => {
+        const file = redactInput.files[0];
+        const id = ++loadId;
+        redactPdfDoc = null;
+        redactBoxes = {};
+        updateApplyBtn();
+        redactCanvas.style.display = 'none';
+        redactStatus.textContent = '';
+        if (!file) return;
+        redactStatus.textContent = 'Loading PDF...';
+        try {
+            checkLibraries();
+            const pdf = await openPdf(file);
             if (id !== loadId) return;
-            pageNum = num;
-            pageImage = image;
-            dragStart = null;
-            canvas.width = image.width;
-            canvas.height = image.height;
-            redraw();
-            redactPageInfo.textContent = `Page ${num} of ${redactPdfDoc.numPages}`;
-            redactPrevBtn.disabled = num === 1;
-            redactNextBtn.disabled = num === redactPdfDoc.numPages;
-        }
-
-        redactInput.addEventListener('change', async () => {
-            const file = redactInput.files[0];
-            const id = ++loadId;
-            redactPdfDoc = null;
-            redactBoxes = {};
-            updateApplyBtn();
-            redactCanvas.style.display = 'none';
+            redactPdfDoc = pdf;
+            await showPage(1);
+            redactCanvas.style.display = 'block';
             redactStatus.textContent = '';
-            if (!file) return;
+        } catch (err) { redactStatus.textContent = '❌ Error: ' + err.message; }
+    });
 
-            redactStatus.textContent = 'Loading PDF...';
-            try {
-                checkLibraries();
-                const pdf = await openPdf(file);
-                if (id !== loadId) return;
-                redactPdfDoc = pdf;
-                await showPage(1);
-                redactCanvas.style.display = 'block';
-                redactStatus.textContent = '';
-            } catch (err) {
-                redactStatus.textContent = '❌ Error: ' + err.message;
+    redactPrevBtn.addEventListener('click', () => showPage(pageNum - 1));
+    redactNextBtn.addEventListener('click', () => showPage(pageNum + 1));
+
+    redactDrawBtn.addEventListener('click', () => {
+        drawMode = !drawMode;
+        redactDrawBtn.textContent = drawMode ? 'Stop Drawing' : 'Start Drawing';
+        canvas.style.cursor = drawMode ? 'crosshair' : 'default';
+        canvas.style.touchAction = drawMode ? 'none' : 'auto';
+    });
+
+    function pointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clamp = v => Math.min(1, Math.max(0, v));
+        return {
+            x: clamp((e.clientX - rect.left - canvas.clientLeft) / canvas.clientWidth),
+            y: clamp((e.clientY - rect.top - canvas.clientTop) / canvas.clientHeight)
+        };
+    }
+
+    function boxFrom(a, b) {
+        return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+        if (!drawMode) return;
+        canvas.setPointerCapture(e.pointerId);
+        dragStart = pointerPos(e);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+        if (dragStart) redraw(boxFrom(dragStart, pointerPos(e)));
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+        if (!dragStart) return;
+        const box = boxFrom(dragStart, pointerPos(e));
+        dragStart = null;
+        if (box.w * canvas.width > 3 && box.h * canvas.height > 3) {
+            if (!redactBoxes[pageNum]) redactBoxes[pageNum] = [];
+            redactBoxes[pageNum].push(box);
+        }
+        redraw();
+        updateApplyBtn();
+    });
+
+    canvas.addEventListener('pointercancel', () => { dragStart = null; redraw(); });
+
+    redactClearBtn.addEventListener('click', () => { delete redactBoxes[pageNum]; redraw(); updateApplyBtn(); });
+
+    redactApplyBtn.addEventListener('click', async () => {
+        const source = redactPdfDoc;
+        const boxes = structuredClone(redactBoxes);
+        redactApplyBtn.disabled = true;
+        redactInput.disabled = true;
+        try {
+            checkLibraries();
+            const { PDFDocument } = PDFLib;
+            const output = await PDFDocument.create();
+            for (let i = 1; i <= source.numPages; i++) {
+                redactStatus.textContent = 'Applying redactions... page ' + i + ' of ' + source.numPages;
+                const image = await renderPage(source, i, 2);
+                paintBoxes(image.getContext('2d'), image.width, image.height, boxes[i] || []);
+                const jpg = await output.embedJpg(image.toDataURL('image/jpeg', 0.92));
+                const size = (await source.getPage(i)).getViewport({ scale: 1 });
+                output.addPage([size.width, size.height]).drawImage(jpg, { x: 0, y: 0, width: size.width, height: size.height });
             }
-        });
+            downloadBlob(await output.save(), 'redacted.pdf');
+            redactStatus.textContent = '✅ Redaction complete! Check the downloaded file before sharing.';
+        } catch (err) { redactStatus.textContent = '❌ Error: ' + err.message; }
+        redactInput.disabled = false;
+        updateApplyBtn();
+    });
 
-        redactPrevBtn.addEventListener('click', () => showPage(pageNum - 1));
-        redactNextBtn.addEventListener('click', () => showPage(pageNum + 1));
+    // OCR
+    const ocrInput = document.getElementById('ocrInput');
+    const ocrLang = document.getElementById('ocrLang');
+    const OCR_LANGUAGES = 'nep:Nepali|eng:English|hin:Hindi|san:Sanskrit|mar:Marathi|ben:Bengali|asm:Assamese|guj:Gujarati|pan:Punjabi|ori:Odia|tam:Tamil|tel:Telugu|kan:Kannada|mal:Malayalam|sin:Sinhala|urd:Urdu|ara:Arabic|fas:Persian|pus:Pashto|snd:Sindhi|uig:Uyghur|heb:Hebrew|yid:Yiddish|bod:Tibetan|dzo:Dzongkha|mya:Burmese|khm:Khmer|lao:Lao|tha:Thai|vie:Vietnamese|ind:Indonesian|msa:Malay|jav:Javanese|sun:Sundanese|ceb:Cebuano|tgl:Tagalog|chi_sim:Chinese (Simplified)|chi_tra:Chinese (Traditional)|jpn:Japanese|kor:Korean|mon:Mongolian|rus:Russian|ukr:Ukrainian|bel:Belarusian|bul:Bulgarian|mkd:Macedonian|srp:Serbian (Cyrillic)|srp_latn:Serbian (Latin)|hrv:Croatian|bos:Bosnian|slv:Slovenian|slk:Slovak|ces:Czech|pol:Polish|hun:Hungarian|ron:Romanian|sqi:Albanian|ell:Greek|grc:Greek (Ancient)|lit:Lithuanian|lav:Latvian|est:Estonian|fin:Finnish|swe:Swedish|nor:Norwegian|dan:Danish|isl:Icelandic|fao:Faroese|nld:Dutch|fry:Frisian|deu:German|frk:German (Fraktur)|fra:French|bre:Breton|oci:Occitan|cos:Corsican|spa:Spanish|spa_old:Spanish (Old)|cat:Catalan|glg:Galician|eus:Basque|por:Portuguese|ita:Italian|ita_old:Italian (Old)|lat:Latin|mlt:Maltese|gle:Irish|gla:Scottish Gaelic|cym:Welsh|ltz:Luxembourgish|afr:Afrikaans|swa:Swahili|yor:Yoruba|tur:Turkish|aze:Azerbaijani|aze_cyrl:Azerbaijani (Cyrillic)|uzb:Uzbek|uzb_cyrl:Uzbek (Cyrillic)|kaz:Kazakh|kir:Kyrgyz|tat:Tatar|tgk:Tajik|kat:Georgian|kat_old:Georgian (Old)|hye:Armenian|amh:Amharic|tir:Tigrinya|syr:Syriac|div:Dhivehi|chr:Cherokee|iku:Inuktitut|epo:Esperanto|hat:Haitian Creole|que:Quechua|mri:Maori|ton:Tongan|fil:Filipino|enm:English (Middle)|frm:French (Middle)';
+    
+    OCR_LANGUAGES.split('|').forEach(entry => {
+        const [code, name] = entry.split(':');
+        const selected = code === 'nep' || code === 'eng';
+        ocrLang.add(new Option(name, code, selected, selected));
+    });
+    
+    const ocrBtn = document.getElementById('ocrBtn');
+    const ocrStatus = document.getElementById('ocrStatus');
+    const ocrResult = document.getElementById('ocrResult');
+    const ocrCopyBtn = document.getElementById('ocrCopyBtn');
 
-        redactDrawBtn.addEventListener('click', () => {
-            drawMode = !drawMode;
-            redactDrawBtn.textContent = drawMode ? 'Stop Drawing' : 'Start Drawing';
-            canvas.style.cursor = drawMode ? 'crosshair' : 'default';
-            canvas.style.touchAction = drawMode ? 'none' : 'auto';
-        });
+    ocrInput.addEventListener('change', () => {
+        ocrBtn.disabled = !ocrInput.files[0];
+        ocrResult.value = '';
+        ocrStatus.textContent = '';
+        ocrCopyBtn.style.display = 'none';
+    });
 
-        function pointerPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            const clamp = v => Math.min(1, Math.max(0, v));
-            return {
-                x: clamp((e.clientX - rect.left - canvas.clientLeft) / canvas.clientWidth),
-                y: clamp((e.clientY - rect.top - canvas.clientTop) / canvas.clientHeight)
-            };
-        }
-
-        function boxFrom(a, b) {
-            return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) };
-        }
-
-        canvas.addEventListener('pointerdown', (e) => {
-            if (!drawMode) return;
-            canvas.setPointerCapture(e.pointerId);
-            dragStart = pointerPos(e);
-        });
-
-        canvas.addEventListener('pointermove', (e) => {
-            if (dragStart) redraw(boxFrom(dragStart, pointerPos(e)));
-        });
-
-        canvas.addEventListener('pointerup', (e) => {
-            if (!dragStart) return;
-            const box = boxFrom(dragStart, pointerPos(e));
-            dragStart = null;
-            if (box.w * canvas.width > 3 && box.h * canvas.height > 3) {
-                if (!redactBoxes[pageNum]) redactBoxes[pageNum] = [];
-                redactBoxes[pageNum].push(box);
+    ocrBtn.addEventListener('click', async () => {
+        ocrStatus.textContent = 'Loading OCR engine... (this may take a moment)';
+        ocrBtn.disabled = true;
+        ocrInput.disabled = true;
+        ocrResult.value = '';
+        ocrCopyBtn.style.display = 'none';
+        let worker;
+        try {
+            checkLibraries();
+            const languages = Array.from(ocrLang.selectedOptions, o => o.value);
+            if (languages.length < 1 || languages.length > 3) throw new Error('Please select between 1 and 3 languages.');
+            const file = ocrInput.files[0];
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            const pdf = isPdf ? await openPdf(file) : null;
+            const total = pdf ? pdf.numPages : 1;
+            worker = await Tesseract.createWorker(languages);
+            await worker.setParameters({ tessedit_pageseg_mode: '1' });
+            for (let i = 1; i <= total; i++) {
+                ocrStatus.textContent = 'Extracting text... page ' + i + ' of ' + total + ' (Detecting orientation...)';
+                const image = pdf ? await renderPage(pdf, i, 2.5) : await imageToCanvas(file);
+                const text = await readText(worker, image);
+                ocrResult.value += (total > 1 ? '--- Page ' + i + ' ---\n' : '') + text + '\n';
             }
-            redraw();
-            updateApplyBtn();
-        });
-
-        canvas.addEventListener('pointercancel', () => {
-            dragStart = null;
-            redraw();
-        });
-
-        redactClearBtn.addEventListener('click', () => {
-            delete redactBoxes[pageNum];
-            redraw();
-            updateApplyBtn();
-        });
-
-        redactApplyBtn.addEventListener('click', async () => {
-            const source = redactPdfDoc;
-            const boxes = structuredClone(redactBoxes);
-            redactApplyBtn.disabled = true;
-            redactInput.disabled = true;
-            try {
-                checkLibraries();
-                const { PDFDocument } = PDFLib;
-                const output = await PDFDocument.create();
-                for (let i = 1; i <= source.numPages; i++) {
-                    redactStatus.textContent = `Applying redactions... page ${i} of ${source.numPages}`;
-                    const image = await renderPage(source, i, 2);
-                    paintBoxes(image.getContext('2d'), image.width, image.height, boxes[i] || []);
-                    const jpg = await output.embedJpg(image.toDataURL('image/jpeg', 0.92));
-                    const size = (await source.getPage(i)).getViewport({ scale: 1 });
-                    output.addPage([size.width, size.height]).drawImage(jpg, { x: 0, y: 0, width: size.width, height: size.height });
-                }
-                downloadBlob(await output.save(), 'redacted.pdf');
-                redactStatus.textContent = '✅ Redaction complete! Check the downloaded file before sharing.';
-            } catch (err) {
-                redactStatus.textContent = '❌ Error: ' + err.message;
+            const found = ocrResult.value.replace(/^--- Page \d+ ---$/gm, '').trim();
+            if (found) {
+                ocrStatus.textContent = '✅ Text extracted successfully!';
+                ocrCopyBtn.style.display = 'inline-flex';
+            } else {
+                ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed text, and verify the selected languages.';
+                ocrResult.value = '';
             }
-            redactInput.disabled = false;
-            updateApplyBtn();
-        });
+        } catch (err) { ocrStatus.textContent = '❌ Error: ' + (err.message || err); }
+        finally { if (worker) await worker.terminate(); }
+        ocrBtn.disabled = false;
+        ocrInput.disabled = false;
+    });
 
-        // OCR FUNCTIONALITY
-        const ocrInput = document.getElementById('ocrInput');
-        const ocrLang = document.getElementById('ocrLang');
-        const OCR_LANGUAGES = 'nep:Nepali|eng:English|hin:Hindi|san:Sanskrit|mar:Marathi|ben:Bengali|asm:Assamese|guj:Gujarati|pan:Punjabi|ori:Odia|tam:Tamil|tel:Telugu|kan:Kannada|mal:Malayalam|sin:Sinhala|urd:Urdu|ara:Arabic|fas:Persian|pus:Pashto|snd:Sindhi|uig:Uyghur|heb:Hebrew|yid:Yiddish|bod:Tibetan|dzo:Dzongkha|mya:Burmese|khm:Khmer|lao:Lao|tha:Thai|vie:Vietnamese|ind:Indonesian|msa:Malay|jav:Javanese|sun:Sundanese|ceb:Cebuano|tgl:Tagalog|chi_sim:Chinese (Simplified)|chi_tra:Chinese (Traditional)|jpn:Japanese|kor:Korean|mon:Mongolian|rus:Russian|ukr:Ukrainian|bel:Belarusian|bul:Bulgarian|mkd:Macedonian|srp:Serbian (Cyrillic)|srp_latn:Serbian (Latin)|hrv:Croatian|bos:Bosnian|slv:Slovenian|slk:Slovak|ces:Czech|pol:Polish|hun:Hungarian|ron:Romanian|sqi:Albanian|ell:Greek|grc:Greek (Ancient)|lit:Lithuanian|lav:Latvian|est:Estonian|fin:Finnish|swe:Swedish|nor:Norwegian|dan:Danish|isl:Icelandic|fao:Faroese|nld:Dutch|fry:Frisian|deu:German|frk:German (Fraktur)|fra:French|bre:Breton|oci:Occitan|cos:Corsican|spa:Spanish|spa_old:Spanish (Old)|cat:Catalan|glg:Galician|eus:Basque|por:Portuguese|ita:Italian|ita_old:Italian (Old)|lat:Latin|mlt:Maltese|gle:Irish|gla:Scottish Gaelic|cym:Welsh|ltz:Luxembourgish|afr:Afrikaans|swa:Swahili|yor:Yoruba|tur:Turkish|aze:Azerbaijani|aze_cyrl:Azerbaijani (Cyrillic)|uzb:Uzbek|uzb_cyrl:Uzbek (Cyrillic)|kaz:Kazakh|kir:Kyrgyz|tat:Tatar|tgk:Tajik|kat:Georgian|kat_old:Georgian (Old)|hye:Armenian|amh:Amharic|tir:Tigrinya|syr:Syriac|div:Dhivehi|chr:Cherokee|iku:Inuktitut|epo:Esperanto|hat:Haitian Creole|que:Quechua|mri:Maori|ton:Tongan|fil:Filipino|enm:English (Middle)|frm:French (Middle)';
-        
-        OCR_LANGUAGES.split('|').forEach(entry => {
-            const [code, name] = entry.split(':');
-            const selected = code === 'nep' || code === 'eng';
-            ocrLang.add(new Option(name, code, selected, selected));
-        });
-        
-        const ocrBtn = document.getElementById('ocrBtn');
-        const ocrStatus = document.getElementById('ocrStatus');
-        const ocrResult = document.getElementById('ocrResult');
-        const ocrCopyBtn = document.getElementById('ocrCopyBtn');
+    async function imageToCanvas(file) {
+        let bitmap;
+        try { bitmap = await createImageBitmap(file); }
+        catch { throw new Error('This image format cannot be read. Save it as JPG or PNG and try again.'); }
+        const c = document.createElement('canvas');
+        c.width = bitmap.width; c.height = bitmap.height;
+        const context = c.getContext('2d');
+        context.fillStyle = 'white';
+        context.fillRect(0, 0, c.width, c.height);
+        context.drawImage(bitmap, 0, 0);
+        return c;
+    }
 
-        ocrInput.addEventListener('change', () => {
-            ocrBtn.disabled = !ocrInput.files[0];
-            ocrResult.value = '';
-            ocrStatus.textContent = '';
-            ocrCopyBtn.style.display = 'none';
-        });
+    function rotate(source, degrees) {
+        const c = document.createElement('canvas');
+        const swap = degrees % 180 !== 0;
+        c.width = swap ? source.height : source.width;
+        c.height = swap ? source.width : source.height;
+        const context = c.getContext('2d');
+        context.translate(c.width / 2, c.height / 2);
+        context.rotate(degrees * Math.PI / 180);
+        context.drawImage(source, -source.width / 2, -source.height / 2);
+        return c;
+    }
 
-        ocrBtn.addEventListener('click', async () => {
-            ocrStatus.textContent = 'Loading OCR engine... (this may take a moment)';
-            ocrBtn.disabled = true;
-            ocrInput.disabled = true;
-            ocrResult.value = '';
-            ocrCopyBtn.style.display = 'none';
-            let worker;
+    function readingScore(data) {
+        const letters = (data.text.match(/[\p{L}\p{M}\p{N}]/gu) || []).length;
+        return letters * Math.max(0, data.confidence - 40);
+    }
 
-            try {
-                checkLibraries();
-                const languages = Array.from(ocrLang.selectedOptions, o => o.value);
-                if (languages.length < 1 || languages.length > 3) {
-                    throw new Error('Please select between 1 and 3 languages.');
-                }
-                const file = ocrInput.files[0];
-                const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-                const pdf = isPdf ? await openPdf(file) : null;
-                const total = pdf ? pdf.numPages : 1;
-                
-                worker = await Tesseract.createWorker(languages);
-                
-                // UPGRADE: Enable Automatic Page Segmentation and Orientation Detection (OSD)
-                await worker.setParameters({
-                    tessedit_pageseg_mode: '1' // 1 = Auto OSD (detects sideways/upside-down text automatically)
-                });
-
-                for (let i = 1; i <= total; i++) {
-                    ocrStatus.textContent = `Extracting text... page ${i} of ${total} (Detecting orientation...)`;
-                    
-                    // UPGRADE: Increased scale to 2.5 for significantly better accuracy on scanned documents
-                    const image = pdf ? await renderPage(pdf, i, 2.5) : await imageToCanvas(file);
-                    const text = await readText(worker, image);
-                    ocrResult.value += (total > 1 ? `--- Page ${i} ---\n` : '') + text + '\n';
-                }
-                
-                const found = ocrResult.value.replace(/^--- Page \d+ ---$/gm, '').trim();
-                if (found) {
-                    ocrStatus.textContent = '✅ Text extracted successfully!';
-                    ocrCopyBtn.style.display = 'inline-block';
-                } else {
-                    ocrStatus.textContent = '⚠️ No text found. Try a sharper, well-lit image of printed text, and verify the selected languages.';
-                    ocrResult.value = '';
-                }
-            } catch (err) {
-                ocrStatus.textContent = '❌ Error: ' + (err.message || err);
-            } finally {
-                if (worker) await worker.terminate();
+    async function readText(worker, image) {
+        let { data: best } = await worker.recognize(image);
+        if (best.confidence < 65 || best.text.trim().length < 10) {
+            for (const degrees of [90, 180, 270]) {
+                const { data } = await worker.recognize(rotate(image, degrees));
+                if (readingScore(data) > readingScore(best)) best = data;
             }
+        }
+        return best.text;
+    }
 
-            ocrBtn.disabled = false;
-            ocrInput.disabled = false;
-        });
+    ocrCopyBtn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(ocrResult.value);
+            ocrCopyBtn.textContent = '✅ Copied!';
+        } catch {
+            ocrResult.select();
+            ocrCopyBtn.textContent = document.execCommand('copy') ? '✅ Copied!' : 'Press Ctrl+C to copy';
+        }
+        setTimeout(() => ocrCopyBtn.textContent = 'Copy to Clipboard', 2000);
+    });
 
-        async function imageToCanvas(file) {
-            let bitmap;
-            try {
-                bitmap = await createImageBitmap(file);
-            } catch {
-                throw new Error('This image format cannot be read. Save it as JPG or PNG and try again.');
-            }
-            const c = document.createElement('canvas');
-            c.width = bitmap.width;
-            c.height = bitmap.height;
-            const context = c.getContext('2d');
-            context.fillStyle = 'white';
-            context.fillRect(0, 0, c.width, c.height);
-            context.drawImage(bitmap, 0, 0);
-            return c;
-        }
+    // UTILITIES
+    function downloadBlob(bytes, fileName) {
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
 
-        function rotate(source, degrees) {
-            const c = document.createElement('canvas');
-            const swap = degrees % 180 !== 0;
-            c.width = swap ? source.height : source.width;
-            c.height = swap ? source.width : source.height;
-            const context = c.getContext('2d');
-            context.translate(c.width / 2, c.height / 2);
-            context.rotate(degrees * Math.PI / 180);
-            context.drawImage(source, -source.width / 2, -source.height / 2);
-            return c;
-        }
-
-        // Favors readings with more letters at higher confidence
-        function readingScore(data) {
-            const letters = (data.text.match(/[\p{L}\p{M}\p{N}]/gu) || []).length;
-            return letters * Math.max(0, data.confidence - 40);
-        }
-
-        // Fallback: If OSD misses, manually check rotations for very poor initial reads
-        async function readText(worker, image) {
-            let { data: best } = await worker.recognize(image);
-            if (best.confidence < 65 || best.text.trim().length < 10) {
-                for (const degrees of [90, 180, 270]) {
-                    const { data } = await worker.recognize(rotate(image, degrees));
-                    if (readingScore(data) > readingScore(best)) best = data;
-                }
-            }
-            return best.text;
-        }
-
-        ocrCopyBtn.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(ocrResult.value);
-                ocrCopyBtn.textContent = '✅ Copied!';
-            } catch {
-                ocrResult.select();
-                ocrCopyBtn.textContent = document.execCommand('copy') ? '✅ Copied!' : 'Press Ctrl+C to copy';
-            }
-            setTimeout(() => ocrCopyBtn.textContent = 'Copy to Clipboard', 2000);
-        });
-
-        // UTILITY FUNCTIONS
-        function downloadBlob(bytes, fileName) {
-            const blob = new Blob([bytes], { type: 'application/pdf' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-        }
-
-        async function openPdf(file) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            return pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
-        }
-    </script>
-
-    <style>
-        .privacy-notice {
-            background: var(--accent-light);
-            border: 2px solid var(--accent);
-            padding: 1.5rem;
-            border-radius: var(--radius-md);
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-        .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
-        .tab-btn {
-            background: var(--bg-secondary); border: 2px solid var(--border); color: var(--text-primary);
-            padding: 0.75rem 1.5rem; border-radius: var(--radius-md); cursor: pointer; font-weight: 600; transition: var(--transition);
-        }
-        .tab-btn.active { background: var(--accent); color: var(--bg-primary); border-color: var(--accent); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        .file-list { margin: 1rem 0; padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md); border: 1px solid var(--border); }
-        .canvas-container { margin: 2rem 0; text-align: center; }
-        #pdfCanvas { border: 2px solid var(--border); border-radius: var(--radius-md); max-width: 100%; }
-        .redact-controls { margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
-        .status-message { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); font-weight: 600; }
-        .file-list:empty, .status-message:empty { display: none; }
-
-        /* Make the multi-select language box match your theme */
-        #ocrLang {
-            width: 100%;
-            padding: 0.75rem;
-            background: var(--bg-secondary);
-            border: 2px solid var(--border);
-            border-radius: var(--radius-md);
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-            cursor: pointer;
-        }
-        #ocrLang:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 4px var(--accent-light);
-        }
-        #ocrLang option {
-            padding: 0.5rem;
-            border-bottom: 1px solid var(--border);
-        }
-        #ocrLang option:last-child {
-            border-bottom: none;
-        }
-        #ocrLang option:checked {
-            background: var(--accent);
-            color: var(--bg-primary);
-        }
-    </style>
+    async function openPdf(file) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        return pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+    }
+</script>
 </body>
 </html>
