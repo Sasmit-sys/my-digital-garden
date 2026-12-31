@@ -3,1080 +3,916 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Himalayan Geology Field Tools | Siwalik Classifier & Thrust Calculator | Sasmit Adhikari</title>
-    <meta name="description" content="Field geology aids for the Himalayas: a heuristic Siwalik subgroup scorer, thrust dip calculations, apparent dip solver, and local station log with CSV/JSON export.">
-    <meta name="keywords" content="siwalik, churia, himalayan geology, thrust dip, apparent dip, MBT, MCT, MFT, STDS, nepal geology, sediment classifier, field log, structural geology, tribhuvan university">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    
-    <script src="theme.js"></script>
-    
+    <title>Himalayan Geology Field Tools | Sasmit Adhikari</title>
+    <meta name="description" content="Field geology aids for the Himalayas: Siwalik subgroup scorer, thrust dip calculations, apparent dip solver, and local station log with CSV/JSON export.">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        .tool-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
-        .page-header { text-align: center; margin-bottom: 2rem; }
-        .page-header h1 { font-size: 2.25rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
-        .page-header p { color: var(--text-secondary); font-size: 1.1rem; max-width: 750px; margin: 0 auto; }
-        .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-weight: 600; text-decoration: none; margin-bottom: 1.5rem; }
-        .back-link:hover { color: var(--accent); }
-        .privacy-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(34, 197, 94, 0.1); color: #16a34a; padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; margin-bottom: 1.5rem; border: 1px solid rgba(34, 197, 94, 0.2); }
-        [data-theme="dark"] .privacy-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 900px; margin: 0 auto; }
+        .page-head { margin-bottom: 28px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
 
-        .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; background: var(--bg-secondary); padding: 0.5rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; }
-        .tool-tab { flex: 1; min-width: 140px; padding: 0.75rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
-        .tool-tab:hover { background: var(--bg-primary); color: var(--text-primary); }
-        .tool-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
-        .tool-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
+
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+
+        /* Tabs */
+        .tool-tabs { display: flex; gap: 8px; margin-bottom: 24px; background: var(--bg-canvas); padding: 6px; border-radius: 12px; flex-wrap: wrap; }
+        .tool-tab { flex: 1; min-width: 140px; padding: 10px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-radius: 8px; cursor: pointer; transition: var(--t); font-size: 0.9rem; font-family: inherit; }
+        .tool-tab:hover { color: var(--text-primary); }
+        .tool-tab.active { background: var(--accent); color: var(--accent-text); box-shadow: var(--shadow-sm); }
         .tab-panel { display: none; animation: fadeIn 0.3s ease; }
         .tab-panel.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; }
-        .card h3 { margin-top: 0; color: var(--accent); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; }
+        /* Forms */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
+        .form-group select, .form-group input, .form-group textarea {
+            padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t);
+        }
+        .form-group select:focus, .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
+        .form-group textarea { min-height: 80px; resize: vertical; }
 
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
-        .form-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
-        .form-group select, .form-group input { padding: 0.7rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; }
-        .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
-        .form-group textarea { padding: 0.7rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; min-height: 80px; resize: vertical; }
-
-        .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
-        .checkbox-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: var(--bg-primary); border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.85rem; font-weight: 500; }
+        .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 8px; }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 8px; cursor: pointer; transition: var(--t); font-size: 0.85rem; font-weight: 500; }
         .checkbox-item:hover { border-color: var(--accent); }
         .checkbox-item input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
-        /* JS fallback + Modern CSS fallback for checked state */
-        .checkbox-item.checked, .checkbox-item:has(input:checked) { background: rgba(245, 158, 11, 0.1); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+        .checkbox-item.checked, .checkbox-item:has(input:checked) { background: rgba(212, 163, 115, 0.1); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
-        .btn { padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; border: none; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
-        .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text-primary); }
-        .btn-secondary:hover { background: var(--bg-primary); border-color: var(--accent); }
+        /* Buttons */
+        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
         .btn-danger { background: #ef4444; color: #fff; }
         .btn-danger:hover { background: #dc2626; }
-        .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        .result-banner { margin-top: 1.5rem; padding: 1.25rem; background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.04)); border: 2px solid var(--accent); border-radius: 12px; }
+        /* Results */
+        .result-banner { margin-top: 20px; padding: 20px; background: var(--bg-canvas); border: 1px solid var(--accent); border-radius: 12px; }
         .result-banner.hidden { display: none; }
         .result-banner.error { background: rgba(239, 68, 68, 0.08); border-color: #ef4444; }
-        .result-title { font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-bottom: 0.25rem; }
+        .result-title { font-family: 'Newsreader', serif; font-size: 1.5rem; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
         .result-banner.error .result-title { color: #ef4444; }
-        .result-confidence { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; }
+        .result-confidence { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px; }
 
-        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
-        .info-card { background: var(--bg-primary); padding: 0.85rem; border-radius: 8px; border-left: 3px solid var(--accent); }
-        .info-card .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 0.2rem; }
-        .info-card .value { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+        .info-card { background: var(--bg-canvas); padding: 14px; border-radius: 10px; border-left: 3px solid var(--accent); }
+        .info-card .label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+        .info-card .value { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
 
-        .warning-card { background: rgba(239, 68, 68, 0.08); border-left: 3px solid #ef4444; padding: 0.85rem; border-radius: 8px; margin-top: 0.75rem; }
-        .warning-card .label { color: #ef4444; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 0.2rem; }
+        .warning-card { background: rgba(239, 68, 68, 0.08); border-left: 3px solid #ef4444; padding: 14px; border-radius: 10px; margin-top: 12px; }
+        .warning-card .label { color: #ef4444; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
         .warning-card .value { color: var(--text-primary); font-size: 0.9rem; font-weight: 600; }
 
-        .calc-mode-tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; background: var(--bg-primary); padding: 0.35rem; border-radius: 8px; border: 1px solid var(--border); }
-        .calc-mode-tab { flex: 1; padding: 0.55rem; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
-        .calc-mode-tab.active { background: var(--accent); color: #fff; }
+        .calc-mode-tabs { display: flex; gap: 6px; margin-bottom: 16px; background: var(--bg-canvas); padding: 4px; border-radius: 8px; border: 1px solid var(--border-subtle); }
+        .calc-mode-tab { flex: 1; padding: 8px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-family: inherit; }
+        .calc-mode-tab.active { background: var(--accent); color: var(--accent-text); }
 
-        .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
-        .preset-btn { padding: 0.7rem; background: var(--bg-primary); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: center; font-weight: 700; color: var(--text-primary); font-size: 0.85rem; }
-        .preset-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
-        .preset-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-        .preset-btn small { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.8; margin-top: 0.2rem; }
+        .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
+        .preset-btn { padding: 10px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 8px; cursor: pointer; transition: var(--t); text-align: center; font-weight: 600; color: var(--text-primary); font-size: 0.85rem; font-family: inherit; }
+        .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .preset-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+        .preset-btn small { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.8; margin-top: 2px; }
 
-        .viz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+        .viz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
         @media (max-width: 768px) { .viz-grid { grid-template-columns: 1fr; } }
-        .viz-box { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
-        .viz-box h4 { margin: 0 0 0.5rem 0; font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
+        .viz-box { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; text-align: center; }
+        .viz-box h4 { margin: 0 0 8px 0; font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
         .viz-box svg { width: 100%; max-width: 280px; height: auto; }
 
-        .station-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
-        .station-card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; }
-        .station-id { font-size: 1.25rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; min-width: 50px; }
+        .station-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+        .station-card { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; }
+        .station-id { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 600; color: var(--accent); min-width: 60px; }
         .station-info { font-size: 0.85rem; color: var(--text-primary); }
         .station-info strong { color: var(--accent); }
-        .station-info .meta { color: var(--text-secondary); font-size: 0.75rem; margin-top: 0.25rem; }
-        .station-actions { display: flex; gap: 0.4rem; }
-        .icon-btn { padding: 0.4rem 0.6rem; background: transparent; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; color: var(--text-secondary); font-size: 0.85rem; transition: all 0.2s; }
-        .icon-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .station-info .meta { color: var(--text-muted); font-size: 0.75rem; margin-top: 4px; }
+        .station-actions { display: flex; gap: 6px; }
+        .icon-btn { padding: 6px 10px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 6px; cursor: pointer; color: var(--text-muted); font-size: 0.85rem; transition: var(--t); }
+        .icon-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
         .icon-btn.danger:hover { background: #ef4444; border-color: #ef4444; }
 
-        .empty-state { text-align: center; padding: 2rem; color: var(--text-secondary); font-style: italic; }
+        .empty-state { text-align: center; padding: 32px; color: var(--text-muted); font-style: italic; }
 
-        .info-note { margin-top: 1.5rem; padding: 1rem; background: rgba(245, 158, 11, 0.05); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+        .info-note { margin-top: 20px; padding: 16px; background: var(--bg-canvas); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
         .info-note strong { color: var(--text-primary); }
-        .form-hint { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; margin: 0.75rem 0 0; }
+        .form-hint { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; margin: 8px 0 0; }
 
-        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; padding: 0.85rem 1.5rem; border-radius: 50px; font-weight: 700; z-index: 10000; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4); animation: slideUp 0.3s ease; pointer-events: none; }
-        .toast.error { background: #ef4444; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4); }
+        details.advanced-fields { margin-top: 16px; padding: 16px; background: var(--bg-canvas); border: 1px dashed var(--border-subtle); border-radius: 8px; }
+        details.advanced-fields summary { cursor: pointer; font-weight: 600; color: var(--text-primary); outline: none; }
+        details.advanced-fields[open] summary { margin-bottom: 16px; }
+
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-text); padding: 10px 20px; border-radius: 999px; font-weight: 600; z-index: 10000; box-shadow: var(--shadow-md); animation: slideUp 0.3s ease; pointer-events: none; font-size: 0.9rem; }
+        .toast.error { background: #ef4444; }
         @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-        details.advanced-fields { margin-top: 1rem; padding: 1rem; background: var(--bg-primary); border: 1px dashed var(--border); border-radius: 8px; }
-        details.advanced-fields summary { cursor: pointer; font-weight: 600; color: var(--text-primary); outline: none; }
-        details.advanced-fields[open] summary { margin-bottom: 1rem; }
-
         @media (max-width: 768px) {
-            .page-header h1 { font-size: 1.75rem; }
-            .card { padding: 1.25rem; }
+            .page-head h1 { font-size: 1.6rem; }
+            .card { padding: 18px; }
             .station-card { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <header class="site-header">
-        <div class="brand">
-            <!-- FIX: Changed h1 to span to prevent duplicate h1 semantics -->
-            <span class="logo">Sasmit Adhikari</span>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-            <button id="mobileMenuToggle" class="mobile-menu-toggle" title="Menu" aria-label="Open mobile menu">☰</button>
-        </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="notes.html" class="nav-link">Notes</a>
-            <a href="gallery.html" class="nav-link">Gallery</a>
-            <a href="tools.html" class="nav-link active">Tools</a>
-        </nav>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <div class="tool-container">
-        <a href="tools.html" class="back-link">← Back to Tools</a>
-        <div class="page-header">
-            <h1>🏔️ Himalayan Geology Field Tools</h1>
-            <p>Field aids for describing Siwalik sediments, exploring structural dip geometry, and recording station observations.</p>
-            <!-- FIX: Updated text to accurately reflect browser storage limitations -->
-            <div style="margin-top: 1rem;"><span class="privacy-badge">💾 Field log saved locally in browser. Export regularly to prevent data loss.</span></div>
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🏔️ Himalayan Geology Field Tools</h1>
+          <p>Field aids for describing Siwalik sediments, exploring structural dip geometry, and recording station observations.</p>
+          <div class="privacy-badge">💾 Field log saved locally in browser. Export regularly to prevent data loss.</div>
         </div>
 
-        <!-- FIX: Added complete ARIA attributes for tabs -->
         <div class="tool-tabs" role="tablist">
-            <button class="tool-tab active" id="tab-siwalik" role="tab" aria-selected="true" aria-controls="panel-siwalik" data-tab="siwalik">🪨 Siwalik Classifier</button>
-            <button class="tool-tab" id="tab-thrust" role="tab" aria-selected="false" aria-controls="panel-thrust" data-tab="thrust">📐 Thrust Dip Calc</button>
-            <button class="tool-tab" id="tab-fieldlog" role="tab" aria-selected="false" aria-controls="panel-fieldlog" data-tab="fieldlog">📋 Field Log</button>
+          <button class="tool-tab active" id="tab-siwalik" role="tab" aria-selected="true" aria-controls="panel-siwalik" data-tab="siwalik">🪨 Siwalik Classifier</button>
+          <button class="tool-tab" id="tab-thrust" role="tab" aria-selected="false" aria-controls="panel-thrust" data-tab="thrust">📐 Thrust Dip Calc</button>
+          <button class="tool-tab" id="tab-fieldlog" role="tab" aria-selected="false" aria-controls="panel-fieldlog" data-tab="fieldlog">📋 Field Log</button>
         </div>
 
-        <!-- ============ SIWALIK CLASSIFIER ============ -->
+        <!-- SIWALIK CLASSIFIER -->
         <div class="tab-panel active" id="panel-siwalik" role="tabpanel" aria-labelledby="tab-siwalik">
-            <div class="card">
-                <h3>🪨 Siwalik Sediment Classifier</h3>
-                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0;">Select observed field characteristics to classify the rock unit.</p>
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🪨 Siwalik Sediment Classifier</h3>
+              <span class="badge">Input</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0;">Select observed field characteristics to classify the rock unit.</p>
 
-                <div class="form-grid" style="margin-top: 1rem;">
-                    <div class="form-group">
-                        <label for="siw_grain">Grain Size</label>
-                        <select id="siw_grain" aria-label="Select grain size">
-                            <option value="">— Select —</option>
-                            <option value="clay">Clay / Silt (Mudstone)</option>
-                            <option value="fine">Fine Sand</option>
-                            <option value="medium">Medium / Coarse Sand (Sandstone)</option>
-                            <option value="pebble">Pebble-sized</option>
-                            <option value="cobble">Cobble / Boulder (Conglomerate)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="siw_color">Color</label>
-                        <select id="siw_color" aria-label="Select color">
-                            <option value="">— Select —</option>
-                            <option value="gray">Gray</option>
-                            <option value="brown">Buff / Brown</option>
-                            <option value="red">Brick Red</option>
-                            <option value="purple">Variegated Purple/Red</option>
-                            <option value="mixed">Mixed / Variegated</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="siw_sorting">Sorting</label>
-                        <select id="siw_sorting" aria-label="Select sorting">
-                            <option value="">— Select —</option>
-                            <option value="well">Well-sorted</option>
-                            <option value="moderate">Moderately sorted</option>
-                            <option value="poor">Poorly sorted</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="siw_round">Clast Roundness</label>
-                        <select id="siw_round" aria-label="Select clast roundness">
-                            <option value="">— Select —</option>
-                            <option value="angular">Angular</option>
-                            <option value="subangular">Sub-angular</option>
-                            <option value="subrounded">Sub-rounded</option>
-                            <option value="rounded">Well-rounded</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="siw_fabric">Fabric (if conglomerate)</label>
-                        <select id="siw_fabric" aria-label="Select fabric type">
-                            <option value="">— Select / N/A —</option>
-                            <option value="mud">Mud-supported (matrix-supported)</option>
-                            <option value="clast">Clast-supported</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div style="margin-top: 1.25rem;">
-                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.5rem;">Diagnostic Textures & Structures (check all that apply)</label>
-                    <div class="checkbox-grid" id="siw_checks">
-                        <label class="checkbox-item"><input type="checkbox" value="salt_pepper" aria-label="Salt-and-pepper texture"> Salt-and-pepper texture (bt+qtz+fdsp)</label>
-                        <label class="checkbox-item"><input type="checkbox" value="calcareous" aria-label="Calcareous nodules"> Calcareous nodules</label>
-                        <label class="checkbox-item"><input type="checkbox" value="paleosol" aria-label="Paleosol"> Paleosol / soil horizon</label>
-                        <label class="checkbox-item"><input type="checkbox" value="crossbed" aria-label="Trough cross-bedding"> Trough cross-bedding</label>
-                        <label class="checkbox-item"><input type="checkbox" value="ripple" aria-label="Ripple marks"> Ripple marks / wave ripples</label>
-                        <label class="checkbox-item"><input type="checkbox" value="imbrication" aria-label="Pebble imbrication"> Pebble imbrication</label>
-                        <label class="checkbox-item"><input type="checkbox" value="bioturbation" aria-label="Bioturbation"> Bioturbation / burrows</label>
-                        <label class="checkbox-item"><input type="checkbox" value="channel" aria-label="Channel scour"> Channel scour / erosional base</label>
-                    </div>
-                </div>
-
-                <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                    <!-- FIX: Removed inline onclick, using IDs for JS binding -->
-                    <button id="btn-classify" class="btn btn-primary" aria-label="Classify rock unit">🔍 Classify Rock Unit</button>
-                    <button id="btn-reset-siw" class="btn btn-secondary" aria-label="Reset classifier">🗑️ Reset</button>
-                    <button id="btn-save-siw" class="btn btn-secondary" aria-label="Save to field log">💾 Save to Field Log</button>
-                </div>
-
-                <div class="result-banner hidden" id="siw_result">
-                    <div class="result-title" id="siw_unit">—</div>
-                    <div class="result-confidence">
-                        Top weighted score: <strong id="siw_score">0 / 0 points</strong>
-                    </div>
-                    <div class="info-grid">
-                        <div class="info-card"><div class="label">Age</div><div class="value" id="siw_age">—</div></div>
-                        <div class="info-card"><div class="label">Depositional Environment</div><div class="value" id="siw_env">—</div></div>
-                        <div class="info-card"><div class="label">Common Fossils</div><div class="value" id="siw_fossils">—</div></div>
-                        <div class="info-card"><div class="label">Example Nepal Exposures</div><div class="value" id="siw_refs">—</div></div>
-                    </div>
-                    <div class="warning-card" id="siw_hazard_box">
-                        <div class="label">⚠️ Geohazard / Engineering Note</div>
-                        <div class="value" id="siw_hazard">—</div>
-                    </div>
-                </div>
+            <div class="form-grid" style="margin-top: 16px;">
+              <div class="form-group">
+                <label for="siw_grain">Grain Size</label>
+                <select id="siw_grain">
+                  <option value="">— Select —</option>
+                  <option value="clay">Clay / Silt (Mudstone)</option>
+                  <option value="fine">Fine Sand</option>
+                  <option value="medium">Medium / Coarse Sand (Sandstone)</option>
+                  <option value="pebble">Pebble-sized</option>
+                  <option value="cobble">Cobble / Boulder (Conglomerate)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="siw_color">Color</label>
+                <select id="siw_color">
+                  <option value="">— Select —</option>
+                  <option value="gray">Gray</option>
+                  <option value="brown">Buff / Brown</option>
+                  <option value="red">Brick Red</option>
+                  <option value="purple">Variegated Purple/Red</option>
+                  <option value="mixed">Mixed / Variegated</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="siw_sorting">Sorting</label>
+                <select id="siw_sorting">
+                  <option value="">— Select —</option>
+                  <option value="well">Well-sorted</option>
+                  <option value="moderate">Moderately sorted</option>
+                  <option value="poor">Poorly sorted</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="siw_round">Clast Roundness</label>
+                <select id="siw_round">
+                  <option value="">— Select —</option>
+                  <option value="angular">Angular</option>
+                  <option value="subangular">Sub-angular</option>
+                  <option value="subrounded">Sub-rounded</option>
+                  <option value="rounded">Well-rounded</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="siw_fabric">Fabric (if conglomerate)</label>
+                <select id="siw_fabric">
+                  <option value="">— Select / N/A —</option>
+                  <option value="mud">Mud-supported (matrix-supported)</option>
+                  <option value="clast">Clast-supported</option>
+                </select>
+              </div>
             </div>
 
-            <div class="info-note">
-                <strong>💡 Classification limits:</strong> This is an unvalidated, educational scoring heuristic, not a stratigraphic identification. Grain size, color, sorting, and structures alone cannot reliably determine a Siwalik subgroup. The displayed score is a share of the available weighted points, not a probability or confidence estimate. The age bands are broad estimates; boundaries vary between sections. Hazard notes are generic, not site-specific risk assessments. Confirm interpretations with local stratigraphic position, fossils, and published section-specific age data.
+            <div style="margin-top: 20px;">
+              <label style="font-size: 0.85rem; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 8px;">Diagnostic Textures & Structures (check all that apply)</label>
+              <div class="checkbox-grid" id="siw_checks">
+                <label class="checkbox-item"><input type="checkbox" value="salt_pepper"> Salt-and-pepper texture</label>
+                <label class="checkbox-item"><input type="checkbox" value="calcareous"> Calcareous nodules</label>
+                <label class="checkbox-item"><input type="checkbox" value="paleosol"> Paleosol / soil horizon</label>
+                <label class="checkbox-item"><input type="checkbox" value="crossbed"> Trough cross-bedding</label>
+                <label class="checkbox-item"><input type="checkbox" value="ripple"> Ripple marks</label>
+                <label class="checkbox-item"><input type="checkbox" value="imbrication"> Pebble imbrication</label>
+                <label class="checkbox-item"><input type="checkbox" value="bioturbation"> Bioturbation / burrows</label>
+                <label class="checkbox-item"><input type="checkbox" value="channel"> Channel scour</label>
+              </div>
             </div>
+
+            <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <button id="btn-classify" class="btn btn-primary">🔍 Classify Rock Unit</button>
+              <button id="btn-reset-siw" class="btn btn-ghost">🗑️ Reset</button>
+              <button id="btn-save-siw" class="btn btn-ghost">💾 Save to Field Log</button>
+            </div>
+
+            <div class="result-banner hidden" id="siw_result">
+              <div class="result-title" id="siw_unit">—</div>
+              <div class="result-confidence">Top weighted score: <strong id="siw_score">0 / 0 points</strong></div>
+              <div class="info-grid">
+                <div class="info-card"><div class="label">Age</div><div class="value" id="siw_age">—</div></div>
+                <div class="info-card"><div class="label">Depositional Environment</div><div class="value" id="siw_env">—</div></div>
+                <div class="info-card"><div class="label">Common Fossils</div><div class="value" id="siw_fossils">—</div></div>
+                <div class="info-card"><div class="label">Example Nepal Exposures</div><div class="value" id="siw_refs">—</div></div>
+              </div>
+              <div class="warning-card" id="siw_hazard_box">
+                <div class="label">⚠️ Geohazard / Engineering Note</div>
+                <div class="value" id="siw_hazard">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-note">
+            <strong>💡 Classification limits:</strong> This is an unvalidated, educational scoring heuristic, not a stratigraphic identification. Grain size, color, sorting, and structures alone cannot reliably determine a Siwalik subgroup. The displayed score is a share of the available weighted points, not a probability or confidence estimate.
+          </div>
         </div>
 
-        <!-- ============ THRUST DIP CALCULATOR ============ -->
+        <!-- THRUST DIP CALCULATOR -->
         <div class="tab-panel" id="panel-thrust" role="tabpanel" aria-labelledby="tab-thrust">
-            <div class="card">
-                <h3>📐 Himalayan Thrust Dip Calculator</h3>
-
-                <div style="margin-bottom: 1rem;">
-                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; margin-bottom: 0.5rem;">Illustrative Presets (not regional measurements)</label>
-                    <div class="preset-grid">
-                        <button class="preset-btn" data-preset="MFT" aria-label="Load Main Frontal Thrust preset">MFT<small>Main Frontal</small></button>
-                        <button class="preset-btn" data-preset="MBT" aria-label="Load Main Boundary Thrust preset">MBT<small>Main Boundary</small></button>
-                        <button class="preset-btn" data-preset="MCT" aria-label="Load Main Central Thrust preset">MCT<small>Main Central</small></button>
-                        <button class="preset-btn" data-preset="STDS" aria-label="Load South Tibetan Detachment System preset">STDS<small>S. Tibetan Detach.</small></button>
-                    </div>
-                    <p class="form-hint">Preset dips and directions are simplified examples only. Actual fault geometry varies by segment, depth, and local structure; use measured data for field interpretation.</p>
-                </div>
-
-                <div class="calc-mode-tabs" role="tablist">
-                    <button class="calc-mode-tab active" data-calc="forward" role="tab" aria-selected="true">Forward: True → Apparent</button>
-                    <button class="calc-mode-tab" data-calc="reverse" role="tab" aria-selected="false">Reverse: 2 Apparent → True</button>
-                    <button class="calc-mode-tab" data-calc="thickness" role="tab" aria-selected="false">True Thickness</button>
-                </div>
-
-                <div class="calc-panel active" id="calc-forward" role="tabpanel">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="f_dipDir">True Dip Direction (°)</label>
-                            <input type="number" id="f_dipDir" min="0" max="360" value="10" placeholder="0-360" aria-label="True dip direction in degrees">
-                        </div>
-                        <div class="form-group">
-                            <label for="f_dipAngle">True Dip Angle (°)</label>
-                            <input type="number" id="f_dipAngle" min="0" max="90" value="45" placeholder="0-90" aria-label="True dip angle in degrees">
-                        </div>
-                        <div class="form-group">
-                            <label for="f_trend">Cross-Section / Road Cut Trend (°)</label>
-                            <input type="number" id="f_trend" min="0" max="360" value="0" placeholder="0-360" aria-label="Cross-section trend in degrees">
-                        </div>
-                    </div>
-                    <p class="form-hint">Section trend is a directional azimuth (0–360°). Positive apparent dip is down in that direction; a negative result means the plane dips down the opposite way.</p>
-                    <button id="btn-calc-forward" class="btn btn-primary" style="margin-top: 1rem;" aria-label="Calculate apparent dip">🧮 Calculate Apparent Dip</button>
-                    <div class="result-banner hidden" id="f_result">
-                        <div class="result-title" id="f_appDip">—</div>
-                        <div class="result-confidence" id="f_explain">—</div>
-                    </div>
-                </div>
-
-                <div class="calc-panel" id="calc-reverse" style="display:none;" role="tabpanel">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="r_t1">Face 1 Trend (°)</label>
-                            <input type="number" id="r_t1" min="0" max="360" value="0" aria-label="Face 1 trend in degrees">
-                        </div>
-                        <div class="form-group">
-                            <label for="r_a1">Face 1 Signed Apparent Dip (°)</label>
-                            <input type="number" id="r_a1" min="-89.9" max="89.9" step="0.1" value="30" aria-label="Face 1 signed apparent dip in degrees">
-                        </div>
-                        <div class="form-group">
-                            <label for="r_t2">Face 2 Trend (°)</label>
-                            <input type="number" id="r_t2" min="0" max="360" value="90" aria-label="Face 2 trend in degrees">
-                        </div>
-                        <div class="form-group">
-                            <label for="r_a2">Face 2 Signed Apparent Dip (°)</label>
-                            <input type="number" id="r_a2" min="-89.9" max="89.9" step="0.1" value="20" aria-label="Face 2 signed apparent dip in degrees">
-                        </div>
-                    </div>
-                    <p class="form-hint">Sign convention: positive means the plane dips down in the direction of the face trend; negative means it dips down opposite that trend. A zero apparent dip is valid.</p>
-                    <button id="btn-calc-reverse" class="btn btn-primary" style="margin-top: 1rem;" aria-label="Calculate true orientation">🧮 Calculate True Orientation</button>
-                    <div class="result-banner hidden" id="r_result">
-                        <div class="result-title" id="r_true">—</div>
-                        <div class="result-confidence" id="r_explain">—</div>
-                    </div>
-                </div>
-
-                <div class="calc-panel" id="calc-thickness" style="display:none;" role="tabpanel">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="t_dip">True Dip Angle (°)</label>
-                            <input type="number" id="t_dip" min="0" max="90" value="45" aria-label="True dip angle in degrees">
-                        </div>
-                        <div class="form-group">
-                            <label for="t_width">Outcrop Width on Ground (m)</label>
-                            <input type="number" id="t_width" min="0" value="100" step="0.1" aria-label="Outcrop width in meters">
-                        </div>
-                        <div class="form-group">
-                            <label for="t_slope">Ground Slope (°, + = same dir as dip)</label>
-                            <input type="number" id="t_slope" min="-90" max="90" value="0" aria-label="Ground slope in degrees">
-                        </div>
-                    </div>
-                    <p class="form-hint">Measure width along the sloping ground in a section perpendicular to strike. Enter slope as positive when the ground descends in the dip direction, negative when it descends opposite.</p>
-                    <button id="btn-calc-thickness" class="btn btn-primary" style="margin-top: 1rem;" aria-label="Calculate true thickness">🧮 Calculate True Thickness</button>
-                    <div class="result-banner hidden" id="t_result">
-                        <div class="result-title" id="t_thick">—</div>
-                        <div class="result-confidence" id="t_explain">—</div>
-                    </div>
-                </div>
-
-                <!-- FIX: Added explicit error handling state for SVGs -->
-                <div class="viz-grid" id="thrust_viz" style="display:none;">
-                    <div class="viz-box">
-                        <h4>📊 Cross-Section Diagram</h4>
-                        <svg id="crossSectionSvg" viewBox="0 0 300 200" role="img" aria-label="Cross-section diagram showing true and apparent dip"></svg>
-                    </div>
-                    <div class="viz-box">
-                        <h4>🧭 Compass Rose</h4>
-                        <svg id="compassSvg" viewBox="0 0 200 200" role="img" aria-label="Compass rose showing dip direction and cut trend"></svg>
-                    </div>
-                </div>
-
-                <div id="tectonic_note" style="margin-top: 1rem;"></div>
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📐 Himalayan Thrust Dip Calculator</h3>
+              <span class="badge">Calculator</span>
             </div>
 
-            <div class="info-note">
-                <strong>💡 Math Reference:</strong><br>
-                • <strong>Forward:</strong> tan(signed apparent dip) = tan(true dip) × cos(dip direction − section trend); sign is measured along the stated trend.<br>
-                • <strong>Reverse:</strong> Solves two signed apparent dips on distinct, non-parallel section trends; unsigned measurements do not uniquely define dip direction.<br>
-                • <strong>Thickness:</strong> t = |w × sin(dip − slope)|, assuming width is measured along sloping ground in a section perpendicular to strike.
+            <div style="margin-bottom: 16px;">
+              <label style="font-size: 0.85rem; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 8px;">Illustrative Presets (not regional measurements)</label>
+              <div class="preset-grid">
+                <button class="preset-btn" data-preset="MFT">MFT<small>Main Frontal</small></button>
+                <button class="preset-btn" data-preset="MBT">MBT<small>Main Boundary</small></button>
+                <button class="preset-btn" data-preset="MCT">MCT<small>Main Central</small></button>
+                <button class="preset-btn" data-preset="STDS">STDS<small>S. Tibetan Detach.</small></button>
+              </div>
+              <p class="form-hint">Preset dips and directions are simplified examples only. Actual fault geometry varies by segment, depth, and local structure.</p>
             </div>
+
+            <div class="calc-mode-tabs" role="tablist">
+              <button class="calc-mode-tab active" data-calc="forward">Forward: True → Apparent</button>
+              <button class="calc-mode-tab" data-calc="reverse">Reverse: 2 Apparent → True</button>
+              <button class="calc-mode-tab" data-calc="thickness">True Thickness</button>
+            </div>
+
+            <div class="calc-panel active" id="calc-forward">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="f_dipDir">True Dip Direction (°)</label>
+                  <input type="number" id="f_dipDir" min="0" max="360" value="10">
+                </div>
+                <div class="form-group">
+                  <label for="f_dipAngle">True Dip Angle (°)</label>
+                  <input type="number" id="f_dipAngle" min="0" max="90" value="45">
+                </div>
+                <div class="form-group">
+                  <label for="f_trend">Cross-Section / Road Cut Trend (°)</label>
+                  <input type="number" id="f_trend" min="0" max="360" value="0">
+                </div>
+              </div>
+              <p class="form-hint">Section trend is a directional azimuth (0–360°). Positive apparent dip is down in that direction.</p>
+              <button id="btn-calc-forward" class="btn btn-primary" style="margin-top: 16px;">🧮 Calculate Apparent Dip</button>
+              <div class="result-banner hidden" id="f_result">
+                <div class="result-title" id="f_appDip">—</div>
+                <div class="result-confidence" id="f_explain">—</div>
+              </div>
+            </div>
+
+            <div class="calc-panel" id="calc-reverse" style="display:none;">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="r_t1">Face 1 Trend (°)</label>
+                  <input type="number" id="r_t1" min="0" max="360" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="r_a1">Face 1 Signed Apparent Dip (°)</label>
+                  <input type="number" id="r_a1" min="-89.9" max="89.9" step="0.1" value="30">
+                </div>
+                <div class="form-group">
+                  <label for="r_t2">Face 2 Trend (°)</label>
+                  <input type="number" id="r_t2" min="0" max="360" value="90">
+                </div>
+                <div class="form-group">
+                  <label for="r_a2">Face 2 Signed Apparent Dip (°)</label>
+                  <input type="number" id="r_a2" min="-89.9" max="89.9" step="0.1" value="20">
+                </div>
+              </div>
+              <p class="form-hint">Sign convention: positive means the plane dips down in the direction of the face trend.</p>
+              <button id="btn-calc-reverse" class="btn btn-primary" style="margin-top: 16px;">🧮 Calculate True Orientation</button>
+              <div class="result-banner hidden" id="r_result">
+                <div class="result-title" id="r_true">—</div>
+                <div class="result-confidence" id="r_explain">—</div>
+              </div>
+            </div>
+
+            <div class="calc-panel" id="calc-thickness" style="display:none;">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="t_dip">True Dip Angle (°)</label>
+                  <input type="number" id="t_dip" min="0" max="90" value="45">
+                </div>
+                <div class="form-group">
+                  <label for="t_width">Outcrop Width on Ground (m)</label>
+                  <input type="number" id="t_width" min="0" value="100" step="0.1">
+                </div>
+                <div class="form-group">
+                  <label for="t_slope">Ground Slope (°, + = same dir as dip)</label>
+                  <input type="number" id="t_slope" min="-90" max="90" value="0">
+                </div>
+              </div>
+              <p class="form-hint">Measure width along the sloping ground in a section perpendicular to strike.</p>
+              <button id="btn-calc-thickness" class="btn btn-primary" style="margin-top: 16px;">🧮 Calculate True Thickness</button>
+              <div class="result-banner hidden" id="t_result">
+                <div class="result-title" id="t_thick">—</div>
+                <div class="result-confidence" id="t_explain">—</div>
+              </div>
+            </div>
+
+            <div class="viz-grid" id="thrust_viz" style="display:none;">
+              <div class="viz-box">
+                <h4>📊 Cross-Section Diagram</h4>
+                <svg id="crossSectionSvg" viewBox="0 0 300 200"></svg>
+              </div>
+              <div class="viz-box">
+                <h4>🧭 Compass Rose</h4>
+                <svg id="compassSvg" viewBox="0 0 200 200"></svg>
+              </div>
+            </div>
+
+            <div id="tectonic_note" style="margin-top: 16px;"></div>
+          </div>
+
+          <div class="info-note">
+            <strong>💡 Math Reference:</strong><br>
+            • <strong>Forward:</strong> tan(signed apparent dip) = tan(true dip) × cos(dip direction − section trend)<br>
+            • <strong>Reverse:</strong> Solves two signed apparent dips on distinct, non-parallel section trends<br>
+            • <strong>Thickness:</strong> t = |w × sin(dip − slope)|
+          </div>
         </div>
 
-        <!-- ============ FIELD LOG ============ -->
+        <!-- FIELD LOG -->
         <div class="tab-panel" id="panel-fieldlog" role="tabpanel" aria-labelledby="tab-fieldlog">
-            <div class="card">
-                <h3>📋 Local Field Station Log</h3>
-                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0;">Station data is stored in this browser's local storage. The in-page tools can continue working after they load, but the page, fonts, footer content, and analytics use network resources and may not load offline.</p>
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📋 Local Field Station Log</h3>
+              <span class="badge">Storage</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0;">Station data is stored in this browser's local storage. Export regularly to prevent data loss.</p>
 
-                <div class="form-grid" style="margin-top: 1rem;">
-                    <div class="form-group">
-                        <label for="log_id">Station ID *</label>
-                        <input type="text" id="log_id" required placeholder="e.g., NPS-01" aria-label="Station ID">
-                    </div>
-                    <div class="form-group">
-                        <label for="log_observer">Observer</label>
-                        <input type="text" id="log_observer" placeholder="Your name" aria-label="Observer name">
-                    </div>
-                    <div class="form-group">
-                        <label for="log_location">Location Description</label>
-                        <input type="text" id="log_location" placeholder="e.g., Surai Khola section" aria-label="Location description">
-                    </div>
-                    <div class="form-group">
-                        <label for="log_type">Observation Type</label>
-                        <select id="log_type" aria-label="Observation type">
-                            <option value="siwalik">Siwalik Classification</option>
-                            <option value="dip">Dip Measurement</option>
-                            <option value="general">General Observation</option>
-                        </select>
-                    </div>
-                    
-                    <!-- FIX: Expanded metadata fields for professional field use -->
-                    <details class="advanced-fields" style="grid-column: 1 / -1;">
-                        <summary>📐 Structural & Metadata (Optional)</summary>
-                        <div class="form-grid" style="margin-top: 1rem;">
-                            <div class="form-group">
-                                <label for="log_datum">Datum</label>
-                                <select id="log_datum">
-                                    <option value="WGS84">WGS84</option>
-                                    <option value="Everest 1830">Nepal / Everest 1830</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="log_accuracy">GPS Accuracy (m)</label>
-                                <input type="number" id="log_accuracy" min="0" step="0.1" placeholder="e.g., 5.0">
-                            </div>
-                            <div class="form-group">
-                                <label for="log_elevation">Elevation (m)</label>
-                                <input type="number" id="log_elevation" step="0.1" placeholder="e.g., 1250">
-                            </div>
-                            <div class="form-group">
-                                <label for="log_strike">Strike (°)</label>
-                                <input type="number" id="log_strike" min="0" max="360" placeholder="0-360">
-                            </div>
-                            <div class="form-group">
-                                <label for="log_dip">Dip (°)</label>
-                                <input type="number" id="log_dip" min="0" max="90" placeholder="0-90">
-                            </div>
-                            <div class="form-group">
-                                <label for="log_plane_type">Plane Type</label>
-                                <select id="log_plane_type">
-                                    <option value="">— Select —</option>
-                                    <option value="Bedding">Bedding</option>
-                                    <option value="Foliation">Foliation</option>
-                                    <option value="Fault">Fault</option>
-                                    <option value="Joint">Joint</option>
-                                </select>
-                            </div>
-                            <div class="form-group" style="grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem;">
-                                <input type="checkbox" id="log_uncertainty" style="width: auto; height: auto; accent-color: var(--accent);">
-                                <label for="log_uncertainty" style="margin: 0; cursor: pointer; font-weight: 500;">Flag as uncertain / preliminary</label>
-                            </div>
-                        </div>
-                    </details>
-
-                    <div class="form-group" style="grid-column: 1 / -1;">
-                        <label for="log_gps">GPS Coordinates</label>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <input type="text" id="log_gps" placeholder="Click button below →" aria-label="GPS coordinates" style="flex: 1;">
-                            <button id="btn-get-gps" class="btn btn-secondary" style="padding: 0.7rem 1rem; font-size: 0.85rem; white-space: nowrap;" aria-label="Get GPS location">📍 Get GPS</button>
-                        </div>
-                    </div>
-                    <div class="form-group" style="grid-column: 1 / -1;">
-                        <label for="log_notes">Field Notes</label>
-                        <textarea id="log_notes" placeholder="Describe lithology, structures, fossils, etc." aria-label="Field notes"></textarea>
-                    </div>
-                    <div class="form-group" style="grid-column: 1 / -1;">
-                        <label for="log_result">Result Summary (auto-filled from tools)</label>
-                        <input type="text" id="log_result" placeholder="Will auto-fill when saving from classifier/calculator" aria-label="Result summary">
-                    </div>
+            <div class="form-grid" style="margin-top: 16px;">
+              <div class="form-group">
+                <label for="log_id">Station ID *</label>
+                <input type="text" id="log_id" required placeholder="e.g., NPS-01">
+              </div>
+              <div class="form-group">
+                <label for="log_observer">Observer</label>
+                <input type="text" id="log_observer" placeholder="Your name">
+              </div>
+              <div class="form-group">
+                <label for="log_location">Location Description</label>
+                <input type="text" id="log_location" placeholder="e.g., Surai Khola section">
+              </div>
+              <div class="form-group">
+                <label for="log_type">Observation Type</label>
+                <select id="log_type">
+                  <option value="siwalik">Siwalik Classification</option>
+                  <option value="dip">Dip Measurement</option>
+                  <option value="general">General Observation</option>
+                </select>
+              </div>
+              
+              <details class="advanced-fields" style="grid-column: 1 / -1;">
+                <summary>📐 Structural & Metadata (Optional)</summary>
+                <div class="form-grid" style="margin-top: 16px;">
+                  <div class="form-group">
+                    <label for="log_datum">Datum</label>
+                    <select id="log_datum">
+                      <option value="WGS84">WGS84</option>
+                      <option value="Everest 1830">Nepal / Everest 1830</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="log_accuracy">GPS Accuracy (m)</label>
+                    <input type="number" id="log_accuracy" min="0" step="0.1" placeholder="e.g., 5.0">
+                  </div>
+                  <div class="form-group">
+                    <label for="log_elevation">Elevation (m)</label>
+                    <input type="number" id="log_elevation" step="0.1" placeholder="e.g., 1250">
+                  </div>
+                  <div class="form-group">
+                    <label for="log_strike">Strike (°)</label>
+                    <input type="number" id="log_strike" min="0" max="360" placeholder="0-360">
+                  </div>
+                  <div class="form-group">
+                    <label for="log_dip">Dip (°)</label>
+                    <input type="number" id="log_dip" min="0" max="90" placeholder="0-90">
+                  </div>
+                  <div class="form-group">
+                    <label for="log_plane_type">Plane Type</label>
+                    <select id="log_plane_type">
+                      <option value="">— Select —</option>
+                      <option value="Bedding">Bedding</option>
+                      <option value="Foliation">Foliation</option>
+                      <option value="Fault">Fault</option>
+                      <option value="Joint">Joint</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="grid-column: 1 / -1; display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="log_uncertainty" style="width: auto; height: auto; accent-color: var(--accent);">
+                    <label for="log_uncertainty" style="margin: 0; cursor: pointer; font-weight: 500;">Flag as uncertain / preliminary</label>
+                  </div>
                 </div>
+              </details>
 
-                <div style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                    <button id="btn-save-station" class="btn btn-primary" aria-label="Save station">💾 Save Station</button>
-                    <button id="btn-export-csv" class="btn btn-secondary" aria-label="Export as CSV">📥 Export CSV</button>
-                    <!-- FIX: Added JSON export for full backup schema -->
-                    <button id="btn-export-json" class="btn btn-secondary" aria-label="Export as JSON">📦 Export JSON</button>
-                    <button id="btn-clear-stations" class="btn btn-danger" aria-label="Clear all stations">🗑️ Clear All</button>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="log_gps">GPS Coordinates</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="log_gps" placeholder="Click button below →" style="flex: 1;">
+                  <button id="btn-get-gps" class="btn btn-ghost" style="padding: 10px 16px; font-size: 0.85rem; white-space: nowrap;">📍 Get GPS</button>
                 </div>
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="log_notes">Field Notes</label>
+                <textarea id="log_notes" placeholder="Describe lithology, structures, fossils, etc."></textarea>
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="log_result">Result Summary (auto-filled from tools)</label>
+                <input type="text" id="log_result" placeholder="Will auto-fill when saving from classifier/calculator">
+              </div>
             </div>
 
-            <div class="card">
-                <h3>📚 Saved Stations (<span id="stationCount">0</span>)</h3>
-                <div class="station-list" id="stationList">
-                    <div class="empty-state">No stations saved yet. Use the form above or save directly from the classifier/calculator.</div>
-                </div>
+            <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <button id="btn-save-station" class="btn btn-primary">💾 Save Station</button>
+              <button id="btn-export-csv" class="btn btn-ghost">📥 Export CSV</button>
+              <button id="btn-export-json" class="btn btn-ghost">📦 Export JSON</button>
+              <button id="btn-clear-stations" class="btn btn-danger">🗑️ Clear All</button>
             </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📚 Saved Stations (<span id="stationCount">0</span>)</h3>
+              <span class="badge">Local</span>
+            </div>
+            <div class="station-list" id="stationList">
+              <div class="empty-state">No stations saved yet. Use the form above or save directly from the classifier/calculator.</div>
+            </div>
+          </div>
         </div>
-    </div>
 
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+      </div>
+    </main>
+  </div>
+</div>
 
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-    <script>
-        // ============ SECURITY ============
-        function escapeHtml(t) {
-            if (typeof t !== 'string') return '';
-            return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-        }
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
 
-        // ============ DATA ============
-        const THRUST_PRESETS = {
-            MFT: { name: 'Main Frontal Thrust', dipDir: 10, dip: 15, hanging: 'Siwalik Group (Churia)', footwall: 'Gangetic alluvium / Terai', note: 'Active fault. Shallow north-dipping. Surface expression in Sub-Himalaya.' },
-            MBT: { name: 'Main Boundary Thrust', dipDir: 15, dip: 45, hanging: 'Siwalik Group', footwall: 'Lesser Himalayan Sequence', note: 'Major thrust. Separates Siwaliks from Lesser Himalaya. Moderate dip.' },
-            MCT: { name: 'Main Central Thrust', dipDir: 20, dip: 30, hanging: 'Greater Himalayan Sequence (GHS)', footwall: 'Lesser Himalayan Sequence', note: 'Major metamorphic boundary. Top-to-south shearing. High-grade rocks above low-grade.' },
-            STDS: { name: 'South Tibetan Detachment System', dipDir: 0, dip: 20, hanging: 'Tethyan Sedimentary Sequence', footwall: 'Greater Himalayan Sequence', note: 'North-dipping extensional detachment; top-to-north shear sense. Geometry varies by segment.' }
-        };
+<script>
+    function escapeHtml(t) {
+        if (typeof t !== 'string') return '';
+        return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
 
-        const SIWALIK_RULES = {
-            grain: { clay: { Lower: 3, Middle: 1, Upper: 0 }, fine: { Lower: 3, Middle: 1, Upper: 0 }, medium: { Lower: 0, Middle: 3, Upper: 1 }, pebble: { Lower: 0, Middle: 1, Upper: 3 }, cobble: { Lower: 0, Middle: 0, Upper: 4 } },
-            color: { gray: { Lower: 1, Middle: 3, Upper: 1 }, brown: { Lower: 2, Middle: 2, Upper: 2 }, red: { Lower: 3, Middle: 1, Upper: 2 }, purple: { Lower: 3, Middle: 0, Upper: 1 }, mixed: { Lower: 1, Middle: 1, Upper: 2 } },
-            sorting: { well: { Lower: 2, Middle: 2, Upper: 0 }, moderate: { Lower: 1, Middle: 2, Upper: 2 }, poor: { Lower: 0, Middle: 1, Upper: 3 } },
-            round: { angular: { Lower: 0, Middle: 1, Upper: 3 }, subangular: { Lower: 0, Middle: 2, Upper: 2 }, subrounded: { Lower: 1, Middle: 2, Upper: 1 }, rounded: { Lower: 2, Middle: 2, Upper: 0 } },
-            fabric: { mud: { Lower: 2, Middle: 1, Upper: 0 }, clast: { Lower: 0, Middle: 1, Upper: 3 } }
-        };
+    const THRUST_PRESETS = {
+        MFT: { name: 'Main Frontal Thrust', dipDir: 10, dip: 15, hanging: 'Siwalik Group (Churia)', footwall: 'Gangetic alluvium / Terai', note: 'Active fault. Shallow north-dipping. Surface expression in Sub-Himalaya.' },
+        MBT: { name: 'Main Boundary Thrust', dipDir: 15, dip: 45, hanging: 'Siwalik Group', footwall: 'Lesser Himalayan Sequence', note: 'Major thrust. Separates Siwaliks from Lesser Himalaya. Moderate dip.' },
+        MCT: { name: 'Main Central Thrust', dipDir: 20, dip: 30, hanging: 'Greater Himalayan Sequence (GHS)', footwall: 'Lesser Himalayan Sequence', note: 'Major metamorphic boundary. Top-to-south shearing. High-grade rocks above low-grade.' },
+        STDS: { name: 'South Tibetan Detachment System', dipDir: 0, dip: 20, hanging: 'Tethyan Sedimentary Sequence', footwall: 'Greater Himalayan Sequence', note: 'North-dipping extensional detachment; top-to-north shear sense.' }
+    };
 
-        const SIWALIK_CHECKS = {
-            salt_pepper: { Lower: 0, Middle: 3, Upper: 0 }, calcareous: { Lower: 2, Middle: 2, Upper: 0 }, paleosol: { Lower: 3, Middle: 0, Upper: 0 },
-            crossbed: { Lower: 0, Middle: 3, Upper: 1 }, ripple: { Lower: 3, Middle: 1, Upper: 0 }, imbrication: { Lower: 0, Middle: 1, Upper: 3 },
-            bioturbation: { Lower: 3, Middle: 1, Upper: 0 }, channel: { Lower: 0, Middle: 2, Upper: 2 }
-        };
+    const SIWALIK_RULES = {
+        grain: { clay: { Lower: 3, Middle: 1, Upper: 0 }, fine: { Lower: 3, Middle: 1, Upper: 0 }, medium: { Lower: 0, Middle: 3, Upper: 1 }, pebble: { Lower: 0, Middle: 1, Upper: 3 }, cobble: { Lower: 0, Middle: 0, Upper: 4 } },
+        color: { gray: { Lower: 1, Middle: 3, Upper: 1 }, brown: { Lower: 2, Middle: 2, Upper: 2 }, red: { Lower: 3, Middle: 1, Upper: 2 }, purple: { Lower: 3, Middle: 0, Upper: 1 }, mixed: { Lower: 1, Middle: 1, Upper: 2 } },
+        sorting: { well: { Lower: 2, Middle: 2, Upper: 0 }, moderate: { Lower: 1, Middle: 2, Upper: 2 }, poor: { Lower: 0, Middle: 1, Upper: 3 } },
+        round: { angular: { Lower: 0, Middle: 1, Upper: 3 }, subangular: { Lower: 0, Middle: 2, Upper: 2 }, subrounded: { Lower: 1, Middle: 2, Upper: 1 }, rounded: { Lower: 2, Middle: 2, Upper: 0 } },
+        fabric: { mud: { Lower: 2, Middle: 1, Upper: 0 }, clast: { Lower: 0, Middle: 1, Upper: 3 } }
+    };
 
-        const SIWALIK_INFO = {
-            Lower: { age: '~16 to 10 Ma (approximate; Miocene)', env: 'Floodplain / overbank deposits of a meandering river system. Fine-grained suspension settling.', fossils: 'Freshwater mollusks, vertebrate fragments, plant leaf impressions, occasional mammal teeth.', refs: 'Classic sections: Surai Khola (western Nepal), Tinau Khola, Hetauda–Amlekhganj (central Nepal).', hazard: 'Moderate landslide risk. Fine-grained units are weak and prone to slope failure during monsoon. Gully erosion is common.' },
-            Middle: { age: '~10 to 5 Ma (approximate; Miocene)', env: 'Braided river channel deposits. Coarser sandstones with occasional mudstone interbeds. High-energy flow.', fossils: 'Fish remains, freshwater bivalves, mammal teeth (Hexaprotodon, Stegodon), crocodile scutes.', refs: 'Well-exposed along Surai Khola, Rapti River, and many east-west flowing rivers across the Siwaliks.', hazard: 'Lower landslide risk than Lower Siwalik due to competent sandstone. However, differential weathering creates steep cliffs prone to rockfall.' },
-            Upper: { age: '~5 to 1 Ma (approximate; Pliocene to Early Pleistocene)', env: 'Alluvial fan / braided river deposits. Massive, poorly sorted conglomerates with boulder beds. Proximal to rising Himalaya.', fossils: 'Rare. Occasional large mammal bones (Elephas, Equus), but mostly barren due to high-energy deposition.', refs: 'Exposed in northernmost Siwalik belt, e.g., Dang Deukhuri valley margins, Chatara–Barahakshetra section (eastern Nepal).', hazard: 'HIGH landslide and boulder-fall risk. Very permeable, prone to piping erosion. Major concern for road cuts and settlements.' }
-        };
+    const SIWALIK_CHECKS = {
+        salt_pepper: { Lower: 0, Middle: 3, Upper: 0 }, calcareous: { Lower: 2, Middle: 2, Upper: 0 }, paleosol: { Lower: 3, Middle: 0, Upper: 0 },
+        crossbed: { Lower: 0, Middle: 3, Upper: 1 }, ripple: { Lower: 3, Middle: 1, Upper: 0 }, imbrication: { Lower: 0, Middle: 1, Upper: 3 },
+        bioturbation: { Lower: 3, Middle: 1, Upper: 0 }, channel: { Lower: 0, Middle: 2, Upper: 2 }
+    };
 
-        // ============ INITIALIZATION & EVENT BINDING ============
-        document.addEventListener('DOMContentLoaded', () => {
-            // Tab switching with ARIA updates
-            document.querySelectorAll('.tool-tab').forEach(tab => {
-                tab.addEventListener('click', () => {
-                    document.querySelectorAll('.tool-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
-                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-                    tab.classList.add('active');
-                    tab.setAttribute('aria-selected', 'true');
-                    document.getElementById(tab.getAttribute('aria-controls')).classList.add('active');
-                });
+    const SIWALIK_INFO = {
+        Lower: { age: '~16 to 10 Ma (approximate; Miocene)', env: 'Floodplain / overbank deposits of a meandering river system.', fossils: 'Freshwater mollusks, vertebrate fragments, plant leaf impressions.', refs: 'Classic sections: Surai Khola, Tinau Khola, Hetauda–Amlekhganj.', hazard: 'Moderate landslide risk. Fine-grained units are weak and prone to slope failure during monsoon.' },
+        Middle: { age: '~10 to 5 Ma (approximate; Miocene)', env: 'Braided river channel deposits. Coarser sandstones with occasional mudstone interbeds.', fossils: 'Fish remains, freshwater bivalves, mammal teeth (Hexaprotodon, Stegodon).', refs: 'Well-exposed along Surai Khola, Rapti River, and many east-west flowing rivers.', hazard: 'Lower landslide risk than Lower Siwalik. However, differential weathering creates steep cliffs prone to rockfall.' },
+        Upper: { age: '~5 to 1 Ma (approximate; Pliocene to Early Pleistocene)', env: 'Alluvial fan / braided river deposits. Massive, poorly sorted conglomerates with boulder beds.', fossils: 'Rare. Occasional large mammal bones (Elephas, Equus), but mostly barren.', refs: 'Exposed in northernmost Siwalik belt, e.g., Dang Deukhuri valley margins.', hazard: 'HIGH landslide and boulder-fall risk. Very permeable, prone to piping erosion.' }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.tool-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tool-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById(tab.getAttribute('aria-controls')).classList.add('active');
             });
-
-            // Calc mode tabs
-            document.querySelectorAll('.calc-mode-tab').forEach(tab => {
-                tab.addEventListener('click', () => {
-                    document.querySelectorAll('.calc-mode-tab').forEach(t => t.classList.remove('active'));
-                    document.querySelectorAll('.calc-panel').forEach(p => p.style.display = 'none');
-                    tab.classList.add('active');
-                    document.getElementById('calc-' + tab.dataset.calc).style.display = 'block';
-                });
-            });
-
-            // Checkbox styling sync (redundant with CSS :has, but ensures max compatibility)
-            document.querySelectorAll('.checkbox-item input').forEach(cb => {
-                cb.addEventListener('change', () => cb.parentElement.classList.toggle('checked', cb.checked));
-            });
-
-            // Bind buttons (replacing inline onclick)
-            document.getElementById('btn-classify')?.addEventListener('click', classifySiwalik);
-            document.getElementById('btn-reset-siw')?.addEventListener('click', resetSiwalik);
-            document.getElementById('btn-save-siw')?.addEventListener('click', saveSiwalikToLog);
-            
-            document.querySelectorAll('.preset-btn').forEach(btn => {
-                btn.addEventListener('click', () => loadThrustPreset(btn.dataset.preset, btn));
-            });
-            
-            document.getElementById('btn-calc-forward')?.addEventListener('click', calcForward);
-            document.getElementById('btn-calc-reverse')?.addEventListener('click', calcReverse);
-            document.getElementById('btn-calc-thickness')?.addEventListener('click', calcThickness);
-            
-            document.getElementById('btn-save-station')?.addEventListener('click', saveStation);
-            document.getElementById('btn-export-csv')?.addEventListener('click', exportCSV);
-            document.getElementById('btn-export-json')?.addEventListener('click', exportJSON);
-            document.getElementById('btn-clear-stations')?.addEventListener('click', clearAllStations);
-            document.getElementById('btn-get-gps')?.addEventListener('click', getGPS);
-
-            renderStations();
-            document.getElementById('currentYear').textContent = new Date().getFullYear();
         });
 
-        // ============ SIWALIK CLASSIFIER ============
-        function classifySiwalik() {
-            const scores = { Lower: 0, Middle: 0, Upper: 0 };
-            window._lastSiwalikResult = null;
-            const resultBanner = document.getElementById('siw_result');
-            resultBanner.classList.add('hidden');
-            resultBanner.classList.remove('error');
-            let totalPossible = 0;
-
-            const grain = document.getElementById('siw_grain').value;
-            if (grain && SIWALIK_RULES.grain[grain]) {
-                const s = SIWALIK_RULES.grain[grain];
-                scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
-                totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
-            }
-            const color = document.getElementById('siw_color').value;
-            if (color && SIWALIK_RULES.color[color]) {
-                const s = SIWALIK_RULES.color[color];
-                scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
-                totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
-            }
-            const sorting = document.getElementById('siw_sorting').value;
-            if (sorting && SIWALIK_RULES.sorting[sorting]) {
-                const s = SIWALIK_RULES.sorting[sorting];
-                scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
-                totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
-            }
-            const round = document.getElementById('siw_round').value;
-            if (round && SIWALIK_RULES.round[round]) {
-                const s = SIWALIK_RULES.round[round];
-                scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
-                totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
-            }
-            const fabric = document.getElementById('siw_fabric').value;
-            if (fabric && SIWALIK_RULES.fabric[fabric]) {
-                const s = SIWALIK_RULES.fabric[fabric];
-                scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
-                totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
-            }
-            document.querySelectorAll('#siw_checks input:checked').forEach(cb => {
-                const s = SIWALIK_CHECKS[cb.value];
-                if (s) {
-                    scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
-                    totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
-                }
+        document.querySelectorAll('.calc-mode-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.calc-mode-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.calc-panel').forEach(p => p.style.display = 'none');
+                tab.classList.add('active');
+                document.getElementById('calc-' + tab.dataset.calc).style.display = 'block';
             });
+        });
 
-            if (totalPossible === 0) {
-                showToast('Please select at least one observation to classify.', 'error');
-                return;
+        document.querySelectorAll('.checkbox-item input').forEach(cb => {
+            cb.addEventListener('change', () => cb.parentElement.classList.toggle('checked', cb.checked));
+        });
+
+        document.getElementById('btn-classify')?.addEventListener('click', classifySiwalik);
+        document.getElementById('btn-reset-siw')?.addEventListener('click', resetSiwalik);
+        document.getElementById('btn-save-siw')?.addEventListener('click', saveSiwalikToLog);
+        
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => loadThrustPreset(btn.dataset.preset, btn));
+        });
+        
+        document.getElementById('btn-calc-forward')?.addEventListener('click', calcForward);
+        document.getElementById('btn-calc-reverse')?.addEventListener('click', calcReverse);
+        document.getElementById('btn-calc-thickness')?.addEventListener('click', calcThickness);
+        
+        document.getElementById('btn-save-station')?.addEventListener('click', saveStation);
+        document.getElementById('btn-export-csv')?.addEventListener('click', exportCSV);
+        document.getElementById('btn-export-json')?.addEventListener('click', exportJSON);
+        document.getElementById('btn-clear-stations')?.addEventListener('click', clearAllStations);
+        document.getElementById('btn-get-gps')?.addEventListener('click', getGPS);
+
+        renderStations();
+    });
+
+    function classifySiwalik() {
+        const scores = { Lower: 0, Middle: 0, Upper: 0 };
+        window._lastSiwalikResult = null;
+        const resultBanner = document.getElementById('siw_result');
+        resultBanner.classList.add('hidden');
+        resultBanner.classList.remove('error');
+        let totalPossible = 0;
+
+        const grain = document.getElementById('siw_grain').value;
+        if (grain && SIWALIK_RULES.grain[grain]) {
+            const s = SIWALIK_RULES.grain[grain];
+            scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
+            totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
+        }
+        const color = document.getElementById('siw_color').value;
+        if (color && SIWALIK_RULES.color[color]) {
+            const s = SIWALIK_RULES.color[color];
+            scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
+            totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
+        }
+        const sorting = document.getElementById('siw_sorting').value;
+        if (sorting && SIWALIK_RULES.sorting[sorting]) {
+            const s = SIWALIK_RULES.sorting[sorting];
+            scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
+            totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
+        }
+        const round = document.getElementById('siw_round').value;
+        if (round && SIWALIK_RULES.round[round]) {
+            const s = SIWALIK_RULES.round[round];
+            scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
+            totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
+        }
+        const fabric = document.getElementById('siw_fabric').value;
+        if (fabric && SIWALIK_RULES.fabric[fabric]) {
+            const s = SIWALIK_RULES.fabric[fabric];
+            scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
+            totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
+        }
+        document.querySelectorAll('#siw_checks input:checked').forEach(cb => {
+            const s = SIWALIK_CHECKS[cb.value];
+            if (s) {
+                scores.Lower += s.Lower; scores.Middle += s.Middle; scores.Upper += s.Upper;
+                totalPossible += Math.max(s.Lower, s.Middle, s.Upper);
             }
+        });
 
-            const highestScore = Math.max(...Object.values(scores));
-            const leaders = Object.keys(scores).filter(unit => scores[unit] === highestScore);
-            if (leaders.length !== 1) {
-                showToast('Evidence is tied between ' + leaders.join(' and ') + '. Add observations or use independent stratigraphic evidence.', 'error');
-                return;
-            }
+        if (totalPossible === 0) { showToast('Please select at least one observation to classify.', 'error'); return; }
 
-            const winner = leaders[0];
-            const info = SIWALIK_INFO[winner];
-            
-            document.getElementById('siw_unit').textContent = 'Candidate: ' + winner + ' Siwalik Subgroup';
-            document.getElementById('siw_score').textContent = highestScore + ' / ' + totalPossible + ' points';
-            document.getElementById('siw_age').textContent = info.age;
-            document.getElementById('siw_env').textContent = info.env;
-            document.getElementById('siw_fossils').textContent = info.fossils;
-            document.getElementById('siw_refs').textContent = info.refs;
-            document.getElementById('siw_hazard').textContent = info.hazard;
-            resultBanner.classList.remove('hidden');
+        const highestScore = Math.max(...Object.values(scores));
+        const leaders = Object.keys(scores).filter(unit => scores[unit] === highestScore);
+        if (leaders.length !== 1) { showToast('Evidence is tied between ' + leaders.join(' and ') + '. Add observations.', 'error'); return; }
 
-            window._lastSiwalikResult = {
-                unit: winner + ' Siwalik',
-                score: highestScore + ' / ' + totalPossible + ' points',
-                summary: 'Candidate ' + winner + ' Siwalik — ' + info.age
-            };
-        }
+        const winner = leaders[0];
+        const info = SIWALIK_INFO[winner];
+        
+        document.getElementById('siw_unit').textContent = 'Candidate: ' + winner + ' Siwalik Subgroup';
+        document.getElementById('siw_score').textContent = highestScore + ' / ' + totalPossible + ' points';
+        document.getElementById('siw_age').textContent = info.age;
+        document.getElementById('siw_env').textContent = info.env;
+        document.getElementById('siw_fossils').textContent = info.fossils;
+        document.getElementById('siw_refs').textContent = info.refs;
+        document.getElementById('siw_hazard').textContent = info.hazard;
+        resultBanner.classList.remove('hidden');
 
-        function resetSiwalik() {
-            document.getElementById('siw_grain').value = '';
-            document.getElementById('siw_color').value = '';
-            document.getElementById('siw_sorting').value = '';
-            document.getElementById('siw_round').value = '';
-            document.getElementById('siw_fabric').value = '';
-            document.querySelectorAll('#siw_checks input').forEach(cb => {
-                cb.checked = false;
-                cb.parentElement.classList.remove('checked');
-            });
-            document.getElementById('siw_result').classList.add('hidden');
-            window._lastSiwalikResult = null;
-        }
+        window._lastSiwalikResult = { unit: winner + ' Siwalik', score: highestScore + ' / ' + totalPossible + ' points', summary: 'Candidate ' + winner + ' Siwalik — ' + info.age };
+    }
 
-        function saveSiwalikToLog() {
-            if (!window._lastSiwalikResult) {
-                showToast('Please classify a rock first.', 'error');
-                return;
-            }
-            document.getElementById('log_type').value = 'siwalik';
-            document.getElementById('log_result').value = window._lastSiwalikResult.summary;
-            document.querySelector('[data-tab="fieldlog"]').click();
-            showToast('Result loaded into Field Log. Fill in station details and save.');
-        }
+    function resetSiwalik() {
+        document.getElementById('siw_grain').value = '';
+        document.getElementById('siw_color').value = '';
+        document.getElementById('siw_sorting').value = '';
+        document.getElementById('siw_round').value = '';
+        document.getElementById('siw_fabric').value = '';
+        document.querySelectorAll('#siw_checks input').forEach(cb => { cb.checked = false; cb.parentElement.classList.remove('checked'); });
+        document.getElementById('siw_result').classList.add('hidden');
+        window._lastSiwalikResult = null;
+    }
 
-        // ============ THRUST DIP CALCULATOR ============
-        function loadThrustPreset(key, btn) {
-            const p = THRUST_PRESETS[key];
-            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
+    function saveSiwalikToLog() {
+        if (!window._lastSiwalikResult) { showToast('Please classify a rock first.', 'error'); return; }
+        document.getElementById('log_type').value = 'siwalik';
+        document.getElementById('log_result').value = window._lastSiwalikResult.summary;
+        document.querySelector('[data-tab="fieldlog"]').click();
+        showToast('Result loaded into Field Log. Fill in station details and save.');
+    }
 
-            document.getElementById('f_dipDir').value = p.dipDir;
-            document.getElementById('f_dipAngle').value = p.dip;
+    function loadThrustPreset(key, btn) {
+        const p = THRUST_PRESETS[key];
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        document.getElementById('f_dipDir').value = p.dipDir;
+        document.getElementById('f_dipAngle').value = p.dip;
+        document.getElementById('tectonic_note').innerHTML = `<div class="info-card" style="border-left-color: var(--accent);"><div class="label">🏔️ ${escapeHtml(p.name)}</div><div class="value" style="margin-bottom: 8px;">${escapeHtml(p.note)}</div><div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;"><strong>Hanging Wall:</strong> ${escapeHtml(p.hanging)}<br><strong>Footwall:</strong> ${escapeHtml(p.footwall)}</div></div>`;
+    }
 
-            document.getElementById('tectonic_note').innerHTML = `
-                <div class="info-card" style="border-left-color: var(--accent);">
-                    <div class="label">🏔️ ${escapeHtml(p.name)}</div>
-                    <div class="value" style="margin-bottom: 0.5rem;">${escapeHtml(p.note)}</div>
-                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                        <strong>Hanging Wall:</strong> ${escapeHtml(p.hanging)}<br>
-                        <strong>Footwall:</strong> ${escapeHtml(p.footwall)}
-                    </div>
-                </div>
-            `;
-        }
+    function calcForward() {
+        const dipDir = parseFloat(document.getElementById('f_dipDir').value);
+        const dipAngle = parseFloat(document.getElementById('f_dipAngle').value);
+        const trend = parseFloat(document.getElementById('f_trend').value);
+        if (![dipDir, dipAngle, trend].every(Number.isFinite)) { showToast('Please enter all values.', 'error'); return; }
+        if (dipDir < 0 || dipDir > 360 || trend < 0 || trend > 360 || dipAngle < 0 || dipAngle > 90) { showToast('Dip direction and trend must be 0–360°, and true dip must be 0–90°.', 'error'); return; }
 
-        function calcForward() {
-            const dipDir = parseFloat(document.getElementById('f_dipDir').value);
-            const dipAngle = parseFloat(document.getElementById('f_dipAngle').value);
-            const trend = parseFloat(document.getElementById('f_trend').value);
+        let beta = Math.abs(dipDir - trend);
+        if (beta > 180) beta = 360 - beta;
+        const betaRad = beta * Math.PI / 180;
+        const dipRad = dipAngle * Math.PI / 180;
+        const tanApp = Math.tan(dipRad) * Math.cos(betaRad);
+        const appDip = Math.atan(tanApp) * 180 / Math.PI;
 
-            if (![dipDir, dipAngle, trend].every(Number.isFinite)) {
-                showToast('Please enter all values.', 'error');
-                return;
-            }
-            if (dipDir < 0 || dipDir > 360 || trend < 0 || trend > 360 || dipAngle < 0 || dipAngle > 90) {
-                showToast('Dip direction and trend must be 0–360°, and true dip must be 0–90°.', 'error');
-                return;
-            }
+        document.getElementById('f_appDip').textContent = 'Apparent Dip: ' + appDip.toFixed(1) + '°';
+        document.getElementById('f_explain').textContent = `True dip ${dipAngle}° seen in a ${trend}°-trending cut = apparent dip ${appDip.toFixed(1)}°. Angle between dip direction and cut: ${beta.toFixed(0)}°.`;
+        document.getElementById('f_result').classList.remove('hidden');
+        document.getElementById('f_result').classList.remove('error');
+        drawCrossSection(dipAngle, appDip, trend, dipDir);
+        drawCompass(dipDir, trend);
+        document.getElementById('thrust_viz').style.display = 'grid';
+    }
 
-            let beta = Math.abs(dipDir - trend);
-            if (beta > 180) beta = 360 - beta;
-            const betaRad = beta * Math.PI / 180;
-            const dipRad = dipAngle * Math.PI / 180;
+    function calcReverse() {
+        const t1 = parseFloat(document.getElementById('r_t1').value);
+        const a1 = parseFloat(document.getElementById('r_a1').value);
+        const t2 = parseFloat(document.getElementById('r_t2').value);
+        const a2 = parseFloat(document.getElementById('r_a2').value);
+        if (![t1, a1, t2, a2].every(Number.isFinite)) { showToast('Please enter all four values.', 'error'); return; }
+        if ([t1, t2].some(trend => trend < 0 || trend > 360) || [a1, a2].some(dip => dip <= -90 || dip >= 90)) { showToast('Trends must be 0–360° and signed apparent dips must be between −90° and +90°.', 'error'); return; }
 
-            const tanApp = Math.tan(dipRad) * Math.cos(betaRad);
-            const appDip = Math.atan(tanApp) * 180 / Math.PI;
+        const a = Math.tan(a1 * Math.PI / 180);
+        const b = Math.tan(a2 * Math.PI / 180);
+        const beta = (t2 - t1) * Math.PI / 180;
+        const sinB = Math.sin(beta);
+        const cosB = Math.cos(beta);
 
-            document.getElementById('f_appDip').textContent = 'Apparent Dip: ' + appDip.toFixed(1) + '°';
-            document.getElementById('f_explain').textContent = `True dip ${dipAngle}° seen in a ${trend}°-trending cut = apparent dip ${appDip.toFixed(1)}°. Angle between dip direction and cut: ${beta.toFixed(0)}°.`;
-            document.getElementById('f_result').classList.remove('hidden');
-            document.getElementById('f_result').classList.remove('error');
+        if (Math.abs(sinB) < 0.001) { showToast('Error: The two faces must have different trends (not parallel).', 'error'); document.getElementById('r_result').classList.add('hidden'); document.getElementById('thrust_viz').style.display = 'none'; return; }
 
-            drawCrossSection(dipAngle, appDip, trend, dipDir);
-            drawCompass(dipDir, trend);
-            document.getElementById('thrust_viz').style.display = 'grid';
-        }
+        const tanDelta = Math.sqrt((a * a * sinB * sinB + (b - a * cosB) * (b - a * cosB)) / (sinB * sinB));
+        if (tanDelta < 1e-12) { showToast('Both measurements indicate a horizontal plane; dip direction is undefined.', 'error'); return; }
+        const trueDip = Math.atan(tanDelta) * 180 / Math.PI;
+        const cosTheta1 = a / tanDelta;
+        const sinTheta1 = (b / tanDelta - cosTheta1 * cosB) / sinB;
+        let theta1 = Math.atan2(sinTheta1, cosTheta1) * 180 / Math.PI;
+        let trueDipDir = (t1 + theta1 + 360) % 360;
 
-        function calcReverse() {
-            const t1 = parseFloat(document.getElementById('r_t1').value);
-            const a1 = parseFloat(document.getElementById('r_a1').value);
-            const t2 = parseFloat(document.getElementById('r_t2').value);
-            const a2 = parseFloat(document.getElementById('r_a2').value);
+        document.getElementById('r_true').textContent = `True Dip: ${trueDip.toFixed(1)}° / ${trueDipDir.toFixed(0)}°`;
+        document.getElementById('r_explain').textContent = `From signed apparent dips ${a1}°@${t1}° and ${a2}°@${t2}° → true orientation is ${trueDip.toFixed(1)}° dipping toward ${trueDipDir.toFixed(0)}°.`;
+        const rResult = document.getElementById('r_result');
+        rResult.classList.remove('hidden');
+        rResult.classList.remove('error');
+        drawCrossSection(trueDip, a2, t2, trueDipDir);
+        drawCompass(trueDipDir, t2);
+        document.getElementById('thrust_viz').style.display = 'grid';
+    }
 
-            if (![t1, a1, t2, a2].every(Number.isFinite)) {
-                showToast('Please enter all four values.', 'error');
-                return;
-            }
-            if ([t1, t2].some(trend => trend < 0 || trend > 360) || [a1, a2].some(dip => dip <= -90 || dip >= 90)) {
-                showToast('Trends must be 0–360° and signed apparent dips must be between −90° and +90°.', 'error');
-                return;
-            }
+    function calcThickness() {
+        const dip = parseFloat(document.getElementById('t_dip').value);
+        const width = parseFloat(document.getElementById('t_width').value);
+        const slope = parseFloat(document.getElementById('t_slope').value);
+        if (![dip, width, slope].every(Number.isFinite)) { showToast('Please enter all values.', 'error'); return; }
+        if (dip < 0 || dip > 90 || width < 0 || slope < -90 || slope > 90) { showToast('Dip must be 0–90°, width must be non-negative, and slope must be −90–90°.', 'error'); return; }
 
-            const a = Math.tan(a1 * Math.PI / 180);
-            const b = Math.tan(a2 * Math.PI / 180);
-            const beta = (t2 - t1) * Math.PI / 180;
-            const sinB = Math.sin(beta);
-            const cosB = Math.cos(beta);
+        const dipRad = dip * Math.PI / 180;
+        const slopeRad = slope * Math.PI / 180;
+        const thickness = Math.abs(width * Math.sin(dipRad - slopeRad));
+        document.getElementById('t_thick').textContent = 'True Thickness: ' + thickness.toFixed(2) + ' m';
+        document.getElementById('t_explain').textContent = `Outcrop width ${width} m, dip ${dip}°, ground slope ${slope}° → true stratigraphic thickness ${thickness.toFixed(2)} m.`;
+        const tResult = document.getElementById('t_result');
+        tResult.classList.remove('hidden');
+        tResult.classList.remove('error');
+    }
 
-            // FIX: Explicit error handling for degenerate inputs (parallel faces)
-            if (Math.abs(sinB) < 0.001) {
-                showToast('Error: The two faces must have different trends (not parallel).', 'error');
-                document.getElementById('r_result').classList.add('hidden');
-                document.getElementById('thrust_viz').style.display = 'none';
-                return;
-            }
+    function drawCrossSection(trueDip, appDip, cutTrend, dipDir) {
+        const svg = document.getElementById('crossSectionSvg');
+        if (!svg) return;
+        const W = 300, H = 200;
+        const groundY = 60;
+        let beta = Math.abs(dipDir - cutTrend);
+        if (beta > 180) beta = 360 - beta;
 
-            const tanDelta = Math.sqrt((a * a * sinB * sinB + (b - a * cosB) * (b - a * cosB)) / (sinB * sinB));
-            if (tanDelta < 1e-12) {
-                showToast('Both measurements indicate a horizontal plane; dip direction is undefined.', 'error');
-                return;
-            }
-            const trueDip = Math.atan(tanDelta) * 180 / Math.PI;
+        let html = `<line x1="0" y1="${groundY}" x2="${W}" y2="${groundY}" stroke="var(--text-muted)" stroke-width="2"/>`;
+        html += `<text x="10" y="${groundY - 8}" fill="var(--text-muted)" font-size="10">Ground Surface</text>`;
+        const trueRad = trueDip * Math.PI / 180;
+        const trueEndX = 20 + 260 * Math.cos(trueRad);
+        const trueEndY = groundY + 260 * Math.sin(trueRad);
+        html += `<line x1="20" y1="${groundY}" x2="${Math.min(trueEndX, W)}" y2="${Math.min(trueEndY, H)}" stroke="var(--accent)" stroke-width="3" stroke-dasharray="5,3"/>`;
+        html += `<text x="30" y="${groundY + 30}" fill="var(--accent)" font-size="11" font-weight="700">True Dip ${trueDip.toFixed(0)}°</text>`;
+        const appRad = appDip * Math.PI / 180;
+        const appEndX = W - 20 - 260 * Math.cos(appRad);
+        const appEndY = groundY + 260 * Math.sin(appRad);
+        html += `<line x1="${W - 20}" y1="${groundY}" x2="${Math.max(appEndX, 0)}" y2="${Math.min(appEndY, H)}" stroke="#3b82f6" stroke-width="3"/>`;
+        html += `<text x="${W - 130}" y="${groundY + 30}" fill="#3b82f6" font-size="11" font-weight="700">App. Dip ${appDip.toFixed(0)}°</text>`;
+        html += `<text x="${W/2 - 40}" y="${H - 20}" fill="var(--text-muted)" font-size="10">β = ${beta.toFixed(0)}° between cut & dip dir</text>`;
+        svg.innerHTML = html;
+    }
 
-            const cosTheta1 = a / tanDelta;
-            const sinTheta1 = (b / tanDelta - cosTheta1 * cosB) / sinB;
-            let theta1 = Math.atan2(sinTheta1, cosTheta1) * 180 / Math.PI;
-            let trueDipDir = (t1 + theta1 + 360) % 360;
+    function drawCompass(dipDir, cutTrend) {
+        const svg = document.getElementById('compassSvg');
+        if (!svg) return;
+        const cx = 100, cy = 100, r = 75;
+        const dipRad = (dipDir - 90) * Math.PI / 180;
+        const cutRad = (cutTrend - 90) * Math.PI / 180;
+        const dipX = cx + r * 0.85 * Math.cos(dipRad);
+        const dipY = cy + r * 0.85 * Math.sin(dipRad);
+        const cutX = cx + r * 0.7 * Math.cos(cutRad);
+        const cutY = cy + r * 0.7 * Math.sin(cutRad);
 
-            document.getElementById('r_true').textContent = `True Dip: ${trueDip.toFixed(1)}° / ${trueDipDir.toFixed(0)}°`;
-            document.getElementById('r_explain').textContent = `From signed apparent dips ${a1}°@${t1}° and ${a2}°@${t2}° → true orientation is ${trueDip.toFixed(1)}° dipping toward ${trueDipDir.toFixed(0)}°.`;
-            
-            const rResult = document.getElementById('r_result');
-            rResult.classList.remove('hidden');
-            rResult.classList.remove('error');
+        let html = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border-subtle)" stroke-width="2"/>`;
+        html += `<circle cx="${cx}" cy="${cy}" r="${r - 8}" fill="none" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="2,3"/>`;
+        html += `<text x="${cx}" y="${cy - r - 6}" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="800">N</text>`;
+        html += `<text x="${cx + r + 8}" y="${cy + 4}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">E</text>`;
+        html += `<text x="${cx}" y="${cy + r + 12}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">S</text>`;
+        html += `<text x="${cx - r - 8}" y="${cy + 4}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">W</text>`;
+        html += `<line x1="${cx}" y1="${cy}" x2="${dipX}" y2="${dipY}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>`;
+        html += `<circle cx="${dipX}" cy="${dipY}" r="4" fill="var(--accent)"/>`;
+        html += `<text x="${dipX + 8}" y="${dipY - 5}" fill="var(--accent)" font-size="10" font-weight="700">Dip ${dipDir.toFixed(0)}°</text>`;
+        html += `<line x1="${cx}" y1="${cy}" x2="${cutX}" y2="${cutY}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4,2"/>`;
+        html += `<circle cx="${cutX}" cy="${cutY}" r="3" fill="#3b82f6"/>`;
+        html += `<text x="${cutX + 5}" y="${cutY + 12}" fill="#3b82f6" font-size="10" font-weight="600">Cut ${cutTrend.toFixed(0)}°</text>`;
+        html += `<circle cx="${cx}" cy="${cy}" r="3" fill="var(--text-primary)"/>`;
+        svg.innerHTML = html;
+    }
 
-            drawCrossSection(trueDip, a2, t2, trueDipDir);
-            drawCompass(trueDipDir, t2);
-            document.getElementById('thrust_viz').style.display = 'grid';
-        }
+    const STORAGE_KEY = 'himalayan_field_stations';
+    function getStations() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; } }
+    function saveStations(stations) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stations)); } catch (e) { showToast('Could not save. Storage may be full.', 'error'); } }
 
-        function calcThickness() {
-            const dip = parseFloat(document.getElementById('t_dip').value);
-            const width = parseFloat(document.getElementById('t_width').value);
-            const slope = parseFloat(document.getElementById('t_slope').value);
+    function saveStation() {
+        const id = document.getElementById('log_id').value.trim();
+        const location = document.getElementById('log_location').value.trim();
+        const observer = document.getElementById('log_observer').value.trim();
+        const type = document.getElementById('log_type').value;
+        const datum = document.getElementById('log_datum').value;
+        const accuracy = document.getElementById('log_accuracy').value;
+        const elevation = document.getElementById('log_elevation').value;
+        const strike = document.getElementById('log_strike').value;
+        const dip = document.getElementById('log_dip').value;
+        const planeType = document.getElementById('log_plane_type').value;
+        const uncertainty = document.getElementById('log_uncertainty').checked;
+        const gps = document.getElementById('log_gps').value.trim();
+        const notes = document.getElementById('log_notes').value.trim();
+        const result = document.getElementById('log_result').value.trim();
 
-            if (![dip, width, slope].every(Number.isFinite)) {
-                showToast('Please enter all values.', 'error');
-                return;
-            }
-            if (dip < 0 || dip > 90 || width < 0 || slope < -90 || slope > 90) {
-                showToast('Dip must be 0–90°, width must be non-negative, and slope must be −90–90°.', 'error');
-                return;
-            }
+        if (!id) { showToast('Please enter a Station ID.', 'error'); return; }
+        const stations = getStations();
+        if (stations.some(s => s.id.toLowerCase() === id.toLowerCase())) { showToast('⚠️ Station ID already exists. Please use a unique ID.', 'error'); return; }
+        if (accuracy && parseFloat(accuracy) > 20) { if (!confirm('GPS accuracy is low (>20m). Save anyway?')) return; }
+        if (strike !== '' && (parseFloat(strike) < 0 || parseFloat(strike) > 360)) { showToast('Strike must be 0-360°.', 'error'); return; }
+        if (dip !== '' && (parseFloat(dip) < 0 || parseFloat(dip) > 90)) { showToast('Dip must be 0-90°.', 'error'); return; }
 
-            const dipRad = dip * Math.PI / 180;
-            const slopeRad = slope * Math.PI / 180;
-            const thickness = Math.abs(width * Math.sin(dipRad - slopeRad));
+        const station = { id: escapeHtml(id), location: escapeHtml(location), observer: escapeHtml(observer), type: type, datum: datum, accuracy: escapeHtml(accuracy), elevation: escapeHtml(elevation), strike: escapeHtml(strike), dip: escapeHtml(dip), planeType: escapeHtml(planeType), uncertainty: uncertainty, gps: escapeHtml(gps), notes: escapeHtml(notes), result: escapeHtml(result), timestamp: new Date().toISOString() };
+        stations.unshift(station);
+        saveStations(stations);
+        renderStations();
+        showToast('✓ Station saved locally');
+        ['log_id', 'log_observer', 'log_location', 'log_gps', 'log_notes', 'log_result', 'log_accuracy', 'log_elevation', 'log_strike', 'log_dip'].forEach(fid => { document.getElementById(fid).value = ''; });
+        document.getElementById('log_uncertainty').checked = false;
+        document.getElementById('log_plane_type').value = '';
+    }
 
-            document.getElementById('t_thick').textContent = 'True Thickness: ' + thickness.toFixed(2) + ' m';
-            document.getElementById('t_explain').textContent = `Outcrop width ${width} m, dip ${dip}°, ground slope ${slope}° → true stratigraphic thickness ${thickness.toFixed(2)} m.`;
-            
-            const tResult = document.getElementById('t_result');
-            tResult.classList.remove('hidden');
-            tResult.classList.remove('error');
-        }
+    function renderStations() {
+        const stations = getStations();
+        const list = document.getElementById('stationList');
+        document.getElementById('stationCount').textContent = stations.length;
+        if (stations.length === 0) { list.innerHTML = '<div class="empty-state">No stations saved yet. Use the form above or save directly from the classifier/calculator.</div>'; return; }
+        list.innerHTML = stations.map((s, i) => `<div class="station-card"><div class="station-id">${s.id}</div><div class="station-info"><strong>${s.location || '(no location)'}</strong> · ${s.type}${s.result ? '<br><small style="color:var(--accent);">' + s.result + '</small>' : ''}${s.notes ? '<div class="meta">' + escapeHtml(s.notes).substring(0, 80) + (s.notes.length > 80 ? '...' : '') + '</div>' : ''}<div class="meta">${new Date(s.timestamp).toLocaleString()}${s.gps ? ' · 📍 ' + s.gps : ''} ${s.uncertainty ? ' · ⚠️ Uncertain' : ''}</div></div><div class="station-actions"><button class="icon-btn danger" data-action="delete" data-index="${i}" title="Delete">🗑️</button></div></div>`).join('');
+        list.querySelectorAll('[data-action="delete"]').forEach(btn => { btn.addEventListener('click', () => deleteStation(parseInt(btn.dataset.index))); });
+    }
 
-        function drawCrossSection(trueDip, appDip, cutTrend, dipDir) {
-            const svg = document.getElementById('crossSectionSvg');
-            if (!svg) return;
-            const W = 300, H = 200;
-            const groundY = 60;
+    function deleteStation(index) { if (!confirm('Delete this station?')) return; const stations = getStations(); stations.splice(index, 1); saveStations(stations); renderStations(); }
+    function clearAllStations() { if (!confirm('Delete ALL saved stations? This cannot be undone.')) return; saveStations([]); renderStations(); showToast('All stations cleared'); }
 
-            let beta = Math.abs(dipDir - cutTrend);
-            if (beta > 180) beta = 360 - beta;
+    function exportCSV() {
+        const stations = getStations();
+        if (stations.length === 0) { showToast('No stations to export.', 'error'); return; }
+        const headers = ['Station ID', 'Observer', 'Location', 'Type', 'Datum', 'Accuracy(m)', 'Elevation(m)', 'Strike', 'Dip', 'Plane Type', 'Uncertain', 'GPS', 'Notes', 'Result', 'Timestamp'];
+        const rows = stations.map(s => [s.id, s.observer, s.location, s.type, s.datum, s.accuracy, s.elevation, s.strike, s.dip, s.planeType, s.uncertainty ? 'Yes' : 'No', s.gps, '"' + (s.notes || '').replace(/"/g, '""') + '"', '"' + (s.result || '').replace(/"/g, '""') + '"', s.timestamp]);
+        const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = 'field_stations_' + new Date().toISOString().slice(0, 10) + '.csv';
+        link.click(); URL.revokeObjectURL(url);
+        showToast('✓ CSV exported');
+    }
 
-            let html = `<line x1="0" y1="${groundY}" x2="${W}" y2="${groundY}" stroke="var(--text-secondary)" stroke-width="2"/>`;
-            html += `<text x="10" y="${groundY - 8}" fill="var(--text-secondary)" font-size="10">Ground Surface</text>`;
+    function exportJSON() {
+        const stations = getStations();
+        if (stations.length === 0) { showToast('No stations to export.', 'error'); return; }
+        const backup = { version: '1.0', exported: new Date().toISOString(), total_stations: stations.length, data: stations };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = 'field_stations_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+        link.click(); URL.revokeObjectURL(url);
+        showToast('✓ JSON backup exported');
+    }
 
-            const trueRad = trueDip * Math.PI / 180;
-            const trueEndX = 20 + 260 * Math.cos(trueRad);
-            const trueEndY = groundY + 260 * Math.sin(trueRad);
-            html += `<line x1="20" y1="${groundY}" x2="${Math.min(trueEndX, W)}" y2="${Math.min(trueEndY, H)}" stroke="var(--accent)" stroke-width="3" stroke-dasharray="5,3"/>`;
-            html += `<text x="30" y="${groundY + 30}" fill="var(--accent)" font-size="11" font-weight="700">True Dip ${trueDip.toFixed(0)}°</text>`;
+    function getGPS() {
+        if (!navigator.geolocation) { showToast('Geolocation not supported by this browser.', 'error'); return; }
+        showToast('📍 Getting GPS location...');
+        navigator.geolocation.getCurrentPosition((pos) => {
+            const acc = pos.coords.accuracy ? ' (±' + Math.round(pos.coords.accuracy) + 'm)' : '';
+            document.getElementById('log_gps').value = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6) + acc;
+            if (pos.coords.accuracy && pos.coords.accuracy > 20) { showToast('✓ GPS captured (Warning: Low accuracy)', 'error'); } else { showToast('✓ GPS captured'); }
+        }, (err) => { showToast('GPS error: ' + err.message, 'error'); }, { enableHighAccuracy: true, timeout: 10000 });
+    }
 
-            const appRad = appDip * Math.PI / 180;
-            const appEndX = W - 20 - 260 * Math.cos(appRad);
-            const appEndY = groundY + 260 * Math.sin(appRad);
-            html += `<line x1="${W - 20}" y1="${groundY}" x2="${Math.max(appEndX, 0)}" y2="${Math.min(appEndY, H)}" stroke="#3b82f6" stroke-width="3"/>`;
-            html += `<text x="${W - 130}" y="${groundY + 30}" fill="#3b82f6" font-size="11" font-weight="700">App. Dip ${appDip.toFixed(0)}°</text>`;
-
-            html += `<text x="${W/2 - 40}" y="${H - 20}" fill="var(--text-secondary)" font-size="10">β = ${beta.toFixed(0)}° between cut & dip dir</text>`;
-            svg.innerHTML = html;
-        }
-
-        function drawCompass(dipDir, cutTrend) {
-            const svg = document.getElementById('compassSvg');
-            if (!svg) return;
-            const cx = 100, cy = 100, r = 75;
-
-            const dipRad = (dipDir - 90) * Math.PI / 180;
-            const cutRad = (cutTrend - 90) * Math.PI / 180;
-
-            const dipX = cx + r * 0.85 * Math.cos(dipRad);
-            const dipY = cy + r * 0.85 * Math.sin(dipRad);
-            const cutX = cx + r * 0.7 * Math.cos(cutRad);
-            const cutY = cy + r * 0.7 * Math.sin(cutRad);
-
-            let html = `
-                <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="2"/>
-                <circle cx="${cx}" cy="${cy}" r="${r - 8}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,3"/>
-                <text x="${cx}" y="${cy - r - 6}" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="800">N</text>
-                <text x="${cx + r + 8}" y="${cy + 4}" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-weight="600">E</text>
-                <text x="${cx}" y="${cy + r + 12}" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-weight="600">S</text>
-                <text x="${cx - r - 8}" y="${cy + 4}" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-weight="600">W</text>
-                <line x1="${cx}" y1="${cy}" x2="${dipX}" y2="${dipY}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="${dipX}" cy="${dipY}" r="4" fill="var(--accent)"/>
-                <text x="${dipX + 8}" y="${dipY - 5}" fill="var(--accent)" font-size="10" font-weight="700">Dip ${dipDir.toFixed(0)}°</text>
-                <line x1="${cx}" y1="${cy}" x2="${cutX}" y2="${cutY}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4,2"/>
-                <circle cx="${cutX}" cy="${cutY}" r="3" fill="#3b82f6"/>
-                <text x="${cutX + 5}" y="${cutY + 12}" fill="#3b82f6" font-size="10" font-weight="600">Cut ${cutTrend.toFixed(0)}°</text>
-                <circle cx="${cx}" cy="${cy}" r="3" fill="var(--text-primary)"/>
-            `;
-            svg.innerHTML = html;
-        }
-
-        // ============ FIELD LOG ============
-        const STORAGE_KEY = 'himalayan_field_stations';
-
-        function getStations() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } 
-            catch (e) { return []; }
-        }
-
-        function saveStations(stations) {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stations)); } 
-            catch (e) { showToast('Could not save. Storage may be full.', 'error'); }
-        }
-
-        function saveStation() {
-            const id = document.getElementById('log_id').value.trim();
-            const location = document.getElementById('log_location').value.trim();
-            const observer = document.getElementById('log_observer').value.trim();
-            const type = document.getElementById('log_type').value;
-            const datum = document.getElementById('log_datum').value;
-            const accuracy = document.getElementById('log_accuracy').value;
-            const elevation = document.getElementById('log_elevation').value;
-            const strike = document.getElementById('log_strike').value;
-            const dip = document.getElementById('log_dip').value;
-            const planeType = document.getElementById('log_plane_type').value;
-            const uncertainty = document.getElementById('log_uncertainty').checked;
-            const gps = document.getElementById('log_gps').value.trim();
-            const notes = document.getElementById('log_notes').value.trim();
-            const result = document.getElementById('log_result').value.trim();
-
-            // FIX: QA/QC Validation
-            if (!id) { showToast('Please enter a Station ID.', 'error'); return; }
-            
-            const stations = getStations();
-            if (stations.some(s => s.id.toLowerCase() === id.toLowerCase())) {
-                showToast('⚠️ Station ID already exists. Please use a unique ID.', 'error');
-                return;
-            }
-            if (accuracy && parseFloat(accuracy) > 20) {
-                if (!confirm('GPS accuracy is low (>20m). Save anyway?')) return;
-            }
-            if (strike !== '' && (parseFloat(strike) < 0 || parseFloat(strike) > 360)) {
-                showToast('Strike must be 0-360°.', 'error'); return;
-            }
-            if (dip !== '' && (parseFloat(dip) < 0 || parseFloat(dip) > 90)) {
-                showToast('Dip must be 0-90°.', 'error'); return;
-            }
-
-            const station = {
-                id: escapeHtml(id), location: escapeHtml(location), observer: escapeHtml(observer),
-                type: type, datum: datum, accuracy: escapeHtml(accuracy), elevation: escapeHtml(elevation),
-                strike: escapeHtml(strike), dip: escapeHtml(dip), planeType: escapeHtml(planeType),
-                uncertainty: uncertainty, gps: escapeHtml(gps), notes: escapeHtml(notes),
-                result: escapeHtml(result), timestamp: new Date().toISOString()
-            };
-
-            stations.unshift(station);
-            saveStations(stations);
-            renderStations();
-            showToast('✓ Station saved locally');
-
-            // Clear form
-            ['log_id', 'log_observer', 'log_location', 'log_gps', 'log_notes', 'log_result', 'log_accuracy', 'log_elevation', 'log_strike', 'log_dip'].forEach(fid => {
-                document.getElementById(fid).value = '';
-            });
-            document.getElementById('log_uncertainty').checked = false;
-            document.getElementById('log_plane_type').value = '';
-        }
-
-        function renderStations() {
-            const stations = getStations();
-            const list = document.getElementById('stationList');
-            document.getElementById('stationCount').textContent = stations.length;
-
-            if (stations.length === 0) {
-                list.innerHTML = '<div class="empty-state">No stations saved yet. Use the form above or save directly from the classifier/calculator.</div>';
-                return;
-            }
-
-            list.innerHTML = stations.map((s, i) => `
-                <div class="station-card">
-                    <div class="station-id">${s.id}</div>
-                    <div class="station-info">
-                        <strong>${s.location || '(no location)'}</strong> · ${s.type}
-                        ${s.result ? '<br><small style="color:var(--accent);">' + s.result + '</small>' : ''}
-                        ${s.notes ? '<div class="meta">' + escapeHtml(s.notes).substring(0, 80) + (s.notes.length > 80 ? '...' : '') + '</div>' : ''}
-                        <div class="meta">${new Date(s.timestamp).toLocaleString()}${s.gps ? ' · 📍 ' + s.gps : ''} ${s.uncertainty ? ' · ⚠️ Uncertain' : ''}</div>
-                    </div>
-                    <div class="station-actions">
-                        <button class="icon-btn danger" data-action="delete" data-index="${i}" title="Delete" aria-label="Delete station ${s.id}">🗑️</button>
-                    </div>
-                </div>
-            `).join('');
-
-            // FIX: Use event delegation for delete buttons
-            list.querySelectorAll('[data-action="delete"]').forEach(btn => {
-                btn.addEventListener('click', () => deleteStation(parseInt(btn.dataset.index)));
-            });
-        }
-
-        function deleteStation(index) {
-            if (!confirm('Delete this station?')) return;
-            const stations = getStations();
-            stations.splice(index, 1);
-            saveStations(stations);
-            renderStations();
-        }
-
-        function clearAllStations() {
-            if (!confirm('Delete ALL saved stations? This cannot be undone.')) return;
-            saveStations([]);
-            renderStations();
-            showToast('All stations cleared');
-        }
-
-        function exportCSV() {
-            const stations = getStations();
-            if (stations.length === 0) { showToast('No stations to export.', 'error'); return; }
-            
-            // FIX: Expanded headers for new fields
-            const headers = ['Station ID', 'Observer', 'Location', 'Type', 'Datum', 'Accuracy(m)', 'Elevation(m)', 'Strike', 'Dip', 'Plane Type', 'Uncertain', 'GPS', 'Notes', 'Result', 'Timestamp'];
-            const rows = stations.map(s => [
-                s.id, s.observer, s.location, s.type, s.datum, s.accuracy, s.elevation,
-                s.strike, s.dip, s.planeType, s.uncertainty ? 'Yes' : 'No', s.gps,
-                '"' + (s.notes || '').replace(/"/g, '""') + '"',
-                '"' + (s.result || '').replace(/"/g, '""') + '"',
-                s.timestamp
-            ]);
-            // FIX: Ensure UTF-8 BOM is present
-            const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'field_stations_' + new Date().toISOString().slice(0, 10) + '.csv';
-            link.click();
-            URL.revokeObjectURL(url);
-            showToast('✓ CSV exported');
-        }
-
-        // FIX: Added JSON export for full versioned backup schema
-        function exportJSON() {
-            const stations = getStations();
-            if (stations.length === 0) { showToast('No stations to export.', 'error'); return; }
-            
-            const backup = {
-                version: '1.0',
-                exported: new Date().toISOString(),
-                total_stations: stations.length,
-                data: stations
-            };
-            
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'field_stations_backup_' + new Date().toISOString().slice(0, 10) + '.json';
-            link.click();
-            URL.revokeObjectURL(url);
-            showToast('✓ JSON backup exported');
-        }
-
-        function getGPS() {
-            if (!navigator.geolocation) {
-                showToast('Geolocation not supported by this browser.', 'error');
-                return;
-            }
-            showToast('📍 Getting GPS location...');
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    const acc = pos.coords.accuracy ? ' (±' + Math.round(pos.coords.accuracy) + 'm)' : '';
-                    document.getElementById('log_gps').value = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6) + acc;
-                    if (pos.coords.accuracy && pos.coords.accuracy > 20) {
-                        showToast('✓ GPS captured (Warning: Low accuracy)', 'error');
-                    } else {
-                        showToast('✓ GPS captured');
-                    }
-                },
-                (err) => {
-                    showToast('GPS error: ' + err.message, 'error');
-                },
-                { enableHighAccuracy: true, timeout: 10000 }
-            );
-        }
-
-        function showToast(msg, type = 'info') {
-            const existing = document.querySelector('.toast');
-            if (existing) existing.remove();
-            
-            const toast = document.createElement('div');
-            toast.className = 'toast' + (type === 'error' ? ' error' : '');
-            toast.textContent = msg;
-            document.body.appendChild(toast);
-            
-            // Force reflow for animation
-            requestAnimationFrame(() => toast.classList.add('show'));
-            
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateX(-50%) translateY(20px)';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-    </script>
+    function showToast(msg, type = 'info') {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (type === 'error' ? ' error' : '');
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(-50%) translateY(20px)'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+</script>
 </body>
 </html>
