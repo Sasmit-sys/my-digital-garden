@@ -1,18 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sasmit Adhikari Logo">
   <title>Sasmit Adhikari</title>
   <defs>
-    <!-- Unique ID to prevent conflicts if used multiple times on a page -->
     <linearGradient id="sg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#f59e0b" />
       <stop offset="100%" stop-color="#d97706" />
     </linearGradient>
   </defs>
-  
-  <!-- Transparent background so it looks perfect in BOTH Light and Dark browser tabs -->
-       
-  <!-- Slightly thicker stroke for better visibility at small sizes (16x16px) -->
-  <circle cx="50" cy="50" r="38" fill="none" stroke="url(#sg-grad)" stroke-width="4"/>
-  
-  <!-- Perfect vertical centering using dominant-baseline -->
-  <text x="50" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="bold" fill="url(#sg-grad)" text-anchor="middle" dominant-baseline="central">S</text>
+
+  <!-- Transparent background: looks great in light AND dark tabs -->
+
+  <g fill="none" stroke="url(#sg-grad)" stroke-width="5"
+     stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Neck (head -> coil) -->
+    <path d="M66,26 C66,32 66,36 66,40" />
+
+    <!-- Coiled body (clockwise spiral) -->
+    <path d="M66,40
+             Q76,58 69,67
+             Q62,76 52,74
+             Q42,72 37,63
+             Q32,54 38,47
+             Q44,40 52,43
+             Q60,46 59,55
+             Q58,64 52,62
+             L46,60" />
+
+    <!-- Tail flick (bottom-left) -->
+    <path d="M37,63 C30,72 24,80 18,84" />
+
+    <!-- Head (almond outline) -->
+    <path d="M60,26 Q66,18 74,26 Q66,32 60,26 Z" />
+
+    <!-- Forked tongue -->
+    <path d="M74,26 L80,26 M80,26 L85,22 M80,26 L85,30" />
+  </g>
+
+  <!-- Eye -->
+  <circle cx="66" cy="25" r="2.4" fill="url(#sg-grad)" />
 </svg>
