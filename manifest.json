@@ -1,7 +1,7 @@
 {
   "name": "Sasmit's Digital Garden",
   "short_name": "Sasmit's Garden",
-  "description": "A hybrid knowledge base and offline-first utility suite for Himalayan researchers, geologists, and Nepali developers. Free, private tools for PDF, photos, and more.",
+  "description": "A hybrid knowledge base and privacy-first utility suite. Free, secure tools for PDF, photos, and more.",
   "start_url": "/index.html",
   "scope": "/",
   "id": "/?source=pwa",
@@ -19,12 +19,6 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
