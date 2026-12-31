@@ -1,20 +1,12 @@
 {
   "items": [
     {
-      "title": "Jhanda park",
+      "title": "Jhanda Park",
       "type": "photo",
-      "description": "A view from Jhanda Park, Jagdol, Kathmandu.",
-      "image": "/images/uploads/1000002553.jpg",
+      "description": "A nice day at the park.",
+      "image": "",
       "video_url": "",
-      "date": "2026-12-15T13:06:00"
-    },
-    {
-      "title": "Kathmandu",
-      "type": "photo",
-      "description": "A view of mountain from Kathmandu.",
-      "image": "/images/uploads/1000002550.jpg",
-      "video_url": "",
-      "date": "2025-10-21T08:13:00"
+      "date": "2026-01-01"
     }
   ]
 }
