@@ -3,9 +3,19 @@ backend:
   repo: Sasmit-sys/my-digital-garden
   branch: main
   base_url: https://sveltia-cms-auth.floral-tree-b219.workers.dev
+  # Enable editorial workflow for draft/publish states
+  publish_mode: editorial_workflow
 
+# Media handling
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
+media_library:
+  config:
+    max_file_size: 5242880 # 5MB limit
+
+# Global settings
+locale: en
+show_preview_links: true
 
 collections:
   # ==========================================
@@ -13,6 +23,7 @@ collections:
   # ==========================================
   - name: "settings"
     label: "⚙️ Site Settings"
+    icon: "cog"
     files:
       - name: "general"
         label: "General Settings"
@@ -23,8 +34,8 @@ collections:
             widget: "list"
             summary: "{{fields.name}}"
             fields:
-              - { label: "Platform Name", name: "name", widget: "string" }
-              - { label: "URL", name: "url", widget: "string" }
+              - { label: "Platform Name", name: "name", widget: "string", hint: "e.g., GitHub, Twitter, LinkedIn" }
+              - { label: "URL", name: "url", widget: "string", hint: "Full URL including https://" }
               - { label: "Active", name: "active", widget: "boolean", default: true }
           
           - label: "Footer Links"
@@ -41,18 +52,19 @@ collections:
   # ==========================================
   - name: "home"
     label: "🏠 Homepage"
+    icon: "home"
     files:
       - name: "hero"
         label: "Homepage Content"
         file: "content/home.md"
         fields:
-          - { label: "Motto", name: "motto", widget: "string" }
-          - { label: "Thought of the Day", name: "thought_of_the_day", widget: "string" }
+          - { label: "Motto", name: "motto", widget: "string", hint: "Short tagline shown in sidebar" }
+          - { label: "Thought of the Day", name: "thought_of_the_day", widget: "string", hint: "Daily inspiration quote" }
           - { label: "Hero Title", name: "hero_title", widget: "string" }
-          - { label: "Hero Introduction", name: "hero_intro", widget: "text" }
+          - { label: "Hero Introduction", name: "hero_intro", widget: "text", hint: "Brief intro paragraph" }
           - { label: "About Heading", name: "about_heading", widget: "string" }
-          - { label: "About Text", name: "about_text", widget: "markdown" }
-          - { label: "Profile Photo", name: "profile_photo", widget: "image", required: false }
+          - { label: "About Text", name: "about_text", widget: "markdown", hint: "Full about section with markdown support" }
+          - { label: "Profile Photo", name: "profile_photo", widget: "image", required: false, hint: "Upload your avatar image" }
 
   # ==========================================
   # 3. CATEGORIES
@@ -60,12 +72,13 @@ collections:
   - name: "categories"
     label: "🏷️ Categories"
     label_singular: "Category"
+    icon: "tag"
     folder: "content/categories"
     create: true
     slug: "{{slug}}"
     fields:
-      - { label: "Category Name", name: "title", widget: "string" }
-      - { label: "Description", name: "description", widget: "text", required: false }
+      - { label: "Category Name", name: "title", widget: "string", hint: "Display name for the category" }
+      - { label: "Description", name: "description", widget: "text", required: false, hint: "Brief description (optional)" }
 
   # ==========================================
   # 4. NOTES (Individual Files)
@@ -73,9 +86,10 @@ collections:
   - name: "notes"
     label: "📝 Notes"
     label_singular: "Note"
+    icon: "file-text"
     folder: "content/notes"
     create: true
-    slug: "{{slug}}" # <--- THIS TELLS CMS TO USE THE SLUG FIELD FOR THE FILENAME
+    slug: "{{slug}}"
     extension: "md"
     format: "frontmatter"
     summary: "{{title}} ({{date}})"
@@ -88,8 +102,9 @@ collections:
         widget: "string"
         hint: "URL-friendly name (English only, lowercase, dashes). Example: gopi-geet"
         pattern: ['^[a-z0-9-]+$', "Must be lowercase English letters, numbers, or dashes only"]
+        required: true
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "" }
       - label: "Category"
         name: "category"
         widget: "relation"
@@ -98,9 +113,9 @@ collections:
         display_fields: ["title"]
         search_fields: ["title"]
         required: false
-      - { label: "Excerpt", name: "excerpt", widget: "text", required: false }
-      - { label: "Featured Image", name: "image", widget: "image", required: false }
-      - { label: "Content", name: "body", widget: "markdown" }
+      - { label: "Excerpt", name: "excerpt", widget: "text", required: false, hint: "Short summary for listings" }
+      - { label: "Featured Image", name: "image", widget: "image", required: false, hint: "Main image for the note" }
+      - { label: "Content", name: "body", widget: "markdown", hint: "Full note content in Markdown" }
 
   # ==========================================
   # 5. GALLERY (Individual Files)
@@ -108,6 +123,7 @@ collections:
   - name: "gallery"
     label: "🖼️ Gallery"
     label_singular: "Gallery Item"
+    icon: "image"
     folder: "content/gallery"
     create: true
     slug: "{{slug}}"
@@ -118,13 +134,17 @@ collections:
       field: "date"
       direction: "descending"
     fields:
+      - label: "Slug"
+        name: "slug"
+        widget: "string"
+        hint: "URL-friendly identifier (auto-generated from title if empty)"
+        required: false
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Type", name: "type", widget: "select", options: ["photo", "video"] }
+      - { label: "Type", name: "type", widget: "select", options: ["photo", "video"], default: "photo" }
       - { label: "Description", name: "description", widget: "text", required: false }
-      - { label: "Image", name: "image", widget: "image", required: false }
-      - { label: "YouTube URL", name: "video_url", widget: "string", required: false }
-      # FIX: Changed dateFormat to date_format and timeFormat to time_format
-      - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Image", name: "image", widget: "image", required: false, hint: "Upload photo or thumbnail" }
+      - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "Full YouTube video URL (for video type)" }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "" }
 
   # ==========================================
   # 6. TOOLS
@@ -132,6 +152,7 @@ collections:
   - name: "tools"
     label: "🛠️ Tools"
     label_singular: "Tool"
+    icon: "wrench"
     folder: "content/tools"
     create: true
     slug: "{{slug}}"
@@ -139,17 +160,24 @@ collections:
     format: "frontmatter"
     summary: "{{title}}"
     fields:
+      - label: "Slug"
+        name: "slug"
+        widget: "string"
+        hint: "URL-friendly name for the tool page"
+        required: true
       - { label: "Tool Name", name: "title", widget: "string" }
-      - { label: "Icon (Emoji)", name: "icon", widget: "string" }
-      - { label: "Description", name: "description", widget: "text" }
-      - { label: "HTML Content", name: "body", widget: "markdown" }
+      - { label: "Icon (Emoji)", name: "icon", widget: "string", hint: "Single emoji character, e.g., 🔧" }
+      - { label: "Description", name: "description", widget: "text", hint: "Short description for listings" }
+      - { label: "HTML Content", name: "body", widget: "markdown", hint: "Tool documentation or description" }
       - label: "JavaScript Code"
         name: "js_content"
         widget: "code"
-        code: { default_language: "javascript" }
+        code: { default_language: "javascript", allow_language_selection: true }
         required: false
+        hint: "Custom JavaScript for the tool"
       - label: "Custom CSS"
         name: "css_content"
         widget: "code"
-        code: { default_language: "css" }
+        code: { default_language: "css", allow_language_selection: true }
         required: false
+        hint: "Custom CSS styles for the tool"
