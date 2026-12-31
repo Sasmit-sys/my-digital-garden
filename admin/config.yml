@@ -3,15 +3,12 @@ backend:
   repo: Sasmit-sys/my-digital-garden
   branch: main
   base_url: https://sveltia-cms-auth.floral-tree-b219.workers.dev
-  publish_mode: editorial_workflow
+  publish_mode: simple   # <-- Save now publishes instantly (no hidden draft step)
 
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 collections:
-  # ==========================================
-  # 1. SITE SETTINGS (Matches footer.js & app.js)
-  # ==========================================
   - name: "settings"
     label: "⚙️ Site Settings"
     files:
@@ -19,27 +16,9 @@ collections:
         label: "General Settings"
         file: "settings.json"
         fields:
-          - label: "Social Media Links"
-            name: "socialMedia"
-            widget: "list"
-            summary: "{{fields.name}}"
-            fields:
-              - { label: "Platform Name", name: "name", widget: "string" }
-              - { label: "URL", name: "url", widget: "string" }
-              - { label: "Active", name: "active", widget: "boolean", default: true }
-          
-          - label: "Footer Links"
-            name: "footerLinks"
-            widget: "list"
-            summary: "{{fields.name}}"
-            fields:
-              - { label: "Link Text", name: "name", widget: "string" }
-              - { label: "URL", name: "url", widget: "string" }
-              - { label: "Active", name: "active", widget: "boolean", default: true }
+          - { label: "Social Media Links", name: "socialMedia", widget: "list", summary: "{{fields.name}}", fields: [ { label: "Platform Name", name: "name", widget: "string" }, { label: "URL", name: "url", widget: "string" }, { label: "Active", name: "active", widget: "boolean", default: true } ] }
+          - { label: "Footer Links", name: "footerLinks", widget: "list", summary: "{{fields.name}}", fields: [ { label: "Link Text", name: "name", widget: "string" }, { label: "URL", name: "url", widget: "string" }, { label: "Active", name: "active", widget: "boolean", default: true } ] }
 
-  # ==========================================
-  # 2. HOMEPAGE (Matches app.js injection)
-  # ==========================================
   - name: "home"
     label: "🏠 Homepage"
     files:
@@ -49,47 +28,30 @@ collections:
         fields:
           - { label: "Motto", name: "motto", widget: "string" }
           - { label: "Thought of the Day", name: "thought_of_the_day", widget: "string" }
-          - { label: "Hero Title", name: "hero_title", widget: "string" }
-          - { label: "Hero Introduction", name: "hero_intro", widget: "text" }
-          - { label: "About Heading", name: "about_heading", widget: "string" }
-          - { label: "About Text", name: "about_text", widget: "markdown" }
-          - { label: "Profile Photo URL", name: "profile_photo", widget: "image", required: false }
+          - { label: "Profile Photo (Avatar)", name: "profile_photo", widget: "image", required: false }
 
-  # ==========================================
-  # 3. NOTES (Changed to JSON to match index.html)
-  # ==========================================
   - name: "notes"
     label: "📝 Notes"
     file: "content/notes.json"
     fields:
-      - label: "Notes List"
-        name: "notes"
-        widget: "list"
-        summary: "{{fields.title}} ({{fields.date}})"
-        fields:
-          - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name (e.g., gopi-geet)" }
-          - { label: "Title", name: "title", widget: "string" }
-          - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-          - { label: "Category", name: "category", widget: "string", required: false }
-          - { label: "Excerpt", name: "excerpt", widget: "text", required: false }
-          - { label: "Featured Image", name: "image", widget: "image", required: false }
-          - { label: "Content", name: "body", widget: "markdown" }
+      - { label: "Notes List", name: "notes", widget: "list", summary: "{{fields.title}}", fields: [ { label: "Slug", name: "slug", widget: "string" }, { label: "Title", name: "title", widget: "string" }, { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }, { label: "Category", name: "category", widget: "string", required: false }, { label: "Excerpt", name: "excerpt", widget: "text", required: false }, { label: "Featured Image", name: "image", widget: "image", required: false }, { label: "Content", name: "body", widget: "markdown" } ] }
 
-  # ==========================================
-  # 4. GALLERY (Changed to JSON to match index.html)
-  # ==========================================
   - name: "gallery"
     label: "🖼️ Gallery"
     file: "content/gallery.json"
     fields:
-      - label: "Gallery Items"
-        name: "items"
-        widget: "list"
-        summary: "{{fields.title}} ({{fields.type}})"
-        fields:
-          - { label: "Title", name: "title", widget: "string" }
-          - { label: "Type", name: "type", widget: "select", options: ["photo", "video"], default: "photo" }
-          - { label: "Description", name: "description", widget: "text", required: false }
-          - { label: "Image", name: "image", widget: "image", required: false }
-          - { label: "YouTube URL", name: "video_url", widget: "string", required: false }
-          - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Gallery Items", name: "items", widget: "list", summary: "{{fields.title}}", fields: [ { label: "Title", name: "title", widget: "string" }, { label: "Type", name: "type", widget: "select", options: ["photo","video"], default: "photo" }, { label: "Description", name: "description", widget: "text", required: false }, { label: "Image", name: "image", widget: "image", required: false }, { label: "YouTube URL", name: "video_url", widget: "string", required: false }, { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false } ] }
+
+  - name: "tools"
+    label: "🛠️ Tools"
+    folder: "content/tools"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    fields:
+      - { label: "Tool Name", name: "title", widget: "string" }
+      - { label: "Icon (Emoji)", name: "icon", widget: "string" }
+      - { label: "Description", name: "description", widget: "text" }
+      - { label: "HTML Content", name: "body", widget: "markdown" }
+      - { label: "JavaScript Code", name: "js_content", widget: "code", code: { default_language: "javascript" }, required: false }
+      - { label: "Custom CSS", name: "css_content", widget: "code", code: { default_language: "css" }, required: false }
