@@ -8,12 +8,11 @@
     </linearGradient>
   </defs>
   
-  <!-- UPGRADE: Removed the hardcoded dark background. 
-       Now it's transparent, so it looks perfect in BOTH Light and Dark browser tabs! -->
+  <!-- Transparent background so it looks perfect in BOTH Light and Dark browser tabs -->
        
   <!-- Slightly thicker stroke for better visibility at small sizes (16x16px) -->
   <circle cx="50" cy="50" r="38" fill="none" stroke="url(#sg-grad)" stroke-width="4"/>
   
-  <!-- UPGRADE: Perfect vertical centering using dominant-baseline -->
+  <!-- Perfect vertical centering using dominant-baseline -->
   <text x="50" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="bold" fill="url(#sg-grad)" text-anchor="middle" dominant-baseline="central">S</text>
 </svg>
