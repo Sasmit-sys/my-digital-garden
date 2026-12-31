@@ -4,137 +4,163 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Navigation | Sasmit Adhikari</title>
-    
-    
     <meta name="robots" content="noindex, nofollow">
-    
+    <meta name="description" content="Site administration dashboard.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="style.css">
-    
-    
-    <script src="theme.js"></script>
-    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        .admin-nav-container {
-            min-height: 80vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-        }
-        .admin-nav-title {
-            font-size: 2rem;
-            color: var(--accent);
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-        .admin-links {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-            width: 100%;
-            max-width: 500px;
-        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 700px; margin: 0 auto; }
+        
+        .page-head { margin-bottom: 32px; text-align: center; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+
+        .admin-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        
         .admin-link-card {
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-            padding: 1.5rem;
-            background: var(--bg-secondary);
-            border: 2px solid var(--border);
-            border-radius: 16px;
-            text-decoration: none;
-            color: var(--text-primary);
-            transition: all 0.3s ease;
+            display: flex; align-items: center; gap: 20px;
+            padding: 24px; background: var(--bg-card);
+            border: 1px solid var(--border-subtle); border-radius: 16px;
+            text-decoration: none; color: var(--text-primary); transition: var(--t);
         }
         .admin-link-card:hover {
-            border-color: var(--accent);
-            transform: translateY(-4px);
-            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.15);
+            border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md);
         }
-        .admin-link-icon {
-            font-size: 2.5rem;
+        
+        .admin-icon-wrap {
+            width: 56px; height: 56px; border-radius: 12px;
+            background: var(--bg-canvas); display: flex; align-items: center; justify-content: center;
+            color: var(--accent); flex-shrink: 0; transition: var(--t);
         }
+        .admin-link-card:hover .admin-icon-wrap {
+            background: var(--accent); color: var(--accent-text);
+        }
+        .admin-icon-wrap svg { width: 28px; height: 28px; }
+        
+        .admin-link-text { flex: 1; }
         .admin-link-text h3 {
-            margin: 0 0 0.3rem 0;
-            font-size: 1.2rem;
-            color: var(--accent);
+            font-family: 'Newsreader', serif; font-size: 1.2rem; font-weight: 600;
+            color: var(--text-primary); margin: 0 0 4px 0;
         }
-        .admin-link-text p {
-            margin: 0;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
+        .admin-link-text p { margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+
+        .admin-arrow { color: var(--text-muted); transition: var(--t); }
+        .admin-link-card:hover .admin-arrow { color: var(--accent); transform: translateX(4px); }
+
         .back-home {
-            margin-top: 3rem;
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.3s;
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-top: 32px; color: var(--text-muted); text-decoration: none;
+            font-size: 0.9rem; font-weight: 500; transition: var(--t);
         }
-        .back-home:hover {
-            color: var(--accent);
+        .back-home:hover { color: var(--accent); }
+
+        @media (max-width: 768px) {
+            .page-head h1 { font-size: 1.6rem; }
+            .admin-link-card { padding: 20px; }
         }
     </style>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="brand">
-            <h1 class="logo">Sasmit Adhikari</h1>
-            <p class="motto">All that is, ever was, or ever will be.</p>
-        </div>
-        <div class="header-actions">
-            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">☀️</button>
-        </div>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="tools.html" class="nav-link"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <div style="flex: 1;"></div>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <main class="admin-nav-container">
-        <h2 class="admin-nav-title">🛠️ Site Administration</h2>
-        
-        <div class="admin-links">
-          
-            <a href="admin/" class="admin-link-card">
-                <div class="admin-link-icon">📝</div>
-                <div class="admin-link-text">
-                    <h3>Content Manager</h3>
-                    <p>Edit homepage, notes, gallery, and tools via Sveltia CMS</p>
-                </div>
-            </a>
-
-           
-            <a href="analytics.html" class="admin-link-card">
-                <div class="admin-link-icon">📊</div>
-                <div class="admin-link-text">
-                    <h3>Analytics Dashboard</h3>
-                    <p>View visitor statistics and page views (Login Required)</p>
-                </div>
-            </a>
-
-          
-            <a href="index.html" class="admin-link-card">
-                <div class="admin-link-icon">🌐</div>
-                <div class="admin-link-text">
-                    <h3>View Live Website</h3>
-                    <p>See your digital garden exactly as visitors see it</p>
-                </div>
-            </a>
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🛠️ Site Administration</h1>
+          <p>Manage your digital garden, view analytics, and configure settings.</p>
+          <div style="margin-top: 12px; display: inline-block;">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-subtle);">Admin Only</span>
+          </div>
         </div>
 
-        <a href="index.html" class="back-home">← Back to Public Website</a>
+        <div class="admin-grid">
+          <!-- Content Manager -->
+          <a href="admin/" class="admin-link-card">
+            <div class="admin-icon-wrap">
+              <i data-lucide="pencil"></i>
+            </div>
+            <div class="admin-link-text">
+              <h3>Content Manager</h3>
+              <p>Edit homepage, notes, gallery, and tools via Sveltia CMS</p>
+            </div>
+            <i data-lucide="arrow-right" class="admin-arrow" style="width: 20px; height: 20px;"></i>
+          </a>
+
+          <!-- Analytics -->
+          <a href="analytics.html" class="admin-link-card">
+            <div class="admin-icon-wrap">
+              <i data-lucide="bar-chart-3"></i>
+            </div>
+            <div class="admin-link-text">
+              <h3>Analytics Dashboard</h3>
+              <p>View visitor statistics, page views, and engagement metrics</p>
+            </div>
+            <i data-lucide="arrow-right" class="admin-arrow" style="width: 20px; height: 20px;"></i>
+          </a>
+
+          <!-- Live Site -->
+          <a href="index.html" class="admin-link-card">
+            <div class="admin-icon-wrap">
+              <i data-lucide="globe"></i>
+            </div>
+            <div class="admin-link-text">
+              <h3>View Live Website</h3>
+              <p>See your digital garden exactly as visitors see it</p>
+            </div>
+            <i data-lucide="arrow-right" class="admin-arrow" style="width: 20px; height: 20px;"></i>
+          </a>
+        </div>
+
+        <div style="text-align: center;">
+          <a href="index.html" class="back-home">
+            <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Back to Public Website
+          </a>
+        </div>
+      </div>
     </main>
+  </div>
+</div>
 
-    
-    <footer class="site-footer">
-        <div class="footer-social" id="footerSocial"></div>
-        <div class="footer-links" id="footerLinks"></div>
-        <p class="footer-copy">&copy; <span id="currentYear"></span> Sasmit Adhikari. All rights reserved.</p>
-    </footer>
+<nav class="floating-dock">
+  <a href="index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
 
-   
-    <script src="footer.js"></script>
-    <script src="analytics.js"></script>
-    <script src="protection.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/app.js"></script>
+<script src="js/footer.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/protection.js"></script>
 </body>
 </html>
