@@ -1,36 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sasmit Adhikari Logo">
   <title>Sasmit Adhikari</title>
-  <defs>
-    <linearGradient id="sg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f59e0b" />
-      <stop offset="100%" stop-color="#d97706" />
-    </linearGradient>
-  </defs>
-
-  <!-- ONE continuous thick line: tongue → head → neck → 3-loop spiral → tail -->
-  <path fill="none" stroke="url(#sg-grad)" stroke-width="6"
-        stroke-linecap="round" stroke-linejoin="round"
-        d="M78,22
-           L72,26
-           C68,30 66,34 64,38
-           C60,46 54,48 48,48
-           C38,48 32,56 32,64
-           C32,74 42,80 52,78
-           C62,76 68,68 66,58
-           C64,50 56,48 50,50
-           C42,52 38,58 40,64
-           C42,70 50,72 56,68
-           C60,64 60,58 56,56
-           C52,54 48,56 48,60
-           C48,64 52,66 56,64
-           C52,68 46,72 40,74
-           C32,76 26,78 20,80" />
-
-  <!-- Eye (small dot inside head) -->
-  <circle cx="66" cy="28" r="2.5" fill="url(#sg-grad)" />
-
-  <!-- Forked tongue (Y shape) -->
-  <path fill="none" stroke="url(#sg-grad)" stroke-width="4"
-        stroke-linecap="round" stroke-linejoin="round"
-        d="M72,26 L78,24 M78,24 L82,20 M78,24 L82,28" />
+  <style>
+    .s-logo { 
+      font-family: Georgia, 'Times New Roman', serif; 
+      font-size: 64px; 
+      font-weight: bold; 
+      text-anchor: middle; 
+      dominant-baseline: central; 
+    }
+    /* Automatically matches the browser's light/dark theme color */
+    @media (prefers-color-scheme: light) { .s-logo { fill: #2C3E35; } }
+    @media (prefers-color-scheme: dark) { .s-logo { fill: #D4A373; } }
+  </style>
+  
+  <!-- Transparent background -->
+  <text x="50" y="52" class="s-logo">S</text>
 </svg>
