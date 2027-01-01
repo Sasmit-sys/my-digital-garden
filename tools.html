@@ -1,25 +1,53 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tools | Sasmit Adhikari</title>
-    <meta name="description" content="Free, privacy-first utilities for PDF, photos, geology, and more.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Useful Tools | Sasmit Adhikari</title>
+<meta name="description" content="Free, privacy-first web tools for PDFs, photos, geology, and everyday tasks. 100% client-side.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<style>
+  /* Page header */
+  .page-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; padding:24px 0; }
+  .page-head h2 { margin:0 0 6px 0; font-family:var(--font-heading, serif); font-size:2rem; color:var(--text-primary); }
+  .page-head p  { margin:0; font-size:0.95rem; color:var(--text-muted); max-width:560px; line-height:1.5; }
+  .page-actions { display:flex; gap:12px; align-items:center; }
+
+  /* Category filter pills */
+  #toolCategoryFilter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+  .pill-btn { border:1px solid var(--border-subtle, #e5e7eb); background:var(--bg-card, #fff); color:var(--text-muted, #6b7280);
+    padding:6px 14px; border-radius:999px; font-size:0.8rem; font-family:var(--font-mono, monospace); text-transform:uppercase;
+    letter-spacing:0.04em; cursor:pointer; transition:all .2s; }
+  .pill-btn:hover { color:var(--text-primary); }
+  .pill-btn.active { background:var(--accent, #2c3e35); color:#fff; border-color:transparent; }
+
+  /* Tool cards */
+  #toolsGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:24px; }
+  .tool-card { display:flex; flex-direction:column; background:var(--bg-card, #fff); border:1px solid var(--border-subtle, #e5e7eb);
+    border-radius:16px; padding:24px; text-decoration:none; color:inherit; transition:transform .2s, box-shadow .2s; }
+  .tool-card:hover { transform:translateY(-3px); box-shadow:0 10px 28px rgba(0,0,0,.08); }
+  .tc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+  .tc-icon { font-size:1.8rem; line-height:1; }
+  .tc-badge { font-size:0.65rem; font-family:var(--font-mono, monospace); text-transform:uppercase; letter-spacing:0.05em;
+    color:var(--text-muted, #6b7280); background:var(--bg-canvas, #f6f4ef); padding:4px 10px; border-radius:999px; }
+  .tc-title { font-family:var(--font-heading, serif); font-size:1.2rem; font-weight:600; margin:0 0 8px 0; color:var(--text-primary); }
+  .tc-desc { font-size:0.92rem; color:var(--text-muted); line-height:1.5; margin:0 0 18px 0; flex-grow:1; }
+  .tc-open { font-size:0.85rem; font-weight:600; color:var(--accent, #2c3e35); }
+</style>
 </head>
 <body>
 
 <div class="app-shell">
   <aside class="sidebar">
     <div class="sidebar-id">
-      <img src="avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <h1 class="sidebar-name">Sasmit Adhikari</h1>
-      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+      <p class="sidebar-motto" id="site-motto">Loading motto...</p>
     </div>
     <nav class="sidebar-nav">
       <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
@@ -34,22 +62,32 @@
   </aside>
 
   <div class="workspace">
+    <header class="mobile-header">
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <span class="mh-name">Sasmit Adhikari</span>
+      <div class="mh-actions">
+        <button class="search-trigger" id="mobileSearch"><i data-lucide="search"></i></button>
+        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+      </div>
+    </header>
+
     <header class="top-bar">
-      <div style="flex: 1;"></div>
-      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+      <div class="page-head">
+        <div>
+          <h2>🛠️ Useful Tools</h2>
+          <p>Free, privacy-first utilities for PDFs, photos, geology, and everyday tasks — everything runs right in your browser.</p>
+        </div>
+        <div class="page-actions">
+          <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
+          <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+        </div>
+      </div>
     </header>
 
     <main>
-      <div class="page-head">
-        <h1>🛠️ Digital Garden Tools</h1>
-        <p>Free, privacy-first utilities for PDF, photos, geology, and more. 100% client-side.</p>
-      </div>
-
-      <!-- THIS IS THE CRITICAL GRID CONTAINER -->
-      <div id="toolsGrid" class="tools-grid">
-        <div class="loading-state" style="grid-column: 1/-1;">
-          <div class="spinner"></div>Loading tools...
-        </div>
+      <div id="toolCategoryFilter"></div>
+      <div id="toolsGrid">
+        <div class="loading-state"><div class="spinner"></div>Loading tools...</div>
       </div>
     </main>
   </div>
@@ -62,13 +100,69 @@
   <a href="tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
 </nav>
 
-<!-- SCRIPTS: Order matters! tools.js must load before app.js -->
-<script src="js/theme.js"></script>
-<script src="js/tools.js"></script> 
-<script src="js/app.js"></script>
-<script src="js/footer.js"></script>
-<script src="js/analytics.js"></script>
-<script src="js/protection.js"></script>
+<div class="search-modal" id="searchModal">
+  <div class="search-box">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search tools..." autocomplete="off">
+    <div class="search-results" id="searchResults"><div class="search-empty">Type to search your tools.</div></div>
+  </div>
+</div>
 
+<script src="js/theme.js?v=4.0"></script>
+<script src="js/footer.js?v=4.0"></script>
+<script src="js/protection.js?v=4.0"></script>
+<script src="js/app.js?v=4.0"></script>
+<script src="js/tools.js?v=4.0"></script>
+
+<!-- Grid renderer + category filter (reads data from tools.js) -->
+<script>
+(function(){
+  const grid = document.getElementById('toolsGrid');
+  const bar  = document.getElementById('toolCategoryFilter');
+  if(!grid) return;
+
+  function build(){
+    if(typeof TOOLS_LIST==='undefined'){ grid.innerHTML='<p>No tools found.</p>'; return; }
+    const files = TOOLS_LIST.filter(f=>f.endsWith('.html'));
+    const meta  = (typeof HTML_TOOLS_META!=='undefined')?HTML_TOOLS_META:{};
+
+    // collect categories
+    const cats=['All'];
+    files.forEach(f=>{ const c=(meta[f]&&meta[f].category)||'General'; if(!cats.includes(c))cats.push(c); });
+
+    // render pills
+    if(bar){
+      bar.innerHTML = cats.map((c,i)=>`<button class="pill-btn ${i===0?'active':''}" data-cat="${c}">${c}</button>`).join('');
+    }
+
+    function render(cat){
+      let html='';
+      files.forEach(f=>{
+        const m=meta[f]||{}; const c=m.category||'General';
+        if(cat!=='All' && c!==cat) return;
+        html+=`<a class="tool-card" href="tools/${f}">
+          <div class="tc-top"><span class="tc-icon">${m.icon||'🔧'}</span><span class="tc-badge">${c}</span></div>
+          <h3 class="tc-title">${m.title||f.replace('.html','')}</h3>
+          <p class="tc-desc">${m.description||''}</p>
+          <span class="tc-open">Open Tool →</span>
+        </a>`;
+      });
+      grid.innerHTML = html || '<p>No tools in this category.</p>';
+    }
+
+    render('All');
+    if(bar){
+      bar.querySelectorAll('.pill-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          bar.querySelectorAll('.pill-btn').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          render(btn.dataset.cat);
+        });
+      });
+    }
+  }
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+})();
+</script>
 </body>
 </html>
