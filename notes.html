@@ -4,13 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notes | Sasmit Adhikari</title>
-<meta name="description" content="Read thoughts, notes, and ideas from Sasmit Adhikari's digital garden.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="css/style.css">
 <script src="https://unpkg.com/lucide@latest"></script>
-<script>
-(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
-</script>
 </head>
 <body>
 
@@ -19,58 +15,28 @@
     <div class="sidebar-id">
       <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <h1 class="sidebar-name">Sasmit Adhikari</h1>
-      <p class="sidebar-motto" id="site-motto">Loading motto...</p>
+      <p class="sidebar-motto">Loading...</p>
     </div>
     <nav class="sidebar-nav">
-      <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
-      <a href="notes.html" class="nav-link active"><i data-lucide="file-text"></i> Notes</a>
-      <a href="gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
-      <a href="tools.html" class="nav-link"><i data-lucide="wrench"></i> Tools</a>
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="notes.html" class="nav-link active">Notes</a>
+      <a href="gallery.html" class="nav-link">Gallery</a>
+      <a href="tools.html" class="nav-link">Tools</a>
     </nav>
-    <footer class="sidebar-foot">
-      <div class="social-row" id="social-row"></div>
-      <div class="foot-line" id="foot-line"></div>
-    </footer>
   </aside>
 
   <div class="workspace">
-    <header class="mobile-header">
-      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
-      <span class="mh-name">Sasmit Adhikari</span>
-      <div class="mh-actions">
-        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
-      </div>
-    </header>
-
     <header class="top-bar">
-      <h2 style="margin:0; font-family:var(--font-heading, serif);">All Notes</h2>
-      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
+      <h2>All Notes</h2>
     </header>
 
     <main>
-      <!-- Category Filter Container -->
-      <div id="categoryFilter" style="display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap;"></div>
-      
-      <!-- Notes Grid Container (JS injects here) -->
-      <div id="notesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:24px;">
-        <div class="loading-state"><div class="spinner"></div>Loading notes...</div>
-      </div>
+      <!-- THIS ID IS CRITICAL -->
+      <div id="notesGrid" style="padding: 20px;">Loading notes...</div>
     </main>
   </div>
 </div>
 
-<nav class="floating-dock">
-  <a href="index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
-  <a href="notes.html" class="dock-item active" title="Notes"><i data-lucide="file-text"></i></a>
-  <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
-  <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
-</nav>
-
-<!-- Scripts -->
-<script src="js/theme.js?v=3.0"></script>
-<script src="js/footer.js?v=3.0"></script>
-<script src="js/protection.js?v=3.0"></script>
-<script src="js/app.js?v=3.0"></script>
-<script src="js/notes.js?v=3.0"></script>
+<script src="js/notes.js?v=4.0"></script>
 </body>
 </html>
