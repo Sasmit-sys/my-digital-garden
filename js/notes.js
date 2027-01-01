@@ -1,7 +1,8 @@
 (function() {
   'use strict';
+  
+  const GITHUB_RAW = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
 
-  // Robust Frontmatter Parser
   function parseFrontmatter(text) {
     const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     if (!match) return {};
@@ -19,14 +20,13 @@
     });
     return data;
   }
-  
+
   document.addEventListener('DOMContentLoaded', function() {
     const grid = document.getElementById('notesGrid');
     const filterContainer = document.getElementById('categoryFilter');
     if (!grid) return;
 
-    // 1. Fetch the Manifest
-    fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/notes-manifest.json...')
+    fetch(GITHUB_RAW + 'notes-manifest.json?t=' + Date.now())
       .then(res => res.ok ? res.json() : null)
       .then(manifest => {
         if (!manifest || !manifest.notes || !manifest.notes.length) {
@@ -34,8 +34,9 @@
           return;
         }
 
-        // 2. Fetch individual 
-        fetch(hˋttps://raw.githubusercontent.com/Sasmit−sys/my−digital−garden/main/content/notes/{slug}.md...`)`
+        const fetchPromises = manifest.notes.map(slug => 
+          fetch(GITHUB_RAW + 'notes/' + slug + '.md?t=' + Date.now()).then(res => res.ok ? res.text() : null)
+        );
 
         Promise.all(fetchPromises).then(files => {
           const notes = files.map(text => {
@@ -50,9 +51,7 @@
             };
           }).filter(n => n !== null);
 
-          // Sort by date (newest first)
           notes.sort((a, b) => new Date(b.date) - new Date(a.date));
-
           renderNotes(notes);
         });
       })
