@@ -1,64 +1,55 @@
-console.log("1. note.js started");
+console.log("✅ Note script started");
+const RAW = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
 
-const RAW_URL = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
-
-document.addEventListener('DOMContentLoaded', function() {
-    console.log("2. DOM loaded");
-    
+document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const slug = params.get('slug');
-    
     const titleEl = document.getElementById('note-title');
     const dateEl = document.getElementById('note-date');
     const contentEl = document.getElementById('note-content');
 
-    console.log("3. Slug from URL:", slug);
+    if (!slug) { if (contentEl) contentEl.innerHTML = "No note selected."; return; }
 
-    if (!slug) {
-        if (contentEl) contentEl.innerHTML = "No note selected. <a href='notes.html'>Go back</a>.";
-        return;
-    }
-
-    console.log("4. Fetching note:", slug);
-    fetch(RAW_URL + 'notes/' + slug + '.md?t=' + Date.now())
-        .then(response => {
-            console.log("5. Response status:", response.status);
-            if (!response.ok) throw new Error('Note not found (404)');
-            return response.text();
-        })
+    fetch(RAW + 'notes/' + slug + '.md?t=' + Date.now())
+        .then(r => { if (!r.ok) throw new Error('Not found'); return r.text(); })
         .then(text => {
-            console.log("6. Note downloaded. Length:", text.length);
-            
             let title = slug;
             let date = '';
             let body = text;
 
-            // Simple parsing
+            // Parse Frontmatter
             if (text.includes('---')) {
                 const parts = text.split('---');
                 const meta = parts[1];
-                const bodyPart = parts.slice(2).join('---');
+                body = parts.slice(2).join('---').trim(); // Get everything after second ---
                 
-                const titleMatch = meta.match(/title:\s*(.*)/i);
-                const dateMatch = meta.match(/date:\s*(.*)/i);
+                const tMatch = meta.match(/title:\s*(.*)/i);
+                const dMatch = meta.match(/date:\s*(.*)/i);
                 
-                if (titleMatch) title = titleMatch[1].replace(/['"]/g, '').trim();
-                if (dateMatch) date = dateMatch[1].replace(/['"]/g, '').trim();
-                if (bodyPart) body = bodyPart.trim();
+                if (tMatch) title = tMatch[1].replace(/['"]/g, '').trim();
+                if (dMatch) date = dMatch[1].replace(/['"]/g, '').trim();
             }
 
-            // Update HTML
             if (titleEl) titleEl.textContent = title;
             if (dateEl) dateEl.textContent = date;
+
+            // POEM FORMATTER:
+            // 1. Split by double newline (\n\n) to get stanzas/paragraphs
+            // 2. Wrap each stanza in <p>
+            // 3. Replace single newlines (\n) inside stanza with <br>
             if (contentEl) {
-                // Very simple formatting: replace newlines with <br>
-                let formattedBody = body.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
-                contentEl.innerHTML = '<p>' + formattedBody + '</p>';
+                const stanzas = body.split(/\n\n+/);
+                let html = stanzas.map(stanza => {
+                    stanza = stanza.trim();
+                    if (!stanza) return '';
+                    const lines = stanza.replace(/\n/g, '<br>');
+                    return `<p>${lines}</p>`;
+                }).join('\n');
+                contentEl.innerHTML = html;
             }
-            console.log("7. Note rendered!");
         })
-        .catch(error => {
-            console.error("8. FINAL ERROR:", error);
-            if (contentEl) contentEl.innerHTML = "Error loading note. Check console (F12).";
+        .catch(e => {
+            console.error(e);
+            if (contentEl) contentEl.innerHTML = "Error loading note.";
         });
 });
