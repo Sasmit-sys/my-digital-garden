@@ -3,27 +3,27 @@
     {
       "name": "Email",
       "url": "mailto:contact@sasmitadhikari.com.np?subject=Feedback for Sasmit Adhikari Website",
-      "active": false
+      "active": true
     },
     {
       "name": "GitHub",
       "url": "https://github.com/Sasmit-sys",
-      "active": false
+      "active": true
     },
     {
       "name": "LinkedIn",
       "url": "https://linkedin.com/in/",
-      "active": false
+      "active": true
     },
     {
       "name": "Facebook",
       "url": "https://facebook.com/",
-      "active": false
+      "active": true
     },
     {
       "name": "Twitter",
       "url": "https://twitter.com/",
-      "active": false
+      "active": true
     },
     {
       "name": "Instagram",
