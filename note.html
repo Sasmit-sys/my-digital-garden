@@ -4,99 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Reading Note | Sasmit Adhikari</title>
-<meta name="description" content="Reading a note from Sasmit Adhikari's digital garden.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="css/style.css">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest"></script>
-<script>
-(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
-</script>
-<style>
-  /* ==========================================
-     READING MODE STYLES
-     ========================================== */
-  .reading-container {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 40px 20px 80px 20px;
-  }
-  
-  .reading-header {
-    margin-bottom: 48px;
-    padding-bottom: 32px;
-    border-bottom: 1px solid var(--border-subtle, #e5e7eb);
-  }
-
-  .reading-meta {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-    font-size: 0.9rem;
-    color: var(--text-muted, #6b7280);
-  }
-
-  .reading-title {
-    font-family: 'Newsreader', serif;
-    font-size: 2.5rem;
-    font-weight: 600;
-    line-height: 1.2;
-    margin: 0;
-    color: var(--text-primary, #1e293b);
-  }
-
-  .reading-content {
-    font-family: 'Newsreader', serif;
-    font-size: 1.25rem;
-    line-height: 1.8;
-    color: var(--text-primary, #1e293b);
-  }
-
-  .reading-content p { margin-bottom: 1.5rem; }
-  
-  .reading-content h1, .reading-content h2, .reading-content h3 {
-    font-family: 'Newsreader', serif;
-    font-weight: 600;
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
-    color: var(--text-primary, #1e293b);
-  }
-  .reading-content h1 { font-size: 2rem; }
-  .reading-content h2 { font-size: 1.5rem; }
-  .reading-content h3 { font-size: 1.25rem; }
-
-  .reading-content a { color: var(--accent, #2c3e35); text-decoration: underline; text-underline-offset: 3px; }
-  .reading-content blockquote {
-    border-left: 4px solid var(--accent, #2c3e35);
-    padding-left: 20px;
-    margin: 32px 0;
-    font-style: italic;
-    color: var(--text-muted, #6b7280);
-    font-size: 1.3rem;
-  }
-  .reading-content ul, .reading-content ol { margin-bottom: 1.5rem; padding-left: 2rem; }
-  .reading-content li { margin-bottom: 0.5rem; }
-  .reading-content img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 12px;
-    margin: 32px 0;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  }
-
-  .back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    color: var(--text-muted, #6b7280);
-    font-size: 0.9rem;
-    margin-bottom: 32px;
-    transition: color 0.2s;
-  }
-  .back-btn:hover { color: var(--accent, #2c3e35); }
-</style>
 </head>
 <body>
 
@@ -105,62 +14,30 @@
     <div class="sidebar-id">
       <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <h1 class="sidebar-name">Sasmit Adhikari</h1>
-      <p class="sidebar-motto" id="site-motto">Loading motto...</p>
+      <p class="sidebar-motto">Loading...</p>
     </div>
     <nav class="sidebar-nav">
-      <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
-      <a href="notes.html" class="nav-link active"><i data-lucide="file-text"></i> Notes</a>
-      <a href="gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
-      <a href="tools.html" class="nav-link"><i data-lucide="wrench"></i> Tools</a>
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="notes.html" class="nav-link active">Notes</a>
+      <a href="gallery.html" class="nav-link">Gallery</a>
+      <a href="tools.html" class="nav-link">Tools</a>
     </nav>
-    <footer class="sidebar-foot">
-      <div class="social-row" id="social-row"></div>
-      <div class="foot-line" id="foot-line"></div>
-    </footer>
   </aside>
 
   <div class="workspace">
-    <header class="mobile-header">
-      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
-      <span class="mh-name">Sasmit Adhikari</span>
-      <div class="mh-actions">
-        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
-      </div>
+    <header class="top-bar">
+      <a href="notes.html" style="text-decoration:none;">← Back</a>
     </header>
 
-    <header class="top-bar" style="justify-content: flex-start;">
-      <a href="notes.html" class="back-btn"><i data-lucide="arrow-left"></i> Back to Notes</a>
-    </header>
-
-    <main>
-      <article class="reading-container">
-        <header class="reading-header">
-          <div class="reading-meta">
-            <span id="note-category" class="stage-pill stage-budding"></span>
-            <span id="note-date"></span>
-          </div>
-          <h1 id="note-title" class="reading-title">Loading Note...</h1>
-        </header>
-        <div id="note-content" class="reading-content">
-          <div class="loading-state"><div class="spinner"></div>Loading content...</div>
-        </div>
-      </article>
+    <main style="max-width: 800px; margin: 0 auto; padding: 40px 20px;">
+      <!-- THESE IDS ARE CRITICAL -->
+      <h1 id="note-title" style="font-size: 2.5rem; margin-bottom: 10px;">Loading...</h1>
+      <p id="note-date" style="color: #666; margin-bottom: 40px;"></p>
+      <div id="note-content" style="font-size: 1.1rem; line-height: 1.6;">Loading content...</div>
     </main>
   </div>
 </div>
 
-<nav class="floating-dock">
-  <a href="index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
-  <a href="notes.html" class="dock-item active" title="Notes"><i data-lucide="file-text"></i></a>
-  <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
-  <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
-</nav>
-
-<!-- Scripts -->
-<script src="js/theme.js?v=3.0"></script>
-<script src="js/footer.js?v=3.0"></script>
-<script src="js/protection.js?v=3.0"></script>
-<script src="js/app.js?v=3.0"></script>
-<script src="js/note.js?v=3.0"></script>
+<script src="js/note.js?v=4.0"></script>
 </body>
 </html>
