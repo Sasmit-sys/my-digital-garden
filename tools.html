@@ -12,13 +12,12 @@
 (function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
 </script>
 <style>
-  /* Page header */
   .page-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; padding:24px 0; }
+  .page-head .eyebrow { font-family:var(--font-mono, monospace); font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent, #2c3e35); margin:0 0 6px 0; }
   .page-head h2 { margin:0 0 6px 0; font-family:var(--font-heading, serif); font-size:2rem; color:var(--text-primary); }
   .page-head p  { margin:0; font-size:0.95rem; color:var(--text-muted); max-width:560px; line-height:1.5; }
   .page-actions { display:flex; gap:12px; align-items:center; }
 
-  /* Category filter pills */
   #toolCategoryFilter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
   .pill-btn { border:1px solid var(--border-subtle, #e5e7eb); background:var(--bg-card, #fff); color:var(--text-muted, #6b7280);
     padding:6px 14px; border-radius:999px; font-size:0.8rem; font-family:var(--font-mono, monospace); text-transform:uppercase;
@@ -26,7 +25,6 @@
   .pill-btn:hover { color:var(--text-primary); }
   .pill-btn.active { background:var(--accent, #2c3e35); color:#fff; border-color:transparent; }
 
-  /* Tool cards */
   #toolsGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:24px; }
   .tool-card { display:flex; flex-direction:column; background:var(--bg-card, #fff); border:1px solid var(--border-subtle, #e5e7eb);
     border-radius:16px; padding:24px; text-decoration:none; color:inherit; transition:transform .2s, box-shadow .2s; }
@@ -74,7 +72,8 @@
     <header class="top-bar">
       <div class="page-head">
         <div>
-          <h2>🛠️ Useful Tools</h2>
+          <p class="eyebrow">Toolkit</p>
+          <h2>Useful Tools</h2>
           <p>Free, privacy-first utilities for PDFs, photos, geology, and everyday tasks — everything runs right in your browser.</p>
         </div>
         <div class="page-actions">
@@ -107,29 +106,29 @@
   </div>
 </div>
 
-<script src="js/theme.js?v=4.0"></script>
-<script src="js/footer.js?v=4.0"></script>
-<script src="js/protection.js?v=4.0"></script>
-<script src="js/app.js?v=4.0"></script>
-<script src="js/tools.js?v=4.0"></script>
+<script src="js/theme.js?v=5.0"></script>
+<script src="js/footer.js?v=5.0"></script>
+<script src="js/protection.js?v=5.0"></script>
+<script src="js/app.js?v=5.0"></script>
+<script src="js/tools.js?v=5.0"></script>
 
-<!-- Grid renderer + category filter (reads data from tools.js) -->
+<!-- Grid + category filter. Reads category from several possible keys. -->
 <script>
 (function(){
   const grid = document.getElementById('toolsGrid');
   const bar  = document.getElementById('toolCategoryFilter');
   if(!grid) return;
 
+  function catOf(m){ return (m.category||m.type||m.tag||m.cat||m.group||'').trim() || 'Other'; }
+
   function build(){
     if(typeof TOOLS_LIST==='undefined'){ grid.innerHTML='<p>No tools found.</p>'; return; }
     const files = TOOLS_LIST.filter(f=>f.endsWith('.html'));
     const meta  = (typeof HTML_TOOLS_META!=='undefined')?HTML_TOOLS_META:{};
 
-    // collect categories
     const cats=['All'];
-    files.forEach(f=>{ const c=(meta[f]&&meta[f].category)||'General'; if(!cats.includes(c))cats.push(c); });
+    files.forEach(f=>{ const c=catOf(meta[f]||{}); if(!cats.includes(c))cats.push(c); });
 
-    // render pills
     if(bar){
       bar.innerHTML = cats.map((c,i)=>`<button class="pill-btn ${i===0?'active':''}" data-cat="${c}">${c}</button>`).join('');
     }
@@ -137,7 +136,7 @@
     function render(cat){
       let html='';
       files.forEach(f=>{
-        const m=meta[f]||{}; const c=m.category||'General';
+        const m=meta[f]||{}; const c=catOf(m);
         if(cat!=='All' && c!==cat) return;
         html+=`<a class="tool-card" href="tools/${f}">
           <div class="tc-top"><span class="tc-icon">${m.icon||'🔧'}</span><span class="tc-badge">${c}</span></div>
