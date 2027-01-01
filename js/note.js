@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     const titleEl = document.getElementById('note-title');
     const dateEl = document.getElementById('note-date');
+    const catEl = document.getElementById('note-category');
     const contentEl = document.getElementById('note-content');
 
     if (!slug) {
@@ -14,24 +15,29 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
-    if (contentEl) contentEl.innerHTML = '<p>Loading content...</p>';
+    if (contentEl) contentEl.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading content...</div>';
 
     try {
-        // Reuse the exact same pipeline function (copy fetchNoteData from notes.js if they are separate files, 
-        // or put fetchNoteData in a shared js/pipeline.js file)
+        // Reuse the exact same pipeline function
         const note = await fetchNoteData(slug);
 
-        // Safe DOM updates for metadata
         if (titleEl) titleEl.textContent = note.title;
-        if (dateEl) dateEl.textContent = note.date;
+        
+        if (dateEl && note.date) {
+            const d = new Date(note.date);
+            dateEl.textContent = isNaN(d) ? note.date : d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        
+        if (catEl && note.category) {
+            catEl.textContent = note.category;
+            catEl.className = 'stage-pill stage-budding';
+        }
 
         if (contentEl && note.rawBody) {
-            // 1. Parse Markdown to HTML using marked
+            // 1. Parse Markdown to HTML
             const rawHtml = marked.parse(note.rawBody);
-            
-            // 2. Sanitize HTML to prevent XSS using DOMPurify
+            // 2. Sanitize HTML to prevent XSS
             const cleanHtml = DOMPurify.sanitize(rawHtml);
-            
             contentEl.innerHTML = cleanHtml;
         }
 
@@ -49,7 +55,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// --- SHARED PIPELINE FUNCTION (Must be included here if not in a separate file) ---
+// --- SHARED PIPELINE FUNCTION (Copy of the one in notes.js) ---
 async function fetchNoteData(slug) {
     const url = `${RAW_BASE}notes/${encodeURIComponent(slug)}.md?t=${Date.now()}`;
     const res = await fetch(url);
@@ -72,5 +78,5 @@ async function fetchNoteData(slug) {
             }
         });
     }
-    return { title: meta.title || slug, date: meta.date || '', rawBody: body.trim() };
+    return { title: meta.title || slug, date: meta.date || '', category: meta.category || '', rawBody: body.trim() };
 }
