@@ -82,7 +82,7 @@
                 text-align: center;
                 color: var(--sf-muted);
             }
-            .sf.sf-side { margin-top: auto; padding: 0; border: 0; flex-shrink: 0; }
+            .sf.sf-side { align-items: stretch; gap: 0; margin-top: auto; padding: 0; border: 0; flex-shrink: 0; }
             .sf.site-footer { margin-top: auto; padding: 2rem 1rem 0.75rem; border-top: 1px solid var(--sf-line); }
 
             /* Small ornament divider */
