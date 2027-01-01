@@ -1,37 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sasmit Adhikari Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Sasmit Adhikari Logo">
   <title>Sasmit Adhikari</title>
-  <desc>Traditional cursive S with natural thick-thin strokes</desc>
+  <desc>Elegant calligraphic cursive S logo</desc>
 
   <style>
-    .s-fill   { fill: #2C3E35; }
-    .s-accent { fill: #D4A373; }
+    .s-main {
+      fill: none;
+      stroke: #2C3E35;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .s-thick {
+      fill: #2C3E35;
+    }
 
     @media (prefers-color-scheme: dark) {
-      .s-fill   { fill: #D4A373; }
-      .s-accent { fill: #F5F0E8; }
+      .s-main {
+        stroke: #D4A373;
+      }
+      .s-thick {
+        fill: #D4A373;
+      }
     }
   </style>
 
-  <!-- Cursive S — thick on downstrokes, thin on upstrokes -->
-  <path class="s-fill"
-        d="M 26 32
-           C 24 20, 34 10, 50 10
-           C 66 10, 76 18, 76 30
-           C 76 40, 68 46, 58 48
-           L 58 50
-           C 68 52, 78 58, 78 70
-           C 78 82, 68 92, 52 92
-           C 38 92, 26 86, 22 78
-           L 26 74
-           C 30 80, 40 86, 52 86
-           C 62 86, 70 80, 70 72
-           C 70 64, 62 58, 52 56
-           L 46 56
-           C 40 54, 32 50, 32 40
-           C 32 32, 38 24, 48 22
-           L 48 20
-           C 40 20, 34 26, 34 34
-           Z" />
+  <!-- thin diagonal entry + upper loop -->
+  <path class="s-main"
+    d="M 40 156
+       C 58 140, 80 116, 104 92
+       C 118 78, 134 62, 146 46
+       C 150 40, 152 34, 151 30
+       C 150 26, 146 26, 142 30
+       C 134 38, 128 50, 124 64
+       C 120 78, 118 94, 118 108" />
 
-  <circle class="s-accent" cx="82" cy="18" r="2.5" />
+  <!-- thick graceful spine -->
+  <path class="s-thick"
+    d="M 118 108
+       C 118 124, 115 140, 106 154
+       C 98 166, 84 172, 70 170
+       C 58 168, 50 160, 48 150
+       C 46 140, 50 130, 60 124
+       C 70 118, 82 118, 90 124
+       C 96 128, 98 136, 94 142
+       C 90 148, 84 150, 78 148
+       C 74 147, 72 143, 73 139
+       C 74 135, 78 133, 82 134
+       C 84 135, 85 138, 83 141
+       C 81 144, 78 144, 76 142
+       C 75 141, 75 139, 76 138
+       C 78 136, 80 136, 81 138
+       C 81 139, 81 140, 80 141
+       C 78 143, 74 143, 72 140
+       C 70 136, 72 130, 78 126
+       C 84 122, 92 122, 96 128
+       C 100 134, 98 142, 92 148
+       C 86 154, 76 156, 68 152
+       C 60 148, 56 140, 56 132
+       C 56 124, 62 118, 70 116
+       C 78 114, 86 116, 92 122
+       C 100 130, 106 140, 110 148" />
 </svg>
