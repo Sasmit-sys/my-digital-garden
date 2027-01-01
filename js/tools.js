@@ -110,8 +110,8 @@ const HTML_TOOLS_META = {
     'mineral-identifier.html': {
         title: 'Mineral Identification Helper',
         icon: '🔬',
-        description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, and luster.',
-        keywords: ['mineral', 'identification', 'geology', 'rock', 'mohs']
+        description: 'Scientific mineral identification with 40 minerals, 5-step wizard, filter by 11 physical properties, Nepal geological context, look-alike warnings, and reference guides.',
+        keywords: ['mineral', 'identification', 'geology', 'rocks', 'mohs', 'streak', 'cleavage', 'hardness', 'luster', 'nepal', 'field guide', 'geologist', 'wizard', 'reference']
     },
     'geological-time-explorer.html': {
         title: 'Geological Time, Fossils & Deep Time Explorer',
