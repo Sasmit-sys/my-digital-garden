@@ -92,16 +92,13 @@
         .btn-small { padding: 6px 10px; font-size: 0.76rem; }
         .btn-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
 
-        /* ===== Converter layout ===== */
         .converter-grid {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             gap: 16px;
             align-items: start;
         }
-        @media (max-width: 720px) {
-            .converter-grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 720px) { .converter-grid { grid-template-columns: 1fr; } }
         .converter-panel {
             background: var(--bg-canvas);
             border: 1px solid var(--border-subtle);
@@ -109,23 +106,15 @@
             padding: 16px;
         }
         .panel-label {
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            color: var(--text-muted);
-            font-weight: 600;
-            margin-bottom: 8px;
+            font-size: 0.72rem; text-transform: uppercase;
+            letter-spacing: .06em; color: var(--text-muted);
+            font-weight: 600; margin-bottom: 8px;
         }
         .system-select {
-            width: 100%;
-            padding: 10px 12px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
+            width: 100%; padding: 10px 12px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary);
+            font-size: 0.9rem; font-weight: 600; cursor: pointer;
             margin-bottom: 12px;
         }
         .system-select:focus { outline: none; border-color: var(--accent); }
@@ -136,45 +125,30 @@
             gap: 8px;
         }
         .field-box { display: flex; flex-direction: column; gap: 4px; }
-        .field-box label {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
+        .field-box label { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
         .field-box input {
-            width: 100%;
-            padding: 9px 10px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 9px;
-            color: var(--text-primary);
+            width: 100%; padding: 9px 10px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 9px; color: var(--text-primary);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.92rem;
-            font-weight: 600;
-            text-align: right;
+            font-size: 0.92rem; font-weight: 600; text-align: right;
             transition: border-color .18s ease, box-shadow .18s ease;
         }
         .field-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
         .field-box input[readonly] { background: var(--bg-canvas); color: var(--accent); cursor: default; }
 
-        .swap-wrap {
-            display: flex; align-items: center; justify-content: center;
-            padding-top: 40px;
-        }
+        .swap-wrap { display: flex; align-items: center; justify-content: center; padding-top: 40px; }
         @media (max-width: 720px) { .swap-wrap { padding-top: 0; } }
         .swap-btn {
             width: 46px; height: 46px; border-radius: 50%;
-            background: var(--bg-canvas);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            cursor: pointer; font-size: 1.2rem;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            color: var(--text-primary); cursor: pointer; font-size: 1.2rem;
             display: flex; align-items: center; justify-content: center;
             transition: background .18s ease, color .18s ease, border-color .18s ease, transform .25s ease;
         }
         .swap-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); transform: rotate(180deg); }
         .swap-btn:active { transform: rotate(180deg) scale(0.94); }
 
-        /* Anchor strip */
         .anchor-strip {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -182,54 +156,34 @@
             margin-top: 16px;
         }
         .anchor-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 10px;
-            text-align: center;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 10px; padding: 10px; text-align: center;
         }
         .anchor-label {
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: .05em;
-            font-weight: 600;
-            margin-bottom: 4px;
+            font-size: 0.68rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: .05em;
+            font-weight: 600; margin-bottom: 4px;
         }
         .anchor-value {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-primary);
+            font-size: 0.9rem; font-weight: 700; color: var(--text-primary);
         }
 
-        /* Decimal / formatted display */
         .result-banner {
-            margin-top: 16px;
-            padding: 14px 16px;
-            background: var(--bg-canvas);
-            border: 1px solid var(--border-subtle);
+            margin-top: 16px; padding: 14px 16px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
             border-radius: 12px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
+            display: flex; flex-wrap: wrap;
+            align-items: center; justify-content: space-between;
             gap: 12px;
         }
         .result-text {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--accent);
-            word-break: break-word;
+            font-size: 1rem; font-weight: 700;
+            color: var(--accent); word-break: break-word;
         }
-        .result-sub {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
+        .result-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
-        /* Options row */
         .options-row {
             display: flex; flex-wrap: wrap; gap: 16px;
             margin-top: 14px; padding-top: 14px;
@@ -243,62 +197,36 @@
         }
         .toggle-label input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
 
-        /* Reference table */
-        .ref-table {
-            width: 100%; border-collapse: collapse;
-            font-size: 0.82rem;
-            margin-top: 8px;
-        }
+        .ref-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
         .ref-table th {
             text-align: left; padding: 8px 10px;
             font-size: 0.7rem; color: var(--text-muted);
             text-transform: uppercase; letter-spacing: .05em;
-            border-bottom: 1px solid var(--border-subtle);
-            font-weight: 600;
+            border-bottom: 1px solid var(--border-subtle); font-weight: 600;
         }
-        .ref-table td {
-            padding: 8px 10px;
-            border-bottom: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-        }
+        .ref-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); }
         .ref-table tr:last-child td { border-bottom: none; }
         .ref-table .ref-num { font-family: 'JetBrains Mono', monospace; text-align: right; color: var(--accent); font-weight: 600; }
 
-        /* Bulk / table converter */
         .bulk-area {
-            width: 100%;
-            min-height: 120px;
-            padding: 12px;
-            background: var(--bg-canvas);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            color: var(--text-primary);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.82rem;
+            width: 100%; min-height: 120px; padding: 12px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
             resize: vertical;
         }
         .bulk-area:focus { outline: none; border-color: var(--accent); }
 
-        /* Quick presets */
-        .quick-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 8px;
-        }
+        .quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
         .quick-btn {
-            background: var(--bg-canvas);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 10px 12px;
-            cursor: pointer;
-            text-align: left;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left;
             transition: border-color .18s ease, transform .12s ease;
         }
         .quick-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
         .quick-title { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
         .quick-sub { font-size: 0.7rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
 
-        /* Toast */
         .studio-toast {
             position: fixed; bottom: 80px; left: 50%;
             transform: translateX(-50%) translateY(20px);
@@ -314,7 +242,6 @@
         .studio-toast-warning { background: #f59e0b; color: #000; }
         .studio-toast-error { background: #ef4444; }
 
-        /* Command palette */
         .cmd-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); z-index: 10001; display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; }
         .cmd-overlay.open { display: flex; }
         .cmd-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; width: min(520px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,.4); overflow: hidden; }
@@ -367,7 +294,6 @@
           <div class="privacy-badge">🔒 100% Client-Side. Your calculations never leave your browser.</div>
         </div>
 
-        <!-- Tabs -->
         <div class="studio-tabs" role="tablist" aria-label="Sections">
           <button class="studio-tab active" role="tab" aria-selected="true" data-tab="convert">🔄 Converter</button>
           <button class="studio-tab" role="tab" aria-selected="false" data-tab="bulk">📋 Bulk</button>
@@ -400,12 +326,17 @@
                   <option value="bigha">📏 Bigha (single)</option>
                   <option value="ropani">📏 Ropani (single)</option>
                 </select>
+                <div class="field-box" style="margin-bottom:10px;">
+                  <label for="fromCompound">Quick compound input (e.g. २-३-१-० or 1-10-5)</label>
+                  <input type="text" id="fromCompound" placeholder="२-३-१-०" autocomplete="off"
+                         style="width:100%;padding:9px 10px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:9px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:0.92rem;font-weight:600;text-align:left;">
+                </div>
                 <div id="fromFields" class="fields-grid"></div>
               </div>
 
               <!-- SWAP -->
               <div class="swap-wrap">
-                <button id="swapBtn" class="swap-btn" title="Swap systems" aria-label="Swap systems">⇄</button>
+                <button id="swapBtn" class="swap-btn" title="Swap systems (S)" aria-label="Swap systems">⇄</button>
               </div>
 
               <!-- TO -->
@@ -431,10 +362,8 @@
               </div>
             </div>
 
-            <!-- Anchor strip -->
             <div class="anchor-strip" id="anchorStrip"></div>
 
-            <!-- Result banner -->
             <div class="result-banner">
               <div>
                 <div class="result-text" id="resultText">—</div>
@@ -442,11 +371,12 @@
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button id="copyResult" class="btn btn-secondary btn-small">📋 Copy</button>
+                <button id="printReceipt" class="btn btn-primary btn-small">🖨️ Print receipt</button>
+                <button id="downloadPdf" class="btn btn-secondary btn-small">📄 PDF</button>
                 <button id="clearAll" class="btn btn-secondary btn-small">🗑️ Clear</button>
               </div>
             </div>
 
-            <!-- Options -->
             <div class="options-row">
               <label class="toggle-label"><input type="checkbox" id="optDecimal" checked> Show decimal</label>
               <label class="toggle-label"><input type="checkbox" id="optDecomposed" checked> Show decomposed</label>
@@ -469,7 +399,7 @@
         <div class="tab-panel" id="panel-bulk" role="tabpanel">
           <div class="studio-section">
             <h3 class="section-heading">📋 Bulk Converter</h3>
-            <p class="section-sub">Paste one value per line. Format: <code>2-3-1-0</code> (Hill), <code>1-10-5</code> (Terai), or a plain number for metric units.</p>
+            <p class="section-sub">Paste one value per line. Format: <code>2-3-1-0</code> (Hill), <code>1-10-5</code> (Terai), or a plain number for metric units. Devanagari digits like <code>२-३-१-०</code> also work.</p>
             <div class="converter-grid">
               <div class="converter-panel">
                 <div class="panel-label">Input system</div>
@@ -505,7 +435,7 @@
                 <textarea id="bulkOutput" class="bulk-area" readonly placeholder="Results appear here…"></textarea>
                 <div class="btn-row" style="margin-top:10px;">
                   <button id="bulkCopy" class="btn btn-secondary btn-small">📋 Copy</button>
-                  <button id="bulkDownload" class="btn btn-secondary btn-small">⬇️ Download CSV</button>
+                  <button id="bulkDownload" class="btn btn-secondary btn-small">⬇️ CSV</button>
                 </div>
               </div>
             </div>
@@ -594,6 +524,14 @@
               <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.6;">
                 All conversions are anchored on <strong>square feet</strong>, so any unit can convert to any other.
               </p>
+              <h4 style="font-size:0.85rem;color:var(--text-primary);margin:16px 0 8px;font-weight:600;">Devanagari compound input</h4>
+              <p style="color:var(--text-muted);font-size:0.85rem;line-height:1.6;">
+                In the converter, type a compound value in the <em>Quick compound input</em> box using Devanagari or ASCII digits, separated by <code>-</code>, <code>,</code>, or spaces. Example: <code>२-३-१-०</code> fills Ropani=2, Aana=3, Paisa=1, Daam=0.
+              </p>
+              <h4 style="font-size:0.85rem;color:var(--text-primary);margin:16px 0 8px;font-weight:600;">Receipt & PDF</h4>
+              <p style="color:var(--text-muted);font-size:0.85rem;line-height:1.6;">
+                Click <strong>🖨️ Print receipt</strong> to open a clean A4 receipt in a new tab and print it. Click <strong>📄 PDF</strong> to open the same receipt and immediately trigger the browser's "Save as PDF" dialog.
+              </p>
             </div>
 
             <div class="studio-section">
@@ -602,6 +540,8 @@
                 <div class="shortcut-row"><span>Command palette</span><span class="kbd">Ctrl/⌘ K</span></div>
                 <div class="shortcut-row"><span>Swap systems</span><span class="kbd">S</span></div>
                 <div class="shortcut-row"><span>Copy result</span><span class="kbd">C</span></div>
+                <div class="shortcut-row"><span>Print receipt</span><span class="kbd">P</span></div>
+                <div class="shortcut-row"><span>PDF download</span><span class="kbd">D</span></div>
                 <div class="shortcut-row"><span>Clear all</span><span class="kbd">Ctrl/⌘ ⇧ X</span></div>
               </div>
               <h4 style="font-size:0.85rem;color:var(--text-primary);margin:16px 0 8px;font-weight:600;">Fixed conversion constants</h4>
@@ -650,16 +590,13 @@
   // Fixed conversion constants (all in square feet)
   // ============================================================
   const SQFT = {
-    // Hill system
     ropani: 5476,
     aana: 342.25,
     paisa: 85.5625,
     daam: 21.390625,
-    // Terai system
     bigha: 72900,
     kattha: 3645,
     dhur: 182.25,
-    // Metric & international
     sqft: 1,
     sqm: 10.7639104167,
     hectare: 107639.104167,
@@ -669,7 +606,6 @@
     sqmi: 27878400
   };
 
-  // System definitions — which fields appear for each system
   const SYSTEMS = {
     hill:   { label: 'Hill System',   np: 'पहाडी प्रणाली', fields: ['ropani', 'aana', 'paisa', 'daam'] },
     terai:  { label: 'Terai System',  np: 'तराई प्रणाली', fields: ['bigha', 'kattha', 'dhur'] },
@@ -768,6 +704,10 @@
     const map = { '0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९' };
     return String(s).replace(/[0-9]/g, d => map[d]);
   }
+  function fromDevanagari(s) {
+    const map = { '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
+    return String(s).replace(/[०-९]/g, d => map[d]);
+  }
   function unitLabel(key) {
     return State.optNepaliNames ? UNIT_LABELS[key].np : UNIT_LABELS[key].en;
   }
@@ -781,7 +721,6 @@
   // ============================================================
   // Core conversion math
   // ============================================================
-  // Convert a system's field values → total square feet
   function systemToSqft(system, values) {
     const def = SYSTEMS[system];
     if (!def) return 0;
@@ -793,7 +732,6 @@
     return total;
   }
 
-  // Convert square feet → decomposed values for a system
   function sqftToSystem(sqft, system) {
     const def = SYSTEMS[system];
     const out = {};
@@ -802,13 +740,26 @@
       out[def.fields[0]] = sqft / SQFT[def.fields[0]];
       return out;
     }
-    // Decompose into compound units (largest → smallest)
     let remaining = sqft;
     def.fields.forEach(f => {
       const unitSqft = SQFT[f];
       const whole = Math.floor(remaining / unitSqft);
       out[f] = whole;
       remaining -= whole * unitSqft;
+    });
+    return out;
+  }
+
+  // Parse a compound line like "२-३-१-०" or "1-10-5" into system values
+  function parseCompound(text, system) {
+    const def = SYSTEMS[system];
+    const out = {};
+    if (!def) return out;
+    const ascii = fromDevanagari(text).trim();
+    if (!ascii) return out;
+    const parts = ascii.split(/[-,\s]+/).map(p => parseFloat(p) || 0);
+    def.fields.forEach((f, i) => {
+      out[f] = parts[i] || 0;
     });
     return out;
   }
@@ -879,18 +830,10 @@
   function updateConversion() {
     const sqft = systemToSqft(State.fromSystem, State.fromValues);
     State.lastSqft = sqft;
-
-    // Compute "to" values
     const toValues = sqftToSystem(sqft, State.toSystem);
     State.toValues = toValues;
-
-    // Render "to" fields (readonly)
     renderFields('toFields', State.toSystem, toValues, true);
-
-    // Render anchor strip
     renderAnchorStrip(sqft);
-
-    // Render result banner
     renderResultBanner(sqft, toValues);
   }
 
@@ -921,13 +864,11 @@
       subEl.textContent = 'Enter a value above to see the result';
       return;
     }
-    // Decimal (single) display
     let decimalParts = [];
     def.fields.forEach(f => {
       const v = sqft / SQFT[f];
       if (State.optDecimal) decimalParts.push(`${formatNumber(v)} ${unitLabel(f)}`);
     });
-    // Decomposed display
     let decomposedParts = [];
     if (State.optDecomposed && def.fields.length > 1) {
       def.fields.forEach(f => {
@@ -960,6 +901,8 @@
       State.fromSystem = e.target.value;
       State.fromValues = {};
       SYSTEMS[State.fromSystem].fields.forEach(f => State.fromValues[f] = 0);
+      const ci = document.getElementById('fromCompound');
+      if (ci) ci.value = '';
       renderFields('fromFields', State.fromSystem, State.fromValues, false);
       updateConversion();
     });
@@ -969,6 +912,28 @@
     });
 
     document.getElementById('swapBtn').addEventListener('click', () => swapSystems());
+
+    // Compound input
+    const compoundInput = document.getElementById('fromCompound');
+    if (compoundInput) {
+      compoundInput.addEventListener('input', (e) => {
+        const def = SYSTEMS[State.fromSystem];
+        if (!def || def.fields.length <= 1) return;
+        const parsed = parseCompound(e.target.value, State.fromSystem);
+        const hasValue = Object.values(parsed).some(v => v > 0);
+        if (hasValue) {
+          State.fromValues = { ...State.fromValues, ...parsed };
+          renderFields('fromFields', State.fromSystem, State.fromValues, false);
+          updateConversion();
+        }
+      });
+      compoundInput.addEventListener('blur', (e) => {
+        const def = SYSTEMS[State.fromSystem];
+        if (!def || def.fields.length <= 1) return;
+        const vals = State.fromValues;
+        e.target.value = def.fields.map(f => vals[f] || 0).join('-');
+      });
+    }
 
     // Options
     document.getElementById('optDecimal').addEventListener('change', (e) => {
@@ -992,25 +957,27 @@
       updateConversion();
     });
 
-    // Copy / clear
+    // Copy / print / PDF / clear
     document.getElementById('copyResult').addEventListener('click', () => {
       const text = document.getElementById('resultText').textContent;
       const sub = document.getElementById('resultSub').textContent;
       copyToClipboard(`${text}\n${sub}`, 'Result');
     });
+    document.getElementById('printReceipt')?.addEventListener('click', printReceipt);
+    document.getElementById('downloadPdf')?.addEventListener('click', downloadPdf);
     document.getElementById('clearAll').addEventListener('click', () => {
       SYSTEMS[State.fromSystem].fields.forEach(f => State.fromValues[f] = 0);
+      const ci = document.getElementById('fromCompound');
+      if (ci) ci.value = '';
       renderFields('fromFields', State.fromSystem, State.fromValues, false);
       updateConversion();
     });
 
-    // Initial render
     renderFields('fromFields', State.fromSystem, State.fromValues, false);
     updateConversion();
   }
 
   function swapSystems() {
-    // Convert current "to" values back into "from"
     const sqft = State.lastSqft;
     const oldFrom = State.fromSystem;
     const oldTo = State.toSystem;
@@ -1018,11 +985,12 @@
     State.toSystem = oldFrom;
     document.getElementById('fromSystem').value = State.fromSystem;
     document.getElementById('toSystem').value = State.toSystem;
-    // Set new from values to the current "to" decomposed values
     State.fromValues = {};
     SYSTEMS[State.fromSystem].fields.forEach(f => {
       State.fromValues[f] = State.toValues[f] !== undefined ? State.toValues[f] : 0;
     });
+    const ci = document.getElementById('fromCompound');
+    if (ci) ci.value = '';
     renderFields('fromFields', State.fromSystem, State.fromValues, false);
     updateConversion();
     showToast('⇄ Swapped', 'success');
@@ -1044,7 +1012,6 @@
       [State.bulkFrom, State.bulkTo] = [State.bulkTo, State.bulkFrom];
       fromSel.value = State.bulkFrom;
       toSel.value = State.bulkTo;
-      // Swap input/output text
       const inp = document.getElementById('bulkInput');
       const out = document.getElementById('bulkOutput');
       const tmp = inp.value; inp.value = out.value; out.value = tmp;
@@ -1082,11 +1049,11 @@
   function parseBulkLine(line, system) {
     const def = SYSTEMS[system];
     if (!def) return 0;
+    const ascii = fromDevanagari(line).trim();
     if (def.fields.length === 1) {
-      return (parseFloat(line) || 0) * SQFT[def.fields[0]];
+      return (parseFloat(ascii) || 0) * SQFT[def.fields[0]];
     }
-    // Compound line "2-3-1-0" or "1-10-5"
-    const parts = line.split(/[-,\s]+/).map(p => parseFloat(p) || 0);
+    const parts = ascii.split(/[-,\s]+/).map(p => parseFloat(p) || 0);
     let total = 0;
     def.fields.forEach((f, i) => {
       total += (parts[i] || 0) * SQFT[f];
@@ -1148,6 +1115,147 @@
   }
 
   // ============================================================
+  // Printable receipt + PDF
+  // ============================================================
+  function buildReceiptHtml() {
+    const sqft = State.lastSqft;
+    const fromDef = SYSTEMS[State.fromSystem];
+    const toDef = SYSTEMS[State.toSystem];
+    if (!fromDef || !toDef) return '';
+
+    const fmtNum = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: d });
+
+    let fromText;
+    if (fromDef.fields.length > 1) {
+      const parts = fromDef.fields.map(f => {
+        const v = State.fromValues[f] || 0;
+        return `${fmtNum(v, 2)} ${UNIT_LABELS[f].en}`;
+      }).filter(s => !s.startsWith('0 '));
+      fromText = parts.length ? parts.join(' ') : `0 ${UNIT_LABELS[fromDef.fields[0]].en}`;
+    } else {
+      const v = State.fromValues[fromDef.fields[0]] || 0;
+      fromText = `${fmtNum(v, 4)} ${UNIT_LABELS[fromDef.fields[0]].en}`;
+    }
+
+    let toText;
+    const toVals = sqftToSystem(sqft, State.toSystem);
+    if (toDef.fields.length > 1) {
+      const parts = toDef.fields.map(f => `${toVals[f] || 0} ${UNIT_LABELS[f].en}`);
+      toText = parts.join(' ');
+    } else {
+      toText = `${fmtNum(sqft / SQFT[toDef.fields[0]], 4)} ${UNIT_LABELS[toDef.fields[0]].en}`;
+    }
+
+    const rows = [
+      { label: 'Square Feet', val: fmtNum(sqft, 2) + ' sq ft' },
+      { label: 'Square Meters', val: fmtNum(sqft / SQFT.sqm, 4) + ' m²' },
+      { label: 'Hectares', val: fmtNum(sqft / SQFT.hectare, 6) + ' ha' },
+      { label: 'Acres', val: fmtNum(sqft / SQFT.acre, 4) + ' ac' },
+      { label: 'Square Yards', val: fmtNum(sqft / SQFT.sqyd, 2) + ' sq yd' },
+      { label: 'Square Kilometers', val: fmtNum(sqft / SQFT.sqkm, 8) + ' km²' }
+    ];
+    const now = new Date();
+    const dateStr = now.toLocaleString('en-GB', { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+    return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Land Area Conversion Receipt</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Georgia', 'Times New Roman', serif; color: #111; margin: 0; padding: 0; line-height: 1.5; }
+  .receipt { max-width: 720px; margin: 0 auto; padding: 24px 28px; }
+  .head { text-align: center; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 20px; }
+  .head h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: .5px; }
+  .head .sub { font-size: 12px; color: #555; }
+  .meta { font-size: 12px; color: #555; margin-bottom: 18px; display: flex; justify-content: space-between; }
+  .main { background: #f7f7f7; border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+  .main .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+  .main .row + .row { border-top: 1px dashed #ccc; }
+  .main .row .label { color: #555; }
+  .main .row .val { font-weight: bold; font-family: 'Courier New', monospace; }
+  .main .arrow { text-align: center; font-size: 18px; margin: 8px 0; color: #888; }
+  .equivalent { margin-bottom: 20px; }
+  .equivalent h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #555; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin: 0 0 8px; }
+  .equiv-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .equiv-table td { padding: 5px 0; border-bottom: 1px dotted #ddd; }
+  .equiv-table td:last-child { text-align: right; font-family: 'Courier New', monospace; font-weight: bold; }
+  .note { font-size: 11px; color: #666; border-top: 1px solid #ccc; padding-top: 10px; margin-top: 20px; }
+  .sign { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; color: #555; }
+  .sign .line { width: 200px; border-top: 1px solid #888; padding-top: 4px; text-align: center; }
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .receipt { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="receipt">
+  <div class="head">
+    <h1>Land Area Conversion Receipt</h1>
+    <div class="sub">Generated from sasmitadhikari.com.np — 100% client-side</div>
+  </div>
+  <div class="meta">
+    <span>Date: ${dateStr}</span>
+    <span>Ref: ${now.getTime().toString(36).toUpperCase()}</span>
+  </div>
+  <div class="main">
+    <div class="row"><span class="label">Input (${fromDef.label})</span><span class="val">${fromText}</span></div>
+    <div class="arrow">↓</div>
+    <div class="row"><span class="label">Output (${toDef.label})</span><span class="val">${toText}</span></div>
+  </div>
+  <div class="equivalent">
+    <h2>All Equivalent Values</h2>
+    <table class="equiv-table">
+      ${rows.map(r => `<tr><td>${r.label}</td><td>${r.val}</td></tr>`).join('')}
+    </table>
+  </div>
+  <div class="note">
+    This receipt is generated locally in the browser. No data was sent to any server.
+    Conversion constants: 1 Ropani = 5,476 sq ft · 1 Bigha = 72,900 sq ft · 1 Aana = 342.25 sq ft ·
+    1 Kattha = 3,645 sq ft · 1 Dhur = 182.25 sq ft. Verify with official land documents before use.
+  </div>
+  <div class="sign">
+    <div class="line">Prepared by</div>
+    <div class="line">Verified by</div>
+  </div>
+</div>
+</body>
+</html>`;
+  }
+
+  function openReceiptWindow(autoprint) {
+    if (State.lastSqft === 0) { showToast('Enter a value first', 'warning'); return null; }
+    const html = buildReceiptHtml();
+    if (!html) { showToast('Nothing to print', 'warning'); return null; }
+    const w = window.open('', '_blank', 'width=820,height=1000');
+    if (!w) { showToast('Popup blocked — allow popups to print/save', 'warning'); return null; }
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    if (autoprint) {
+      setTimeout(() => {
+        try { w.focus(); w.print(); } catch (e) {}
+      }, 300);
+    }
+    return w;
+  }
+
+  function printReceipt() {
+    const w = openReceiptWindow(true);
+    if (w) showToast('🖨️ Receipt opened — use print dialog', 'success');
+  }
+
+  function downloadPdf() {
+    // Client-side PDF without external libs: open receipt and trigger print dialog.
+    // In Chrome/Edge: "Destination: Save as PDF". In Safari: "PDF → Save as PDF".
+    const w = openReceiptWindow(true);
+    if (w) showToast('📄 Choose "Save as PDF" in the print dialog', 'success');
+  }
+
+  // ============================================================
   // Keyboard shortcuts
   // ============================================================
   function setupKeyboardShortcuts() {
@@ -1161,6 +1269,8 @@
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key.toLowerCase() === 's') { e.preventDefault(); swapSystems(); }
       else if (e.key.toLowerCase() === 'c') { e.preventDefault(); document.getElementById('copyResult')?.click(); }
+      else if (e.key.toLowerCase() === 'p') { e.preventDefault(); printReceipt(); }
+      else if (e.key.toLowerCase() === 'd') { e.preventDefault(); downloadPdf(); }
     });
   }
 
