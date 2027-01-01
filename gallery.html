@@ -62,13 +62,19 @@
       <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <span class="mh-name">Sasmit Adhikari</span>
       <div class="mh-actions">
+        <!-- RESTORED: Mobile Search Button -->
+        <button class="search-trigger" id="mobileSearch"><i data-lucide="search"></i></button>
         <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
       </div>
     </header>
 
     <header class="top-bar">
       <h2 style="margin:0; font-family:var(--font-heading, serif);">Gallery</h2>
-      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <!-- RESTORED: Desktop Search Button -->
+        <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
+        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
+      </div>
     </header>
 
     <main>
@@ -87,6 +93,14 @@
   <figcaption id="lightbox-cap"></figcaption>
 </div>
 
+<!-- RESTORED: Search Modal -->
+<div class="search-modal" id="searchModal">
+  <div class="search-box">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search photos..." autocomplete="off">
+    <div class="search-results" id="searchResults"><div class="search-empty">Type to search your gallery.</div></div>
+  </div>
+</div>
+
 <nav class="floating-dock">
   <a href="index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
   <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
@@ -95,10 +109,10 @@
 </nav>
 
 <!-- Scripts -->
-<script src="js/theme.js?v=3.0"></script>
-<script src="js/footer.js?v=3.0"></script>
-<script src="js/protection.js?v=3.0"></script>
-<script src="js/app.js?v=3.0"></script>
-<script src="js/gallery.js?v=3.0"></script>
+<script src="js/theme.js?v=4.0"></script>
+<script src="js/footer.js?v=4.0"></script>
+<script src="js/protection.js?v=4.0"></script>
+<script src="js/app.js?v=4.0"></script>
+<script src="js/gallery.js?v=4.0"></script>
 </body>
 </html>
