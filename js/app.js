@@ -25,7 +25,7 @@
   }
 
   var notesData=[], galleryData=[], toolsData=[];
-  async function loadNotes(){ try{ const r=await fetch(RAW+'notes-manifest.json?t='+Date.now()); if(!r.ok)return; const m=await r.json(); const p=(m.notes||[]).map(s=>fetch(RAW+'notes/'+encodeURIComponent(s)+'.md?t='+Date.now()).then(x=>x.ok?x.text():null)); notesData=(await Promise.all(p)).filter(Boolean).map(t=>parseFrontmatter(t)).sort((a,b)=>new Date(b.date)-new Date(a.date)); }catch(e){} }
+  async function loadNotes(){ try{ const r=await fetch(RAW+'notes-manifest.json?t='+Date.now()); if(!r.ok)return; const m=await r.json(); const p=(m.notes||[]).map(s=>fetch(RAW+'notes/'+encodeURIComponent(s)+'.md?t='+Date.now()).then(x=>x.ok?x.text().then(t=>Object.assign(parseFrontmatter(t),{slug:s})):null)); notesData=(await Promise.all(p)).filter(Boolean).sort((a,b)=>new Date(b.date)-new Date(a.date)); }catch(e){} }
   async function loadGallery(){ try{ const r=await fetch(RAW+'gallery-manifest.json?t='+Date.now()); if(!r.ok)return; const m=await r.json(); const p=(m.items||[]).map(s=>fetch(RAW+'gallery/'+encodeURIComponent(s)+'.md?t='+Date.now()).then(x=>x.ok?x.text():null)); galleryData=(await Promise.all(p)).filter(Boolean).map(t=>parseFrontmatter(t)).sort((a,b)=>new Date(b.date)-new Date(a.date)); }catch(e){} }
   function loadTools(){ if(typeof TOOLS_LIST==='undefined'){toolsData=[];return;} toolsData=TOOLS_LIST.filter(f=>f.endsWith('.html')).slice(0,9).map(f=>{ const m=(typeof HTML_TOOLS_META!=='undefined'&&HTML_TOOLS_META[f])||{}; return {file:f,title:m.title||f.replace('.html',''),icon:m.icon||'🔧',description:m.description||''}; }); }
 
