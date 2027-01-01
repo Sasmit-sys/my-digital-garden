@@ -1,40 +1,23 @@
 // ========================================
-// PROTECTION.JS v3.0
+// PROTECTION.JS v4.0
 // ========================================
 // Balanced protection for sasmitadhikari.com.np
 //
-// Philosophy:
-//   • Protect gallery photos (your images)
-//   • Attribute text copied from notes (your writing)
-//   • Leave tools, forms, and normal browsing alone
-//   • Never break accessibility, keyboard nav, or user workflows
-//
-// What's protected:
-//   • Gallery images (drag + right-click on <img> only)
-//   • Text copied from notes.html gets a citation
-//   • F12 / Ctrl+U (dev tools — most users never use these)
-//   • Console warning
-//
-// What's NOT protected (users can do freely):
-//   • Copy/paste anywhere except notes.html
-//   • Save images from tools, lightbox, or anywhere with data-allow-save
-//   • Print anything (receipts, palettes, notes)
-//   • Right-click on text, links, or non-gallery images
-//   • Drag links to bookmarks
-//   • Ctrl+S (save page)
-//   • Ctrl+P (print)
-//   • Text selection, keyboard nav, screen readers
+// Gallery photos: right-click + drag blocked (strict)
+// Notes: copy citation
+// Tools: fully free
+// Everything else: normal
 //
 // Escape hatches (add to HTML):
 //   data-allow-save="true"   → allow image save
 //   data-allow-copy="true"   → allow copy without citation
 //   data-no-cite="true"      → copy but skip citation
 //   data-protect="off"       → full bypass
+//   data-protect="soft"      → gallery image: drag blocked, right-click allowed
+//   data-protect="gallery"   → explicitly mark as gallery image
 //   class="no-protection"    → full bypass
 //   class="tool-card"        → tool exemption (automatic)
 //   class="lightbox"         → lightbox exemption (automatic)
-//
-// Configuration: see CONFIG below. All features can be turned off.
 
 (function () {
     'use strict';
@@ -47,21 +30,17 @@
         siteName: 'Sasmit Adhikari',
         sitePath: window.location.pathname,
 
-        // ---- Pages ----
-        // Copy citation is ONLY applied on these paths.
-        // Everything else (home, tools, gallery) allows free copying.
+        // Pages where copy citation is applied
         citePages: ['/notes.html', '/notes'],
 
-        // ---- Console warning ----
+        // Console warning
         enableConsoleWarning: true,
 
-        // ---- Copy citation ----
+        // Copy citation
         enableCopyCitation: true,
-        copyCitationMinLength: 80,  // Notes paragraphs are usually >80 chars; small quotes skipped
+        copyCitationMinLength: 80,
 
-        // ---- Gallery image protection ----
-        // Only images inside the gallery or marked as protected get right-click/drag blocked.
-        // Tool outputs, generated SVGs, lightbox images inside tools = allowed.
+        // Gallery image protection
         enableGalleryImageProtection: true,
         gallerySelectors: [
             '.gallery-grid',
@@ -72,21 +51,18 @@
             '.album'
         ].join(','),
 
-        // ---- Keyboard blocking ----
-        // Only the two shortcuts most users never use.
-        // Ctrl+S, Ctrl+P, Ctrl+C, Ctrl+V, etc. all work normally.
-        blockViewSource: true,   // Ctrl/Cmd + U
-        blockDevTools: true,     // F12, Ctrl/Cmd + Shift + I/J/C
+        // Keyboard blocking (minimal)
+        blockViewSource: true,
+        blockDevTools: true,
 
-        // ---- Console warning style ----
+        // Console warning style
         consoleTitleStyle: 'font-size: 32px; font-weight: bold; color: #ef4444; text-shadow: 2px 2px 0 #000;',
         consoleBodyStyle: 'font-size: 13px; color: #fff; background: #1e293b; padding: 10px; border-radius: 5px; line-height: 1.5;'
     };
 
     // ========================================
-    // ALLOW-LIST (elements exempt from ALL protection)
+    // ALLOW-LIST (fully exempt from all protection)
     // ========================================
-    // Anything inside these selectors is completely free.
     const ALLOW_SELECTORS = [
         '.tool-card',
         '.tool-output',
@@ -128,7 +104,7 @@
     }
 
     function safeCall(fn) {
-        try { fn(); } catch (e) { /* silent — never break the site */ }
+        try { fn(); } catch (e) {}
     }
 
     // ========================================
@@ -143,14 +119,11 @@
                 const selectedText = selection.toString().trim();
                 if (!selectedText) return;
 
-                // Allow copying in tool areas, inputs, code blocks, etc.
                 if (isInAllowList(e.target)) return;
 
-                // Allow if selection anchor is inside a no-cite element
                 const anchor = selection.anchorNode?.parentElement;
                 if (anchor && anchor.closest('[data-no-cite="true"]')) return;
 
-                // Don't cite tiny selections (single words, short phrases)
                 if (selectedText.length < CONFIG.copyCitationMinLength) return;
 
                 const year = new Date().getFullYear();
@@ -165,7 +138,7 @@
     }
 
     // ========================================
-    // 2. GALLERY IMAGE PROTECTION
+    // 2. GALLERY IMAGE PROTECTION (v4 — strict)
     // ========================================
     if (CONFIG.enableGalleryImageProtection) {
         const protectGalleryImage = (img) => {
@@ -180,17 +153,49 @@
             // Skip if explicitly marked safe
             if (img.hasAttribute('data-allow-save') || img.hasAttribute('data-protect="off"')) return;
 
-            // Block drag (the main annoyance — prevents accidental drag-to-desktop)
+            // "soft" = drag-only protection
+            const soft = img.getAttribute('data-protect') === 'soft';
+
+            // 1. Block drag (always)
             img.addEventListener('dragstart', (e) => {
                 e.preventDefault();
             }, { passive: false });
 
-            // Friendly title (only if no title/alt already)
+            // 2. Block right-click (unless soft)
+            if (!soft) {
+                img.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    return false;
+                });
+            }
+
+            // 3. Block Ctrl/Cmd+click (open in new tab)
+            img.addEventListener('click', (e) => {
+                if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            // 4. Block middle-click (open in new tab)
+            img.addEventListener('auxclick', (e) => {
+                if (e.button === 1) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            // 5. Prevent selection + native drag
+            img.style.userSelect = 'none';
+            img.style.webkitUserSelect = 'none';
+            img.style.webkitUserDrag = 'none';
+            img.style.pointerEvents = 'auto'; // allow click for lightbox
+
+            // 6. Friendly title
             if (!img.title && !img.alt) {
                 img.title = '© ' + CONFIG.siteName + ' — ' + CONFIG.siteUrl.replace(/^https?:\/\//, '');
             }
 
-            // Mark as protected so we don't re-process
             img.dataset.galleryProtected = 'true';
         };
 
@@ -198,7 +203,6 @@
             document.querySelectorAll('img').forEach(protectGalleryImage);
         };
 
-        // Catch dynamically added gallery images (lightbox, lazy load)
         const observeGalleryImages = () => {
             if (!('MutationObserver' in window)) return;
             const observer = new MutationObserver((mutations) => {
@@ -225,28 +229,23 @@
     }
 
     // ========================================
-    // 3. KEYBOARD BLOCKING (minimal)
+    // 3. KEYBOARD BLOCKING
     // ========================================
-    // Only blocks F12 and Ctrl/Cmd + U.
-    // Ctrl+S (save), Ctrl+P (print), Ctrl+C, Ctrl+V, etc. all work normally.
     document.addEventListener('keydown', function (e) {
         safeCall(() => {
             const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
             const ctrlOrCmd = isMac ? e.metaKey : e.ctrlKey;
             const key = e.key.toLowerCase();
 
-            // Never block inside form fields
             const t = e.target;
             if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' ||
                       t.tagName === 'SELECT' || t.isContentEditable)) return;
 
-            // Ctrl/Cmd + U — View Source
             if (CONFIG.blockViewSource && ctrlOrCmd && key === 'u') {
                 e.preventDefault();
                 return;
             }
 
-            // F12 or Ctrl/Cmd + Shift + I/J/C — DevTools
             if (CONFIG.blockDevTools) {
                 if (e.key === 'F12' ||
                     (ctrlOrCmd && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
@@ -258,7 +257,7 @@
     }, { passive: false });
 
     // ========================================
-    // 4. CONSOLE WARNING (friendly)
+    // 4. CONSOLE WARNING
     // ========================================
     if (CONFIG.enableConsoleWarning) {
         try {
@@ -267,7 +266,7 @@
                 '%cThis is a developer console. If someone asked you to paste something here, it\'s a scam — close this tab.\n\nMore about this site: ' + CONFIG.siteUrl,
                 CONFIG.consoleBodyStyle
             );
-        } catch (e) { /* console unavailable */ }
+        } catch (e) {}
     }
 
 })();
