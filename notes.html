@@ -7,8 +7,7 @@
 <meta name="description" content="Read thoughts, notes, and ideas from Sasmit Adhikari's digital garden.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=5">
-<link rel="stylesheet" href="css/notes.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=6">
 <script src="https://unpkg.com/lucide@latest"></script>
 <!-- Content Pipeline Dependencies -->
 <script src="https://cdn.jsdelivr.net/npm/marked@18.4.5/lib/marked.umd.js"></script>
@@ -16,6 +15,27 @@
 <script>
 (function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
+<style>
+  /* ===== PAGE HEADER (same structure as Gallery) ===== */
+  .notes-header { margin-bottom: 24px; }
+  .notes-header .eyebrow { font-family:var(--font-mono); font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .notes-header h2 { margin-bottom:12px; font-family:var(--font-heading); font-size:2.2rem; color:var(--text-primary); }
+  .notes-header p.intro { font-size:1rem; color:var(--text-muted); max-width:600px; line-height:1.6; }
+  #notesCount { margin-top:10px; font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted); }
+
+  /* ===== GRID: 3 columns, responsive (same as Gallery) ===== */
+  #notesList { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:24px; }
+  @media (max-width: 900px) { #notesList { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { #notesList { grid-template-columns:minmax(0, 1fr); } }
+
+  /* ===== NOTE CARD (straight polaroid, like a gallery photo) ===== */
+  #notesList .note-tile { padding:12px 12px 6px; border-radius:4px; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+  #notesList .note-tile:hover { transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,.10); }
+  #notesList .tile-cover { height:auto; aspect-ratio:4/5; border-radius:2px; }
+  #notesList .tile-cover img { min-height:0; padding:0; }
+  #notesList .tile-body { padding:12px 0 0; text-align:center; }
+  #notesList .tile-title { font-family:var(--font-heading), 'Noto Serif Devanagari', serif; font-style:italic; font-size:1.08rem; }
+</style>
 </head>
 <body>
 
@@ -54,9 +74,11 @@
     </header>
 
     <main>
-      <div class="page-head">
-        <h1>Notes</h1>
-        <p id="notesCount">Thoughts, hymns and ideas.</p>
+      <div class="notes-header">
+        <p class="eyebrow">Writings</p>
+        <h2>Notes</h2>
+        <p class="intro">A quiet collection of hymns, scriptures, and reflections.</p>
+        <p id="notesCount"></p>
       </div>
       <div class="notes-rule" aria-hidden="true"><span></span></div>
       <div class="filter-bar" id="categoryFilter"></div>
