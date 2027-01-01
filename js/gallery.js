@@ -30,7 +30,7 @@
     const lbClose = document.getElementById('lightbox-close');
 
     // 1. Fetch the Manifest
-    fetch('content/gallery-manifest.json?t=' + Date.now())
+    fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/gallery-manifest.json...')
       .then(res => res.ok ? res.json() : null)
       .then(async (manifest) => {
         if (!manifest || !manifest.items || !manifest.items.length) {
@@ -40,8 +40,7 @@
 
         // 2. Fetch each individual Markdown file
         const fetchPromises = manifest.items.map(slug => 
-          fetch(`content/gallery/${slug}.md?t=${Date.now()}`).then(r => r.ok ? r.text() : null)
-        );
+          fetch(hˋttps://raw.githubusercontent.com/Sasmit−sys/my−digital−garden/main/content/gallery/{slug}.md...`)`
 
         const texts = await Promise.all(fetchPromises);
         
