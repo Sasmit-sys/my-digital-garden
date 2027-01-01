@@ -20,18 +20,47 @@
     return data;
   }
 
+  // Upgraded Markdown Parser for Reading Mode
   function formatBody(md) {
     if (!md) return '<p>No content.</p>';
     let html = md;
-    html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>')
-               .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-               .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-               .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
-               .replace(/\*(.*?)\*/gim, '<em>$1</em>')
-               .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-               .replace(/\n\n/g, '</p><p>')
-               .replace(/\n/g, '<br>');
-    return '<p>' + html + '</p>';
+
+    // 1. Images: ![alt](url)
+    html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
+    
+    // 2. Links: [text](url)
+    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    
+    // 3. Bold & Italic
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    
+    // 4. Headings
+    html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+    html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+    html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+    
+    // 5. Blockquotes: > text
+    html = html.replace(/^&gt; (.*$)/gim, '<blockquote>$1</blockquote>');
+    html = html.replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');
+
+    // 6. Unordered Lists: - item
+    html = html.replace(/^- (.*$)/gim, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+
+    // 7. Smart Paragraphs (prevents wrapping headings in <p> tags)
+    let blocks = html.split(/\n\n+/);
+    let finalHtml = blocks.map(block => {
+      block = block.trim();
+      if (!block) return '';
+      if (block.startsWith('<h') || block.startsWith('<ul') || block.startsWith('<ol') || 
+          block.startsWith('<blockquote') || block.startsWith('<img')) {
+        return block;
+      }
+      return '<p>' + block.replace(/\n/g, '<br>') + '</p>';
+    }).join('\n');
+
+    return finalHtml;
   }
 
   document.addEventListener('DOMContentLoaded', function() {
@@ -42,23 +71,15 @@
     const dateEl = document.getElementById('note-date');
     const catEl = document.getElementById('note-category');
 
-    console.log("🔍 Trying to load note with slug:", slug);
-
     if (!slug || !contentEl) {
       if(contentEl) contentEl.innerHTML = '<p>No note selected. Please go back to the <a href="notes.html">Notes list</a>.</p>';
       return;
     }
 
-    const fileUrl = GITHUB_RAW + 'notes/' + encodeURIComponent(slug) + '.md?t=' + Date.now();
-    console.log("📡 Fetching URL:", fileUrl);
-
-    fetch(fileUrl)
-      .then(res => {
-        if (!res.ok) throw new Error('File not found (404)');
-        return res.text();
-      })
+    fetch(GITHUB_RAW + 'notes/' + encodeURIComponent(slug) + '.md?t=' + Date.now())
+      .then(res => res.ok ? res.text() : null)
       .then(text => {
-        console.log("✅ Note file downloaded successfully!");
+        if (!text) { contentEl.innerHTML = '<p>Could not load this note.</p>'; return; }
         const meta = parseFrontmatter(text);
 
         if (meta.title && titleEl) titleEl.textContent = meta.title;
@@ -74,8 +95,8 @@
         if (window.lucide) lucide.createIcons();
       })
       .catch(err => {
-        console.error('❌ Error loading note:', err);
-        if (contentEl) contentEl.innerHTML = `<p>Failed to load note "<b>${slug}</b>". It might have been deleted or the name contains special characters.</p><p><a href="notes.html">← Back to Notes</a></p>`;
+        console.error('Error loading note:', err);
+        contentEl.innerHTML = '<p>Failed to load note. Please check your connection.</p>';
       });
   });
 })();
