@@ -1580,9 +1580,12 @@
       const hexInput = document.getElementById('hexInput');
       if (picker) picker.value = hex;
       if (hexInput && document.activeElement !== hexInput) hexInput.value = hex.toUpperCase();
-      setText('hexDisplay', hex.toUpperCase());
-      setText('rgbDisplay', `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`);
-      setText('hslDisplay', `hsl(${Math.round(State.currentColor.h)}, ${Math.round(State.currentColor.s)}%, ${Math.round(State.currentColor.l)}%)`);
+      const alphaHex = Math.round(State.alpha * 255).toString(16).padStart(2, '0').toUpperCase();
+      const hasAlpha = State.alpha < 1;
+
+      setText('hexDisplay', hex.toUpperCase() + (hasAlpha ? alphaHex : ''));
+      setText('rgbDisplay', hasAlpha ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${State.alpha.toFixed(2)})` : `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`);
+      setText('hslDisplay', hasAlpha ? `hsla(${Math.round(State.currentColor.h)}, ${Math.round(State.currentColor.s)}%, ${Math.round(State.currentColor.l)}%, ${State.alpha.toFixed(2)})` : `hsl(${Math.round(State.currentColor.h)}, ${Math.round(State.currentColor.s)}%, ${Math.round(State.currentColor.l)}%)`);
       setText('cmykDisplay', `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`);
       setText('oklchDisplay', `oklch(${oklch.L.toFixed(3)} ${oklch.C.toFixed(3)} ${oklch.H.toFixed(1)})`);
       setText('hsbDisplay', `hsb(${hsb.h}, ${hsb.s}%, ${hsb.b}%)`);
