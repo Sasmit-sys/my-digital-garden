@@ -20,6 +20,7 @@ const CONFIG = {
 // ========================================
 const TOOLS_LIST = [
     'dehydration-engine.html',
+    'nepali-recipe-nutrition.html',
     'strike-dip-converter.html',
     'mineral-identifier.html',
     'geological-time.html',
@@ -164,6 +165,12 @@ const HTML_TOOLS_META = {
         icon: '🧾',
         description: 'Generate monthly house rent receipts with electricity, water, and waste calculations. Saves details locally.',
         keywords: ['rent', 'receipt', 'bhada', 'rasid', 'घर भाडा', 'landlord', 'tenant', 'nepal', 'calculator']
+    },
+    'nepali-recipe-nutrition.html': {
+    title: 'Nepali Recipe Nutrition Calculator',
+    icon: '🍛',
+    description: 'Calculate calories, protein, carbs and fat for Nepali dishes. Built-in library with official DFTQC data for sekuwa, sukuti, choyla, momo and more. 100% client-side.',
+    keywords: ['nutrition', 'recipe', 'calorie', 'protein', 'nepali', 'food', 'dal bhat', 'sekuwa', 'sukuti', 'choyla', 'momo', 'dhido', 'gundruk', 'dftqc', 'calculator', 'macros']
     }
 };
 
