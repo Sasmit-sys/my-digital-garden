@@ -2,326 +2,159 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-
-<title>Sasmit Adhikari | Digital Garden — Thoughts, Notes & Creative Tools</title>
-<meta name="description" content="Welcome to Sasmit Adhikari's digital garden. A personal space for thoughts, notes, photography, and privacy-first web tools.">
-<meta name="keywords" content="Sasmit Adhikari, digital garden, personal website, Nepali developer, notes, photography, web tools, Nepal, Himalaya, geology, PDF tools, color studio">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sasmit Adhikari | Digital Garden - Thoughts, Notes & Creative Tools</title>
+<meta name="description" content="Welcome to Sasmit Adhikari's digital garden. A personal space for thoughts, notes, photography, and useful web tools.">
+<meta name="keywords" content="Sasmit Adhikari, digital garden, personal website, Nepali developer, notes, photography, web tools">
 <meta name="author" content="Sasmit Adhikari">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="googlebot" content="index, follow">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-
-<!-- Canonical -->
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://sasmitadhikari.com.np/">
-
-<!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sasmitadhikari.com.np/">
 <meta property="og:title" content="Sasmit Adhikari | Digital Garden">
-<meta property="og:description" content="A personal space for thoughts, notes, photography, and privacy-first web tools.">
-<meta property="og:image" content="https://sasmitadhikari.com.np/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sasmit Adhikari — Digital Garden">
+<meta property="og:description" content="A personal space for thoughts, notes, photography, and useful web tools.">
+<meta property="og:image" content="https://sasmitadhikari.com.np/favicon.svg">
 <meta property="og:site_name" content="Sasmit Adhikari">
-<meta property="og:locale" content="en_US">
-
-<!-- Twitter / X -->
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Sasmit Adhikari | Digital Garden">
-<meta name="twitter:description" content="A personal space for thoughts, notes, photography, and privacy-first web tools.">
-<meta name="twitter:image" content="https://sasmitadhikari.com.np/og-image.png">
-<meta name="twitter:image:alt" content="Sasmit Adhikari — Digital Garden">
-<meta name="twitter:creator" content="@sasmitadhikari">
-
-<!-- Theme color (light + dark) -->
-<meta name="theme-color" content="#2C3E35" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
-<meta name="msapplication-TileColor" content="#2C3E35">
-
-<!-- PWA / Mobile -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Sasmit's Garden">
-<meta name="application-name" content="Sasmit's Garden">
-
-<!-- Icons -->
+<meta name="twitter:description" content="A personal space for thoughts, notes, photography, and useful web tools.">
+<meta name="theme-color" content="#2C3E35">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="mask-icon" href="favicon-mono.svg" color="#D4A373">
-
-<!-- Manifest -->
 <link rel="manifest" href="manifest.json">
-
-<!-- RSS (optional — remove if you don't have one) -->
-<!-- <link rel="alternate" type="application/rss+xml" title="Sasmit Adhikari — Notes" href="/feed.xml"> -->
-
-<!-- Preconnect / Preload -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="dns-prefetch" href="https://unpkg.com">
-
-<!-- Critical stylesheet -->
 <link rel="stylesheet" href="css/style.css">
-
-<!-- Early theme application (prevents white flash) — matches theme.js v2 logic -->
+<script src="https://unpkg.com/lucide@latest"></script>
 <script>
-(function(){
-  var t = null;
-  try { t = localStorage.getItem('theme'); } catch (e) {}
-  if (t !== 'dark' && t !== 'light') {
-    try {
-      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    } catch (e) { t = 'light'; }
+(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+</script>
+
+<style>
+  /* ==========================================
+     3-COLUMN EQUAL LAYOUT FIX
+     ========================================== */
+  .desk-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important; /* 3 Equal Columns */
+    gap: 24px !important;
+    align-items: stretch !important;
   }
-  document.documentElement.setAttribute('data-theme', t);
-})();
-</script>
-
-<!-- Lucide icons — deferred so they don't block render -->
-<script src="https://unpkg.com/lucide@latest" defer></script>
-
-<!-- Structured data: Person -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Sasmit Adhikari",
-  "url": "https://sasmitadhikari.com.np/",
-  "image": "https://sasmitadhikari.com.np/icon-512.png",
-  "jobTitle": "Developer, Writer, Geologist",
-  "description": "A personal space for thoughts, notes, photography, and privacy-first web tools.",
-  "sameAs": [
-    "https://github.com/Sasmit-sys"
-  ]
-}
-</script>
-
-<!-- Structured data: WebSite with SearchAction -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Sasmit Adhikari",
-  "url": "https://sasmitadhikari.com.np/",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://sasmitadhikari.com.np/search?q={search_term_string}",
-    "query-input": "required name=search_term_string"
+  
+  /* Make all 3 cards equal height */
+  .notes-card, .polaroid, .tool-note {
+    height: 100% !important;
+    min-height: 380px !important;
+    display: flex !important;
+    flex-direction: column !important;
   }
-}
-</script>
+
+  /* Remove Polaroid Slant */
+  .polaroid {
+    transform: none !important; /* Forces it to be straight */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
+  }
+
+  /* Responsive: Stack on smaller screens */
+  @media (max-width: 1024px) {
+    .desk-grid { grid-template-columns: 1fr 1fr !important; }
+  }
+  @media (max-width: 768px) {
+    .desk-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
 </head>
 <body>
 
-<!-- Skip to content (accessibility) -->
-<a href="#main-content" class="skip-link">Skip to main content</a>
-
 <div class="app-shell">
 
-  <!-- ===== SIDEBAR ===== -->
-  <aside class="sidebar" aria-label="Site navigation">
+  <aside class="sidebar">
     <div class="sidebar-id">
-      <img
-        src="avatar.jpg"
-        alt="Sasmit Adhikari"
-        class="sidebar-avatar"
-        width="56"
-        height="56"
-        loading="eager"
-        decoding="async"
-        onerror="this.onerror=null;this.src='https://via.placeholder.com/56'"
-      >
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <h1 class="sidebar-name">Sasmit Adhikari</h1>
       <p class="sidebar-motto" id="site-motto">All that is, or ever was or ever will be.</p>
     </div>
-
-    <nav class="sidebar-nav" aria-label="Primary">
-      <a href="index.html" class="nav-link active" aria-current="page"><i data-lucide="home" aria-hidden="true"></i> Home</a>
-      <a href="notes.html" class="nav-link"><i data-lucide="file-text" aria-hidden="true"></i> Notes</a>
-      <a href="gallery.html" class="nav-link"><i data-lucide="image" aria-hidden="true"></i> Gallery</a>
-      <a href="tools.html" class="nav-link"><i data-lucide="wrench" aria-hidden="true"></i> Tools</a>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-link active"><i data-lucide="home"></i> Home</a>
+      <a href="notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="tools.html" class="nav-link"><i data-lucide="wrench"></i> Tools</a>
     </nav>
-
-    <!-- Footer is injected by footer.js -->
-    <footer class="sidebar-foot" aria-label="Social links and footer">
+    <!-- Footer is injected here by footer.js -->
+    <footer class="sidebar-foot">
       <div class="social-row" id="social-row"></div>
       <div class="foot-line" id="foot-line"></div>
     </footer>
   </aside>
 
-  <!-- ===== WORKSPACE ===== -->
   <div class="workspace">
 
-    <!-- Mobile header -->
     <header class="mobile-header">
-      <img
-        src="avatar.jpg"
-        alt="Sasmit Adhikari"
-        class="sidebar-avatar"
-        width="40"
-        height="40"
-        loading="eager"
-        decoding="async"
-        onerror="this.onerror=null;this.src='https://via.placeholder.com/40'"
-      >
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <span class="mh-name">Sasmit Adhikari</span>
       <div class="mh-actions">
-        <button
-          class="search-trigger"
-          id="mobileSearch"
-          aria-label="Open search"
-          title="Search"
-        >
-          <i data-lucide="search" aria-hidden="true"></i>
-        </button>
-        <button
-          class="theme-toggle"
-          id="themeToggle-mobile"
-          aria-label="Toggle theme"
-          title="Toggle theme"
-          type="button"
-        >
-          <i data-lucide="moon" class="ti" aria-hidden="true"></i>
-        </button>
+        <button class="search-trigger" id="mobileSearch"><i data-lucide="search"></i></button>
+        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
       </div>
     </header>
 
-    <!-- Desktop top bar -->
     <header class="top-bar">
-      <button
-        class="search-trigger"
-        id="searchBtn"
-        aria-label="Open search (Command+K)"
-        title="Search (⌘K)"
-      >
-        <i data-lucide="search" aria-hidden="true"></i>
-        <span>Search...</span>
-        <kbd aria-hidden="true">⌘K</kbd>
-      </button>
-      <button
-        class="theme-toggle"
-        id="themeToggle"
-        aria-label="Toggle theme"
-        title="Toggle theme"
-        type="button"
-      >
-        <i data-lucide="moon" class="ti" aria-hidden="true"></i>
-      </button>
+      <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
     </header>
 
-    <!-- ===== MAIN ===== -->
-    <main id="main-content">
-
-      <!-- Hero quote -->
-      <section class="hero-quote" aria-label="Daily thought">
-        <p id="thought-text" aria-live="polite">"The journey of a thousand miles begins with a single step."</p>
+    <main>
+      <section class="hero-quote">
+        <p id="thought-text">"The journey of a thousand miles begins with a single step."</p>
       </section>
 
-      <!-- 3-column equal grid -->
-      <section class="desk-grid" aria-label="Highlights">
-
+      <section class="desk-grid">
         <!-- Column 1: Notes -->
-        <article class="notes-card" id="notesCard" aria-labelledby="notes-heading">
+        <div class="notes-card" id="notesCard">
           <div class="notes-head">
-            <h3 id="notes-heading">Latest Notes</h3>
-            <a href="notes.html" class="view-all" aria-label="View all notes">View all →</a>
+            <h3>Latest Notes</h3>
+            <a href="notes.html" class="view-all">View all →</a>
           </div>
-          <div id="notes-list" aria-live="polite">
-            <div class="loading-state" role="status">
-              <div class="spinner" aria-hidden="true"></div>
-              <span class="sr-only">Loading notes...</span>
-            </div>
+          <div id="notes-list">
+            <div class="loading-state"><div class="spinner"></div>Loading notes...</div>
           </div>
-        </article>
+        </div>
 
         <!-- Column 2: Photo -->
         <figure class="polaroid" id="polaroidCard">
-          <img
-            src="https://via.placeholder.com/300x300?text=Photo"
-            alt="Featured photo from gallery"
-            id="polaroid-img"
-            width="300"
-            height="300"
-            loading="lazy"
-            decoding="async"
-          >
+          <img src="https://via.placeholder.com/300" alt="Gallery" id="polaroid-img">
           <figcaption id="polaroid-cap">Loading...</figcaption>
         </figure>
 
         <!-- Column 3: Tool -->
-        <article class="tool-note" id="toolCard" aria-labelledby="tool-title">
-          <div class="tn-icon" id="tool-icon-display" aria-hidden="true">🔧</div>
+        <div class="tool-note" id="toolCard">
+          <div class="tn-icon" id="tool-icon-display">🔧</div>
           <div class="tn-title" id="tool-title">Loading...</div>
           <div class="tn-desc" id="tool-desc">Loading description...</div>
-          <a href="tools.html" class="tool-cta">Explore tools →</a>
-        </article>
-
+        </div>
       </section>
-
     </main>
 
   </div>
 </div>
 
-<!-- ===== FLOATING DOCK (mobile) ===== -->
-<nav class="floating-dock" aria-label="Quick navigation">
-  <a href="index.html" class="dock-item active" title="Home" aria-label="Home" aria-current="page">
-    <i data-lucide="home" aria-hidden="true"></i>
-  </a>
-  <a href="notes.html" class="dock-item" title="Notes" aria-label="Notes">
-    <i data-lucide="file-text" aria-hidden="true"></i>
-  </a>
-  <a href="gallery.html" class="dock-item" title="Gallery" aria-label="Gallery">
-    <i data-lucide="image" aria-hidden="true"></i>
-  </a>
-  <a href="tools.html" class="dock-item" title="Tools" aria-label="Tools">
-    <i data-lucide="wrench" aria-hidden="true"></i>
-  </a>
+<nav class="floating-dock">
+  <a href="index.html" class="dock-item active" title="Home"><i data-lucide="home"></i></a>
+  <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
 </nav>
 
-<!-- ===== SEARCH MODAL ===== -->
-<div
-  class="search-modal"
-  id="searchModal"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="search-label"
-  aria-hidden="true"
->
+<div class="search-modal" id="searchModal">
   <div class="search-box">
-    <label for="searchInput" id="search-label" class="sr-only">Search notes, photos, and tools</label>
-    <input
-      type="text"
-      class="search-input"
-      id="searchInput"
-      placeholder="Search notes, photos, tools..."
-      autocomplete="off"
-      autocorrect="off"
-      autocapitalize="off"
-      spellcheck="false"
-      inputmode="search"
-    >
-    <div class="search-results" id="searchResults" role="listbox" aria-live="polite">
-      <div class="search-empty">Type to search across your garden.</div>
-    </div>
+    <input type="text" class="search-input" id="searchInput" placeholder="Search notes, photos, tools..." autocomplete="off">
+    <div class="search-results" id="searchResults"><div class="search-empty">Type to search across your garden.</div></div>
   </div>
 </div>
 
-<!-- ===== SCRIPTS (deferred, versioned) ===== -->
-<script src="js/theme.js?v=3.0" defer></script>
-<script src="js/footer.js?v=3.0" defer></script>
-<script src="js/tools.js?v=3.0" defer></script>
-<script src="js/protection.js?v=3.0" defer></script>
-<script src="js/analytics.js?v=3.0" defer></script>
-<script src="js/app.js?v=3.0" defer></script>
-
+<!-- CACHE-BUSTED SCRIPTS -->
+<script src="js/theme.js?v=3.0"></script>
+<script src="js/footer.js?v=3.0"></script>
+<script src="js/tools.js?v=3.0"></script>
+<script src="js/protection.js?v=3.0"></script>
+<script src="js/analytics.js?v=3.0"></script>
+<script src="js/app.js?v=3.0"></script>
 </body>
 </html>
