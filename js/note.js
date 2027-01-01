@@ -21,7 +21,7 @@
   }
 
   function formatBody(md) {
-    if (!md) return '';
+    if (!md) return '<p>No content.</p>';
     let html = md;
     html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>')
                .replace(/^## (.*$)/gim, '<h2>$1</h2>')
@@ -42,15 +42,23 @@
     const dateEl = document.getElementById('note-date');
     const catEl = document.getElementById('note-category');
 
+    console.log("🔍 Trying to load note with slug:", slug);
+
     if (!slug || !contentEl) {
-      if(contentEl) contentEl.innerHTML = '<p>Note not found.</p>';
+      if(contentEl) contentEl.innerHTML = '<p>No note selected. Please go back to the <a href="notes.html">Notes list</a>.</p>';
       return;
     }
 
-    fetch(GITHUB_RAW + 'notes/' + encodeURIComponent(slug) + '.md?t=' + Date.now())
-      .then(res => res.ok ? res.text() : null)
+    const fileUrl = GITHUB_RAW + 'notes/' + encodeURIComponent(slug) + '.md?t=' + Date.now();
+    console.log("📡 Fetching URL:", fileUrl);
+
+    fetch(fileUrl)
+      .then(res => {
+        if (!res.ok) throw new Error('File not found (404)');
+        return res.text();
+      })
       .then(text => {
-        if (!text) { contentEl.innerHTML = '<p>Could not load this note.</p>'; return; }
+        console.log("✅ Note file downloaded successfully!");
         const meta = parseFrontmatter(text);
 
         if (meta.title && titleEl) titleEl.textContent = meta.title;
@@ -66,8 +74,8 @@
         if (window.lucide) lucide.createIcons();
       })
       .catch(err => {
-        console.error('Error loading note:', err);
-        contentEl.innerHTML = '<p>Failed to load note. Please check your connection.</p>';
+        console.error('❌ Error loading note:', err);
+        if (contentEl) contentEl.innerHTML = `<p>Failed to load note "<b>${slug}</b>". It might have been deleted or the name contains special characters.</p><p><a href="notes.html">← Back to Notes</a></p>`;
       });
   });
 })();
