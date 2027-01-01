@@ -50,6 +50,8 @@
       date: meta.date || '',
       category: meta.category || '',
       image: meta.image || '',
+      // featured image, otherwise the first picture in the text
+      cover: meta.image || (body.match(/!\[[^\]]*\]\(\s*([^)\s]+)/) || [])[1] || '',
       excerpt: meta.excerpt || (text.length > 120 ? text.slice(0, 120) + '…' : text),
       body
     };
