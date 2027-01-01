@@ -13,6 +13,14 @@
 </script>
 <style>
   /* ==========================================
+     PAGE HEADER (Matches Tools Page)
+     ========================================== */
+  .gallery-header { margin-bottom: 32px; }
+  .gallery-header .eyebrow { font-family:var(--font-mono, monospace); font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent, #2c3e35); margin:0 0 8px 0; }
+  .gallery-header h2 { margin:0 0 12px 0; font-family:var(--font-heading, serif); font-size:2.2rem; color:var(--text-primary); }
+  .gallery-header p { margin:0; font-size:1rem; color:var(--text-muted); max-width:600px; line-height:1.6; }
+
+  /* ==========================================
      LIGHTBOX STYLES
      ========================================== */
   #lightbox {
@@ -28,11 +36,34 @@
   }
 
   /* ==========================================
-     REMOVE PHOTO SLANT
+     PHOTO CARDS (Straight & Clean)
      ========================================== */
   .polaroid, .gallery-item, figure.polaroid {
     transform: none !important;
     rotate: 0deg !important;
+    background: var(--bg-card, #fff);
+    padding: 12px 12px 20px 12px; /* Polaroid padding */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border-radius: 4px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .polaroid img {
+    width: 100%;
+    height: 240px; /* Fixed height for uniformity */
+    object-fit: cover;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .polaroid figcaption {
+    text-align: center;
+    font-family: var(--font-heading, serif);
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
   }
 </style>
 </head>
@@ -63,25 +94,28 @@
       <span class="mh-name">Sasmit Adhikari</span>
       <div class="mh-actions">
         <button class="search-trigger" id="mobileSearch"><i data-lucide="search"></i></button>
-        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
+        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
       </div>
     </header>
 
-    <!-- UPGRADED TOP BAR: Title on Left, Actions on Right -->
-    <header class="top-bar" style="display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 20px 0;">
-      <div>
-        <h2 style="margin: 0 0 4px 0; font-family: var(--font-heading, serif); font-size: 2rem; color: var(--text-primary);">Gallery</h2>
-        <p style="margin: 0; font-size: 0.95rem; color: var(--text-muted); font-family: var(--font-body, sans-serif);">A visual collection of moments, places, and memories.</p>
-      </div>
-      <div style="display: flex; gap: 12px; align-items: center;">
+    <!-- Top Bar: Only actions, aligned right -->
+    <header class="top-bar" style="justify-content: flex-end;">
+      <div style="display:flex; gap:12px; align-items:center;">
         <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
-        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
+        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
       </div>
     </header>
 
     <main>
-      <!-- Gallery Grid Container (JS injects here) -->
-      <div id="galleryGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:24px;">
+      <!-- Title Block: Aligned with cards below -->
+      <div class="gallery-header">
+        <p class="eyebrow">Visuals</p>
+        <h2>Gallery</h2>
+        <p>A visual collection of moments, places, and memories.</p>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div id="galleryGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:24px;">
         <div class="loading-state"><div class="spinner"></div>Loading photos...</div>
       </div>
     </main>
@@ -111,10 +145,10 @@
 </nav>
 
 <!-- Scripts -->
-<script src="js/theme.js?v=4.0"></script>
-<script src="js/footer.js?v=4.0"></script>
-<script src="js/protection.js?v=4.0"></script>
-<script src="js/app.js?v=4.0"></script>
-<script src="js/gallery.js?v=4.0"></script>
+<script src="js/theme.js?v=5.0"></script>
+<script src="js/footer.js?v=5.0"></script>
+<script src="js/protection.js?v=5.0"></script>
+<script src="js/app.js?v=5.0"></script>
+<script src="js/gallery.js?v=5.0"></script>
 </body>
 </html>
