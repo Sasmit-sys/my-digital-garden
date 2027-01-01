@@ -122,8 +122,8 @@ const HTML_TOOLS_META = {
     'himalayan-geology-tools.html': {
         title: 'Himalayan Geology Field Tools',
         icon: '🏔️',
-        description: 'Siwalik classifier, thrust dip calculator, and offline field log.',
-        keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log']
+        description: 'Field geology aids for the Himalayas: Siwalik classifier with confidence scoring, thrust dip calculator with Everest 1830 datum conversion, interactive cross-section, and offline field station log with CSV/JSON import/export.',
+        keywords: ['geology', 'himalaya', 'siwalik', 'thrust', 'mft', 'mbt', 'mct', 'datum', 'everest 1830', 'wgs84', 'field log', 'nepal', 'fossil', 'stratigraphy']
     },
     'color-studio.html': {
         title: 'Advanced Color Studio',
