@@ -1,82 +1,46 @@
-console.log("✅ [Pipeline] note.js initialized");
-const RAW_BASE = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
+// Single note reader
+(function () {
+  'use strict';
 
-document.addEventListener('DOMContentLoaded', async () => {
-    const params = new URLSearchParams(window.location.search);
-    const slug = params.get('slug');
-    
-    const titleEl = document.getElementById('note-title');
-    const dateEl = document.getElementById('note-date');
-    const catEl = document.getElementById('note-category');
-    const contentEl = document.getElementById('note-content');
+  async function init() {
+    const el = id => document.getElementById(id);
+    const content = el('note-content');
+    if (!content) return;
 
-    if (!slug) {
-        if (contentEl) contentEl.innerHTML = '<p>No note selected. <a href="notes.html">Return to Notes</a>.</p>';
-        return;
-    }
+    const { find, escapeHtml, formatDate } = window.Notes;
+    const slug = new URLSearchParams(window.location.search).get('slug');
+    const fail = message => {
+      el('note-title').textContent = 'Note not available';
+      content.innerHTML = `<p>${escapeHtml(message)} <a href="notes.html">Return to Notes</a></p>`;
+    };
 
-    if (contentEl) contentEl.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading content...</div>';
+    if (!slug) return fail('No note selected.');
 
     try {
-        // Reuse the exact same pipeline function
-        const note = await fetchNoteData(slug);
+      const note = await find(slug);
+      document.title = `${note.title} | Sasmit Adhikari`;
+      el('note-title').textContent = note.title;
+      el('note-date').textContent = formatDate(note.date, { day: 'numeric', month: 'long', year: 'numeric' });
 
-        if (titleEl) titleEl.textContent = note.title;
-        
-        if (dateEl && note.date) {
-            const d = new Date(note.date);
-            dateEl.textContent = isNaN(d) ? note.date : d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
-        }
-        
-        if (catEl && note.category) {
-            catEl.textContent = note.category;
-            catEl.className = 'stage-pill stage-budding';
-        }
+      const category = el('note-category');
+      category.textContent = note.category;
+      category.hidden = !note.category;
 
-        if (contentEl && note.rawBody) {
-            // 1. Parse Markdown to HTML
-            const rawHtml = marked.parse(note.rawBody);
-            // 2. Sanitize HTML to prevent XSS
-            const cleanHtml = DOMPurify.sanitize(rawHtml);
-            contentEl.innerHTML = cleanHtml;
-        }
+      const words = note.body.split(/\s+/).filter(Boolean).length;
+      el('note-read').textContent = `${Math.max(1, Math.round(words / 200))} min read`;
 
+      // Show the featured image only if the text does not already include it
+      const cover = note.image && !note.body.includes(note.image)
+        ? `<img src="${escapeHtml(note.image)}" alt="${escapeHtml(note.title)}">` : '';
+      // breaks:true keeps each line of a verse on its own line
+      const html = cover + marked.parse(note.body, { breaks: true });
+      content.innerHTML = DOMPurify.sanitize(html);
     } catch (error) {
-        console.error("[Pipeline] Reader failure:", error);
-        if (contentEl) {
-            contentEl.innerHTML = `
-                <div style="text-align:center; padding:40px;">
-                    <p style="color:red;">Failed to load note: "${slug}"</p>
-                    <p style="font-size:0.9rem; color:#666;">${error.message}</p>
-                    <a href="notes.html" style="color:var(--accent);">← Return to Notes</a>
-                </div>
-            `;
-        }
+      console.error('[Note]', error);
+      fail(`Could not load this note (${error.message}).`);
     }
-});
+  }
 
-// --- SHARED PIPELINE FUNCTION (Copy of the one in notes.js) ---
-async function fetchNoteData(slug) {
-    const url = `${RAW_BASE}notes/${encodeURIComponent(slug)}.md?t=${Date.now()}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status} for slug "${slug}"`);
-    
-    const text = await res.text();
-    const parts = text.split(/^---\r?\n/);
-    let meta = {};
-    let body = text;
-    
-    if (parts.length >= 3) {
-        const fmText = parts[1];
-        body = parts.slice(2).join('---');
-        fmText.split('\n').forEach(line => {
-            const match = line.match(/^([\w-]+):\s*(.*)$/);
-            if (match) {
-                let val = match[2].trim();
-                if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
-                meta[match[1]] = val;
-            }
-        });
-    }
-    return { title: meta.title || slug, date: meta.date || '', category: meta.category || '', rawBody: body.trim() };
-}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
