@@ -26,7 +26,7 @@
     if (!grid) return;
 
     // 1. Fetch the Manifest
-    fetch('content/notes-manifest.json?t=' + Date.now())
+    fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/notes-manifest.json...')
       .then(res => res.ok ? res.json() : null)
       .then(manifest => {
         if (!manifest || !manifest.notes || !manifest.notes.length) {
@@ -34,10 +34,8 @@
           return;
         }
 
-        // 2. Fetch individual .md files (FIXED: added .md extension and cache busting)
-        const fetchPromises = manifest.notes.map(slug => 
-          fetch(`content/notes/${slug}.md?t=${Date.now()}`).then(res => res.ok ? res.text() : null)
-        );
+        // 2. Fetch individual 
+        fetch(hˋttps://raw.githubusercontent.com/Sasmit−sys/my−digital−garden/main/content/notes/{slug}.md...`)`
 
         Promise.all(fetchPromises).then(files => {
           const notes = files.map(text => {
