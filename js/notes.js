@@ -1,90 +1,50 @@
 (function() {
   'use strict';
-  const GITHUB_RAW = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
-  console.log("✅ notes.js loaded");
+  console.log("✅ Notes script starting...");
+  const RAW = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
 
-  function parseFrontmatter(text) {
-    const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    if (!match) return {};
-    const data = {};
-    match[1].split('\n').forEach(line => {
-      const idx = line.indexOf(':');
-      if (idx > -1) {
-        let val = line.slice(idx + 1).trim();
-        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
-        data[line.slice(0, idx).trim()] = val;
-      }
-    });
-    return data;
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('notesGrid');
-    const filterContainer = document.getElementById('categoryFilter');
-    if (!grid) return;
+    if (!grid) { console.log("❌ notesGrid not found in HTML"); return; }
+    
+    grid.innerHTML = '<p>Loading notes...</p>';
 
-    fetch(GITHUB_RAW + 'notes-manifest.json?t=' + Date.now())
-      .then(res => res.ok ? res.json() : null)
-      .then(manifest => {
-        if (!manifest || !manifest.notes || !manifest.notes.length) {
-          grid.innerHTML = '<div class="loading-state">No notes found.</div>'; return;
-        }
+    fetch(RAW + 'notes-manifest.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        const slugs = data.notes || [];
+        if (slugs.length === 0) { grid.innerHTML = '<p>No notes found.</p>'; return; }
         
-        // Fetch all notes using the manifest slugs
-        const fetchPromises = manifest.notes.map(slug => 
-          fetch(GITHUB_RAW + 'notes/' + encodeURIComponent(slug) + '.md?t=' + Date.now()).then(res => res.ok ? res.text() : null)
+        const promises = slugs.map(slug => 
+          fetch(RAW + 'notes/' + slug + '.md?t=' + Date.now()).then(r => r.text())
         );
         
-        Promise.all(fetchPromises).then(files => {
-          const notes = files.map((text, index) => {
-            if (!text) return null;
-            const meta = parseFrontmatter(text);
-            // CRITICAL FIX: Use the manifest filename as the slug if the file's slug is empty
-            const finalSlug = meta.slug || manifest.notes[index]; 
-            return { 
-              title: meta.title || 'Untitled', 
-              date: meta.date || '', 
-              category: meta.category || '', 
-              excerpt: meta.excerpt || '', 
-              slug: finalSlug 
-            };
-          }).filter(n => n !== null);
-          
-          notes.sort((a, b) => new Date(b.date) - new Date(a.date));
-          renderNotes(notes);
-        }).catch(err => { console.error(err); grid.innerHTML = '<div class="loading-state">Error loading notes.</div>'; });
-      })
-      .catch(err => { console.error(err); grid.innerHTML = '<div class="loading-state">Failed to connect.</div>'; });
-
-    function renderNotes(notes) {
-      const categories = ['All', ...new Set(notes.map(n => n.category).filter(c => c))];
-      if (filterContainer) {
-        filterContainer.innerHTML = categories.map(cat => `<button class="pill-btn ${cat === 'All' ? 'active' : ''}" data-cat="${cat}">${cat}</button>`).join('');
-        filterContainer.querySelectorAll('.pill-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            filterContainer.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            updateGrid(btn.dataset.cat === 'All' ? notes : notes.filter(n => n.category === btn.dataset.cat));
+        return Promise.all(promises).then(files => {
+          let html = '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px;">';
+          files.forEach((text, i) => {
+            const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+            let title = slugs[i];
+            let date = '';
+            let excerpt = '';
+            if (match) {
+              const fm = match[1];
+              const tMatch = fm.match(/title:\s*(.*)/i);
+              const dMatch = fm.match(/date:\s*(.*)/i);
+              const eMatch = fm.match(/excerpt:\s*(.*)/i);
+              if (tMatch) title = tMatch[1].replace(/['"]/g, '').trim();
+              if (dMatch) date = dMatch[1].replace(/['"]/g, '').trim();
+              if (eMatch) excerpt = eMatch[1].replace(/['"]/g, '').trim();
+            }
+            html += `<a href="note.html?slug=${slugs[i]}" style="border:1px solid var(--border-subtle, #ccc); padding:20px; border-radius:8px; text-decoration:none; color:inherit; display:block; background:var(--bg-card, #fff);">
+              <h3 style="margin:0 0 10px 0; font-size:1.2rem;">${title}</h3>
+              <p style="margin:0; font-size:0.85rem; color:var(--text-muted, #666);">${date}</p>
+              <p style="margin:10px 0 0 0; font-size:0.95rem;">${excerpt}</p>
+            </a>`;
           });
+          html += '</div>';
+          grid.innerHTML = html;
         });
-      }
-      updateGrid(notes);
-    }
-
-    function updateGrid(notes) {
-      if (!notes.length) { grid.innerHTML = '<div class="loading-state">No notes in this category.</div>'; return; }
-      let html = '';
-      notes.forEach(note => {
-        const date = note.date ? new Date(note.date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
-        // CRITICAL FIX: The link now uses the guaranteed correct slug
-        html += `<a href="note.html?slug=${encodeURIComponent(note.slug)}" class="note-card" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:16px; padding:24px; display:flex; flex-direction:column; text-decoration:none; color:inherit;">
-          <div style="margin-bottom:12px;">${note.category ? `<span style="font-size:0.7rem; text-transform:uppercase; color:var(--accent); background:var(--bg-canvas); padding:4px 10px; border-radius:999px;">${note.category}</span>` : ''}</div>
-          <h3 style="font-size:1.25rem; font-weight:600; margin:0 0 8px 0; color:var(--text-primary);">${note.title}</h3>
-          ${note.excerpt ? `<p style="font-size:0.9rem; color:var(--text-muted); line-height:1.5; margin:0 0 16px 0; flex-grow:1;">${note.excerpt}</p>` : ''}
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:auto;">${date}</div>
-        </a>`;
-      });
-      grid.innerHTML = html;
-    }
+      })
+      .catch(e => { grid.innerHTML = '<p>Error loading notes: ' + e.message + '</p>'; console.error(e); });
   });
 })();
