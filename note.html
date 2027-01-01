@@ -6,6 +6,53 @@
 <title>Reading Note | Sasmit Adhikari</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="css/style.css">
+<!-- Import a beautiful serif font for reading -->
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+    /* READING MODE STYLES */
+    .reading-container {
+        max-width: 680px; /* Narrow width for easy reading */
+        margin: 0 auto;
+        padding: 40px 20px 80px 20px;
+    }
+    .reading-header {
+        margin-bottom: 40px;
+        border-bottom: 1px solid var(--border-subtle, #e5e7eb);
+        padding-bottom: 20px;
+    }
+    .reading-title {
+        font-family: 'Newsreader', serif;
+        font-size: 2.5rem;
+        font-weight: 600;
+        margin: 0 0 10px 0;
+        color: var(--text-primary, #111);
+        line-height: 1.2;
+    }
+    .reading-date {
+        font-family: monospace;
+        font-size: 0.9rem;
+        color: var(--text-muted, #666);
+    }
+    .reading-content {
+        font-family: 'Newsreader', serif; /* Serif font for body text */
+        font-size: 1.25rem; /* Larger text */
+        line-height: 1.8; /* Good spacing */
+        color: var(--text-primary, #222);
+    }
+    .reading-content p {
+        margin-bottom: 1.5em; /* Space between stanzas/paragraphs */
+    }
+    .reading-content p br {
+        margin-bottom: 0.2em; /* Space between lines in a stanza */
+    }
+    .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        text-decoration: none;
+        color: var(--accent, #2c3e35);
+        font-weight: 600;
+    }
+</style>
 </head>
 <body>
 
@@ -26,18 +73,25 @@
 
   <div class="workspace">
     <header class="top-bar">
-      <a href="notes.html" style="text-decoration:none;">← Back</a>
+      <a href="notes.html" class="back-link">← Back to Notes</a>
     </header>
 
-    <main style="max-width: 800px; margin: 0 auto; padding: 40px 20px;">
-      <!-- THESE IDS ARE CRITICAL -->
-      <h1 id="note-title" style="font-size: 2.5rem; margin-bottom: 10px;">Loading...</h1>
-      <p id="note-date" style="color: #666; margin-bottom: 40px;"></p>
-      <div id="note-content" style="font-size: 1.1rem; line-height: 1.6;">Loading content...</div>
+    <main>
+      <!-- READING MODE CONTAINER -->
+      <div class="reading-container">
+        <header class="reading-header">
+          <h1 id="note-title" class="reading-title">Loading...</h1>
+          <p id="note-date" class="reading-date"></p>
+        </header>
+        
+        <div id="note-content" class="reading-content">
+          Loading content...
+        </div>
+      </div>
     </main>
   </div>
 </div>
 
-<script src="js/note.js?v=4.0"></script>
+<script src="js/note.js?v=5.0"></script>
 </body>
 </html>
