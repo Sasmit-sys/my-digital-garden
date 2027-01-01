@@ -2,67 +2,225 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
   <title>Admin Panel | Sasmit Adhikari</title>
   <meta name="description" content="Content management system for Sasmit Adhikari's Digital Garden">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <meta name="theme-color" content="#2C3E35" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  
+  <link rel="apple-touch-icon" href="../icon-192.png" />
+
+  <!-- Fast connect to critical origins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="dns-prefetch" href="https://unpkg.com">
+  <link rel="dns-prefetch" href="https://sveltia-cms-auth.floral-tree-b219.workers.dev">
+
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg-canvas: #F6F4EF; --bg-card: #FFFFFF; --text-primary: #1E1E1C;
-      --text-muted: #6B6860; --border-subtle: #E2DDD2; --accent: #2C3E35;
-      --accent-text: #FFFFFF; --font-body: 'Plus Jakarta Sans', sans-serif;
+      --bg-canvas: #F6F4EF;
+      --bg-card: #FFFFFF;
+      --text-primary: #1E1E1C;
+      --text-muted: #6B6860;
+      --border-subtle: #E2DDD2;
+      --accent: #2C3E35;
+      --accent-text: #FFFFFF;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
       --font-heading: 'Newsreader', serif;
     }
     [data-theme="dark"] {
-      --bg-canvas: #121316; --bg-card: #1E2025; --text-primary: #EDEDEB;
-      --text-muted: #9A9890; --border-subtle: #2A2D34; --accent: #D4A373;
+      --bg-canvas: #121316;
+      --bg-card: #1E2025;
+      --text-primary: #EDEDEB;
+      --text-muted: #9A9890;
+      --border-subtle: #2A2D34;
+      --accent: #D4A373;
       --accent-text: #121316;
     }
 
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
-      margin: 0; background-color: var(--bg-canvas); color: var(--text-primary);
-      font-family: var(--font-body); display: flex; justify-content: center;
-      align-items: center; height: 100vh; transition: background-color 0.3s ease;
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 16px;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
+
     .loading-card {
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 16px; padding: 48px 32px; text-align: center;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.04); max-width: 400px; width: 90%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 48px 32px 32px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      max-width: 420px;
+      width: 100%;
+      position: relative;
     }
+
+    .theme-toggle {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    }
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+      transform: translateY(-1px);
+    }
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .loading-logo {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      display: block;
+    }
+
     .logo-text {
-      font-family: var(--font-heading); font-size: 1.5rem; font-weight: 600;
-      color: var(--text-primary); margin: 0 0 8px 0;
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 8px 0;
     }
-    .loading-sub { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 24px 0; line-height: 1.5; }
+
+    .loading-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0 0 24px 0;
+      line-height: 1.5;
+    }
+
     .spinner {
-      width: 32px; height: 32px; border: 3px solid var(--border-subtle);
-      border-top-color: var(--accent); border-radius: 50%;
-      animation: spin 0.8s linear infinite; margin: 0 auto 24px auto;
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border-subtle);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 24px auto;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; border-top-color: var(--border-subtle); position: relative; }
+      .spinner::after {
+        content: '…';
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: var(--accent);
+        animation: none;
+      }
+    }
+
     .error-btn {
-      background: var(--accent); color: var(--accent-text); border: none;
-      padding: 10px 20px; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
-      cursor: pointer; font-family: var(--font-body); transition: opacity 0.2s;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: opacity 0.2s ease, transform 0.15s ease;
     }
     .error-btn:hover { opacity: 0.9; }
+    .error-btn:active { transform: scale(0.97); }
+    .error-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .loading-foot {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .loading-foot a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .loading-foot a:hover { text-decoration: underline; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 480px) {
+      .loading-card { padding: 40px 20px 24px; }
+      .logo-text { font-size: 1.3rem; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="loading-card" id="loading-fallback">
-    <div class="spinner"></div>
+  <div class="loading-card" id="loading-fallback" role="status" aria-live="polite">
+    <button
+      type="button"
+      class="theme-toggle"
+      id="themeToggle"
+      aria-label="Toggle dark mode"
+      title="Toggle dark mode"
+    >🌙</button>
+
+    <img src="../favicon.svg" alt="" class="loading-logo" width="48" height="48" aria-hidden="true">
+
+    <div class="spinner" aria-hidden="true"></div>
+
     <h1 class="logo-text">Content Manager</h1>
     <p class="loading-sub">Loading the Digital Garden tools...</p>
+    <span class="sr-only">Loading Content Manager, please wait</span>
   </div>
-  
+
   <noscript>
     <div class="loading-card">
       <p class="loading-sub">JavaScript is required to use the content manager.</p>
@@ -70,40 +228,147 @@
   </noscript>
 
   <script>
-    // Clear old Sveltia CMS cache to force new config load
-    try {
-      Object.keys(localStorage).forEach(key => {
-        if (key.startsWith('sveltia') || key.includes('cms')) localStorage.removeItem(key);
-      });
-    } catch(e) {}
+    (function () {
+      'use strict';
 
-    // Load Sveltia CMS with cache-buster
-    const cmsScript = document.createElement('script');
-    cmsScript.src = 'https://unpkg.com/@sveltia/cms@latest/dist/sveltia-cms.js?v=2.0';
-    cmsScript.onerror = function() {
-      const fallback = document.getElementById('loading-fallback');
-      if (fallback) {
-        fallback.innerHTML = `
-          <div style="font-size: 2rem; margin-bottom: 16px;">⚠️</div>
-          <h1 class="logo-text">Unable to Load</h1>
-          <p class="loading-sub">Content Manager could not connect.</p>
-          <button type="button" class="error-btn" onclick="location.reload()">Retry</button>
-        `;
-      }
-    };
-    document.head.appendChild(cmsScript);
+      // ==========================================
+      // CONFIG
+      // ==========================================
+      var CMS_VERSION = '2.0';
+      var CMS_URL = 'https://unpkg.com/@sveltia/cms@latest/dist/sveltia-cms.js?v=' + CMS_VERSION;
+      var LOAD_TIMEOUT = 15000;
+      var THEME_KEY = 'theme';
 
-    // Timeout fallback
-    setTimeout(() => {
-      const fallback = document.getElementById('loading-fallback');
-      if (fallback && fallback.querySelector('.spinner')) {
-        fallback.innerHTML = `
-          <div style="font-size: 2rem; margin-bottom: 16px;">⏳</div>
-          <h1 class="logo-text">Still Loading...</h1>
-          <p class="loading-sub">If it doesn't load soon, please refresh.</p>
-        `;
+      // ==========================================
+      // 1. EARLY THEME (prevents flash)
+      // ==========================================
+      (function applyEarlyTheme() {
+        var t = null;
+        try { t = localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') {
+          try {
+            t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          } catch (e) {
+            t = 'light';
+          }
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+
+      // ==========================================
+      // 2. THEME TOGGLE
+      // ==========================================
+      (function initThemeToggle() {
+        var btn = document.getElementById('themeToggle');
+        if (!btn) return;
+
+        function update() {
+          var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          btn.textContent = isDark ? '☀️' : '🌙';
+          btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+          btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          var next = isDark ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+          update();
+        });
+
+        update();
+      })();
+
+      // ==========================================
+      // 3. CLEAR OLD CMS CACHE
+      // ==========================================
+      try {
+        Object.keys(localStorage).forEach(function (key) {
+          if (key.startsWith('sveltia') || key.includes('cms')) {
+            localStorage.removeItem(key);
+          }
+        });
+      } catch (e) {
+        // localStorage blocked (private mode, etc.) — CMS may still work
+        console.warn('[CMS] localStorage unavailable:', e.message);
       }
-    }, 15000);
+
+      // ==========================================
+      // 4. FALLBACK RENDERERS
+      // ==========================================
+      function renderFallback(opts) {
+        var fallback = document.getElementById('loading-fallback');
+        if (!fallback) return;
+
+        fallback.innerHTML =
+          '<button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>' +
+          '<div style="font-size: 2rem; margin-bottom: 16px;" aria-hidden="true">' + opts.icon + '</div>' +
+          '<h1 class="logo-text">' + opts.title + '</h1>' +
+          '<p class="loading-sub">' + opts.message + '</p>' +
+          '<button type="button" class="error-btn" id="retryBtn">' + opts.button + '</button>';
+
+        // Re-bind theme toggle
+        var toggle = document.getElementById('themeToggle');
+        if (toggle) {
+          var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          toggle.textContent = isDark ? '☀️' : '🌙';
+          toggle.addEventListener('click', function () {
+            var d = document.documentElement.getAttribute('data-theme') === 'dark';
+            var next = d ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+            toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+          });
+        }
+
+        // Bind retry (no inline onclick — CSP-friendly)
+        var retry = document.getElementById('retryBtn');
+        if (retry) {
+          retry.addEventListener('click', function () {
+            location.reload();
+          });
+        }
+      }
+
+      // ==========================================
+      // 5. LOAD SVELTIA CMS
+      // ==========================================
+      var cmsScript = document.createElement('script');
+      cmsScript.src = CMS_URL;
+      cmsScript.async = true;
+      cmsScript.onload = function () {
+        // CMS loaded — clear timeout
+        if (timeoutId) clearTimeout(timeoutId);
+      };
+      cmsScript.onerror = function () {
+        if (timeoutId) clearTimeout(timeoutId);
+        renderFallback({
+          icon: '⚠️',
+          title: 'Unable to Load',
+          message: 'Content Manager could not connect. Check your internet connection.',
+          button: 'Retry'
+        });
+      };
+      document.head.appendChild(cmsScript);
+
+      // ==========================================
+      // 6. TIMEOUT — show "still loading" with retry
+      // ==========================================
+      var timeoutId = setTimeout(function () {
+        var fallback = document.getElementById('loading-fallback');
+        if (fallback && fallback.querySelector('.spinner')) {
+          renderFallback({
+            icon: '⏳',
+            title: 'Still Loading...',
+            message: 'This is taking longer than expected. Try refreshing.',
+            button: 'Refresh'
+          });
+        }
+      }, LOAD_TIMEOUT);
+    })();
   </script>
 </body>
 </html>
