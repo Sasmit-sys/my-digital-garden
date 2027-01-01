@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Structural Geology Calculator | Sasmit Adhikari</title>
+    <meta name="description" content="Complete structural geology toolkit: strike & dip converter, apparent dip, three-point problem, stereonet, pole/plane, rake, stratigraphic thickness, and more. 100% client-side.">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-primary: var(--bg-canvas);
+            --bg-secondary: var(--bg-card);
+            --border: var(--border-subtle);
+            --text-secondary: var(--text-muted);
+            --accent-light: rgba(212, 163, 115, 0.1);
+            --accent-glow: rgba(212, 163, 115, 0.3);
+            --shadow: var(--shadow-sm);
+        }
+        *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+        html, body { overflow-x: clip; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 1200px; margin: 0 auto; overflow-x: clip; }
+        .page-head { margin-bottom: 20px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+        input, select, button, textarea { max-width: 100%; font-family: inherit; }
+
+        /* Tabs */
+        .tool-tabs { display: flex; gap: 6px; margin-bottom: 20px; background: var(--bg-canvas); padding: 6px; border-radius: 12px; flex-wrap: wrap; overflow-x: auto; }
+        .tool-tab { flex: 1; min-width: 120px; padding: 10px 10px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-radius: 8px; cursor: pointer; transition: background .18s ease, color .18s ease, transform .12s ease; font-size: 0.8rem; font-family: inherit; white-space: nowrap; }
+        .tool-tab:hover { color: var(--text-primary); }
+        .tool-tab.active { background: var(--accent); color: var(--accent-text); box-shadow: var(--shadow-sm); }
+        .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards */
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); gap: 10px; flex-wrap: wrap; }
+        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.15rem; font-weight: 600; color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 8px; }
+        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+
+        .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); margin-bottom: 5px; }
+        .form-group select, .form-group input[type="text"], .form-group input[type="number"] {
+            width: 100%; padding: 9px 11px; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.88rem; font-family: 'JetBrains Mono', monospace; text-align: center;
+        }
+        .form-group select { text-align: left; }
+        .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
+        .form-hint { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; font-style: italic; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; align-items: end; }
+
+        .quadrant-inputs { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; }
+        .quadrant-inputs select { text-align: center; padding: 9px 6px; }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.08); color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 10px;
+            padding: 10px 12px; text-align: center; font-weight: 600;
+            margin-bottom: 12px; display: none; font-size: 0.85rem;
+        }
+        .error-msg.show { display: block; animation: fadeIn 0.3s ease; }
+
+        .btn { padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.85rem; border: none; font-family: inherit; transition: background .18s ease, color .18s ease, border-color .18s ease, transform .12s ease; display: inline-flex; align-items: center; gap: 6px; justify-content: center; text-decoration: none; }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { box-shadow: 0 4px 14px var(--accent-glow); }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-small { padding: 6px 10px; font-size: 0.75rem; }
+        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+        .btn-row .btn { flex: 0 1 auto; }
+
+        /* Results */
+        .results-section { background: var(--bg-canvas); border: 1px solid var(--accent); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .results-title { font-family: 'Newsreader', serif; font-size: 1.05rem; color: var(--accent); font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .result-display { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 12px; position: relative; }
+        .result-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; font-weight: 600; }
+        .result-value { font-size: 1.6rem; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; word-break: break-word; }
+        .result-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 5px; }
+        .copy-btn { position: absolute; top: 6px; right: 6px; padding: 4px 9px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 6px; color: var(--text-muted); font-size: 0.7rem; font-weight: 600; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease; font-family: inherit; }
+        .copy-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+        .copy-btn.copied { background: #16a34a; color: #fff; border-color: #16a34a; }
+        .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+        .detail-card { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; text-align: center; }
+        .detail-card .label { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; font-weight: 600; }
+        .detail-card .value { font-size: 0.92rem; font-weight: 600; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; word-break: break-word; }
+
+        /* Compass */
+        .compass-wrap { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; text-align: center; }
+        .compass-wrap h4 { margin: 0 0 10px 0; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+        .compass-svg { max-width: 240px; width: 100%; height: auto; }
+
+        .info-text { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+        .info-text strong { color: var(--text-primary); }
+        .info-text code { background: var(--bg-card); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+        .presets-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+        .preset-btn { padding: 6px 10px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--text-primary); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease, transform .12s ease; font-family: 'JetBrains Mono', monospace; }
+        .preset-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); transform: translateY(-1px); }
+
+        /* History */
+        .history-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+        .history-item { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: border-color .18s ease, transform .12s ease; font-size: 0.78rem; }
+        .history-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .history-item .h-date { font-size: 0.65rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        .history-item .h-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--accent); margin-top: 2px; }
+        .history-item .h-type { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* Stereonet */
+        .stereonet-wrap { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; text-align: center; }
+        .stereonet-svg { max-width: 360px; width: 100%; height: auto; cursor: crosshair; }
+        .stereonet-info { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; font-family: 'JetBrains Mono', monospace; }
+
+        /* Block diagram */
+        .block-wrap { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; text-align: center; }
+        .block-svg { max-width: 100%; height: auto; }
+
+        /* Tutorial */
+        .tutorial-step { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+        .tutorial-step h4 { font-family: 'Newsreader', serif; font-size: 1rem; color: var(--accent); margin: 0 0 6px; }
+        .tutorial-step p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin: 0; }
+
+        /* Reference */
+        .ref-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 8px; }
+        .ref-table th { text-align: left; padding: 7px 8px; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-subtle); font-weight: 600; }
+        .ref-table td { padding: 7px 8px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .ref-table tr:last-child td { border-bottom: none; }
+        .ref-table code { background: var(--bg-canvas); padding: 1px 5px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--accent); }
+
+        /* Bulk */
+        .bulk-area { width: 100%; min-height: 100px; padding: 10px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; resize: vertical; }
+        .bulk-area:focus { outline: none; border-color: var(--accent); }
+
+        /* Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+        .modal-box h3 { font-family: 'Newsreader', serif; font-size: 1.1rem; margin: 0 0 12px; color: var(--text-primary); }
+        .modal-box p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        .modal-box .url-box { width: 100%; padding: 8px 10px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-primary); margin: 10px 0; word-break: break-all; }
+        .modal-close { background: transparent; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--text-muted); font-size: 0.8rem; font-family: inherit; }
+        .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Toast */
+        .studio-toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: var(--accent-text); padding: 9px 18px; border-radius: 999px; font-weight: 600; font-size: 0.82rem; z-index: 10001; box-shadow: var(--shadow-md); opacity: 0; transition: opacity .25s ease, transform .25s ease; pointer-events: none; max-width: 90vw; text-align: center; }
+        .studio-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .studio-toast-success { background: #16a34a; }
+        .studio-toast-warning { background: #f59e0b; color: #000; }
+        .studio-toast-error { background: #ef4444; }
+
+        @media (max-width: 768px) {
+            .page-head h1 { font-size: 1.6rem; }
+            .result-value { font-size: 1.3rem; }
+            .tool-tab { font-size: 0.72rem; padding: 8px 6px; min-width: 100px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+    </header>
+
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🧭 Structural Geology Calculator</h1>
+          <p>Complete structural geology toolkit: strike & dip conversion, apparent dip, three-point problem, stereonet, pole/plane, rake, stratigraphic thickness, and more. 100% client-side.</p>
+          <div class="privacy-badge">🔒 100% Client-Side. Works offline in the field.</div>
+        </div>
+
+        <div class="error-msg" id="errorMsg" role="alert"></div>
+
+        <!-- Tabs -->
+        <div class="tool-tabs" role="tablist" aria-label="Tool sections">
+          <button class="tool-tab active" role="tab" aria-selected="true" data-tab="converter">🔄 Converter</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="apparent">📐 Apparent Dip</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="threepoint">🎯 Three-Point</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="pole">📌 Pole & Plane</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="rake">📏 Rake & Trend</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="stereonet">🌐 Stereonet</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="analysis">🧮 Analysis</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="thickness">📊 Thickness</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="bulk">📋 Bulk</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="history">🕐 History</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="reference">📖 Reference</button>
+          <button class="tool-tab" role="tab" aria-selected="false" data-tab="tutorial">🎓 Tutorial</button>
+        </div>
+
+        <!-- ========== TAB: CONVERTER ========== -->
+        <div class="tab-panel active" id="panel-converter" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🧭 Quadrant ↔ Azimuth Converter</h3>
+              <span class="badge">Core</span>
+            </div>
+            <div class="calc-grid">
+              <!-- Quadrant → Azimuth -->
+              <div>
+                <h4 style="font-size:0.9rem;color:var(--accent);margin:0 0 10px;">📐 Quadrant → Azimuth</h4>
+                <div class="form-group">
+                  <label for="strikeAngle">Strike Direction</label>
+                  <div class="quadrant-inputs">
+                    <select id="strikeDir1"><option value="N">N</option><option value="S">S</option></select>
+                    <input type="number" id="strikeAngle" min="0" max="90" value="30" placeholder="Angle">
+                    <select id="strikeDir2"><option value="E">E</option><option value="W">W</option></select>
+                  </div>
+                  <div class="form-hint">Example: N30°E or S45°W</div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;">
+                    <label for="dipAngle">Dip Angle (°)</label>
+                    <input type="number" id="dipAngle" min="0" max="90" value="45">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label for="dipDirection">Dip Direction</label>
+                    <select id="dipDirection">
+                      <option value="N">N</option><option value="NE">NE</option><option value="E">E</option><option value="SE" selected>SE</option>
+                      <option value="S">S</option><option value="SW">SW</option><option value="W">W</option><option value="NW">NW</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-small" id="convertQtoA">🔄 Convert</button>
+                  <button class="btn btn-ghost btn-small" id="resetQ">🗑️ Reset</button>
+                </div>
+              </div>
+              <!-- Azimuth → Quadrant -->
+              <div>
+                <h4 style="font-size:0.9rem;color:var(--accent);margin:0 0 10px;">🧭 Azimuth → Quadrant</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;">
+                    <label for="azimuthStrike">Strike (0-359°)</label>
+                    <input type="number" id="azimuthStrike" min="0" max="359" value="30">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label for="azimuthDip">Dip Angle (0-90°)</label>
+                    <input type="number" id="azimuthDip" min="0" max="90" value="45">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="azimuthDipDir">Dip Direction (optional)</label>
+                  <select id="azimuthDipDir">
+                    <option value="rhr">Right-Hand Rule (auto)</option>
+                    <option value="N">N</option><option value="NE">NE</option><option value="E">E</option><option value="SE">SE</option>
+                    <option value="S">S</option><option value="SW">SW</option><option value="W">W</option><option value="NW">NW</option>
+                  </select>
+                  <div class="form-hint">Right-Hand Rule: dip is 90° clockwise from strike</div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-small" id="convertAtoQ">🔄 Convert</button>
+                  <button class="btn btn-ghost btn-small" id="resetA">🗑️ Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Results -->
+            <div class="results-section" id="converterResults" style="display:none;">
+              <div class="results-title">📊 Result</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyConverterResult">📋 Copy</button>
+                <div class="result-label" id="converterResultLabel">Result</div>
+                <div class="result-value" id="converterResult">—</div>
+                <div class="result-sub" id="converterExplanation">—</div>
+              </div>
+              <div class="details-grid">
+                <div class="detail-card"><div class="label">Strike Azimuth</div><div class="value" id="resStrikeAz">—</div></div>
+                <div class="detail-card"><div class="label">Dip Angle</div><div class="value" id="resDipAngle">—</div></div>
+                <div class="detail-card"><div class="label">Dip Direction</div><div class="value" id="resDipDir">—</div></div>
+                <div class="detail-card"><div class="label">Quadrant</div><div class="value" id="resQuadrant">—</div></div>
+                <div class="detail-card"><div class="label">Dip Dir/Dip</div><div class="value" id="resDipDirDip">—</div></div>
+                <div class="detail-card"><div class="label">RHR</div><div class="value" id="resRHR">—</div></div>
+              </div>
+              <div class="btn-row" style="justify-content:center;">
+                <button class="btn btn-ghost btn-small" id="invertStrike">↔️ Invert Strike (+180°)</button>
+                <button class="btn btn-ghost btn-small" id="flipDip">↕️ Flip Dip Direction (180°)</button>
+                <button class="btn btn-ghost btn-small" id="copyFullReport">📄 Copy full report</button>
+              </div>
+              <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;" id="converterVisuals">
+                <div class="compass-wrap">
+                  <h4>Strike & Dip Compass</h4>
+                  <svg id="compassSvg" class="compass-svg" viewBox="0 0 200 200"></svg>
+                </div>
+                <div class="block-wrap">
+                  <h4>3D Block Diagram</h4>
+                  <svg id="blockSvg" class="block-svg" viewBox="0 0 300 220"></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: APPARENT DIP ========== -->
+        <div class="tab-panel" id="panel-apparent" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📐 Apparent Dip Calculator</h3>
+              <span class="badge">Field</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">Compute the apparent dip in any cross-section direction from true strike & dip. Formula: tan(apparent) = tan(true) × sin(angle).</p>
+            <div class="form-row">
+              <div class="form-group" style="margin:0;">
+                <label for="appTrueStrike">True Strike (0-359°)</label>
+                <input type="number" id="appTrueStrike" min="0" max="359" value="30">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label for="appTrueDip">True Dip (0-90°)</label>
+                <input type="number" id="appTrueDip" min="0" max="90" value="45">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label for="appSectionAz">Cross-Section Azimuth (0-359°)</label>
+                <input type="number" id="appSectionAz" min="0" max="359" value="120">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcApparentDip">🧮 Calculate Apparent Dip</button>
+            </div>
+            <div class="results-section" id="apparentResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Apparent Dip Result</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyApparent">📋 Copy</button>
+                <div class="result-label">Apparent Dip</div>
+                <div class="result-value" id="apparentResult">—</div>
+                <div class="result-sub" id="apparentExplanation">—</div>
+              </div>
+              <div class="details-grid">
+                <div class="detail-card"><div class="label">True Dip</div><div class="value" id="appTrueDipRes">—</div></div>
+                <div class="detail-card"><div class="label">Section Azimuth</div><div class="value" id="appSectionRes">—</div></div>
+                <div class="detail-card"><div class="label">Angle from Strike</div><div class="value" id="appAngleRes">—</div></div>
+                <div class="detail-card"><div class="label">Apparent Dip</div><div class="value" id="appDipRes">—</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🔁 True Dip from Two Apparent Dips</h3>
+              <span class="badge">Inverse</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">Given two apparent dips measured in two directions, compute the true strike and true dip.</p>
+            <div class="calc-grid">
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Apparent Dip 1</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;">
+                    <label for="app1Dir">Direction (°)</label>
+                    <input type="number" id="app1Dir" min="0" max="359" value="60">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label for="app1Dip">Dip (°)</label>
+                    <input type="number" id="app1Dip" min="0" max="90" value="30">
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Apparent Dip 2</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;">
+                    <label for="app2Dir">Direction (°)</label>
+                    <input type="number" id="app2Dir" min="0" max="359" value="150">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label for="app2Dip">Dip (°)</label>
+                    <input type="number" id="app2Dip" min="0" max="90" value="20">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcTrueFromApparent">🧮 Calculate True Dip</button>
+            </div>
+            <div class="results-section" id="trueFromAppResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 True Strike & Dip</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyTrueFromApp">📋 Copy</button>
+                <div class="result-label">True Orientation</div>
+                <div class="result-value" id="trueFromAppResult">—</div>
+                <div class="result-sub" id="trueFromAppExplanation">—</div>
+              </div>
+              <div class="details-grid">
+                <div class="detail-card"><div class="label">True Strike</div><div class="value" id="trueStrikeRes">—</div></div>
+                <div class="detail-card"><div class="label">True Dip</div><div class="value" id="trueDipRes">—</div></div>
+                <div class="detail-card"><div class="label">Dip Direction</div><div class="value" id="trueDipDirRes">—</div></div>
+                <div class="detail-card"><div class="label">Quadrant</div><div class="value" id="trueQuadrantRes">—</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: THREE-POINT ========== -->
+        <div class="tab-panel" id="panel-threepoint" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🎯 Three-Point Problem Solver</h3>
+              <span class="badge">Field</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">Given three points on a plane (e.g., three outcrops of the same bed), compute strike, dip, and dip direction. Coordinates can be East/North/Elevation in any consistent unit.</p>
+            <div class="calc-grid">
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Point A</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="ptAx">E (x)</label><input type="number" id="ptAx" value="0" step="any"></div>
+                  <div class="form-group" style="margin:0;"><label for="ptAy">N (y)</label><input type="number" id="ptAy" value="0" step="any"></div>
+                  <div class="form-group" style="margin:0;"><label for="ptAz">Z</label><input type="number" id="ptAz" value="100" step="any"></div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Point B</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="ptBx">E (x)</label><input type="number" id="ptBx" value="100" step="any"></div>
+                  <div class="form-group" style="margin:0;"><label for="ptBy">N (y)</label><input type="number" id="ptBy" value="0" step="any"></div>
+                  <div class="form-group" style="margin:0;"><label for="ptBz">Z</label><input type="number" id="ptBz" value="100" step="any"></div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Point C</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="ptCx">E (x)</label><input type="number" id="ptCx" value="0" step="any"></div>
+                  <div class="form-group" style="margin:0;"><label for="ptCy">N (y)</label><input type="number" id="ptCy" value="100" step="any"></div>
+                  <div class="form-group" style="margin:0;"><label for="ptCz">Z</label><input type="number" id="ptCz" value="50" step="any"></div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcThreePoint">🧮 Solve Three-Point Problem</button>
+            </div>
+            <div class="results-section" id="threePointResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Plane from Three Points</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyThreePoint">📋 Copy</button>
+                <div class="result-label">Plane Orientation</div>
+                <div class="result-value" id="threePointResult">—</div>
+                <div class="result-sub" id="threePointExplanation">—</div>
+              </div>
+              <div class="details-grid">
+                <div class="detail-card"><div class="label">Strike</div><div class="value" id="tpStrike">—</div></div>
+                <div class="detail-card"><div class="label">Dip</div><div class="value" id="tpDip">—</div></div>
+                <div class="detail-card"><div class="label">Dip Direction</div><div class="value" id="tpDipDir">—</div></div>
+                <div class="detail-card"><div class="label">Plane Equation</div><div class="value" id="tpEq" style="font-size:0.72rem;">—</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: POLE & PLANE ========== -->
+        <div class="tab-panel" id="panel-pole" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📌 Pole to Plane Converter</h3>
+              <span class="badge">Stereonet</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">The pole is the direction perpendicular (normal) to the plane. Used in stereographic projection and kinematic analysis.</p>
+            <div class="form-row">
+              <div class="form-group" style="margin:0;">
+                <label for="poleStrike">Strike (0-359°)</label>
+                <input type="number" id="poleStrike" min="0" max="359" value="30">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label for="poleDip">Dip (0-90°)</label>
+                <input type="number" id="poleDip" min="0" max="90" value="45">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcPole">📌 Calculate Pole</button>
+            </div>
+            <div class="results-section" id="poleResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Pole to Plane</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyPole">📋 Copy</button>
+                <div class="result-label">Pole Orientation</div>
+                <div class="result-value" id="poleResult">—</div>
+                <div class="result-sub" id="poleExplanation">—</div>
+              </div>
+              <div class="details-grid">
+                <div class="detail-card"><div class="label">Pole Trend</div><div class="value" id="poleTrend">—</div></div>
+                <div class="detail-card"><div class="label">Pole Plunge</div><div class="value" id="polePlunge">—</div></div>
+                <div class="detail-card"><div class="label">Plane Strike</div><div class="value" id="polePlaneStrike">—</div></div>
+                <div class="detail-card"><div class="label">Plane Dip</div><div class="value" id="polePlaneDip">—</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🔁 Plane from Pole</h3>
+              <span class="badge">Inverse</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin:0;">
+                <label for="poleInTrend">Pole Trend (0-359°)</label>
+                <input type="number" id="poleInTrend" min="0" max="359" value="120">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label for="poleInPlunge">Pole Plunge (0-90°)</label>
+                <input type="number" id="poleInPlunge" min="0" max="90" value="45">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcPlaneFromPole">🔁 Calculate Plane</button>
+            </div>
+            <div class="results-section" id="planeFromPoleResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Plane from Pole</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyPlaneFromPole">📋 Copy</button>
+                <div class="result-label">Plane Orientation</div>
+                <div class="result-value" id="planeFromPoleResult">—</div>
+                <div class="result-sub" id="planeFromPoleExplanation">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: RAKE & TREND ========== -->
+        <div class="tab-panel" id="panel-rake" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📏 Rake / Pitch Calculator</h3>
+              <span class="badge">Lineation</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">Given a plane (strike/dip) and a lineation on that plane (trend/plunge), compute the rake (pitch) — the angle measured in the plane from strike.</p>
+            <div class="calc-grid">
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Plane</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="rakeStrike">Strike (°)</label><input type="number" id="rakeStrike" min="0" max="359" value="30"></div>
+                  <div class="form-group" style="margin:0;"><label for="rakeDip">Dip (°)</label><input type="number" id="rakeDip" min="0" max="90" value="45"></div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Lineation</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="rakeTrend">Trend (°)</label><input type="number" id="rakeTrend" min="0" max="359" value="120"></div>
+                  <div class="form-group" style="margin:0;"><label for="rakePlunge">Plunge (°)</label><input type="number" id="rakePlunge" min="0" max="90" value="30"></div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcRake">📏 Calculate Rake</button>
+            </div>
+            <div class="results-section" id="rakeResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Rake Result</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyRake">📋 Copy</button>
+                <div class="result-label">Rake Angle</div>
+                <div class="result-value" id="rakeResult">—</div>
+                <div class="result-sub" id="rakeExplanation">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🔁 Lineation from Rake</h3>
+              <span class="badge">Inverse</span>
+            </div>
+            <div class="calc-grid">
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Plane</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="lineStrike">Strike (°)</label><input type="number" id="lineStrike" min="0" max="359" value="30"></div>
+                  <div class="form-group" style="margin:0;"><label for="lineDip">Dip (°)</label><input type="number" id="lineDip" min="0" max="90" value="45"></div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Rake</h4>
+                <div class="form-group" style="margin:0;">
+                  <label for="lineRake">Rake (° from strike)</label>
+                  <input type="number" id="lineRake" min="0" max="180" value="45">
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcLineFromRake">🔁 Calculate Lineation</button>
+            </div>
+            <div class="results-section" id="lineFromRakeResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Lineation Orientation</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyLineFromRake">📋 Copy</button>
+                <div class="result-label">Trend & Plunge</div>
+                <div class="result-value" id="lineFromRakeResult">—</div>
+                <div class="result-sub" id="lineFromRakeExplanation">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: STEREONET ========== -->
+        <div class="tab-panel" id="panel-stereonet" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🌐 Interactive Stereonet</h3>
+              <span class="badge">Visual</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">Equal-area lower-hemisphere stereographic projection. Click to add points, or use the input below to add planes and poles.</p>
+            <div class="calc-grid">
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Add Plane</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="stereoStrike">Strike (°)</label><input type="number" id="stereoStrike" min="0" max="359" value="30"></div>
+                  <div class="form-group" style="margin:0;"><label for="stereoDip">Dip (°)</label><input type="number" id="stereoDip" min="0" max="90" value="45"></div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-small" id="addPlane">➕ Add Plane</button>
+                  <button class="btn btn-ghost btn-small" id="addPole">📌 Add Pole</button>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Add Lineation</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="stereoTrend">Trend (°)</label><input type="number" id="stereoTrend" min="0" max="359" value="120"></div>
+                  <div class="form-group" style="margin:0;"><label for="stereoPlunge">Plunge (°)</label><input type="number" id="stereoPlunge" min="0" max="90" value="30"></div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-small" id="addLineation">➕ Add Lineation</button>
+                </div>
+              </div>
+            </div>
+            <div class="stereonet-wrap" style="margin-top:14px;">
+              <svg id="stereonetSvg" class="stereonet-svg" viewBox="0 0 360 360"></svg>
+              <div class="stereonet-info" id="stereonetInfo">No data yet. Add a plane, pole, or lineation.</div>
+              <div class="btn-row" style="justify-content:center;margin-top:10px;">
+                <button class="btn btn-ghost btn-small" id="clearStereonet">🗑️ Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: ANALYSIS ========== -->
+        <div class="tab-panel" id="panel-analysis" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🧮 Angle Between Two Planes</h3>
+              <span class="badge">Dihedral</span>
+            </div>
+            <div class="calc-grid">
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Plane 1</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="angP1Strike">Strike (°)</label><input type="number" id="angP1Strike" min="0" max="359" value="30"></div>
+                  <div class="form-group" style="margin:0;"><label for="angP1Dip">Dip (°)</label><input type="number" id="angP1Dip" min="0" max="90" value="45"></div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Plane 2</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="angP2Strike">Strike (°)</label><input type="number" id="angP2Strike" min="0" max="359" value="60"></div>
+                  <div class="form-group" style="margin:0;"><label for="angP2Dip">Dip (°)</label><input type="number" id="angP2Dip" min="0" max="90" value="30"></div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcAngleBetween">🧮 Calculate Angle</button>
+            </div>
+            <div class="results-section" id="angleBetweenResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Dihedral Angle</div>
+              <div class="result-display">
+                <div class="result-label">Angle Between Planes</div>
+                <div class="result-value" id="angleBetweenResult">—</div>
+                <div class="result-sub" id="angleBetweenExplanation">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>✂️ Intersection of Two Planes</h3>
+              <span class="badge">Fold Hinge</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">The intersection of two planes is the hinge line of a fold. Computes trend and plunge.</p>
+            <div class="calc-grid">
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Plane 1</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="intP1Strike">Strike (°)</label><input type="number" id="intP1Strike" min="0" max="359" value="30"></div>
+                  <div class="form-group" style="margin:0;"><label for="intP1Dip">Dip (°)</label><input type="number" id="intP1Dip" min="0" max="90" value="45"></div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Plane 2</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="intP2Strike">Strike (°)</label><input type="number" id="intP2Strike" min="0" max="359" value="120"></div>
+                  <div class="form-group" style="margin:0;"><label for="intP2Dip">Dip (°)</label><input type="number" id="intP2Dip" min="0" max="90" value="60"></div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcIntersection">🧮 Calculate Intersection</button>
+            </div>
+            <div class="results-section" id="intersectionResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Intersection Line</div>
+              <div class="result-display">
+                <div class="result-label">Hinge Line</div>
+                <div class="result-value" id="intersectionResult">—</div>
+                <div class="result-sub" id="intersectionExplanation">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>⛰️ Angular Unconformity Detector</h3>
+              <span class="badge">Interpretation</span>
+            </div>
+            <div class="calc-grid">
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Lower Bed</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="uncP1Strike">Strike (°)</label><input type="number" id="uncP1Strike" min="0" max="359" value="30"></div>
+                  <div class="form-group" style="margin:0;"><label for="uncP1Dip">Dip (°)</label><input type="number" id="uncP1Dip" min="0" max="90" value="45"></div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size:0.85rem;color:var(--accent);margin:0 0 8px;">Upper Bed</h4>
+                <div class="form-row">
+                  <div class="form-group" style="margin:0;"><label for="uncP2Strike">Strike (°)</label><input type="number" id="uncP2Strike" min="0" max="359" value="120"></div>
+                  <div class="form-group" style="margin:0;"><label for="uncP2Dip">Dip (°)</label><input type="number" id="uncP2Dip" min="0" max="90" value="10"></div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcUnconformity">🧮 Analyze</button>
+            </div>
+            <div class="results-section" id="unconformityResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 Unconformity Analysis</div>
+              <div class="result-display">
+                <div class="result-label">Interpretation</div>
+                <div class="result-value" id="unconformityResult" style="font-size:1.1rem;">—</div>
+                <div class="result-sub" id="unconformityExplanation">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: THICKNESS ========== -->
+        <div class="tab-panel" id="panel-thickness" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📊 Bedding Thickness Calculator</h3>
+              <span class="badge">Stratigraphy</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">Compute true stratigraphic thickness from outcrop width, dip, and topographic slope.</p>
+            <div class="form-row">
+              <div class="form-group" style="margin:0;"><label for="thickWidth">Outcrop Width (m)</label><input type="number" id="thickWidth" value="100" min="0" step="any"></div>
+              <div class="form-group" style="margin:0;"><label for="thickDip">Dip (°)</label><input type="number" id="thickDip" value="45" min="0" max="90"></div>
+              <div class="form-group" style="margin:0;"><label for="thickSlope">Topographic Slope (°)</label><input type="number" id="thickSlope" value="10" min="-90" max="90"></div>
+              <div class="form-group" style="margin:0;"><label for="thickAngle">Angle Between Width & Dip Dir (°)</label><input type="number" id="thickAngle" value="90" min="0" max="180"></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="calcThickness">📊 Calculate Thickness</button>
+            </div>
+            <div class="results-section" id="thicknessResults" style="display:none;margin-top:14px;">
+              <div class="results-title">📊 True Stratigraphic Thickness</div>
+              <div class="result-display">
+                <button class="copy-btn" id="copyThickness">📋 Copy</button>
+                <div class="result-label">True Thickness</div>
+                <div class="result-value" id="thicknessResult">—</div>
+                <div class="result-sub" id="thicknessExplanation">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: BULK ========== -->
+        <div class="tab-panel" id="panel-bulk" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📋 Batch Converter</h3>
+              <span class="badge">Bulk</span>
+            </div>
+            <p class="form-hint" style="margin-bottom:12px;">Paste multiple measurements, one per line. Format: <code>N30E,45,SE</code> (Quadrant) or <code>30/45</code> (Azimuth).</p>
+            <div class="calc-grid">
+              <div>
+                <label style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Input</label>
+                <textarea id="bulkInput" class="bulk-area" placeholder="N30E,45,SE&#10;S45W,30,NE&#10;30/45"></textarea>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-small" id="bulkConvert">🔄 Convert All</button>
+                  <button class="btn btn-ghost btn-small" id="bulkClear">🗑️ Clear</button>
+                </div>
+              </div>
+              <div>
+                <label style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Output</label>
+                <textarea id="bulkOutput" class="bulk-area" readonly placeholder="Results appear here…"></textarea>
+                <div class="btn-row">
+                  <button class="btn btn-ghost btn-small" id="bulkCopy">📋 Copy</button>
+                  <button class="btn btn-ghost btn-small" id="bulkExportCsv">⬇️ CSV</button>
+                  <button class="btn btn-ghost btn-small" id="bulkExportJson">⬇️ JSON</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: HISTORY ========== -->
+        <div class="tab-panel" id="panel-history" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🕐 Recent Conversions</h3>
+              <span class="badge">History</span>
+            </div>
+            <div id="historyList" class="history-list"></div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="btn btn-ghost btn-small" id="clearHistory">🗑️ Clear history</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: REFERENCE ========== -->
+        <div class="tab-panel" id="panel-reference" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📖 Notation Quick Reference</h3>
+              <span class="badge">Reference</span>
+            </div>
+            <table class="ref-table">
+              <thead><tr><th>Notation</th><th>Example</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>Quadrant</td><td><code>N30°E, 45°SE</code></td><td>Strike 30° east of north, dip 45° towards SE</td></tr>
+                <tr><td>Quadrant</td><td><code>S45°W, 30°NE</code></td><td>Strike 45° west of south, dip 30° towards NE</td></tr>
+                <tr><td>Azimuth / RHR</td><td><code>030/45</code></td><td>Strike 030°, dip 45° (right-hand rule)</td></tr>
+                <tr><td>Dip Direction / Dip</td><td><code>120/45</code></td><td>Dip direction 120°, dip 45°</td></tr>
+                <tr><td>Pole</td><td><code>120/45</code></td><td>Pole trend 120°, pole plunge 45°</td></tr>
+                <tr><td>Lineation</td><td><code>120/30</code></td><td>Trend 120°, plunge 30°</td></tr>
+                <tr><td>Rake / Pitch</td><td><code>45°</code></td><td>Lineation 45° from strike, measured in the plane</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📐 Key Formulas</h3>
+              <span class="badge">Math</span>
+            </div>
+            <table class="ref-table">
+              <thead><tr><th>Calculation</th><th>Formula</th></tr></thead>
+              <tbody>
+                <tr><td>Apparent dip</td><td><code>tan(α) = tan(δ) × sin(β)</code></td></tr>
+                <tr><td>Pole trend</td><td><code>strike + 90°</code></td></tr>
+                <tr><td>Pole plunge</td><td><code>90° − dip</code></td></tr>
+                <tr><td>Rake</td><td><code>tan(rake) = tan(plunge) / sin(angle)</code></td></tr>
+                <tr><td>True thickness</td><td><code>t = w × sin(δ − σ)</code></td></tr>
+                <tr><td>Dihedral angle</td><td><code>cos(θ) = |n₁ · n₂|</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>💡 Common Presets</h3>
+              <span class="badge">Presets</span>
+            </div>
+            <div class="presets-grid">
+              <button class="preset-btn" data-preset="q-N-30-E-45-SE">N30°E, 45°SE</button>
+              <button class="preset-btn" data-preset="q-S-45-W-30-NE">S45°W, 30°NE</button>
+              <button class="preset-btn" data-preset="q-N-0-E-90-E">N00°E, 90°E (Vertical)</button>
+              <button class="preset-btn" data-preset="q-N-60-W-15-SW">N60°W, 15°SW</button>
+              <button class="preset-btn" data-preset="a-120-60">120°/60°</button>
+              <button class="preset-btn" data-preset="a-270-45">270°/45°</button>
+              <button class="preset-btn" data-preset="a-0-90">000°/90° (Vertical)</button>
+              <button class="preset-btn" data-preset="a-180-10">180°/10° (Gentle)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB: TUTORIAL ========== -->
+        <div class="tab-panel" id="panel-tutorial" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🎓 Interactive Tutorial</h3>
+              <span class="badge">Learn</span>
+            </div>
+            <div class="tutorial-step">
+              <h4>1. What is Strike?</h4>
+              <p>Strike is the compass direction of the line formed by the intersection of a rock layer with a horizontal plane. It's always perpendicular to the dip direction. In quadrant notation, it's written as an angle from north or south towards east or west (e.g., N30°E). In azimuth notation, it's a number from 0° to 359° measured clockwise from north (e.g., 030°).</p>
+            </div>
+            <div class="tutorial-step">
+              <h4>2. What is Dip?</h4>
+              <p>Dip is the angle at which a rock layer tilts from horizontal, measured perpendicular to strike. It ranges from 0° (horizontal) to 90° (vertical). The dip direction is the compass direction towards which the layer slopes downward.</p>
+            </div>
+            <div class="tutorial-step">
+              <h4>3. Right-Hand Rule</h4>
+              <p>When you point your right thumb in the dip direction, your fingers curl in the strike direction. This convention is widely used in structural geology. In the RHR notation <code>030/45</code>, the strike is 030° and the dip is 45° — and the dip direction is always 90° clockwise from strike (here 120°).</p>
+            </div>
+            <div class="tutorial-step">
+              <h4>4. Apparent Dip</h4>
+              <p>When you view a tilted layer in a cross-section that isn't parallel to the dip direction, the layer appears to dip at a shallower angle than its true dip. This is called the apparent dip. It's always less than or equal to the true dip, reaching maximum when the cross-section is parallel to the dip direction.</p>
+            </div>
+            <div class="tutorial-step">
+              <h4>5. Pole to Plane</h4>
+              <p>The pole is the direction perpendicular (normal) to a plane. For a plane with strike S and dip D, the pole has trend S + 90° and plunge 90° − D. Poles are used in stereographic projection to represent planes as points, which is convenient for statistical analysis of many measurements.</p>
+            </div>
+            <div class="tutorial-step">
+              <h4>6. Three-Point Problem</h4>
+              <p>If you know the elevation and position of three points on the same planar bed (e.g., three outcrops), you can calculate the strike and dip of the bed. This is a classic field method. The tool solves it using the cross product of two vectors in the plane.</p>
+            </div>
+            <div class="tutorial-step">
+              <h4>7. Rake / Pitch</h4>
+              <p>Rake (also called pitch) is the angle between a lineation on a plane and the strike direction, measured within the plane. It ranges from 0° to 180°. A rake of 90° means the lineation is perpendicular to strike (i.e., along the dip direction).</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3>🔗 Share this conversion</h3>
+    <p>Copy this URL to share the current conversion:</p>
+    <div class="url-box" id="shareUrl"></div>
+    <button class="modal-close" id="closeModal">Close</button>
+  </div>
+</div>
+
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
+
+<script>
+'use strict';
+
+// ============================================================
+// STATE
+// ============================================================
+const STORAGE_KEY = 'structural_geology_state';
+const HISTORY_KEY = 'structural_geology_history';
+
+const State = {
+    lastConversion: null,
+    stereonetItems: [],
+    history: JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]').slice(0, 30)
+};
+
+// ============================================================
+// MATH HELPERS
+// ============================================================
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+
+function normAz(az) { return ((az % 360) + 360) % 360; }
+function round(n, d = 1) { const f = Math.pow(10, d); return Math.round(n * f) / f; }
+function pad3(n) { return String(Math.round(n)).padStart(3, '0'); }
+
+function quadrantToAzimuth(dir1, angle, dir2) {
+    if (dir1 === 'N' && dir2 === 'E') return angle;
+    if (dir1 === 'S' && dir2 === 'E') return 180 - angle;
+    if (dir1 === 'S' && dir2 === 'W') return 180 + angle;
+    if (dir1 === 'N' && dir2 === 'W') return 360 - angle;
+    return 0;
+}
+
+function azimuthToQuadrant(azimuth) {
+    azimuth = normAz(azimuth);
+    if (azimuth === 0) return { dir1: 'N', angle: 0, dir2: 'E', cardinal: 'N' };
+    if (azimuth === 90) return { dir1: 'S', angle: 0, dir2: 'E', cardinal: 'E' };
+    if (azimuth === 180) return { dir1: 'S', angle: 0, dir2: 'E', cardinal: 'S' };
+    if (azimuth === 270) return { dir1: 'S', angle: 0, dir2: 'W', cardinal: 'W' };
+    if (azimuth < 90) return { dir1: 'N', angle: azimuth, dir2: 'E' };
+    if (azimuth < 180) return { dir1: 'S', angle: 180 - azimuth, dir2: 'E' };
+    if (azimuth < 270) return { dir1: 'S', angle: azimuth - 180, dir2: 'W' };
+    return { dir1: 'N', angle: 360 - azimuth, dir2: 'W' };
+}
+
+function quadrantLabel(q) {
+    if (q.cardinal) return q.cardinal;
+    return q.dir1 + Math.round(q.angle) + '°' + q.dir2;
+}
+
+function azimuthToDirName(az) {
+    az = normAz(az);
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    const idx = Math.round(az / 45) % 8;
+    return dirs[idx];
+}
+
+const DIR_AZIMUTH = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
+
+// ============================================================
+// GEOMETRY: vector math for plane/line operations
+// ============================================================
+function strikeDipToNormal(strike, dip) {
+    // Normal vector (pointing downward into the lower hemisphere)
+    // Strike: azimuth of horizontal line in plane
+    // Dip: angle down from horizontal
+    const s = strike * DEG, d = dip * DEG;
+    // Strike unit vector: (sin s, cos s, 0)
+    // Dip direction unit vector: (sin(s+90°), cos(s+90°), 0) = (cos s, -sin s, 0)
+    // Normal = strike × dip_dir (or the other order depending on convention)
+    // Standard: normal points down-dip
+    const ns = Math.sin(s), cs = Math.cos(s);
+    const nds = Math.sin(s + Math.PI / 2), cds = Math.cos(s + Math.PI / 2);
+    // Normal perpendicular to both strike (in horizontal) and dip direction (tilted)
+    // Dip direction vector (tilted down): (nds * cos(d), cds * cos(d), -sin(d))
+    // Wait — let's use: normal = cross(strike_vec, dip_vec)
+    // strike_vec = (ns, cs, 0)  [x=East, y=North, z=Up]
+    // dip_vec = (nds * cos(d), cds * cos(d), -sin(d))
+    const sx = ns, sy = cs, sz = 0;
+    const dx = nds * Math.cos(d), dy = cds * Math.cos(d), dz = -Math.sin(d);
+    // cross(s, d)
+    const nx = sy * dz - sz * dy;
+    const ny = sz * dx - sx * dz;
+    const nz = sx * dy - sy * dx;
+    // Normalize
+    const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    return { x: nx / len, y: ny / len, z: nz / len };
+}
+
+function normalToStrikeDip(n) {
+    // n is a unit normal (x=East, y=North, z=Up)
+    // If n.z > 0, flip so it points downward (z < 0)
+    if (n.z > 0) { n = { x: -n.x, y: -n.y, z: -n.z }; }
+    // Dip = angle from horizontal = asin(-n.z)
+    const dip = Math.asin(Math.max(-1, Math.min(1, -n.z))) * RAD;
+    // Strike: direction of horizontal line in plane = perpendicular to horizontal projection of normal
+    // Horizontal projection of normal: (n.x, n.y) points in dip direction (or opposite)
+    // Strike azimuth = atan2(n.y, n.x) + 90° (right-hand rule: dip is 90° clockwise from strike)
+    let strike = Math.atan2(n.y, n.x) * RAD + 90;
+    strike = normAz(strike);
+    // Dip direction = strike + 90
+    return { strike, dip };
+}
+
+function poleFromPlane(strike, dip) {
+    // Pole = normal to plane, pointing down
+    const n = strikeDipToNormal(strike, dip);
+    // Convert normal to trend/plunge (trend = atan2(x, y), plunge = asin(-z) for downward)
+    // Wait: z is Up. Downward = -z. If n.z < 0, it's already downward-pointing.
+    // If n.z > 0, we should flip to get the lower-hemisphere pole.
+    let nx = n.x, ny = n.y, nz = n.z;
+    if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const plunge = Math.asin(Math.max(-1, Math.min(1, -nz))) * RAD;
+    let trend = Math.atan2(nx, ny) * RAD;
+    trend = normAz(trend);
+    return { trend, plunge };
+}
+
+function planeFromPole(trend, plunge) {
+    // Given pole trend/plunge, compute plane strike/dip
+    // Pole vector (pointing down)
+    const t = trend * DEG, p = plunge * DEG;
+    const n = { x: Math.sin(t) * Math.cos(p), y: Math.cos(t) * Math.cos(p), z: -Math.sin(p) };
+    return normalToStrikeDip(n);
+}
+
+function apparentDip(trueStrike, trueDip, sectionAz) {
+    // angle between section azimuth and dip direction
+    // apparent dip = atan(tan(trueDip) * sin(angle from strike))
+    // angle from strike = sectionAz - strike (or strike - sectionAz, abs)
+    let diff = normAz(sectionAz - trueStrike);
+    if (diff > 180) diff = 360 - diff;
+    const sinA = Math.abs(Math.sin(diff * DEG));
+    const appDip = Math.atan(Math.tan(trueDip * DEG) * sinA) * RAD;
+    return { apparentDip: appDip, angleFromStrike: diff };
+}
+
+function trueDipFromApparent(d1, a1, d2, a2) {
+    // Given two apparent dips a1 in direction d1, a2 in direction d2
+    // Solve for true strike (s) and true dip (delta)
+    // tan(a) = tan(delta) * sin(d - s)  [angle between dip direction and section]
+    // Actually: tan(a) = tan(delta) * sin(angle between section and strike)
+    // Let β1 = d1 - s, β2 = d2 - s
+    // tan(a1) = tan(delta) * sin(β1)
+    // tan(a2) = tan(delta) * sin(β2)
+    // Ratio: tan(a1)/tan(a2) = sin(β1)/sin(β2)
+    // where β1 = d1 - s, β2 = d2 - s
+    // We can solve numerically for s, then delta.
+    const ta1 = Math.tan(a1 * DEG), ta2 = Math.tan(a2 * DEG);
+    if (ta1 === 0 || ta2 === 0) return null;
+    const ratio = ta1 / ta2;
+    // Try all strike values 0-360, find s that minimizes |sin(β1)/sin(β2) - ratio|
+    // Or solve analytically:
+    // sin(β1) = ratio * sin(β2)
+    // sin(d1 - s) = ratio * sin(d2 - s)
+    // Expand: sin(d1)cos(s) - cos(d1)sin(s) = ratio * (sin(d2)cos(s) - cos(d2)sin(s))
+    // (sin(d1) - ratio*sin(d2))cos(s) = (cos(d1) - ratio*cos(d2))sin(s)
+    // tan(s) = (sin(d1) - ratio*sin(d2)) / (cos(d1) - ratio*cos(d2))
+    const num = Math.sin(d1 * DEG) - ratio * Math.sin(d2 * DEG);
+    const den = Math.cos(d1 * DEG) - ratio * Math.cos(d2 * DEG);
+    let s = Math.atan2(num, den) * RAD;
+    s = normAz(s);
+    // Now compute delta from tan(a1) = tan(delta) * sin(d1 - s)
+    const sinB1 = Math.sin((d1 - s) * DEG);
+    if (Math.abs(sinB1) < 1e-6) return null;
+    const tanDelta = ta1 / sinB1;
+    const delta = Math.atan(Math.abs(tanDelta)) * RAD;
+    // Determine dip direction: check sign
+    // If sin(d1 - s) and tan(a1) have same sign, dip direction = s + 90; else s - 90
+    // Actually: tan(a1) = tan(delta) * sin(d1 - s). If sin(d1-s) > 0, a1 > 0.
+    // The dip direction is s + 90 if the sign works out.
+    // Let's just compute: dip direction is where the plane dips.
+    // If tanDelta > 0 (which means true dip direction aligns with d1-s being positive),
+    // dip direction = s + 90°; if sinB1 < 0 (tanDelta negative means we need flip),
+    // dip direction = s - 90°. But we take |tanDelta| so dip direction depends on sign of sinB1.
+    // Simpler: dip direction = s + 90° if sinB1 > 0, else s - 90°.
+    let dipDir = sinB1 > 0 ? normAz(s + 90) : normAz(s - 90);
+    // Ensure dip direction is consistent with tan(a1) > 0 (always positive for a1 > 0)
+    // Actually tan(a1) = tan(delta) * sin(d1 - s). For a1 > 0, tan(a1) > 0, so sin(d1-s) > 0
+    // and tan(delta) > 0. dip direction = s + 90 if sin(d1-s) > 0.
+    return { strike: s, dip: delta, dipDirection: dipDir };
+}
+
+function threePointPlane(p1, p2, p3) {
+    // Vectors from p1 to p2 and p1 to p3
+    const v1 = { x: p2.x - p1.x, y: p2.y - p1.y, z: p2.z - p1.z };
+    const v2 = { x: p3.x - p1.x, y: p3.y - p1.y, z: p3.z - p1.z };
+    // Normal = v1 × v2
+    const n = {
+        x: v1.y * v2.z - v1.z * v2.y,
+        y: v1.z * v2.x - v1.x * v2.z,
+        z: v1.x * v2.y - v1.y * v2.x
+    };
+    const len = Math.sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+    if (len < 1e-9) return null;
+    n.x /= len; n.y /= len; n.z /= len;
+    const sd = normalToStrikeDip(n);
+    // Plane equation: n.x*(x-p1.x) + n.y*(y-p1.y) + n.z*(z-p1.z) = 0
+    // => n.x*x + n.y*y + n.z*z = n.x*p1.x + n.y*p1.y + n.z*p1.z = d
+    const d = n.x * p1.x + n.y * p1.y + n.z * p1.z;
+    return { strike: sd.strike, dip: sd.dip, normal: n, d };
+}
+
+function rakeFromLineation(strike, dip, trend, plunge) {
+    // Rake = angle in the plane from strike to the lineation
+    // Both strike and lineation directions are unit vectors on the plane
+    // Strike vector (horizontal): (sin s, cos s, 0)
+    const s = strike * DEG;
+    const strikeVec = { x: Math.sin(s), y: Math.cos(s), z: 0 };
+    // Lineation vector (trend/plunge)
+    const t = trend * DEG, p = plunge * DEG;
+    const lineVec = { x: Math.sin(t) * Math.cos(p), y: Math.cos(t) * Math.cos(p), z: -Math.sin(p) };
+    // Check lineation is in the plane: dot with normal should be ~0
+    // Compute dot with strike
+    const dot = strikeVec.x * lineVec.x + strikeVec.y * lineVec.y + strikeVec.z * lineVec.z;
+    // Angle = acos(dot) but need to determine if > 90° (i.e., if angle > 90°)
+    const angle = Math.acos(Math.max(-1, Math.min(1, dot))) * RAD;
+    // Determine if lineation is on the dip direction side or opposite side
+    // Dip direction vector
+    const dd = strike + 90;
+    const ddRad = dd * DEG;
+    const dipVec = { x: Math.sin(ddRad) * Math.cos(dip * DEG), y: Math.cos(ddRad) * Math.cos(dip * DEG), z: -Math.sin(dip * DEG) };
+    const dotDip = lineVec.x * dipVec.x + lineVec.y * dipVec.y + lineVec.z * dipVec.z;
+    // If lineation is closer to dip direction (dotDip > 0), rake = angle
+    // If closer to opposite (-dip direction), rake = 180 - angle
+    const rake = dotDip > 0 ? angle : 180 - angle;
+    return rake;
+}
+
+function lineationFromRake(strike, dip, rake) {
+    // Given plane (strike/dip) and rake, compute trend/plunge
+    // Strike vector
+    const s = strike * DEG;
+    const strikeVec = { x: Math.sin(s), y: Math.cos(s), z: 0 };
+    // Dip direction vector (downward)
+    const ddRad = (strike + 90) * DEG;
+    const dipVec = { x: Math.sin(ddRad) * Math.cos(dip * DEG), y: Math.cos(ddRad) * Math.cos(dip * DEG), z: -Math.sin(dip * DEG) };
+    // Lineation = strikeVec * cos(rake) + dipVec * sin(rake)
+    const r = rake * DEG;
+    const lineVec = {
+        x: strikeVec.x * Math.cos(r) + dipVec.x * Math.sin(r),
+        y: strikeVec.y * Math.cos(r) + dipVec.y * Math.sin(r),
+        z: strikeVec.z * Math.cos(r) + dipVec.z * Math.sin(r)
+    };
+    // If rake > 90°, the lineation is on the opposite side of dip direction
+    // Actually: rake 0-90 goes from strike toward dip; 90-180 goes from strike away from dip
+    // For rake > 90, use 180 - rake on the opposite side
+    if (rake > 90) {
+        const r2 = (180 - rake) * DEG;
+        lineVec.x = -strikeVec.x * Math.cos(r2) + dipVec.x * Math.sin(r2);
+        lineVec.y = -strikeVec.y * Math.cos(r2) + dipVec.y * Math.sin(r2);
+        lineVec.z = -strikeVec.z * Math.cos(r2) + dipVec.z * Math.sin(r2);
+    }
+    const plunge = Math.asin(Math.max(-1, Math.min(1, -lineVec.z))) * RAD;
+    let trend = Math.atan2(lineVec.x, lineVec.y) * RAD;
+    trend = normAz(trend);
+    return { trend, plunge };
+}
+
+function angleBetweenPlanes(s1, d1, s2, d2) {
+    const n1 = strikeDipToNormal(s1, d1);
+    const n2 = strikeDipToNormal(s2, d2);
+    const dot = n1.x * n2.x + n1.y * n2.y + n1.z * n2.z;
+    const angle = Math.acos(Math.max(-1, Math.min(1, Math.abs(dot)))) * RAD;
+    return angle;
+}
+
+function intersectionOfPlanes(s1, d1, s2, d2) {
+    const n1 = strikeDipToNormal(s1, d1);
+    const n2 = strikeDipToNormal(s2, d2);
+    // Cross product of normals
+    const x = n1.y * n2.z - n1.z * n2.y;
+    const y = n1.z * n2.x - n1.x * n2.z;
+    const z = n1.x * n2.y - n1.y * n2.x;
+    const len = Math.sqrt(x * x + y * y + z * z);
+    if (len < 1e-9) return null;
+    const ux = x / len, uy = y / len, uz = z / len;
+    // Convert to trend/plunge (lower hemisphere)
+    let nx = ux, ny = uy, nz = uz;
+    if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const plunge = Math.asin(Math.max(-1, Math.min(1, -nz))) * RAD;
+    let trend = Math.atan2(nx, ny) * RAD;
+    trend = normAz(trend);
+    return { trend, plunge };
+}
+
+function trueThickness(width, dip, slope, angleBetween) {
+    // Simplified formula: t = w * sin(dip - slope) / cos(angleBetween)
+    // More accurate: t = w * (sin(dip) * cos(slope) - cos(dip) * sin(slope) * cos(angle)) ... 
+    // Standard formula (from Compton): t = w * sin(dip - slope) when angleBetween = 90°
+    // General: t = w * sin(dip) * cos(slope) - w * cos(dip) * sin(slope) * cos(angle)
+    const d = dip * DEG, s = slope * DEG, a = angleBetween * DEG;
+    const t = width * (Math.sin(d) * Math.cos(s) - Math.cos(d) * Math.sin(s) * Math.cos(a));
+    return Math.abs(t);
+}
+
+// ============================================================
+// UI UTILITIES
+// ============================================================
+let toastTimer;
+function showToast(msg, type = 'info') {
+    const existing = document.querySelector('.studio-toast');
+    if (existing) existing.remove();
+    if (toastTimer) clearTimeout(toastTimer);
+    const toast = document.createElement('div');
+    toast.className = `studio-toast studio-toast-${type}`;
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 2000);
+}
+
+async function copyToClipboard(text, label) {
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast(`✓ ${label} copied!`, 'success');
+    } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast(`✓ ${label} copied!`, 'success');
+    }
+}
+
+function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`✓ Downloaded ${filename}`, 'success');
+}
+
+function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+}
+function hideError() {
+    document.getElementById('errorMsg').classList.remove('show');
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function initTabs() {
+    document.querySelectorAll('.tool-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tool-tab').forEach(t => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            const panel = document.getElementById('panel-' + tab.dataset.tab);
+            if (panel) panel.classList.add('active');
+            hideError();
+        });
+    });
+    // Deep link
+    if (location.hash.startsWith('#tab=')) {
+        const t = location.hash.slice(5);
+        const tab = document.querySelector(`.tool-tab[data-tab="${t}"]`);
+        if (tab) tab.click();
+    }
+}
+
+// ============================================================
+// CONVERTER TAB
+// ============================================================
+function initConverter() {
+    document.getElementById('convertQtoA').addEventListener('click', convertQtoA);
+    document.getElementById('convertAtoQ').addEventListener('click', convertAtoQ);
+    document.getElementById('resetQ').addEventListener('click', resetQ);
+    document.getElementById('resetA').addEventListener('click', resetA);
+    document.getElementById('copyConverterResult').addEventListener('click', () => {
+        copyToClipboard(document.getElementById('converterResult').textContent, 'Result');
+    });
+    document.getElementById('invertStrike').addEventListener('click', invertStrike);
+    document.getElementById('flipDip').addEventListener('click', flipDip);
+    document.getElementById('copyFullReport').addEventListener('click', copyFullReport);
+    // Live update
+    ['strikeDir1', 'strikeAngle', 'strikeDir2', 'dipAngle', 'dipDirection'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => { hideError(); debouncedConvertQtoA(); });
+    });
+    ['azimuthStrike', 'azimuthDip', 'azimuthDipDir'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => { hideError(); debouncedConvertAtoQ(); });
+    });
+    loadConverterState();
+}
+
+let qToATimer, aToQTimer;
+function debouncedConvertQtoA() { clearTimeout(qToATimer); qToATimer = setTimeout(convertQtoA, 200); }
+function debouncedConvertAtoQ() { clearTimeout(aToQTimer); aToQTimer = setTimeout(convertAtoQ, 200); }
+
+function convertQtoA() {
+    try {
+        const dir1 = document.getElementById('strikeDir1').value;
+        const angle = parseFloat(document.getElementById('strikeAngle').value);
+        const dir2 = document.getElementById('strikeDir2').value;
+        const dipAngle = parseFloat(document.getElementById('dipAngle').value);
+        const dipDir = document.getElementById('dipDirection').value;
+
+        if (isNaN(angle) || angle < 0 || angle > 90) { showError('Strike angle must be 0-90°'); return; }
+        if (isNaN(dipAngle) || dipAngle < 0 || dipAngle > 90) { showError('Dip angle must be 0-90°'); return; }
+
+        const strikeAz = quadrantToAzimuth(dir1, angle, dir2);
+        const dipDirAz = DIR_AZIMUTH[dipDir];
+        // Validate dip direction is 90° from strike
+        const delta = normAz(dipDirAz - strikeAz);
+        if (Math.abs(delta - 90) > 1 && Math.abs(delta - 270) > 1) {
+            showError(`Dip direction (${dipDir}) is not 90° from strike (${pad3(strikeAz)}°). Check inputs.`);
+            return;
+        }
+        const quad = azimuthToQuadrant(strikeAz);
+        const dipDirName = azimuthToDirName(dipDirAz);
+        State.lastConversion = { type: 'q2a', strikeAz, dip: dipAngle, dipDir: dipDirAz, quad };
+        renderConverterResult({
+            label: 'Azimuth / Right-Hand Rule',
+            value: `${pad3(strikeAz)} / ${Math.round(dipAngle)}`,
+            explanation: `Strike ${pad3(strikeAz)}°, Dip ${Math.round(dipAngle)}° towards ${dipDirName} (${pad3(dipDirAz)}°)`,
+            strikeAz, dipAngle, dipDirAz, quad
+        });
+        saveConverterState();
+        addHistory({ type: 'Quadrant → Azimuth', value: `${pad3(strikeAz)}/${Math.round(dipAngle)}`, detail: `${quadrantLabel(quad)}, ${Math.round(dipAngle)}°${dipDirName}` });
+    } catch (e) { showError(e.message); }
+}
+
+function convertAtoQ() {
+    try {
+        const strikeAz = parseFloat(document.getElementById('azimuthStrike').value);
+        const dipAngle = parseFloat(document.getElementById('azimuthDip').value);
+        const dipDirSel = document.getElementById('azimuthDipDir').value;
+
+        if (isNaN(strikeAz) || strikeAz < 0 || strikeAz >= 360) { showError('Strike azimuth must be 0-359°'); return; }
+        if (isNaN(dipAngle) || dipAngle < 0 || dipAngle > 90) { showError('Dip angle must be 0-90°'); return; }
+
+        const quad = azimuthToQuadrant(strikeAz);
+        let dipDirAz;
+        if (dipDirSel === 'rhr') {
+            dipDirAz = normAz(strikeAz + 90);
+        } else {
+            dipDirAz = DIR_AZIMUTH[dipDirSel];
+            const delta = normAz(dipDirAz - strikeAz);
+            if (Math.abs(delta - 90) > 1 && Math.abs(delta - 270) > 1) {
+                showError(`Dip direction (${dipDirSel}) is not 90° from strike (${pad3(strikeAz)}°). Check inputs.`);
+                return;
+            }
+        }
+        const dipDirName = azimuthToDirName(dipDirAz);
+        const label = quadrantLabel(quad);
+        State.lastConversion = { type: 'a2q', strikeAz, dip: dipAngle, dipDir: dipDirAz, quad };
+        renderConverterResult({
+            label: 'Quadrant Notation',
+            value: `${label}, ${Math.round(dipAngle)}°${dipDirName}`,
+            explanation: `Strike ${label}, Dip ${Math.round(dipAngle)}° towards ${dipDirName} (${pad3(dipDirAz)}°)`,
+            strikeAz, dipAngle, dipDirAz, quad
+        });
+        saveConverterState();
+        addHistory({ type: 'Azimuth → Quadrant', value: `${label}, ${Math.round(dipAngle)}°${dipDirName}`, detail: `${pad3(strikeAz)}/${Math.round(dipAngle)}` });
+    } catch (e) { showError(e.message); }
+}
+
+function renderConverterResult({ label, value, explanation, strikeAz, dipAngle, dipDirAz, quad }) {
+    document.getElementById('converterResultLabel').textContent = label;
+    document.getElementById('converterResult').textContent = value;
+    document.getElementById('converterExplanation').textContent = explanation;
+    document.getElementById('resStrikeAz').textContent = pad3(strikeAz) + '°';
+    document.getElementById('resDipAngle').textContent = Math.round(dipAngle) + '°';
+    document.getElementById('resDipDir').textContent = pad3(dipDirAz) + '° (' + azimuthToDirName(dipDirAz) + ')';
+    document.getElementById('resQuadrant').textContent = quadrantLabel(quad);
+    document.getElementById('resDipDirDip').textContent = `${pad3(dipDirAz)}/${Math.round(dipAngle)}`;
+    document.getElementById('resRHR').textContent = `${pad3(strikeAz)}/${Math.round(dipAngle)}`;
+    document.getElementById('converterResults').style.display = 'block';
+    drawCompass(strikeAz, dipDirAz, dipAngle);
+    drawBlock(strikeAz, dipAngle);
+}
+
+function invertStrike() {
+    if (!State.lastConversion) return;
+    const s = State.lastConversion.strikeAz;
+    const newStrike = normAz(s + 180);
+    if (State.lastConversion.type === 'a2q') {
+        document.getElementById('azimuthStrike').value = newStrike;
+        convertAtoQ();
+    } else {
+        // For q2a, set the azimuth input in the other mode? Easier: just update display
+        State.lastConversion.strikeAz = newStrike;
+        State.lastConversion.quad = azimuthToQuadrant(newStrike);
+        renderConverterResult({
+            label: 'Azimuth / Right-Hand Rule',
+            value: `${pad3(newStrike)} / ${Math.round(State.lastConversion.dip)}`,
+            explanation: `Strike ${pad3(newStrike)}°, Dip ${Math.round(State.lastConversion.dip)}° towards ${azimuthToDirName(State.lastConversion.dipDir)} (${pad3(State.lastConversion.dipDir)}°)`,
+            ...State.lastConversion
+        });
+        showToast('↔️ Strike inverted (+180°)', 'success');
+    }
+}
+
+function flipDip() {
+    if (!State.lastConversion) return;
+    const newDipDir = normAz(State.lastConversion.dipDir + 180);
+    const dipDirName = azimuthToDirName(newDipDir);
+    State.lastConversion.dipDir = newDipDir;
+    // Update quadrant if in q2a
+    if (State.lastConversion.type === 'q2a') {
+        // Find dipDirection select that matches
+        const sel = document.getElementById('dipDirection');
+        for (const opt of sel.options) {
+            if (DIR_AZIMUTH[opt.value] === newDipDir) { sel.value = opt.value; break; }
+        }
+    }
+    renderConverterResult({
+        label: State.lastConversion.type === 'a2q' ? 'Quadrant Notation' : 'Azimuth / Right-Hand Rule',
+        value: State.lastConversion.type === 'a2q'
+            ? `${quadrantLabel(State.lastConversion.quad)}, ${Math.round(State.lastConversion.dip)}°${dipDirName}`
+            : `${pad3(State.lastConversion.strikeAz)} / ${Math.round(State.lastConversion.dip)}`,
+        explanation: `Strike ${State.lastConversion.type === 'a2q' ? quadrantLabel(State.lastConversion.quad) : pad3(State.lastConversion.strikeAz) + '°'}, Dip ${Math.round(State.lastConversion.dip)}° towards ${dipDirName} (${pad3(newDipDir)}°)`,
+        ...State.lastConversion
+    });
+    showToast('↕️ Dip direction flipped (+180°)', 'success');
+}
+
+function copyFullReport() {
+    if (!State.lastConversion) return;
+    const c = State.lastConversion;
+    const report = [
+        `Structural Geology Conversion Report`,
+        `=====================================`,
+        ``,
+        `Strike: ${quadrantLabel(c.quad)} (${pad3(c.strikeAz)}°)`,
+        `Dip: ${Math.round(c.dip)}° towards ${azimuthToDirName(c.dipDir)} (${pad3(c.dipDir)}°)`,
+        `Right-Hand Rule: ${pad3(c.strikeAz)}/${Math.round(c.dip)}`,
+        `Dip Direction / Dip: ${pad3(c.dipDir)}/${Math.round(c.dip)}`,
+        ``,
+        `Generated from sasmitadhikari.com.np — 100% client-side`
+    ].join('\n');
+    copyToClipboard(report, 'Full report');
+}
+
+function resetQ() {
+    document.getElementById('strikeDir1').value = 'N';
+    document.getElementById('strikeAngle').value = 30;
+    document.getElementById('strikeDir2').value = 'E';
+    document.getElementById('dipAngle').value = 45;
+    document.getElementById('dipDirection').value = 'SE';
+    document.getElementById('converterResults').style.display = 'none';
+    hideError();
+}
+function resetA() {
+    document.getElementById('azimuthStrike').value = 30;
+    document.getElementById('azimuthDip').value = 45;
+    document.getElementById('azimuthDipDir').value = 'rhr';
+    document.getElementById('converterResults').style.display = 'none';
+    hideError();
+}
+
+function saveConverterState() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            q: {
+                dir1: document.getElementById('strikeDir1').value,
+                angle: document.getElementById('strikeAngle').value,
+                dir2: document.getElementById('strikeDir2').value,
+                dipAngle: document.getElementById('dipAngle').value,
+                dipDir: document.getElementById('dipDirection').value
+            },
+            a: {
+                strike: document.getElementById('azimuthStrike').value,
+                dip: document.getElementById('azimuthDip').value,
+                dipDir: document.getElementById('azimuthDipDir').value
+            }
+        }));
+    } catch (e) {}
+}
+function loadConverterState() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!s) return;
+        if (s.q) {
+            document.getElementById('strikeDir1').value = s.q.dir1;
+            document.getElementById('strikeAngle').value = s.q.angle;
+            document.getElementById('strikeDir2').value = s.q.dir2;
+            document.getElementById('dipAngle').value = s.q.dipAngle;
+            document.getElementById('dipDirection').value = s.q.dipDir;
+        }
+        if (s.a) {
+            document.getElementById('azimuthStrike').value = s.a.strike;
+            document.getElementById('azimuthDip').value = s.a.dip;
+            document.getElementById('azimuthDipDir').value = s.a.dipDir;
+        }
+    } catch (e) {}
+}
+
+function drawCompass(strikeAz, dipAz, dipAngle) {
+    const svg = document.getElementById('compassSvg');
+    if (!svg) return;
+    const cx = 100, cy = 100, r = 80;
+    const strikeRad = (strikeAz - 90) * DEG;
+    const dipRad = (dipAz - 90) * DEG;
+    const sx1 = cx + r * Math.cos(strikeRad), sy1 = cy + r * Math.sin(strikeRad);
+    const sx2 = cx - r * Math.cos(strikeRad), sy2 = cy - r * Math.sin(strikeRad);
+    const dx = cx + (r * 0.7) * Math.cos(dipRad), dy = cy + (r * 0.7) * Math.sin(dipRad);
+    const tickLen = 8, tickRad = dipRad + Math.PI / 2;
+    const tx1 = dx + tickLen * Math.cos(tickRad), ty1 = dy + tickLen * Math.sin(tickRad);
+    const tx2 = dx - tickLen * Math.cos(tickRad), ty2 = dy - tickLen * Math.sin(tickRad);
+
+    let html = '';
+    html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border-subtle, #ccc)" stroke-width="2"/>`;
+    html += `<circle cx="${cx}" cy="${cy}" r="${r - 10}" fill="none" stroke="var(--border-subtle, #ccc)" stroke-width="1" stroke-dasharray="2,4"/>`;
+    html += `<text x="${cx}" y="${cy - r - 8}" text-anchor="middle" fill="var(--accent, #d4a373)" font-size="14" font-weight="700">N</text>`;
+    html += `<text x="${cx + r + 10}" y="${cy + 5}" text-anchor="middle" fill="var(--text-muted, #888)" font-size="12" font-weight="600">E</text>`;
+    html += `<text x="${cx}" y="${cy + r + 15}" text-anchor="middle" fill="var(--text-muted, #888)" font-size="12" font-weight="600">S</text>`;
+    html += `<text x="${cx - r - 10}" y="${cy + 5}" text-anchor="middle" fill="var(--text-muted, #888)" font-size="12" font-weight="600">W</text>`;
+    [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].forEach(deg => {
+        const rad = (deg - 90) * DEG;
+        const x1 = cx + (r - 5) * Math.cos(rad), y1 = cy + (r - 5) * Math.sin(rad);
+        const x2 = cx + r * Math.cos(rad), y2 = cy + r * Math.sin(rad);
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--border-subtle, #ccc)" stroke-width="1.5"/>`;
+    });
+    html += `<line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="var(--accent, #d4a373)" stroke-width="3" stroke-linecap="round"/>`;
+    html += `<line x1="${cx}" y1="${cy}" x2="${dx}" y2="${dy}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>`;
+    html += `<line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>`;
+    html += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--text-primary, #111)" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">${Math.round(dipAngle)}°</text>`;
+    html += `<circle cx="${cx}" cy="${cy}" r="3" fill="var(--accent, #d4a373)"/>`;
+    svg.innerHTML = html;
+}
+
+function drawBlock(strikeAz, dipAngle) {
+    const svg = document.getElementById('blockSvg');
+    if (!svg) return;
+    // Isometric block diagram showing the tilted plane
+    const W = 300, H = 220;
+    const cx = W / 2, cy = H / 2 + 10;
+    const size = 70;
+    // Isometric projection: x-axis (East) → 30° down-right, y-axis (North) → 30° down-left, z → up
+    const isoX = (x, y, z) => cx + (x - y) * Math.cos(Math.PI / 6) * 0.8;
+    const isoY = (x, y, z) => cy + (x + y) * Math.sin(Math.PI / 6) * 0.8 - z * 0.8;
+
+    // Draw a block with top face tilted by dip
+    // Simpler: draw a cube with top face replaced by tilted plane
+    let html = '';
+    // Bottom face
+    const b1 = { x: 0, y: 0, z: 0 }, b2 = { x: size, y: 0, z: 0 }, b3 = { x: size, y: size, z: 0 }, b4 = { x: 0, y: size, z: 0 };
+    // Top face — tilted by dip along the strike-perpendicular direction
+    const dipR = dipAngle * DEG;
+    const dz = size * Math.tan(dipR); // height difference across the block
+    const strikeR = (strikeAz - 90) * DEG;
+    // Direction perpendicular to strike (dip direction)
+    const ddx = Math.cos(strikeR), ddy = -Math.sin(strikeR);
+    const t1 = { x: 0, y: 0, z: size / 2 + (ddx * 0 + ddy * 0) * dz };
+    const t2 = { x: size, y: 0, z: size / 2 + (ddx * size + ddy * 0) * dz };
+    const t3 = { x: size, y: size, z: size / 2 + (ddx * size + ddy * size) * dz };
+    const t4 = { x: 0, y: size, z: size / 2 + (ddx * 0 + ddy * size) * dz };
+
+    // Helper to draw a quad
+    const quad = (p, fill, stroke) => {
+        const pts = p.map(v => `${isoX(v.x, v.y, v.z)},${isoY(v.x, v.y, v.z)}`).join(' ');
+        return `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    };
+    // Bottom edges
+    html += `<line x1="${isoX(b1.x, b1.y, b1.z)}" y1="${isoY(b1.x, b1.y, b1.z)}" x2="${isoX(b2.x, b2.y, b2.z)}" y2="${isoY(b2.x, b2.y, b2.z)}" stroke="var(--border-subtle, #ccc)" stroke-width="1"/>`;
+    html += `<line x1="${isoX(b2.x, b2.y, b2.z)}" y1="${isoY(b2.x, b2.y, b2.z)}" x2="${isoX(b3.x, b3.y, b3.z)}" y2="${isoY(b3.x, b3.y, b3.z)}" stroke="var(--border-subtle, #ccc)" stroke-width="1"/>`;
+    html += `<line x1="${isoX(b3.x, b3.y, b3.z)}" y1="${isoY(b3.x, b3.y, b3.z)}" x2="${isoX(b4.x, b4.y, b4.z)}" y2="${isoY(b4.x, b4.y, b4.z)}" stroke="var(--border-subtle, #ccc)" stroke-width="1"/>`;
+    html += `<line x1="${isoX(b4.x, b4.y, b4.z)}" y1="${isoY(b4.x, b4.y, b4.z)}" x2="${isoX(b1.x, b1.y, b1.z)}" y2="${isoY(b1.x, b1.y, b1.z)}" stroke="var(--border-subtle, #ccc)" stroke-width="1"/>`;
+    // Vertical edges
+    [[b1, t1], [b2, t2], [b3, t3], [b4, t4]].forEach(([b, t]) => {
+        html += `<line x1="${isoX(b.x, b.y, b.z)}" y1="${isoY(b.x, b.y, b.z)}" x2="${isoX(t.x, t.y, t.z)}" y2="${isoY(t.x, t.y, t.z)}" stroke="var(--border-subtle, #ccc)" stroke-width="1"/>`;
+    });
+    // Top face (tilted)
+    html += quad([t1, t2, t3, t4], 'rgba(212, 163, 115, 0.3)', 'var(--accent, #d4a373)');
+    // Compass label
+    html += `<text x="${W - 10}" y="20" text-anchor="end" fill="var(--text-muted, #888)" font-size="10" font-family="JetBrains Mono, monospace">N ↑</text>`;
+    html += `<text x="${cx}" y="${H - 10}" text-anchor="middle" fill="var(--text-muted, #888)" font-size="10" font-family="JetBrains Mono, monospace">Strike ${pad3(strikeAz)}° · Dip ${Math.round(dipAngle)}°</text>`;
+    svg.innerHTML = html;
+}
+
+// ============================================================
+// APPARENT DIP TAB
+// ============================================================
+function initApparent() {
+    document.getElementById('calcApparentDip').addEventListener('click', () => {
+        hideError();
+        try {
+            const s = parseFloat(document.getElementById('appTrueStrike').value);
+            const d = parseFloat(document.getElementById('appTrueDip').value);
+            const az = parseFloat(document.getElementById('appSectionAz').value);
+            if ([s, d, az].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            if (d < 0 || d > 90) { showError('Dip must be 0-90°'); return; }
+            const res = apparentDip(s, d, az);
+            document.getElementById('apparentResult').textContent = round(res.apparentDip, 1) + '°';
+            document.getElementById('apparentExplanation').textContent = `Apparent dip in direction ${pad3(az)}° from true strike ${pad3(s)}° / dip ${Math.round(d)}°`;
+            document.getElementById('appTrueDipRes').textContent = Math.round(d) + '°';
+            document.getElementById('appSectionRes').textContent = pad3(az) + '°';
+            document.getElementById('appAngleRes').textContent = round(res.angleFromStrike, 1) + '°';
+            document.getElementById('appDipRes').textContent = round(res.apparentDip, 1) + '°';
+            document.getElementById('apparentResults').style.display = 'block';
+            addHistory({ type: 'Apparent Dip', value: round(res.apparentDip, 1) + '°', detail: `True ${pad3(s)}/${Math.round(d)} → Section ${pad3(az)}` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('copyApparent').addEventListener('click', () => copyToClipboard(document.getElementById('apparentResult').textContent, 'Apparent dip'));
+    document.getElementById('calcTrueFromApparent').addEventListener('click', () => {
+        hideError();
+        try {
+            const d1 = parseFloat(document.getElementById('app1Dir').value);
+            const a1 = parseFloat(document.getElementById('app1Dip').value);
+            const d2 = parseFloat(document.getElementById('app2Dir').value);
+            const a2 = parseFloat(document.getElementById('app2Dip').value);
+            if ([d1, a1, d2, a2].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            if (Math.abs(d1 - d2) < 1) { showError('Directions must be different'); return; }
+            const res = trueDipFromApparent(d1, a1, d2, a2);
+            if (!res) { showError('Cannot compute — check inputs'); return; }
+            const quad = azimuthToQuadrant(res.strike);
+            document.getElementById('trueFromAppResult').textContent = `${quadrantLabel(quad)}, ${round(res.dip, 1)}°${azimuthToDirName(res.dipDirection)}`;
+            document.getElementById('trueFromAppExplanation').textContent = `True strike ${pad3(res.strike)}°, dip ${round(res.dip, 1)}° towards ${azimuthToDirName(res.dipDirection)} (${pad3(res.dipDirection)}°)`;
+            document.getElementById('trueStrikeRes').textContent = pad3(res.strike) + '°';
+            document.getElementById('trueDipRes').textContent = round(res.dip, 1) + '°';
+            document.getElementById('trueDipDirRes').textContent = pad3(res.dipDirection) + '° (' + azimuthToDirName(res.dipDirection) + ')';
+            document.getElementById('trueQuadrantRes').textContent = quadrantLabel(quad);
+            document.getElementById('trueFromAppResults').style.display = 'block';
+            addHistory({ type: 'True from 2 Apparent', value: `${pad3(res.strike)}/${round(res.dip, 1)}`, detail: `App1 ${pad3(d1)}/${a1}°, App2 ${pad3(d2)}/${a2}°` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('copyTrueFromApp').addEventListener('click', () => copyToClipboard(document.getElementById('trueFromAppResult').textContent, 'True orientation'));
+}
+
+// ============================================================
+// THREE-POINT TAB
+// ============================================================
+function initThreePoint() {
+    document.getElementById('calcThreePoint').addEventListener('click', () => {
+        hideError();
+        try {
+            const p1 = { x: parseFloat(document.getElementById('ptAx').value), y: parseFloat(document.getElementById('ptAy').value), z: parseFloat(document.getElementById('ptAz').value) };
+            const p2 = { x: parseFloat(document.getElementById('ptBx').value), y: parseFloat(document.getElementById('ptBy').value), z: parseFloat(document.getElementById('ptBz').value) };
+            const p3 = { x: parseFloat(document.getElementById('ptCx').value), y: parseFloat(document.getElementById('ptCy').value), z: parseFloat(document.getElementById('ptCz').value) };
+            if ([p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p3.x, p3.y, p3.z].some(v => isNaN(v))) { showError('Fill all coordinates'); return; }
+            const res = threePointPlane(p1, p2, p3);
+            if (!res) { showError('Points are collinear — no plane'); return; }
+            const quad = azimuthToQuadrant(res.strike);
+            const dipDir = normAz(res.strike + 90);
+            document.getElementById('threePointResult').textContent = `${quadrantLabel(quad)}, ${round(res.dip, 1)}°${azimuthToDirName(dipDir)}`;
+            document.getElementById('threePointExplanation').textContent = `Strike ${pad3(res.strike)}°, Dip ${round(res.dip, 1)}° towards ${azimuthToDirName(dipDir)} (${pad3(dipDir)}°)`;
+            document.getElementById('tpStrike').textContent = pad3(res.strike) + '°';
+            document.getElementById('tpDip').textContent = round(res.dip, 1) + '°';
+            document.getElementById('tpDipDir').textContent = pad3(dipDir) + '°';
+            document.getElementById('tpEq').textContent = `${res.normal.x.toFixed(3)}x + ${res.normal.y.toFixed(3)}y + ${res.normal.z.toFixed(3)}z = ${res.d.toFixed(3)}`;
+            document.getElementById('threePointResults').style.display = 'block';
+            addHistory({ type: 'Three-Point', value: `${pad3(res.strike)}/${round(res.dip, 1)}`, detail: 'Plane from 3 points' });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('copyThreePoint').addEventListener('click', () => copyToClipboard(document.getElementById('threePointResult').textContent, 'Plane'));
+}
+
+// ============================================================
+// POLE TAB
+// ============================================================
+function initPole() {
+    document.getElementById('calcPole').addEventListener('click', () => {
+        hideError();
+        try {
+            const s = parseFloat(document.getElementById('poleStrike').value);
+            const d = parseFloat(document.getElementById('poleDip').value);
+            if ([s, d].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            const p = poleFromPlane(s, d);
+            document.getElementById('poleResult').textContent = `Trend ${pad3(p.trend)}° / Plunge ${round(p.plunge, 1)}°`;
+            document.getElementById('poleExplanation').textContent = `Pole to plane (strike ${pad3(s)}° / dip ${Math.round(d)}°)`;
+            document.getElementById('poleTrend').textContent = pad3(p.trend) + '°';
+            document.getElementById('polePlunge').textContent = round(p.plunge, 1) + '°';
+            document.getElementById('polePlaneStrike').textContent = pad3(s) + '°';
+            document.getElementById('polePlaneDip').textContent = Math.round(d) + '°';
+            document.getElementById('poleResults').style.display = 'block';
+            addHistory({ type: 'Pole', value: `${pad3(p.trend)}/${round(p.plunge, 1)}`, detail: `Plane ${pad3(s)}/${Math.round(d)}` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('copyPole').addEventListener('click', () => copyToClipboard(document.getElementById('poleResult').textContent, 'Pole'));
+    document.getElementById('calcPlaneFromPole').addEventListener('click', () => {
+        hideError();
+        try {
+            const t = parseFloat(document.getElementById('poleInTrend').value);
+            const p = parseFloat(document.getElementById('poleInPlunge').value);
+            if ([t, p].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            const plane = planeFromPole(t, p);
+            const quad = azimuthToQuadrant(plane.strike);
+            const dipDir = normAz(plane.strike + 90);
+            document.getElementById('planeFromPoleResult').textContent = `${quadrantLabel(quad)}, ${round(plane.dip, 1)}°${azimuthToDirName(dipDir)}`;
+            document.getElementById('planeFromPoleExplanation').textContent = `Plane from pole (trend ${pad3(t)}° / plunge ${round(p, 1)}°)`;
+            document.getElementById('planeFromPoleResults').style.display = 'block';
+            addHistory({ type: 'Plane from Pole', value: `${pad3(plane.strike)}/${round(plane.dip, 1)}`, detail: `Pole ${pad3(t)}/${round(p, 1)}` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('copyPlaneFromPole').addEventListener('click', () => copyToClipboard(document.getElementById('planeFromPoleResult').textContent, 'Plane'));
+}
+
+// ============================================================
+// RAKE TAB
+// ============================================================
+function initRake() {
+    document.getElementById('calcRake').addEventListener('click', () => {
+        hideError();
+        try {
+            const s = parseFloat(document.getElementById('rakeStrike').value);
+            const d = parseFloat(document.getElementById('rakeDip').value);
+            const t = parseFloat(document.getElementById('rakeTrend').value);
+            const p = parseFloat(document.getElementById('rakePlunge').value);
+            if ([s, d, t, p].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            const rake = rakeFromLineation(s, d, t, p);
+            document.getElementById('rakeResult').textContent = round(rake, 1) + '°';
+            document.getElementById('rakeExplanation').textContent = `Rake of lineation (trend ${pad3(t)}° / plunge ${round(p, 1)}°) on plane (strike ${pad3(s)}° / dip ${Math.round(d)}°)`;
+            document.getElementById('rakeResults').style.display = 'block';
+            addHistory({ type: 'Rake', value: round(rake, 1) + '°', detail: `Plane ${pad3(s)}/${Math.round(d)} · Line ${pad3(t)}/${round(p, 1)}` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('copyRake').addEventListener('click', () => copyToClipboard(document.getElementById('rakeResult').textContent, 'Rake'));
+    document.getElementById('calcLineFromRake').addEventListener('click', () => {
+        hideError();
+        try {
+            const s = parseFloat(document.getElementById('lineStrike').value);
+            const d = parseFloat(document.getElementById('lineDip').value);
+            const r = parseFloat(document.getElementById('lineRake').value);
+            if ([s, d, r].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            const line = lineationFromRake(s, d, r);
+            document.getElementById('lineFromRakeResult').textContent = `Trend ${pad3(line.trend)}° / Plunge ${round(line.plunge, 1)}°`;
+            document.getElementById('lineFromRakeExplanation').textContent = `Lineation from rake ${round(r, 1)}° on plane (strike ${pad3(s)}° / dip ${Math.round(d)}°)`;
+            document.getElementById('lineFromRakeResults').style.display = 'block';
+            addHistory({ type: 'Line from Rake', value: `${pad3(line.trend)}/${round(line.plunge, 1)}`, detail: `Rake ${round(r, 1)}°` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('copyLineFromRake').addEventListener('click', () => copyToClipboard(document.getElementById('lineFromRakeResult').textContent, 'Lineation'));
+}
+
+// ============================================================
+// STEREONET TAB
+// ============================================================
+function initStereonet() {
+    document.getElementById('addPlane').addEventListener('click', () => {
+        const s = parseFloat(document.getElementById('stereoStrike').value);
+        const d = parseFloat(document.getElementById('stereoDip').value);
+        if ([s, d].some(v => isNaN(v))) { showError('Fill plane fields'); return; }
+        State.stereonetItems.push({ kind: 'plane', strike: s, dip: d });
+        renderStereonet();
+    });
+    document.getElementById('addPole').addEventListener('click', () => {
+        const s = parseFloat(document.getElementById('stereoStrike').value);
+        const d = parseFloat(document.getElementById('stereoDip').value);
+        if ([s, d].some(v => isNaN(v))) { showError('Fill plane fields'); return; }
+        const p = poleFromPlane(s, d);
+        State.stereonetItems.push({ kind: 'pole', trend: p.trend, plunge: p.plunge, fromPlane: { strike: s, dip: d } });
+        renderStereonet();
+    });
+    document.getElementById('addLineation').addEventListener('click', () => {
+        const t = parseFloat(document.getElementById('stereoTrend').value);
+        const p = parseFloat(document.getElementById('stereoPlunge').value);
+        if ([t, p].some(v => isNaN(v))) { showError('Fill lineation fields'); return; }
+        State.stereonetItems.push({ kind: 'lineation', trend: t, plunge: p });
+        renderStereonet();
+    });
+    document.getElementById('clearStereonet').addEventListener('click', () => {
+        State.stereonetItems = [];
+        renderStereonet();
+    });
+    document.getElementById('stereonetSvg').addEventListener('click', (e) => {
+        // Click to add lineation at click position (lower hemisphere)
+        const svg = e.currentTarget;
+        const rect = svg.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 360;
+        const y = ((e.clientY - rect.top) / rect.height) * 360;
+        const cx = 180, cy = 180, r = 160;
+        const dx = x - cx, dy = y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > r) return;
+        // Equal-area projection: rho = R * sqrt(2) * sin(90° - plunge)/... 
+        // Simpler: use stereographic: rho = R * tan((90° - plunge) / 2)
+        // Invert: plunge = 90° - 2 * atan(rho / R)
+        const rho = dist / r; // 0 at center (plunge 90°), 1 at edge (plunge 0°)
+        const plunge = 90 - 2 * Math.atan(rho) * RAD;
+        // Trend: direction from North (top), clockwise
+        const trend = normAz(Math.atan2(dx, -dy) * RAD);
+        State.stereonetItems.push({ kind: 'lineation', trend, plunge });
+        renderStereonet();
+    });
+    renderStereonet();
+}
+
+function renderStereonet() {
+    const svg = document.getElementById('stereonetSvg');
+    if (!svg) return;
+    const cx = 180, cy = 180, R = 160;
+    let html = '';
+    // Outer circle
+    html += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--bg-card, #fff)" stroke="var(--border-subtle, #ccc)" stroke-width="2"/>`;
+    // Cardinal labels
+    html += `<text x="${cx}" y="16" text-anchor="middle" fill="var(--text-muted, #888)" font-size="12" font-weight="700">N</text>`;
+    html += `<text x="350" y="${cy + 5}" text-anchor="middle" fill="var(--text-muted, #888)" font-size="12" font-weight="700">E</text>`;
+    html += `<text x="${cx}" y="356" text-anchor="middle" fill="var(--text-muted, #888)" font-size="12" font-weight="700">S</text>`;
+    html += `<text x="10" y="${cy + 5}" text-anchor="middle" fill="var(--text-muted, #888)" font-size="12" font-weight="700">W</text>`;
+    // Grid: 10° intervals
+    for (let a = 0; a < 360; a += 10) {
+        const rad = (a - 90) * DEG;
+        const x1 = cx + (R - 4) * Math.cos(rad), y1 = cy + (R - 4) * Math.sin(rad);
+        const x2 = cx + R * Math.cos(rad), y2 = cy + R * Math.sin(rad);
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--border-subtle, #ccc)" stroke-width="0.5"/>`;
+    }
+    // Items
+    State.stereonetItems.forEach(item => {
+        if (item.kind === 'plane') {
+            // Draw great circle of plane
+            const pts = [];
+            for (let a = 0; a <= 360; a += 2) {
+                // Plane great circle: parametric
+                // For strike s, dip d: points on plane
+                const s = item.strike * DEG, d = item.dip * DEG;
+                const ar = a * DEG;
+                // Point on plane at angle ar from strike
+                // Coordinates: strike*(cos ar) + dipdir*(sin ar * cos d) + up*(sin ar * sin d)
+                // Then project to stereonet (lower hemisphere)
+                const strikeVec = { x: Math.sin(s), y: Math.cos(s), z: 0 };
+                const dipVec = { x: Math.sin(s + Math.PI / 2) * Math.cos(d), y: Math.cos(s + Math.PI / 2) * Math.cos(d), z: -Math.sin(d) };
+                // Actually, point on great circle at angle θ from strike:
+                // p = strike * cos(θ) + dipdir_horiz * sin(θ) * cos(d) + up * (-sin(θ) * sin(d))
+                const px = Math.sin(s) * Math.cos(ar) + Math.sin(s + Math.PI / 2) * Math.sin(ar) * Math.cos(d);
+                const py = Math.cos(s) * Math.cos(ar) + Math.cos(s + Math.PI / 2) * Math.sin(ar) * Math.cos(d);
+                const pz = -Math.sin(ar) * Math.sin(d);
+                // Only lower hemisphere
+                if (pz <= 0) {
+                    // Stereographic projection (lower hemisphere): rho = R * tan((90° + plunge)/2)? 
+                    // Standard: project lower hemisphere onto horizontal plane
+                    // For lower hemisphere: if pz <= 0, project to (px, py) scaled
+                    const rho = R * Math.sqrt(px * px + py * py) / (1 - pz); // orthographic-ish
+                    // Actually stereographic: rho = R * sqrt(px²+py²) / (1 - pz) for lower hemisphere
+                    // For a point on the lower hemisphere, pz <= 0, so 1 - pz >= 1
+                    const sx = cx + rho * px / Math.sqrt(px * px + py * py || 1);
+                    const sy = cy - rho * py / Math.sqrt(px * px + py * py || 1);
+                    pts.push([sx, sy]);
+                }
+            }
+            if (pts.length > 1) {
+                html += `<path d="M${pts.map(p => p.join(',')).join(' L')}" fill="none" stroke="var(--accent, #d4a373)" stroke-width="2"/>`;
+            }
+        } else if (item.kind === 'pole') {
+            // Project pole (trend, plunge)
+            const t = item.trend * DEG, p = item.plunge * DEG;
+            const px = Math.sin(t) * Math.cos(p);
+            const py = Math.cos(t) * Math.cos(p);
+            const pz = -Math.sin(p);
+            // Stereographic projection
+            const rho = R * Math.sqrt(px * px + py * py) / (1 - pz);
+            const sx = cx + rho * px / (Math.sqrt(px * px + py * py) || 1);
+            const sy = cy - rho * py / (Math.sqrt(px * px + py * py) || 1);
+            html += `<circle cx="${sx}" cy="${sy}" r="5" fill="#ec4899" stroke="var(--bg-card, #fff)" stroke-width="1.5"/>`;
+            html += `<text x="${sx + 8}" y="${sy + 4}" fill="#ec4899" font-size="9" font-family="JetBrains Mono, monospace">P ${pad3(item.trend)}/${round(item.plunge, 0)}</text>`;
+        } else if (item.kind === 'lineation') {
+            const t = item.trend * DEG, p = item.plunge * DEG;
+            const px = Math.sin(t) * Math.cos(p);
+            const py = Math.cos(t) * Math.cos(p);
+            const pz = -Math.sin(p);
+            const rho = R * Math.sqrt(px * px + py * py) / (1 - pz);
+            const sx = cx + rho * px / (Math.sqrt(px * px + py * py) || 1);
+            const sy = cy - rho * py / (Math.sqrt(px * px + py * py) || 1);
+            html += `<circle cx="${sx}" cy="${sy}" r="5" fill="#3b82f6" stroke="var(--bg-card, #fff)" stroke-width="1.5"/>`;
+            html += `<text x="${sx + 8}" y="${sy + 4}" fill="#3b82f6" font-size="9" font-family="JetBrains Mono, monospace">L ${pad3(item.trend)}/${round(item.plunge, 0)}</text>`;
+        }
+    });
+    svg.innerHTML = html;
+    const info = document.getElementById('stereonetInfo');
+    if (info) {
+        const planes = State.stereonetItems.filter(i => i.kind === 'plane').length;
+        const poles = State.stereonetItems.filter(i => i.kind === 'pole').length;
+        const lines = State.stereonetItems.filter(i => i.kind === 'lineation').length;
+        info.textContent = `${planes} plane(s) · ${poles} pole(s) · ${lines} lineation(s)`;
+    }
+}
+
+// ============================================================
+// ANALYSIS TAB
+// ============================================================
+function initAnalysis() {
+    document.getElementById('calcAngleBetween').addEventListener('click', () => {
+        hideError();
+        try {
+            const s1 = parseFloat(document.getElementById('angP1Strike').value);
+            const d1 = parseFloat(document.getElementById('angP1Dip').value);
+            const s2 = parseFloat(document.getElementById('angP2Strike').value);
+            const d2 = parseFloat(document.getElementById('angP2Dip').value);
+            if ([s1, d1, s2, d2].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            const angle = angleBetweenPlanes(s1, d1, s2, d2);
+            document.getElementById('angleBetweenResult').textContent = round(angle, 1) + '°';
+            document.getElementById('angleBetweenExplanation').textContent = `Angle between plane 1 (${pad3(s1)}/${Math.round(d1)}) and plane 2 (${pad3(s2)}/${Math.round(d2)})`;
+            document.getElementById('angleBetweenResults').style.display = 'block';
+            addHistory({ type: 'Angle Between Planes', value: round(angle, 1) + '°', detail: `${pad3(s1)}/${Math.round(d1)} vs ${pad3(s2)}/${Math.round(d2)}` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('calcIntersection').addEventListener('click', () => {
+        hideError();
+        try {
+            const s1 = parseFloat(document.getElementById('intP1Strike').value);
+            const d1 = parseFloat(document.getElementById('intP1Dip').value);
+            const s2 = parseFloat(document.getElementById('intP2Strike').value);
+            const d2 = parseFloat(document.getElementById('intP2Dip').value);
+            if ([s1, d1, s2, d2].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            const res = intersectionOfPlanes(s1, d1, s2, d2);
+            if (!res) { showError('Planes are parallel — no intersection'); return; }
+            document.getElementById('intersectionResult').textContent = `Trend ${pad3(res.trend)}° / Plunge ${round(res.plunge, 1)}°`;
+            document.getElementById('intersectionExplanation').textContent = `Hinge line of plane 1 (${pad3(s1)}/${Math.round(d1)}) and plane 2 (${pad3(s2)}/${Math.round(d2)})`;
+            document.getElementById('intersectionResults').style.display = 'block';
+            addHistory({ type: 'Plane Intersection', value: `${pad3(res.trend)}/${round(res.plunge, 1)}`, detail: `Plane 1 vs Plane 2` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('calcUnconformity').addEventListener('click', () => {
+        hideError();
+        try {
+            const s1 = parseFloat(document.getElementById('uncP1Strike').value);
+            const d1 = parseFloat(document.getElementById('uncP1Dip').value);
+            const s2 = parseFloat(document.getElementById('uncP2Strike').value);
+            const d2 = parseFloat(document.getElementById('uncP2Dip').value);
+            if ([s1, d1, s2, d2].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            const angle = angleBetweenPlanes(s1, d1, s2, d2);
+            const result = angle < 5
+                ? `✅ Conformable (angle ${round(angle, 1)}°)`
+                : angle < 15
+                    ? `⚠️ Slight angular discordance (angle ${round(angle, 1)}°)`
+                    : `🚨 Angular unconformity likely (angle ${round(angle, 1)}°)`;
+            document.getElementById('unconformityResult').textContent = result;
+            document.getElementById('unconformityExplanation').textContent = `Lower bed (${pad3(s1)}/${Math.round(d1)}) vs Upper bed (${pad3(s2)}/${Math.round(d2)})`;
+            document.getElementById('unconformityResults').style.display = 'block';
+            addHistory({ type: 'Unconformity', value: result, detail: `Angle ${round(angle, 1)}°` });
+        } catch (e) { showError(e.message); }
+    });
+}
+
+// ============================================================
+// THICKNESS TAB
+// ============================================================
+function initThickness() {
+    document.getElementById('calcThickness').addEventListener('click', () => {
+        hideError();
+        try {
+            const w = parseFloat(document.getElementById('thickWidth').value);
+            const d = parseFloat(document.getElementById('thickDip').value);
+            const s = parseFloat(document.getElementById('thickSlope').value);
+            const a = parseFloat(document.getElementById('thickAngle').value);
+            if ([w, d, s, a].some(v => isNaN(v))) { showError('Fill all fields'); return; }
+            const t = trueThickness(w, d, s, a);
+            document.getElementById('thicknessResult').textContent = round(t, 2) + ' m';
+            document.getElementById('thicknessExplanation').textContent = `True stratigraphic thickness from outcrop width ${w} m, dip ${d}°, slope ${s}°, angle ${a}°`;
+            document.getElementById('thicknessResults').style.display = 'block';
+            addHistory({ type: 'Thickness', value: round(t, 2) + ' m', detail: `W=${w}m D=${d}° S=${s}°` });
+        } catch (e) { showError(e.message); }
+    });
+    document.getElementById('copyThickness').addEventListener('click', () => copyToClipboard(document.getElementById('thicknessResult').textContent, 'Thickness'));
+}
+
+// ============================================================
+// BULK TAB
+// ============================================================
+function initBulk() {
+    document.getElementById('bulkConvert').addEventListener('click', () => {
+        hideError();
+        const input = document.getElementById('bulkInput').value.split('\n').map(l => l.trim()).filter(l => l);
+        if (input.length === 0) { showError('Paste some measurements first'); return; }
+        const results = input.map(line => {
+            try {
+                // Try quadrant format: N30E,45,SE
+                let m = line.match(/^([NS])(\d+(?:\.\d+)?)([EW]),\s*(\d+(?:\.\d+)?),\s*(NE|NW|SE|SW|N|E|S|W)$/i);
+                if (m) {
+                    const strike = quadrantToAzimuth(m[1].toUpperCase(), parseFloat(m[2]), m[3].toUpperCase());
+                    const dip = parseFloat(m[4]);
+                    const dipDir = DIR_AZIMUTH[m[5].toUpperCase()];
+                    return `${pad3(strike)}/${Math.round(dip)} (dip dir ${pad3(dipDir)})`;
+                }
+                // Try azimuth format: 30/45
+                m = line.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+                if (m) {
+                    const strike = parseFloat(m[1]);
+                    const dip = parseFloat(m[2]);
+                    const quad = azimuthToQuadrant(strike);
+                    return `${quadrantLabel(quad)}, ${Math.round(dip)}°${azimuthToDirName(normAz(strike + 90))}`;
+                }
+                return `? ${line}`;
+            } catch (e) { return `! ${line} (error)`;
+            }
+        });
+        document.getElementById('bulkOutput').value = results.join('\n');
+        showToast(`✓ Converted ${input.length} lines`, 'success');
+    });
+    document.getElementById('bulkClear').addEventListener('click', () => {
+        document.getElementById('bulkInput').value = '';
+        document.getElementById('bulkOutput').value = '';
+    });
+    document.getElementById('bulkCopy').addEventListener('click', () => {
+        const out = document.getElementById('bulkOutput').value;
+        if (!out) { showToast('Nothing to copy', 'warning'); return; }
+        copyToClipboard(out, 'Bulk results');
+    });
+    document.getElementById('bulkExportCsv').addEventListener('click', () => {
+        const out = document.getElementById('bulkOutput').value;
+        if (!out) { showToast('Nothing to export', 'warning'); return; }
+        const csv = 'Result\n' + out.split('\n').map(l => `"${l.replace(/"/g, '""')}"`).join('\n');
+        downloadFile(csv, 'strike-dip-bulk.csv', 'text/csv');
+    });
+    document.getElementById('bulkExportJson').addEventListener('click', () => {
+        const out = document.getElementById('bulkOutput').value;
+        if (!out) { showToast('Nothing to export', 'warning'); return; }
+        const json = JSON.stringify({ results: out.split('\n') }, null, 2);
+        downloadFile(json, 'strike-dip-bulk.json', 'application/json');
+    });
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function addHistory(entry) {
+    entry.date = new Date().toISOString();
+    State.history.unshift(entry);
+    if (State.history.length > 30) State.history = State.history.slice(0, 30);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(State.history)); } catch (e) {}
+    renderHistory();
+}
+function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (!list) return;
+    if (State.history.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted);font-style:italic;font-size:0.85rem;margin:0;">No history yet. Convert something to see it here.</p>';
+        return;
+    }
+    list.innerHTML = '';
+    State.history.forEach((h, i) => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        item.innerHTML = `<div class="h-type">${h.type}</div><div class="h-val">${h.value}</div><div class="h-date">${new Date(h.date).toLocaleString()}</div>`;
+        item.addEventListener('click', () => {
+            copyToClipboard(h.value, 'History value');
+        });
+        list.appendChild(item);
+    });
+}
+function initHistory() {
+    renderHistory();
+    document.getElementById('clearHistory').addEventListener('click', () => {
+        State.history = [];
+        try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+        renderHistory();
+        showToast('🗑️ History cleared', 'success');
+    });
+}
+
+// ============================================================
+// PRESETS
+// ============================================================
+function initPresets() {
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const p = btn.dataset.preset;
+            if (p.startsWith('q-')) {
+                const parts = p.split('-');
+                document.querySelector('.tool-tab[data-tab="converter"]').click();
+                document.getElementById('strikeDir1').value = parts[1];
+                document.getElementById('strikeAngle').value = parts[2];
+                document.getElementById('strikeDir2').value = parts[3];
+                document.getElementById('dipAngle').value = parts[4];
+                document.getElementById('dipDirection').value = parts[5];
+                convertQtoA();
+            } else if (p.startsWith('a-')) {
+                const parts = p.split('-');
+                document.querySelector('.tool-tab[data-tab="converter"]').click();
+                document.getElementById('azimuthStrike').value = parts[1];
+                document.getElementById('azimuthDip').value = parts[2];
+                document.getElementById('azimuthDipDir').value = 'rhr';
+                convertAtoQ();
+            }
+        });
+    });
+}
+
+// ============================================================
+// KEYBOARD SHORTCUTS
+// ============================================================
+function initKeyboard() {
+    document.addEventListener('keydown', (e) => {
+        const tag = e.target.tagName;
+        const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable;
+        if (e.key === 'Escape') { hideError(); return; }
+        if (inField) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Enter') {
+            const active = document.querySelector('.tab-panel.active');
+            const primary = active?.querySelector('.btn-primary');
+            if (primary) primary.click();
+        }
+    });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+    initTabs();
+    initConverter();
+    initApparent();
+    initThreePoint();
+    initPole();
+    initRake();
+    initStereonet();
+    initAnalysis();
+    initThickness();
+    initBulk();
+    initHistory();
+    initPresets();
+    initKeyboard();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+</script>
+</body>
+</html>
