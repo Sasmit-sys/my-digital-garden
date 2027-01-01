@@ -6,13 +6,13 @@
 <title>Notes | Sasmit Adhikari</title>
 <meta name="description" content="Read thoughts, notes, and ideas from Sasmit Adhikari's digital garden.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=5">
 <script src="https://unpkg.com/lucide@latest"></script>
 <!-- Content Pipeline Dependencies -->
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@18.4.5/lib/marked.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.3/dist/purify.min.js"></script>
 <script>
-(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
 </head>
 <body>
@@ -20,7 +20,7 @@
 <div class="app-shell">
   <aside class="sidebar">
     <div class="sidebar-id">
-      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.onerror=null;this.src='favicon.svg'">
       <h1 class="sidebar-name">Sasmit Adhikari</h1>
       <p class="sidebar-motto" id="site-motto">Loading motto...</p>
     </div>
@@ -38,7 +38,7 @@
 
   <div class="workspace">
     <header class="mobile-header">
-      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.onerror=null;this.src='favicon.svg'">
       <span class="mh-name">Sasmit Adhikari</span>
       <div class="mh-actions">
         <button class="search-trigger" id="mobileSearch"><i data-lucide="search"></i></button>
@@ -52,12 +52,12 @@
     </header>
 
     <main>
-      <h2 style="font-family:var(--font-heading, serif); margin-bottom:24px;">All Notes</h2>
-      <!-- Category Filter (Optional) -->
-      <div id="categoryFilter" style="display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap;"></div>
-      
-      <!-- Notes Grid Container -->
-      <div id="notesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:24px;">
+      <div class="page-head">
+        <h1>Notes</h1>
+        <p id="notesCount">Thoughts, hymns and ideas.</p>
+      </div>
+      <div class="filter-bar" id="categoryFilter"></div>
+      <div id="notesList">
         <div class="loading-state"><div class="spinner"></div>Loading notes...</div>
       </div>
     </main>
@@ -79,9 +79,10 @@
 </div>
 
 <script src="js/theme.js?v=4.0"></script>
-<script src="js/footer.js?v=4.0"></script>
+<script src="js/footer.js?v=5"></script>
 <script src="js/protection.js?v=4.0"></script>
-<script src="js/app.js?v=4.0"></script>
-<script src="js/notes.js?v=4.0"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/notes-core.js?v=5"></script>
+<script src="js/notes.js?v=5"></script>
 </body>
 </html>
