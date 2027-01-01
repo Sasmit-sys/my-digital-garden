@@ -126,11 +126,11 @@ const HTML_TOOLS_META = {
         keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log']
     },
     'color-studio.html': {
-    title: 'Advanced Color Studio',
-    icon: '🎨',
-    description: 'Professional color studio with OKLCH picker, harmonies, palettes with lock pins & drag reorder, gradients, shadows, glassmorphism, noise, SVG generator, WCAG 2.1 + APCA contrast, and color blindness simulation.',
-    keywords: ['color', 'color picker', 'oklch', 'palette', 'palette generator', 'color harmonies', 'gradient', 'gradient generator', 'box shadow', 'glassmorphism', 'noise', 'grain', 'svg generator', 'contrast checker', 'wcag', 'apca', 'accessibility', 'a11y', 'color blindness', 'color blender', 'css', 'design']
-},
+        title: 'Advanced Color Studio',
+        icon: '🎨',
+        description: 'Professional color studio with OKLCH picker, harmonies, palettes with lock pins & drag reorder, gradients, shadows, glassmorphism, noise, SVG generator, WCAG 2.1 + APCA contrast, and color blindness simulation.',
+        keywords: ['color', 'color picker', 'oklch', 'palette', 'palette generator', 'color harmonies', 'gradient', 'gradient generator', 'box shadow', 'glassmorphism', 'noise', 'grain', 'svg generator', 'contrast checker', 'wcag', 'apca', 'accessibility', 'a11y', 'color blindness', 'color blender', 'css', 'design']
+    },
     'pdf-toolkit.html': {
         title: 'Privacy-First PDF Toolkit',
         icon: '🛡️',
@@ -168,10 +168,10 @@ const HTML_TOOLS_META = {
         keywords: ['rent', 'receipt', 'bhada', 'rasid', 'घर भाडा', 'landlord', 'tenant', 'nepal', 'calculator']
     },
     'nepali-recipe-nutrition.html': {
-    title: 'Nepali Recipe Nutrition Calculator',
-    icon: '🍛',
-    description: 'Calculate calories, protein, carbs and fat for Nepali dishes. Built-in library with official DFTQC data for sekuwa, sukuti, choyla, momo and more. 100% client-side.',
-    keywords: ['nutrition', 'recipe', 'calorie', 'protein', 'nepali', 'food', 'dal bhat', 'sekuwa', 'sukuti', 'choyla', 'momo', 'dhido', 'gundruk', 'dftqc', 'calculator', 'macros']
+        title: 'Nepali Recipe Nutrition Calculator',
+        icon: '🍛',
+        description: 'Calculate calories, protein, carbs and fat for Nepali dishes. Built-in library with official DFTQC data for sekuwa, sukuti, choyla, momo and more. 100% client-side.',
+        keywords: ['nutrition', 'recipe', 'calorie', 'protein', 'nepali', 'food', 'dal bhat', 'sekuwa', 'sukuti', 'choyla', 'momo', 'dhido', 'gundruk', 'dftqc', 'calculator', 'macros']
     },
     'nepali-land-converter.html': {
     title: 'Nepali Land Area Converter',
