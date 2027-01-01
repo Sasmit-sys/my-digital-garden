@@ -64,10 +64,23 @@
     });
   }
 
+  // ---- INIT with DOM GUARDS ----
   function init(){
     loadHomepage();
-    Promise.all([loadNotes(),loadGallery()]).then(()=>{
-      loadTools(); renderNotes(); cyclePic(); cycleTool(); bindToolCard(); startTimers();
+    
+    // Only fetch heavy data if the relevant elements exist on this page
+    const hasNotes = document.getElementById('notes-list') || document.getElementById('notesGrid');
+    const hasGallery = document.getElementById('polaroid-img') || document.getElementById('galleryGrid');
+    
+    const promises = [];
+    if (hasNotes) promises.push(loadNotes());
+    if (hasGallery) promises.push(loadGallery());
+    
+    Promise.all(promises).then(()=>{
+      loadTools();
+      if (hasNotes) renderNotes();
+      if (hasGallery) cyclePic();
+      cycleTool(); bindToolCard(); startTimers();
       pause(document.getElementById('notesCard'),'n'); pause(document.getElementById('polaroidCard'),'p'); pause(document.getElementById('toolCard'),'t');
       initSearch(); renderIcons();
     });
