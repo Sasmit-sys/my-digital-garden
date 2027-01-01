@@ -1,12 +1,23 @@
 # ========================================
-# ROBOTS.TXT 
+# ROBOTS.TXT — sasmitadhikari.com.np
 # ========================================
-# Controls how search engines and AI bots interact with sasmitadhikari.com.np
+# Last updated: 2027-01-01
+# Controls how search engines and AI bots interact with this site.
+#
+# Sections:
+#   1. AI / LLM training opt-out (strict)
+#   2. AI / LLM training opt-out (major)
+#   3. Search engine indexing
+#   4. Utility / non-content blocks
+#   5. Sitemap
+#   6. Optional crawl controls
 
 # ========================================
-# 1. AI & LLM SCRAPERS (Strict Opt-Out)
+# 1. AI / LLM TRAINING SCRAPERS (Strict Opt-Out)
 # ========================================
-# Prevents personal notes, tools, and content from being used to train AI models.
+# These bots crawl for AI model training. Blocked entirely.
+# Your content will NOT be used to train AI models.
+
 User-agent: GPTBot
 Disallow: /
 
@@ -16,22 +27,25 @@ Disallow: /
 User-agent: Google-Extended
 Disallow: /
 
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
 User-agent: CCBot
 Disallow: /
 
 User-agent: PerplexityBot
 Disallow: /
 
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: Applebot
-Disallow: /
-
 User-agent: Amazonbot
 Disallow: /
 
-User-agent: FacebookBot
+User-agent: Applebot-Extended
 Disallow: /
 
 User-agent: Bytespider
@@ -43,24 +57,88 @@ Disallow: /
 User-agent: ImagesiftBot
 Disallow: /
 
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: YouBot
+Disallow: /
+
+User-agent: Timpibot
+Disallow: /
+
+User-agent: Bravebot
+Disallow: /
+
 # ========================================
-# 2. STANDARD SEARCH ENGINES & CRAWLERS
+# 2. FACEBOOK / META — AI opt-out only
 # ========================================
+# Note: FacebookBot is used for link previews (WhatsApp, Instagram, Facebook).
+# Blocking it stops AI training BUT also breaks link previews.
+# If you want link previews, use meta-externalagent instead (AI-only).
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+# ========================================
+# 3. SEARCH ENGINES — Full indexing
+# ========================================
+# Google, Bing, DuckDuckGo, and other search engines are allowed.
+# Applebot is allowed (for Spotlight/Siri) — AI training is blocked
+# via Applebot-Extended above.
+
 User-agent: *
 Allow: /
 
-# Protect sensitive, utility, or non-content pages from indexing
+# ========================================
+# 4. UTILITY / NON-CONTENT BLOCKS
+# ========================================
+# Pages that should not appear in search results.
+
 Disallow: /admin/
 Disallow: /admin-nav.html
 Disallow: /analytics.html
 Disallow: /404.html
 Disallow: /feedback.html
+Disallow: /api/
+Disallow: /private/
 
-# Protect configuration and data files from being indexed or scraped
-Disallow: /*.json
+# Protect JSON config/data files (footer.js fetches settings.json
+# but search engines don't need it in their index)
+Disallow: /*.json$
+Allow: /sitemap.xml
+Allow: /settings.json
 
 # ========================================
-# 3. SITEMAP
+# 5. SITEMAP
 # ========================================
-# Directs search engines to your auto-generated sitemap for fast, accurate indexing
+# Auto-generated sitemap for fast, accurate indexing.
 Sitemap: https://sasmitadhikari.com.np/sitemap.xml
+
+# ========================================
+# 6. CRAWL CONTROLS (optional)
+# ========================================
+# Uncomment if you want to throttle aggressive crawlers.
+# Google honors Crawl-delay; Bing mostly ignores it.
+# Crawl-delay: 1
+
+# Clean tracking parameters from URLs (Yandex, others)
+# Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&fbclid&gclid
+
+# ========================================
+# 7. NOTES
+# ========================================
+# • AI training opt-out is enforced by honor system — most major AI
+#   companies respect these rules, but it's not legally binding.
+# • To opt out of Google search entirely, add:
+#     User-agent: Googlebot
+#     Disallow: /
+# • To allow link previews on WhatsApp/Instagram/Facebook, remove
+#   the FacebookBot block above.
+# • Applebot (Spotlight/Siri) is allowed; Applebot-Extended (AI
+#   training) is blocked.
