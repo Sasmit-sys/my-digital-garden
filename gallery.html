@@ -1,32 +1,39 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gallery | Sasmit Adhikari</title>
-    <meta name="description" content="A visual collection of moments and photography by Sasmit Adhikari.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="css/style.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery | Sasmit Adhikari</title>
+<meta name="description" content="Photography and visual moments from Sasmit Adhikari's digital garden.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<style>
+  /* Lightbox Styles */
+  #lightbox {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center;
+    flex-direction: column; padding: 20px; box-sizing: border-box;
+  }
+  #lightbox img { max-width: 90%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  #lightbox-cap { color: #fff; margin-top: 16px; font-family: var(--font-heading, serif); font-size: 1.2rem; }
+  #lightbox-close {
+    position: absolute; top: 20px; right: 30px; background: none; border: none; color: #fff;
+    font-size: 2rem; cursor: pointer;
+  }
+</style>
 </head>
 <body>
 
-<div id="lightbox" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.95); z-index:999999; align-items:center; justify-content:center; padding:40px; box-sizing:border-box;">
-  <button id="lightbox-close" style="position:fixed; top:20px; right:20px; background:white; color:black; border:none; width:44px; height:44px; border-radius:50%; font-size:24px; font-weight:bold; cursor:pointer; z-index:1000000;">✕</button>
-  <div style="max-width:90vw; max-height:90vh; display:flex; flex-direction:column; align-items:center;">
-    <img id="lightbox-img" src="" alt="" style="max-width:100%; max-height:80vh; object-fit:contain; border-radius:8px;">
-    <p id="lightbox-cap" style="color:white; font-family:cursive; font-size:1.2rem; margin-top:15px; text-align:center;"></p>
-  </div>
-</div>
-
 <div class="app-shell">
-
-
   <aside class="sidebar">
     <div class="sidebar-id">
-      <img src="https://via.placeholder.com/56" alt="Sasmit Adhikari" class="sidebar-avatar">
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <h1 class="sidebar-name">Sasmit Adhikari</h1>
-      <p class="sidebar-motto" id="site-motto">All that is, or ever was or ever will be.</p>
+      <p class="sidebar-motto" id="site-motto">Loading motto...</p>
     </div>
     <nav class="sidebar-nav">
       <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
@@ -41,22 +48,33 @@
   </aside>
 
   <div class="workspace">
+    <header class="mobile-header">
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <span class="mh-name">Sasmit Adhikari</span>
+      <div class="mh-actions">
+        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
+      </div>
+    </header>
+
     <header class="top-bar">
-      <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
-      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+      <h2 style="margin:0; font-family:var(--font-heading, serif);">Gallery</h2>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
     </header>
 
     <main>
-      <div class="page-head">
-        <h1>Gallery</h1>
-        <p>Moments captured in time.</p>
-      </div>
-      
-      <div id="galleryGrid" class="masonry">
+      <!-- Gallery Grid Container (JS injects here) -->
+      <div id="galleryGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:24px;">
         <div class="loading-state"><div class="spinner"></div>Loading photos...</div>
       </div>
     </main>
   </div>
+</div>
+
+<!-- Lightbox Overlay -->
+<div id="lightbox">
+  <button id="lightbox-close">&times;</button>
+  <img id="lightbox-img" src="" alt="Full size">
+  <figcaption id="lightbox-cap"></figcaption>
 </div>
 
 <nav class="floating-dock">
@@ -66,21 +84,11 @@
   <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
 </nav>
 
-
-<div class="search-modal" id="searchModal">
-  <div class="search-box">
-    <input type="text" class="search-input" id="searchInput" placeholder="Search notes, photos, tools..." autocomplete="off">
-    <div class="search-results" id="searchResults"><div class="search-empty">Type to search across your garden.</div></div>
-  </div>
-</div>
-
-
-
-<script src="js/theme.js"></script>
-<script src="js/footer.js"></script>
-<script src="js/gallery.js"></script>
-<script src="js/protection.js"></script>
-<script src="js/analytics.js"></script>
-<script src="js/app.js"></script>
+<!-- Scripts -->
+<script src="js/theme.js?v=3.0"></script>
+<script src="js/footer.js?v=3.0"></script>
+<script src="js/protection.js?v=3.0"></script>
+<script src="js/app.js?v=3.0"></script>
+<script src="js/gallery.js?v=3.0"></script>
 </body>
 </html>
