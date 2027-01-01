@@ -29,15 +29,27 @@
         if (!manifest || !manifest.notes || !manifest.notes.length) {
           grid.innerHTML = '<div class="loading-state">No notes found.</div>'; return;
         }
+        
+        // Fetch all notes using the manifest slugs
         const fetchPromises = manifest.notes.map(slug => 
           fetch(GITHUB_RAW + 'notes/' + encodeURIComponent(slug) + '.md?t=' + Date.now()).then(res => res.ok ? res.text() : null)
         );
+        
         Promise.all(fetchPromises).then(files => {
-          const notes = files.map(text => {
+          const notes = files.map((text, index) => {
             if (!text) return null;
             const meta = parseFrontmatter(text);
-            return { title: meta.title || 'Untitled', date: meta.date || '', category: meta.category || '', excerpt: meta.excerpt || '', slug: meta.slug || '' };
+            // CRITICAL FIX: Use the manifest filename as the slug if the file's slug is empty
+            const finalSlug = meta.slug || manifest.notes[index]; 
+            return { 
+              title: meta.title || 'Untitled', 
+              date: meta.date || '', 
+              category: meta.category || '', 
+              excerpt: meta.excerpt || '', 
+              slug: finalSlug 
+            };
           }).filter(n => n !== null);
+          
           notes.sort((a, b) => new Date(b.date) - new Date(a.date));
           renderNotes(notes);
         }).catch(err => { console.error(err); grid.innerHTML = '<div class="loading-state">Error loading notes.</div>'; });
@@ -64,6 +76,7 @@
       let html = '';
       notes.forEach(note => {
         const date = note.date ? new Date(note.date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+        // CRITICAL FIX: The link now uses the guaranteed correct slug
         html += `<a href="note.html?slug=${encodeURIComponent(note.slug)}" class="note-card" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:16px; padding:24px; display:flex; flex-direction:column; text-decoration:none; color:inherit;">
           <div style="margin-bottom:12px;">${note.category ? `<span style="font-size:0.7rem; text-transform:uppercase; color:var(--accent); background:var(--bg-canvas); padding:4px 10px; border-radius:999px;">${note.category}</span>` : ''}</div>
           <h3 style="font-size:1.25rem; font-weight:600; margin:0 0 8px 0; color:var(--text-primary);">${note.title}</h3>
