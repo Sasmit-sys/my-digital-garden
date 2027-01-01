@@ -1,27 +1,39 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reading Note | Sasmit Adhikari</title>
-    <meta name="description" content="Read a note from Sasmit Adhikari's digital garden.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="css/style.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Note | Sasmit Adhikari</title>
+<meta name="description" content="Reading a note from Sasmit Adhikari's digital garden.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<style>
+  .note-article { max-width: 800px; margin: 0 auto; }
+  .note-header { margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 24px; }
+  .note-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .note-content { font-size: 1.1rem; line-height: 1.8; color: var(--text-primary); }
+  .note-content p { margin-bottom: 1.5rem; }
+  .note-content h1, .note-content h2, .note-content h3 { font-family: var(--font-heading, serif); margin-top: 2rem; margin-bottom: 1rem; color: var(--text-primary); }
+  .note-content a { color: var(--accent); text-decoration: underline; }
+  .note-content blockquote { border-left: 4px solid var(--accent); padding-left: 16px; margin: 24px 0; font-style: italic; color: var(--text-muted); }
+</style>
 </head>
 <body>
 
 <div class="app-shell">
-
   <aside class="sidebar">
     <div class="sidebar-id">
-      <img src="https://via.placeholder.com/56" alt="Sasmit Adhikari" class="sidebar-avatar">
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <h1 class="sidebar-name">Sasmit Adhikari</h1>
-      <p class="sidebar-motto" id="site-motto">All that is, or ever was or ever will be.</p>
+      <p class="sidebar-motto" id="site-motto">Loading motto...</p>
     </div>
     <nav class="sidebar-nav">
       <a href="index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
-      <a href="notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="notes.html" class="nav-link active"><i data-lucide="file-text"></i> Notes</a>
       <a href="gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
       <a href="tools.html" class="nav-link"><i data-lucide="wrench"></i> Tools</a>
     </nav>
@@ -32,21 +44,31 @@
   </aside>
 
   <div class="workspace">
+    <header class="mobile-header">
+      <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <span class="mh-name">Sasmit Adhikari</span>
+      <div class="mh-actions">
+        <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
+      </div>
+    </header>
+
     <header class="top-bar">
-      <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
-      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+      <a href="notes.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:8px;">
+        <i data-lucide="arrow-left"></i> Back to Notes
+      </a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
     </header>
 
     <main>
-      <a href="notes.html" class="back-link"><i data-lucide="arrow-left"></i> Back to Notes</a>
-      
-      <article class="article-card">
-        <div class="article-meta">
-          <span class="date" id="note-date">Loading...</span>
-          <span class="stage-pill" id="note-category"></span>
-        </div>
-        <h1 class="article-title" id="note-title">Loading note...</h1>
-        <div class="prose" id="note-content">
+      <article class="note-article">
+        <header class="note-header">
+          <div class="note-meta">
+            <span id="note-category" class="stage-pill stage-budding"></span>
+            <span id="note-date" style="font-size:0.9rem; color:var(--text-muted);"></span>
+          </div>
+          <h1 id="note-title" style="font-family:var(--font-heading, serif); font-size:2.5rem; font-weight:600; margin:16px 0 0 0; color:var(--text-primary);">Loading Note...</h1>
+        </header>
+        <div id="note-content" class="note-content">
           <div class="loading-state"><div class="spinner"></div>Loading content...</div>
         </div>
       </article>
@@ -56,23 +78,16 @@
 
 <nav class="floating-dock">
   <a href="index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
-  <a href="notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="notes.html" class="dock-item active" title="Notes"><i data-lucide="file-text"></i></a>
   <a href="gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
   <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
 </nav>
 
-<div class="search-modal" id="searchModal">
-  <div class="search-box">
-    <input type="text" class="search-input" id="searchInput" placeholder="Search notes, photos, tools..." autocomplete="off">
-    <div class="search-results" id="searchResults"><div class="search-empty">Type to search across your garden.</div></div>
-  </div>
-</div>
-
-<script src="js/theme.js"></script>
-<script src="js/footer.js"></script>
-<script src="js/note.js"></script>
-<script src="js/protection.js"></script>
-<script src="js/analytics.js"></script>
-<script src="js/app.js"></script>
+<!-- Scripts -->
+<script src="js/theme.js?v=3.0"></script>
+<script src="js/footer.js?v=3.0"></script>
+<script src="js/protection.js?v=3.0"></script>
+<script src="js/app.js?v=3.0"></script>
+<script src="js/note.js?v=3.0"></script>
 </body>
 </html>
