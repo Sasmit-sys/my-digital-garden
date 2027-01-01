@@ -2,120 +2,871 @@
 <html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Mineral Identification Helper | Sasmit Adhikari</title>
-    <meta name="description" content="Interactive mineral identification tool. Filter by hardness, streak, cleavage, luster, and special properties.">
+    <meta name="description" content="Scientific mineral identification tool. Filter by hardness, streak, cleavage, luster, color, fracture, specific gravity, and more. Includes 40 minerals, identification wizard, Nepal geological context, look-alike warnings, and reference guides.">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        /* ============================================
+           BASE + THEME VARIABLES
+           ============================================ */
+        :root {
+            --bg-primary: var(--bg-canvas);
+            --bg-secondary: var(--bg-card);
+            --border: var(--border-subtle);
+            --text-secondary: var(--text-muted);
+            --accent-light: rgba(212, 163, 115, 0.1);
+            --accent-glow: rgba(212, 163, 115, 0.3);
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --shadow: var(--shadow-sm);
+        }
+        *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+        html, body { overflow-x: clip; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .tool-page { max-width: 1200px; margin: 0 auto; }
-        .page-head { margin-bottom: 28px; }
+        .tool-page { max-width: 1200px; margin: 0 auto; overflow-x: clip; }
+        .page-head { margin-bottom: 20px; }
         .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
         .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
-
-        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
-        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
-        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
-        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
-
         .privacy-badge {
             display: inline-flex; align-items: center; gap: 6px;
             background: var(--bg-canvas); border: 1px solid var(--border-subtle);
             padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
             color: var(--text-primary); margin-top: 12px;
         }
+        input, select, button, textarea { max-width: 100%; font-family: inherit; }
 
-        /* Layout */
-        .tool-layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
-        @media (max-width: 1024px) { .tool-layout { grid-template-columns: 1fr; } }
+        /* ============================================
+           TABS
+           ============================================ */
+        .tool-tabs {
+            display: flex; gap: 6px; margin-bottom: 20px;
+            background: var(--bg-canvas); padding: 6px;
+            border-radius: 12px; flex-wrap: wrap;
+        }
+        .tool-tab {
+            flex: 1; min-width: 110px; padding: 10px;
+            border: none; background: transparent; color: var(--text-muted);
+            font-weight: 600; border-radius: 8px; cursor: pointer;
+            transition: var(--t); font-size: 0.85rem; font-family: inherit;
+            white-space: nowrap; display: inline-flex; align-items: center;
+            justify-content: center; gap: 6px;
+        }
+        .tool-tab:hover { color: var(--text-primary); }
+        .tool-tab.active {
+            background: var(--accent); color: var(--accent-text);
+            box-shadow: var(--shadow-sm);
+        }
+        .tool-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
+        .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Filter Panel */
-        .filter-panel { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+        /* ============================================
+           WIZARD TAB
+           ============================================ */
+        .wizard-shell { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+        @media (max-width: 1024px) { .wizard-shell { grid-template-columns: 1fr; } }
+
+        .wizard-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 16px; padding: 28px; position: relative;
+        }
+        .wizard-progress { margin-bottom: 20px; }
+        .wizard-progress-bar {
+            height: 4px; background: var(--border-subtle);
+            border-radius: 2px; overflow: hidden;
+        }
+        .wizard-progress-fill {
+            height: 100%; background: var(--accent);
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 2px;
+        }
+        .wizard-progress-label {
+            display: flex; justify-content: space-between;
+            font-size: 0.72rem; color: var(--text-muted);
+            margin-top: 8px; font-family: 'JetBrains Mono', monospace;
+        }
+        .wizard-step-title {
+            font-family: 'Newsreader', serif; font-size: 1.4rem;
+            color: var(--text-primary); margin: 0 0 8px 0;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .wizard-step-num {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--accent); color: var(--accent-text);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+            font-weight: 700; flex-shrink: 0;
+        }
+        .wizard-question {
+            font-size: 1rem; color: var(--text-primary);
+            margin: 0 0 20px 0; line-height: 1.5;
+        }
+        .wizard-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+        .wizard-option {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 16px; background: var(--bg-canvas);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px; cursor: pointer;
+            transition: all 0.18s ease; text-align: left;
+            font-family: inherit; font-size: 0.92rem;
+            color: var(--text-primary); font-weight: 500;
+            min-height: 56px; position: relative;
+        }
+        .wizard-option:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            transform: translateY(-1px);
+        }
+        .wizard-option:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        .wizard-option.selected {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .wizard-option-icon {
+            font-size: 1.4rem; flex-shrink: 0;
+            width: 32px; text-align: center;
+        }
+        .wizard-option-text { flex: 1; }
+        .wizard-option-label { font-weight: 600; display: block; }
+        .wizard-option-hint {
+            font-size: 0.75rem; color: var(--text-muted);
+            font-weight: 400; display: block; margin-top: 2px;
+        }
+        .wizard-option-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; color: var(--accent);
+            background: var(--bg-card); padding: 3px 8px;
+            border-radius: 999px; font-weight: 600;
+            flex-shrink: 0;
+        }
+        .wizard-option.skip {
+            background: transparent; border-style: dashed;
+            color: var(--text-muted);
+        }
+        .wizard-option.skip:hover { border-color: var(--text-muted); background: var(--bg-canvas); }
+
+        .wizard-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .wizard-btn {
+            padding: 10px 20px; border-radius: 10px; cursor: pointer;
+            font-weight: 600; font-size: 0.88rem; border: none;
+            font-family: inherit; transition: all 0.18s ease;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .wizard-btn:active { transform: scale(0.97); }
+        .wizard-btn-primary { background: var(--accent); color: var(--accent-text); }
+        .wizard-btn-primary:hover { box-shadow: 0 4px 14px var(--accent-glow); }
+        .wizard-btn-ghost {
+            background: transparent; border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+        .wizard-btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+        .wizard-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Live candidates panel */
+        .wizard-live {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 16px; padding: 20px; position: sticky; top: 20px;
+        }
+        .wizard-live-title {
+            font-family: 'Newsreader', serif; font-size: 1.05rem;
+            color: var(--text-primary); margin: 0 0 4px 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .wizard-live-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem; font-weight: 700;
+            color: var(--accent); margin-bottom: 4px;
+        }
+        .wizard-live-sub {
+            font-size: 0.78rem; color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        .wizard-live-list { display: flex; flex-direction: column; gap: 6px; }
+        .wizard-live-item {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 10px; background: var(--bg-canvas);
+            border-radius: 8px; font-size: 0.8rem;
+            transition: all 0.18s ease;
+        }
+        .wizard-live-item .emoji { font-size: 1rem; }
+        .wizard-live-item .name { font-weight: 600; color: var(--text-primary); flex: 1; }
+        .wizard-live-item .score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem; color: var(--accent); font-weight: 600;
+        }
+        .wizard-live-more {
+            font-size: 0.75rem; color: var(--text-muted);
+            text-align: center; padding: 8px; font-style: italic;
+        }
+
+        /* Wizard results */
+        .wizard-results { display: flex; flex-direction: column; gap: 12px; }
+        .wizard-result-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 14px; padding: 20px;
+            transition: all 0.18s ease;
+        }
+        .wizard-result-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+        }
+        .wizard-result-card.top {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+        .wizard-result-head {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 12px;
+        }
+        .wizard-result-emoji { font-size: 2.2rem; }
+        .wizard-result-name {
+            font-family: 'Newsreader', serif; font-size: 1.3rem;
+            font-weight: 600; color: var(--text-primary); margin: 0;
+        }
+        .wizard-result-formula {
+            font-family: 'Georgia', serif; font-size: 0.82rem;
+            color: var(--text-muted); font-style: italic; margin-top: 2px;
+        }
+        .wizard-result-score {
+            margin-left: auto; padding: 6px 12px;
+            background: var(--accent); color: var(--accent-text);
+            border-radius: 999px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem; font-weight: 700;
+        }
+        .wizard-result-score.partial {
+            background: var(--warning); color: #000;
+        }
+        .wizard-match-list {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 6px; margin-bottom: 12px;
+        }
+        @media (max-width: 640px) { .wizard-match-list { grid-template-columns: 1fr; } }
+        .wizard-match {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.82rem; padding: 4px 8px;
+            border-radius: 6px;
+        }
+        .wizard-match.yes {
+            color: var(--success); background: rgba(22, 163, 74, 0.08);
+        }
+        .wizard-match.no {
+            color: var(--text-muted); background: var(--bg-canvas);
+        }
+        .wizard-result-actions {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            padding-top: 12px; border-top: 1px solid var(--border-subtle);
+        }
+
+        /* Look-alike warning */
+        .lookalike-box {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 12px; padding: 14px 16px;
+            margin-top: 14px;
+        }
+        .lookalike-title {
+            font-size: 0.85rem; font-weight: 700;
+            color: var(--warning); margin: 0 0 6px 0;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .lookalike-text {
+            font-size: 0.82rem; color: var(--text-primary);
+            line-height: 1.5; margin: 0;
+        }
+        .lookalike-text strong { color: var(--warning); }
+
+        /* ============================================
+           FILTER TAB (existing but improved)
+           ============================================ */
+        .filter-shell { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+        @media (max-width: 1024px) { .filter-shell { grid-template-columns: 1fr; } }
+
+        .filter-panel {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 16px; padding: 20px;
+            position: sticky; top: 20px;
+            max-height: calc(100vh - 40px); overflow-y: auto;
+        }
         @media (max-width: 1024px) { .filter-panel { position: static; max-height: none; } }
-        .filter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); }
-        .filter-title { font-family: 'Newsreader', serif; font-size: 1.1rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
-        .reset-btn { padding: 6px 12px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: var(--t); font-family: inherit; }
-        .reset-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+        .filter-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .filter-title {
+            font-family: 'Newsreader', serif; font-size: 1.05rem;
+            font-weight: 600; color: var(--text-primary);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .reset-btn {
+            padding: 5px 10px; background: transparent;
+            border: 1px solid var(--border-subtle); border-radius: 8px;
+            color: var(--text-muted); font-size: 0.75rem; font-weight: 600;
+            cursor: pointer; transition: var(--t); font-family: inherit;
+        }
+        .reset-btn:hover {
+            background: var(--accent); color: var(--accent-text);
+            border-color: var(--accent);
+        }
 
-        .search-box { margin-bottom: 16px; }
-        .search-input { width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-size: 0.9rem; font-family: inherit; transition: var(--t); }
+        .search-box { margin-bottom: 14px; position: relative; }
+        .search-input {
+            width: 100%; padding: 9px 36px 9px 12px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary);
+            font-size: 0.88rem; font-family: inherit; transition: var(--t);
+        }
         .search-input:focus { outline: none; border-color: var(--accent); }
-        .search-input::placeholder { color: var(--text-muted); }
+        .search-clear {
+            position: absolute; right: 8px; top: 50%;
+            transform: translateY(-50%); width: 24px; height: 24px;
+            border: none; background: transparent; color: var(--text-muted);
+            cursor: pointer; border-radius: 50%; font-size: 0.9rem;
+            display: none; align-items: center; justify-content: center;
+            transition: var(--t);
+        }
+        .search-clear:hover { background: var(--bg-card); color: var(--text-primary); }
+        .search-clear.show { display: flex; }
 
-        .filter-group { margin-bottom: 16px; }
-        .filter-group-label { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-        .filter-group-label .icon { font-size: 1rem; }
-        .filter-warning { font-size: 0.65rem; color: #ef4444; font-weight: 600; margin-left: 4px; font-style: italic; text-transform: none; letter-spacing: 0; }
-
-        .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .filter-chip { padding: 6px 10px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-primary); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: var(--t); user-select: none; }
+        .filter-group { margin-bottom: 14px; }
+        .filter-group-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem; font-weight: 600; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.05em;
+            margin-bottom: 6px; display: flex;
+            align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .filter-warning {
+            font-size: 0.6rem; color: var(--danger);
+            font-weight: 600; font-style: italic;
+            text-transform: none; letter-spacing: 0;
+        }
+        .filter-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .filter-chip {
+            padding: 5px 9px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle); border-radius: 999px;
+            color: var(--text-primary); font-size: 0.72rem;
+            font-weight: 600; cursor: pointer; transition: var(--t);
+            user-select: none; display: inline-flex;
+            align-items: center; gap: 4px;
+        }
         .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
-        .filter-chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-        .color-chip { display: inline-flex; align-items: center; gap: 4px; }
-        .color-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border-subtle); }
-
-        .mohs-toggle { margin-top: 16px; padding: 10px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; cursor: pointer; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); transition: var(--t); font-family: inherit; }
-        .mohs-toggle:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-        .mohs-scale { margin-top: 8px; display: none; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; }
-        .mohs-scale.show { display: block; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .mohs-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.8rem; }
-        .mohs-item:last-child { border-bottom: none; }
-        .mohs-number { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--accent); min-width: 20px; }
-        .mohs-name { font-weight: 600; color: var(--text-primary); flex: 1; }
-        .mohs-scratch { color: var(--text-muted); font-size: 0.7rem; font-style: italic; }
+        .filter-chip.active {
+            background: var(--accent); color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .filter-chip:focus-visible {
+            outline: 2px solid var(--accent); outline-offset: 1px;
+        }
+        .color-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            border: 1px solid var(--border-subtle); flex-shrink: 0;
+        }
 
         /* Results */
         .results-section { min-height: 400px; }
-        .results-header { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .results-count { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
-        .results-count span { color: var(--accent); font-size: 1.2rem; margin-right: 4px; }
-        .results-count .near-match-note { color: var(--text-muted); font-size: 0.8rem; font-weight: 500; font-style: italic; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .results-header {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 12px; padding: 12px 16px;
+            margin-bottom: 14px; display: flex;
+            justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 8px;
+        }
+        .results-count {
+            font-size: 0.9rem; font-weight: 600;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .results-count span { color: var(--accent); font-size: 1.15rem; margin-right: 4px; }
+        .results-count .near-match-note {
+            color: var(--text-muted); font-size: 0.78rem;
+            font-weight: 500; font-style: italic;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
         .active-filters { display: flex; flex-wrap: wrap; gap: 4px; }
-        .active-filter-tag { padding: 3px 8px; background: rgba(212, 163, 115, 0.1); border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 0.7rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; }
+        .active-filter-tag {
+            padding: 3px 4px 3px 8px; background: var(--accent-light);
+            border: 1px solid var(--accent); border-radius: 999px;
+            color: var(--accent); font-size: 0.68rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 3px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .active-filter-tag button {
+            background: transparent; border: none; color: var(--accent);
+            cursor: pointer; width: 16px; height: 16px;
+            border-radius: 50%; font-size: 0.75rem; line-height: 1;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: var(--t);
+        }
+        .active-filter-tag button:hover {
+            background: var(--accent); color: var(--accent-text);
+        }
 
-        .minerals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-        .mineral-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 20px; transition: var(--t); position: relative; overflow: hidden; }
-        .mineral-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--accent); }
-        .mineral-card.matched::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), #fbbf24); }
-        .mineral-card.near-match { opacity: 0.85; border-style: dashed; }
-        .mineral-card.near-match::after { content: 'Near match'; position: absolute; top: 12px; right: 12px; background: var(--text-muted); color: var(--bg-card); padding: 2px 8px; border-radius: 999px; font-size: 0.65rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
-        .mineral-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .mineral-emoji { font-size: 2rem; }
-        .mineral-header-text { flex: 1; }
-        .mineral-name { font-family: 'Newsreader', serif; font-size: 1.15rem; font-weight: 600; color: var(--text-primary); margin: 0; }
-        .mineral-formula { font-size: 0.75rem; color: var(--text-muted); font-style: italic; font-family: 'Georgia', serif; }
-        .mineral-badges { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
-        .hardness-badge { padding: 2px 8px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 999px; font-size: 0.7rem; font-weight: 600; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
-        .match-score { padding: 2px 8px; background: var(--accent); color: var(--accent-text); border-radius: 999px; font-size: 0.7rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        .minerals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+        .mineral-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 14px; padding: 18px;
+            transition: all 0.18s ease; position: relative;
+            overflow: hidden; cursor: pointer;
+        }
+        .mineral-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+        .mineral-card.matched::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), #fbbf24);
+        }
+        .mineral-card.near-match { opacity: 0.9; border-style: dashed; }
+        .mineral-card.near-match::after {
+            content: 'Near match'; position: absolute;
+            top: 10px; right: 10px;
+            background: var(--text-muted); color: var(--bg-card);
+            padding: 2px 7px; border-radius: 999px;
+            font-size: 0.62rem; font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .mineral-header {
+            display: flex; align-items: center;
+            gap: 10px; margin-bottom: 10px;
+        }
+        .mineral-emoji { font-size: 1.8rem; flex-shrink: 0; }
+        .mineral-header-text { flex: 1; min-width: 0; }
+        .mineral-name {
+            font-family: 'Newsreader', serif; font-size: 1.08rem;
+            font-weight: 600; color: var(--text-primary);
+            margin: 0; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .mineral-formula {
+            font-size: 0.72rem; color: var(--text-muted);
+            font-style: italic; font-family: 'Georgia', serif;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .mineral-badges {
+            display: flex; flex-direction: column;
+            gap: 3px; align-items: flex-end; flex-shrink: 0;
+        }
+        .hardness-badge {
+            padding: 2px 7px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px; font-size: 0.65rem;
+            font-weight: 600; color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .match-score {
+            padding: 2px 7px; background: var(--accent);
+            color: var(--accent-text); border-radius: 999px;
+            font-size: 0.65rem; font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .mineral-properties {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 6px; margin-bottom: 10px;
+        }
+        .property {
+            background: var(--bg-canvas); padding: 6px 9px;
+            border-radius: 8px; border-left: 3px solid var(--border-subtle);
+        }
+        .property.matched {
+            border-left-color: var(--accent);
+            background: var(--accent-light);
+        }
+        .property-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.58rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        .property-value {
+            font-size: 0.8rem; color: var(--text-primary);
+            font-weight: 600; margin-top: 1px;
+        }
+        .property-note {
+            font-size: 0.62rem; color: var(--text-muted);
+            font-style: italic; margin-top: 2px;
+        }
+        .mineral-description {
+            font-size: 0.78rem; color: var(--text-muted);
+            line-height: 1.5; margin-top: 10px;
+            padding-top: 10px; border-top: 1px solid var(--border-subtle);
+        }
+        .special-badge {
+            display: inline-block; padding: 2px 7px;
+            margin-top: 6px; margin-right: 3px;
+            background: var(--accent-light); color: var(--accent);
+            border-radius: 999px; font-size: 0.62rem;
+            font-weight: 600; font-family: 'JetBrains Mono', monospace;
+        }
+        .favorite-btn {
+            position: absolute; top: 10px; right: 10px;
+            width: 28px; height: 28px; border-radius: 50%;
+            background: transparent; border: 1px solid var(--border-subtle);
+            color: var(--text-muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--t); font-size: 0.85rem; z-index: 2;
+        }
+        .favorite-btn:hover {
+            background: var(--accent); color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .favorite-btn.active {
+            background: var(--warning); color: #000;
+            border-color: var(--warning);
+        }
+        .mineral-card.near-match .favorite-btn { top: 40px; }
 
-        .mineral-properties { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-        .property { background: var(--bg-canvas); padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--border-subtle); }
-        .property.matched { border-left-color: var(--accent); background: rgba(212, 163, 115, 0.08); }
-        .property-label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
-        .property-value { font-size: 0.85rem; color: var(--text-primary); font-weight: 600; margin-top: 2px; }
-        .property-note { font-size: 0.65rem; color: var(--text-muted); font-style: italic; margin-top: 2px; }
+        .empty-state {
+            text-align: center; padding: 44px 24px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+        }
+        .empty-state-icon {
+            font-size: 3rem; margin-bottom: 10px; opacity: 0.5;
+        }
+        .empty-state-title {
+            font-family: 'Newsreader', serif; font-size: 1.1rem;
+            font-weight: 600; color: var(--text-primary); margin-bottom: 6px;
+        }
+        .empty-state-text {
+            color: var(--text-muted); font-size: 0.88rem;
+        }
 
-        .mineral-description { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
-        .special-badge { display: inline-block; padding: 2px 8px; margin-top: 8px; margin-right: 4px; background: rgba(212, 163, 115, 0.15); color: var(--accent); border-radius: 999px; font-size: 0.65rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        /* ============================================
+           REFERENCE TAB
+           ============================================ */
+        .ref-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 18px;
+        }
+        .ref-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 14px; padding: 20px;
+        }
+        .ref-card h3 {
+            font-family: 'Newsreader', serif; font-size: 1.1rem;
+            font-weight: 600; color: var(--text-primary);
+            margin: 0 0 14px 0; padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .ref-card h4 {
+            font-family: 'Newsreader', serif; font-size: 0.95rem;
+            font-weight: 600; color: var(--accent);
+            margin: 14px 0 8px 0;
+        }
+        .ref-list {
+            list-style: none; padding: 0; margin: 0;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .ref-list li {
+            display: flex; gap: 8px; align-items: flex-start;
+            font-size: 0.82rem; color: var(--text-primary);
+            line-height: 1.5;
+        }
+        .ref-list li .check { color: var(--success); flex-shrink: 0; font-weight: 700; }
 
-        .empty-state { text-align: center; padding: 48px 24px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; }
-        .empty-state-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
-        .empty-state-title { font-family: 'Newsreader', serif; font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
-        .empty-state-text { color: var(--text-muted); font-size: 0.9rem; }
+        .lookalike-card {
+            background: var(--bg-canvas); border-radius: 10px;
+            padding: 12px 14px; margin-bottom: 10px;
+            border-left: 3px solid var(--warning);
+        }
+        .lookalike-card-title {
+            font-weight: 700; font-size: 0.9rem;
+            color: var(--text-primary); margin-bottom: 6px;
+        }
+        .lookalike-table {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 8px; margin: 8px 0;
+        }
+        .lookalike-col {
+            font-size: 0.78rem; color: var(--text-primary);
+            line-height: 1.5;
+        }
+        .lookalike-col strong {
+            color: var(--accent); display: block;
+            margin-bottom: 2px; font-size: 0.82rem;
+        }
+        .lookalike-key {
+            font-size: 0.78rem; color: var(--warning);
+            font-weight: 600; margin-top: 6px;
+        }
 
-        .info-note { margin-top: 20px; padding: 16px; background: var(--bg-canvas); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        .glossary-item {
+            background: var(--bg-canvas); border-radius: 8px;
+            padding: 10px 12px; margin-bottom: 6px;
+        }
+        .glossary-term {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem; font-weight: 700;
+            color: var(--accent); margin-bottom: 3px;
+        }
+        .glossary-def {
+            font-size: 0.78rem; color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* Hardness simulator */
+        .hardness-sim {
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .hardness-tool {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px; cursor: pointer;
+            transition: var(--t); font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+        .hardness-tool:hover {
+            border-color: var(--accent); background: var(--accent-light);
+        }
+        .hardness-tool.selected {
+            border-color: var(--accent); background: var(--accent-light);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+        .hardness-tool .icon { font-size: 1.2rem; }
+        .hardness-tool .name { flex: 1; font-weight: 600; }
+        .hardness-tool .range {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem; color: var(--text-muted);
+        }
+        .hardness-result {
+            margin-top: 12px; padding: 12px 16px;
+            background: var(--accent-light); border-radius: 10px;
+            border-left: 3px solid var(--accent);
+            font-size: 0.88rem; color: var(--text-primary);
+            display: none;
+        }
+        .hardness-result.show { display: block; }
+        .hardness-result strong { color: var(--accent); }
+
+        /* ============================================
+           COMPARE TAB
+           ============================================ */
+        .compare-shell {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 16px; padding: 20px;
+        }
+        .compare-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px; margin-bottom: 18px;
+        }
+        .compare-select {
+            padding: 9px 11px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary);
+            font-size: 0.88rem; font-family: inherit; cursor: pointer;
+        }
+        .compare-select:focus { outline: none; border-color: var(--accent); }
+        .compare-table {
+            width: 100%; border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+        .compare-table th {
+            text-align: left; padding: 10px 12px;
+            background: var(--bg-canvas);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.05em;
+            font-weight: 600; border-bottom: 2px solid var(--border-subtle);
+        }
+        .compare-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            vertical-align: top;
+        }
+        .compare-table tr:last-child td { border-bottom: none; }
+        .compare-table .prop-name {
+            font-weight: 600; color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+        .compare-table .diff {
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .compare-table .same {
+            background: rgba(22, 163, 74, 0.05);
+        }
+        .compare-empty {
+            text-align: center; padding: 40px;
+            color: var(--text-muted); font-style: italic;
+        }
+
+        /* ============================================
+           MINERAL MODAL
+           ============================================ */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px); z-index: 10000;
+            display: none; align-items: flex-start; justify-content: center;
+            padding: 20px; overflow-y: auto;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 16px; max-width: 720px; width: 100%;
+            margin: 40px 0; padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: modalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-header {
+            display: flex; align-items: flex-start;
+            gap: 14px; margin-bottom: 18px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .modal-emoji { font-size: 2.8rem; }
+        .modal-title-area { flex: 1; }
+        .modal-title {
+            font-family: 'Newsreader', serif; font-size: 1.5rem;
+            font-weight: 600; color: var(--text-primary);
+            margin: 0; display: flex; align-items: center;
+            gap: 10px; flex-wrap: wrap;
+        }
+        .modal-formula {
+            font-family: 'Georgia', serif; font-size: 0.95rem;
+            color: var(--text-muted); font-style: italic;
+            margin-top: 4px;
+        }
+        .modal-close {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: transparent; border: 1px solid var(--border-subtle);
+            color: var(--text-muted); cursor: pointer;
+            font-size: 1rem; display: flex;
+            align-items: center; justify-content: center;
+            transition: var(--t); flex-shrink: 0;
+        }
+        .modal-close:hover {
+            background: var(--accent); color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .modal-props {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px; margin-bottom: 16px;
+        }
+        .modal-prop {
+            background: var(--bg-canvas); padding: 10px 12px;
+            border-radius: 8px;
+        }
+        .modal-prop .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.05em;
+            font-weight: 600; margin-bottom: 3px;
+        }
+        .modal-prop .value {
+            font-size: 0.85rem; color: var(--text-primary);
+            font-weight: 600; line-height: 1.4;
+        }
+        .modal-desc {
+            font-size: 0.88rem; color: var(--text-primary);
+            line-height: 1.6; margin-bottom: 14px;
+        }
+        .modal-section {
+            margin-top: 14px; padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .modal-section h4 {
+            font-family: 'Newsreader', serif; font-size: 0.95rem;
+            color: var(--accent); margin: 0 0 8px 0;
+            font-weight: 600; display: flex;
+            align-items: center; gap: 6px;
+        }
+        .modal-section p {
+            font-size: 0.82rem; color: var(--text-muted);
+            line-height: 1.5; margin: 0 0 6px 0;
+        }
+        .modal-section ul {
+            margin: 0; padding-left: 18px;
+            font-size: 0.82rem; color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .nepal-zones { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+        .nepal-zone {
+            padding: 3px 8px; background: var(--accent-light);
+            color: var(--accent); border-radius: 999px;
+            font-size: 0.7rem; font-weight: 600;
+        }
+        .nepal-zone.absent {
+            background: var(--bg-canvas); color: var(--text-muted);
+            text-decoration: line-through; opacity: 0.6;
+        }
+
+        /* ============================================
+           INFO NOTE / TOAST
+           ============================================ */
+        .info-note {
+            margin-top: 20px; padding: 16px;
+            background: var(--bg-canvas);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            font-size: 0.85rem; color: var(--text-muted);
+            line-height: 1.6;
+        }
         .info-note strong { color: var(--text-primary); }
 
+        .toast {
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent); color: var(--accent-text);
+            padding: 10px 20px; border-radius: 999px;
+            font-weight: 600; z-index: 10001;
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.3s ease;
+            pointer-events: none; font-size: 0.88rem;
+            max-width: 90vw; text-align: center;
+        }
+        .toast.error { background: var(--danger); }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
         @media (max-width: 768px) {
             .page-head h1 { font-size: 1.6rem; }
+            .tool-tab { font-size: 0.72rem; padding: 9px 6px; min-width: 90px; }
             .minerals-grid { grid-template-columns: 1fr; }
-            .mineral-properties { grid-template-columns: 1fr; }
+            .wizard-card { padding: 20px; }
+            .wizard-step-title { font-size: 1.2rem; }
+            .modal-box { padding: 18px; }
+            .modal-title { font-size: 1.25rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .001ms !important;
+                transition-duration: .001ms !important;
+            }
         }
     </style>
 </head>
@@ -150,120 +901,122 @@
       <div class="tool-page">
         <div class="page-head">
           <h1>🔬 Mineral Identification Helper</h1>
-          <p>Filter by physical properties to identify common rock-forming minerals. Perfect for geology labs and field work.</p>
+          <p>Scientific mineral identification with 40 minerals, 5-step wizard, filter mode, and Nepal geological context.</p>
           <div class="privacy-badge">🔒 100% Client-Side. Works offline in the field.</div>
         </div>
 
-        <div class="tool-layout">
-          <!-- Filter Panel -->
-          <div class="filter-panel">
-            <div class="filter-header">
-              <div class="filter-title">🎯 Filter Properties</div>
-              <button class="reset-btn" id="resetBtn">Reset All</button>
+        <!-- TABS -->
+        <div class="tool-tabs" role="tablist">
+          <button class="tool-tab active" role="tab" aria-selected="true" aria-controls="panel-wizard" data-tab="wizard">🧙 Identify</button>
+          <button class="tool-tab" role="tab" aria-selected="false" aria-controls="panel-filter" data-tab="filter">🎯 Filter</button>
+          <button class="tool-tab" role="tab" aria-selected="false" aria-controls="panel-reference" data-tab="reference">📚 Reference</button>
+          <button class="tool-tab" role="tab" aria-selected="false" aria-controls="panel-compare" data-tab="compare">⚖️ Compare</button>
+        </div>
+
+        <!-- ========== WIZARD TAB ========== -->
+        <div class="tab-panel active" id="panel-wizard" role="tabpanel">
+          <div class="wizard-shell">
+            <div class="wizard-card" id="wizardCard">
+              <!-- Rendered by JS -->
             </div>
-            <div class="search-box">
-              <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search by name or formula...">
-            </div>
-            <div class="filter-group">
-              <div class="filter-group-label"><span class="icon">💪</span> Hardness (Mohs)</div>
-              <div class="filter-chips" id="hardnessChips">
-                <div class="filter-chip" data-filter="hardness" data-value="soft">Soft (≤2.5)</div>
-                <div class="filter-chip" data-filter="hardness" data-value="medium">Medium (3-5.5)</div>
-                <div class="filter-chip" data-filter="hardness" data-value="hard">Hard (5.5-6.5)</div>
-                <div class="filter-chip" data-filter="hardness" data-value="very-hard">Very Hard (≥7)</div>
-              </div>
-            </div>
-            <div class="filter-group">
-              <div class="filter-group-label"><span class="icon">🎨</span> Streak Color</div>
-              <div class="filter-chips" id="streakChips">
-                <div class="filter-chip color-chip" data-filter="streak" data-value="white"><span class="color-dot" style="background:#fff"></span>White</div>
-                <div class="filter-chip color-chip" data-filter="streak" data-value="black"><span class="color-dot" style="background:#222"></span>Black</div>
-                <div class="filter-chip color-chip" data-filter="streak" data-value="red-brown"><span class="color-dot" style="background:#8b4513"></span>Red-Brown</div>
-                <div class="filter-chip color-chip" data-filter="streak" data-value="gray"><span class="color-dot" style="background:#6b7280"></span>Gray</div>
-              </div>
-            </div>
-            <div class="filter-group">
-              <div class="filter-group-label"><span class="icon">📐</span> Cleavage</div>
-              <div class="filter-chips" id="cleavageChips">
-                <div class="filter-chip" data-filter="cleavage" data-value="none">None</div>
-                <div class="filter-chip" data-filter="cleavage" data-value="1-direction">1 Direction</div>
-                <div class="filter-chip" data-filter="cleavage" data-value="2-direction-90">2 @ 90°</div>
-                <div class="filter-chip" data-filter="cleavage" data-value="2-direction-60">2 @ 60°/120°</div>
-                <div class="filter-chip" data-filter="cleavage" data-value="3-direction-cubic">3 (Cubic)</div>
-                <div class="filter-chip" data-filter="cleavage" data-value="3-direction-rhombohedral">3 (Rhombohedral)</div>
-                <div class="filter-chip" data-filter="cleavage" data-value="4-direction">4 (Octahedral)</div>
-              </div>
-            </div>
-            <div class="filter-group">
-              <div class="filter-group-label"><span class="icon">✨</span> Luster</div>
-              <div class="filter-chips" id="lusterChips">
-                <div class="filter-chip" data-filter="luster" data-value="metallic">Metallic</div>
-                <div class="filter-chip" data-filter="luster" data-value="vitreous">Vitreous</div>
-                <div class="filter-chip" data-filter="luster" data-value="pearly">Pearly</div>
-                <div class="filter-chip" data-filter="luster" data-value="earthy">Earthy</div>
-                <div class="filter-chip" data-filter="luster" data-value="resinous">Resinous</div>
-              </div>
-            </div>
-            <div class="filter-group">
-              <div class="filter-group-label"><span class="icon">🌈</span> Color <span class="filter-warning">⚠️ Unreliable alone</span></div>
-              <div class="filter-chips" id="colorChips">
-                <div class="filter-chip color-chip" data-filter="color" data-value="colorless"><span class="color-dot" style="background:#fff"></span>Colorless</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="white"><span class="color-dot" style="background:#f5f5f5"></span>White</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="black"><span class="color-dot" style="background:#222"></span>Black</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="red"><span class="color-dot" style="background:#b91c1c"></span>Red</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="green"><span class="color-dot" style="background:#16a34a"></span>Green</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="pink"><span class="color-dot" style="background:#ec4899"></span>Pink</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="yellow"><span class="color-dot" style="background:#eab308"></span>Yellow</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="gray"><span class="color-dot" style="background:#6b7280"></span>Gray</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="brown"><span class="color-dot" style="background:#92400e"></span>Brown</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="blue"><span class="color-dot" style="background:#2563eb"></span>Blue</div>
-                <div class="filter-chip color-chip" data-filter="color" data-value="purple"><span class="color-dot" style="background:#9333ea"></span>Purple</div>
-              </div>
-            </div>
-            <div class="filter-group">
-              <div class="filter-group-label"><span class="icon">⭐</span> Special Properties</div>
-              <div class="filter-chips" id="specialChips">
-                <div class="filter-chip" data-filter="special" data-value="magnetic">🧲 Magnetic</div>
-                <div class="filter-chip" data-filter="special" data-value="hcl-reacts">🧪 Reacts with HCl</div>
-                <div class="filter-chip" data-filter="special" data-value="salty">🧂 Salty taste</div>
-                <div class="filter-chip" data-filter="special" data-value="soapy">🧼 Soapy feel</div>
-                <div class="filter-chip" data-filter="special" data-value="double-refraction">🔍 Double refraction</div>
-              </div>
-            </div>
-            <div class="mohs-toggle" id="mohsToggle">📚 Show Mohs Hardness Scale</div>
-            <div class="mohs-scale" id="mohsScale">
-              <div class="mohs-item"><span class="mohs-number">1</span><span class="mohs-name">Talc</span><span class="mohs-scratch">easily scratched by fingernail</span></div>
-              <div class="mohs-item"><span class="mohs-number">2</span><span class="mohs-name">Gypsum</span><span class="mohs-scratch">scratched by fingernail</span></div>
-              <div class="mohs-item"><span class="mohs-number">3</span><span class="mohs-name">Calcite</span><span class="mohs-scratch">scratched by copper coin (~3.5)</span></div>
-              <div class="mohs-item"><span class="mohs-number">4</span><span class="mohs-name">Fluorite</span><span class="mohs-scratch">scratched by iron nail (~4.5)</span></div>
-              <div class="mohs-item"><span class="mohs-number">5</span><span class="mohs-name">Apatite</span><span class="mohs-scratch">scratched by knife/glass (~5.5)</span></div>
-              <div class="mohs-item"><span class="mohs-number">6</span><span class="mohs-name">Orthoclase</span><span class="mohs-scratch">scratched by steel file (~6.5)</span></div>
-              <div class="mohs-item"><span class="mohs-number">7</span><span class="mohs-name">Quartz</span><span class="mohs-scratch">scratches glass easily</span></div>
-              <div class="mohs-item"><span class="mohs-number">8</span><span class="mohs-name">Topaz</span><span class="mohs-scratch">scratches quartz</span></div>
-              <div class="mohs-item"><span class="mohs-number">9</span><span class="mohs-name">Corundum</span><span class="mohs-scratch">scratches topaz</span></div>
-              <div class="mohs-item"><span class="mohs-number">10</span><span class="mohs-name">Diamond</span><span class="mohs-scratch">hardest natural mineral</span></div>
+
+            <div class="wizard-live" id="wizardLive">
+              <h3 class="wizard-live-title">🔍 Live Candidates</h3>
+              <div class="wizard-live-count" id="wizardLiveCount">40</div>
+              <div class="wizard-live-sub" id="wizardLiveSub">minerals match so far</div>
+              <div class="wizard-live-list" id="wizardLiveList"></div>
             </div>
           </div>
 
-          <!-- Results Section -->
-          <div class="results-section">
-            <div class="results-header">
-              <div class="results-count" id="matchCount">22 minerals match</div>
-              <div class="active-filters" id="activeFilters"></div>
-            </div>
-            <div class="minerals-grid" id="mineralsGrid"></div>
+          <div class="info-note">
+            <strong>💡 How the wizard works:</strong>
+            Answer 5 simple questions about your specimen. The tool ranks minerals by how many of your observations match their known properties. You can skip any question — the wizard still works with fewer inputs.<br>
+            <br>
+            <strong>⚠️ Color is unreliable:</strong> Many minerals come in multiple colors (quartz can be clear, white, pink, purple, or gray). Don't rely on color alone.
           </div>
         </div>
 
-        <div class="info-note">
-          <strong>💡 How to use this tool:</strong><br>
-          • <strong>Search</strong>: Type mineral name or formula to filter instantly.<br>
-          • <strong>Smart matching</strong>: If no exact matches are found, the tool shows the 6 closest matches as "Near matches".<br>
-          • <strong>Streak</strong>: Rub mineral on unglazed porcelain plate. Minerals harder than ~6.5 may scratch the plate instead of leaving a streak.
+        <!-- ========== FILTER TAB ========== -->
+        <div class="tab-panel" id="panel-filter" role="tabpanel">
+          <div class="filter-shell">
+            <div class="filter-panel">
+              <div class="filter-header">
+                <div class="filter-title">🎯 Filter Properties</div>
+                <button class="reset-btn" id="resetBtn">Reset All</button>
+              </div>
+              <div class="search-box">
+                <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search name or formula..." autocomplete="off">
+                <button class="search-clear" id="searchClear" aria-label="Clear search">×</button>
+              </div>
+              <div id="filterGroups"></div>
+            </div>
+
+            <div class="results-section">
+              <div class="results-header">
+                <div class="results-count" id="matchCount" aria-live="polite">40 minerals match</div>
+                <div class="active-filters" id="activeFilters"></div>
+              </div>
+              <div class="minerals-grid" id="mineralsGrid"></div>
+            </div>
+          </div>
         </div>
+
+        <!-- ========== REFERENCE TAB ========== -->
+        <div class="tab-panel" id="panel-reference" role="tabpanel">
+          <div class="ref-grid">
+            <!-- Look-alikes -->
+            <div class="ref-card">
+              <h3>🔎 Look-alike Pairs</h3>
+              <div id="lookalikeList"></div>
+            </div>
+
+            <!-- Field kit -->
+            <div class="ref-card">
+              <h3>🎒 Field Kit Checklist</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 12px 0;line-height:1.5;">What to bring for field identification:</p>
+              <ul class="ref-list" id="fieldKitList"></ul>
+            </div>
+
+            <!-- Hardness simulator -->
+            <div class="ref-card">
+              <h3>💪 Hardness Test Simulator</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 12px 0;line-height:1.5;">What can scratch your sample? Click the hardest tool that scratches it.</p>
+              <div class="hardness-sim" id="hardnessSim"></div>
+              <div class="hardness-result" id="hardnessResult"></div>
+            </div>
+
+            <!-- Mohs scale -->
+            <div class="ref-card">
+              <h3>📏 Mohs Hardness Scale</h3>
+              <div id="mohsScale"></div>
+            </div>
+
+            <!-- Glossary -->
+            <div class="ref-card">
+              <h3>📖 Glossary</h3>
+              <div id="glossaryList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== COMPARE TAB ========== -->
+        <div class="tab-panel" id="panel-compare" role="tabpanel">
+          <div class="compare-shell">
+            <h3 style="font-family:'Newsreader',serif;font-size:1.15rem;color:var(--text-primary);margin:0 0 14px 0;">⚖️ Compare Minerals</h3>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin:0 0 16px 0;line-height:1.5;">Select 2–4 minerals to compare side-by-side. Differing properties are highlighted.</p>
+            <div class="compare-selector" id="compareSelector"></div>
+            <div id="compareTable"></div>
+          </div>
+        </div>
+
       </div>
     </main>
   </div>
+</div>
+
+<!-- Mineral detail modal -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box" id="modalBox"></div>
 </div>
 
 <nav class="floating-dock">
@@ -280,198 +1033,1878 @@
 <script src="../js/protection.js"></script>
 
 <script>
-    function escapeHtml(text) {
-        if (typeof text !== 'string') return '';
-        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+'use strict';
+
+// ============================================================
+// MINERAL DATABASE
+// ============================================================
+const MINERALS = [
+    // ===== SILICATES =====
+    {
+        id: 'quartz', name: 'Quartz', formula: 'SiO₂', emoji: '💎',
+        hardness: { min: 7, max: 7 },
+        streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+        cleavage: 'none', cleavageDesc: 'None — conchoidal fracture',
+        fracture: 'conchoidal', luster: ['vitreous'], diaphaneity: 'transparent',
+        specificGravity: { min: 2.65, max: 2.65 },
+        tenacity: 'brittle', crystalSystem: 'hexagonal', habit: 'Hexagonal prisms, often striated',
+        colors: ['colorless', 'white', 'pink', 'purple', 'gray', 'brown', 'blue'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya', 'siwalik', 'terai'],
+            locations: ['Kathmandu Valley — quartz veins in dolomite', 'Annapurna region — veins in GHS', 'Arun Valley — pegmatite pockets'],
+            notes: 'Common as vein-fill across all tectonic zones. Abundant in river gravels.'
+        },
+        lookAlikes: ['topaz', 'calcite', 'fluorite'],
+        description: 'Most abundant mineral in Earth\'s crust. No cleavage, glassy luster, conchoidal fracture. Very hard (7) — scratches glass easily.',
+        uses: 'Glass, electronics, gemstones (amethyst, citrine, rose quartz)'
+    },
+    {
+        id: 'orthoclase', name: 'Orthoclase', formula: 'KAlSi₃O₈', emoji: '🌸',
+        hardness: { min: 6, max: 6 },
+        streak: ['white'], cleavage: '2-direction-90', cleavageDesc: '2 directions at 90°',
+        fracture: 'irregular', luster: ['vitreous', 'pearly'], diaphaneity: 'translucent',
+        specificGravity: { min: 2.55, max: 2.63 },
+        tenacity: 'brittle', crystalSystem: 'monoclinic', habit: 'Tabular crystals, Carlsbad twins',
+        colors: ['pink', 'white', 'yellow', 'gray'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya'],
+            locations: ['Greater Himalayan granites', 'Mount Everest region — K-feldspar in leucogranite'],
+            notes: 'Abundant in granite and pegmatites of the Higher Himalaya.'
+        },
+        lookAlikes: ['plagioclase', 'quartz'],
+        description: 'Potassium feldspar with two cleavages at right angles. Common in granite. Pink variety is "pink feldspar".',
+        uses: 'Ceramics, glass, porcelain'
+    },
+    {
+        id: 'plagioclase', name: 'Plagioclase', formula: 'NaAlSi₃O₈–CaAl₂Si₂O₈', emoji: '⚪',
+        hardness: { min: 6, max: 6.5 },
+        streak: ['white'], cleavage: '2-direction-90', cleavageDesc: '2 directions at ~86°',
+        fracture: 'irregular', luster: ['vitreous', 'pearly'], diaphaneity: 'translucent',
+        specificGravity: { min: 2.6, max: 2.76 },
+        tenacity: 'brittle', crystalSystem: 'triclinic', habit: 'Tabular crystals, polysynthetic twinning',
+        colors: ['white', 'gray', 'blue', 'yellow'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya', 'siwalik'],
+            locations: ['Higher Himalayan gneisses', 'Lesser Himalayan amphibolites'],
+            notes: 'Common in igneous and metamorphic rocks. Labradorescence in some varieties.'
+        },
+        lookAlikes: ['orthoclase', 'quartz'],
+        description: 'Most common feldspar. Distinguished from orthoclase by parallel striations on cleavage surfaces (polysynthetic twinning).',
+        uses: 'Ceramics, glass'
+    },
+    {
+        id: 'biotite', name: 'Biotite', formula: 'K(Mg,Fe)₃AlSi₃O₁₀(OH)₂', emoji: '⚫',
+        hardness: { min: 2.5, max: 3 },
+        streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect',
+        fracture: 'irregular', luster: ['vitreous', 'pearly'], diaphaneity: 'translucent',
+        specificGravity: { min: 2.7, max: 3.3 },
+        tenacity: 'elastic', crystalSystem: 'monoclinic', habit: 'Tabular sheets, flexible',
+        colors: ['black', 'brown', 'green'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya'],
+            locations: ['Higher Himalayan gneisses', 'Lesser Himalayan schists'],
+            notes: 'Common in gneisses and schists. Sheets are elastic — spring back when bent.'
+        },
+        lookAlikes: ['muscovite'],
+        description: 'Black mica with perfect basal cleavage. Forms elastic, flexible sheets. Very common in metamorphic rocks.',
+        uses: 'Insulation, cosmetics, filler'
+    },
+    {
+        id: 'muscovite', name: 'Muscovite', formula: 'KAl₂(AlSi₃O₁₀)(OH)₂', emoji: '✨',
+        hardness: { min: 2, max: 2.5 },
+        streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect',
+        fracture: 'irregular', luster: ['pearly', 'vitreous'], diaphaneity: 'transparent',
+        specificGravity: { min: 2.77, max: 2.88 },
+        tenacity: 'elastic', crystalSystem: 'monoclinic', habit: 'Tabular sheets, flexible',
+        colors: ['colorless', 'white', 'gray', 'silver'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya'],
+            locations: ['Higher Himalayan pegmatites', 'Lesser Himalayan schists'],
+            notes: 'Common in pegmatites and schists. Sheets are transparent and flexible.'
+        },
+        lookAlikes: ['biotite', 'talc'],
+        description: 'White/clear mica with perfect basal cleavage. Forms thin, transparent, elastic sheets. Very low hardness.',
+        uses: 'Electrical insulation, cosmetics, paint'
+    },
+    {
+        id: 'augite', name: 'Augite', formula: '(Ca,Na)(Mg,Fe,Al,Ti)(Si,Al)₂O₆', emoji: '🖤',
+        hardness: { min: 5, max: 6 },
+        streak: ['gray', 'white'], cleavage: '2-direction-90', cleavageDesc: '2 directions at ~87° and 93°',
+        fracture: 'irregular', luster: ['vitreous'], diaphaneity: 'opaque',
+        specificGravity: { min: 3.2, max: 3.6 },
+        tenacity: 'brittle', crystalSystem: 'monoclinic', habit: 'Short prismatic crystals',
+        colors: ['black', 'green', 'brown'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya'],
+            locations: ['Mafic dykes in Higher Himalaya', 'Amphibolites in Lesser Himalaya'],
+            notes: 'Common in mafic igneous rocks and metamorphic equivalents.'
+        },
+        lookAlikes: ['hornblende'],
+        description: 'Common rock-forming pyroxene. Two cleavages at nearly 90° — distinguish from amphibole (60°/120°).',
+        uses: 'Geological indicator, rare gem (chrome diopside)'
+    },
+    {
+        id: 'hornblende', name: 'Hornblende', formula: 'Ca₂(Mg,Fe)₄Al(AlSi₇O₂₂)(OH)₂', emoji: '🌑',
+        hardness: { min: 5, max: 6 },
+        streak: ['gray', 'white'], cleavage: '2-direction-60', cleavageDesc: '2 directions at 56° and 124°',
+        fracture: 'irregular', luster: ['vitreous'], diaphaneity: 'opaque',
+        specificGravity: { min: 3.0, max: 3.5 },
+        tenacity: 'brittle', crystalSystem: 'monoclinic', habit: 'Long prismatic crystals',
+        colors: ['black', 'green', 'brown'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya'],
+            locations: ['Amphibolites in Lesser Himalaya', 'Mafic gneisses in Higher Himalaya'],
+            notes: 'Common in amphibolites and intermediate igneous rocks.'
+        },
+        lookAlikes: ['augite'],
+        description: 'Common amphibole with two cleavages at 60°/120° angles. Long prismatic crystals. Greenish-black color.',
+        uses: 'Geological indicator'
+    },
+    {
+        id: 'olivine', name: 'Olivine', formula: '(Mg,Fe)₂SiO₄', emoji: '💚',
+        hardness: { min: 6.5, max: 7 },
+        streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+        cleavage: 'none', cleavageDesc: 'Poor — irregular fracture',
+        fracture: 'conchoidal', luster: ['vitreous'], diaphaneity: 'transparent',
+        specificGravity: { min: 3.27, max: 4.32 },
+        tenacity: 'brittle', crystalSystem: 'orthorhombic', habit: 'Granular masses, short prisms',
+        colors: ['green', 'yellow', 'brown'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nipal: null,
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Ultramafic bodies in Lesser Himalaya', 'Ophiolite fragments'],
+            notes: 'Found in ultramafic rocks and ophiolite suites. Gem variety is peridot.'
+        },
+        lookAlikes: ['garnet', 'hornblende'],
+        description: 'Glassy green mineral common in mafic and ultramafic rocks. Gem variety is peridot. Often granular.',
+        uses: 'Refractory, gemstone (peridot)'
+    },
+    {
+        id: 'garnet', name: 'Garnet', formula: 'X₃Y₂(SiO₄)₃', emoji: '🔶',
+        hardness: { min: 6.5, max: 7.5 },
+        streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+        cleavage: 'none', cleavageDesc: 'None — irregular fracture',
+        fracture: 'conchoidal', luster: ['vitreous', 'resinous'], diaphaneity: 'transparent',
+        specificGravity: { min: 3.5, max: 4.3 },
+        tenacity: 'brittle', crystalSystem: 'cubic', habit: 'Dodecahedral crystals, granular masses',
+        colors: ['red', 'brown', 'green', 'black', 'orange'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya'],
+            locations: ['Higher Himalayan schists and gneisses', 'Lesser Himalayan metapelites'],
+            notes: 'Common in metamorphic rocks. Red garnets (almandine) found in Himalayan schists.'
+        },
+        lookAlikes: ['olivine', 'ruby'],
+        description: 'No cleavage, glassy to resinous luster. Often forms dodecahedral crystals. Common in metamorphic rocks.',
+        uses: 'Abrasive, gemstone, waterjet cutting'
+    },
+    {
+        id: 'tourmaline', name: 'Tourmaline', formula: 'XY₃Z₆(BO₃)₃Si₆O₁₈(OH)₄', emoji: '🖤',
+        hardness: { min: 7, max: 7.5 },
+        streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+        cleavage: 'none', cleavageDesc: 'None — irregular fracture',
+        fracture: 'conchoidal', luster: ['vitreous'], diaphaneity: 'transparent',
+        specificGravity: { min: 3.0, max: 3.25 },
+        tenacity: 'brittle', crystalSystem: 'trigonal', habit: 'Long prismatic, striated, rounded triangular cross-section',
+        colors: ['black', 'green', 'pink', 'blue', 'red'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya'],
+            locations: ['Higher Himalayan pegmatites', 'Manaslu region — tourmaline-bearing leucogranite'],
+            notes: 'Found in pegmatites of the Higher Himalaya. Black schorl is most common.'
+        },
+        lookAlikes: ['hornblende'],
+        description: 'Long prismatic crystals with striations and rounded triangular cross-section. Black is most common (schorl); gem varieties are colorful.',
+        uses: 'Gemstone, piezoelectric (pressure sensors)'
+    },
+    {
+        id: 'beryl', name: 'Beryl', formula: 'Be₃Al₂Si₆O₁₈', emoji: '💚',
+        hardness: { min: 7.5, max: 8 },
+        streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+        cleavage: 'none', cleavageDesc: 'Poor — irregular fracture',
+        fracture: 'conchoidal', luster: ['vitreous'], diaphaneity: 'transparent',
+        specificGravity: { min: 2.63, max: 2.9 },
+        tenacity: 'brittle', crystalSystem: 'hexagonal', habit: 'Hexagonal prisms, flat terminations',
+        colors: ['green', 'blue', 'yellow', 'pink', 'colorless'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya'],
+            locations: ['Higher Himalayan pegmatites', 'Sankhuwa Sabha — aquamarine occurrences'],
+            notes: 'Gem varieties: emerald (green), aquamarine (blue), heliodor (yellow), morganite (pink).'
+        },
+        lookAlikes: ['quartz', 'topaz'],
+        description: 'Hexagonal prisms with flat terminations. Gem varieties include emerald, aquamarine, morganite. Very hard (7.5–8).',
+        uses: 'Gemstone, beryllium ore'
+    },
+    {
+        id: 'kaolinite', name: 'Kaolinite', formula: 'Al₂Si₂O₅(OH)₄', emoji: '⚪',
+        hardness: { min: 2, max: 2.5 },
+        streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect',
+        fracture: 'earthy', luster: ['earthy', 'pearly'], diaphaneity: 'opaque',
+        specificGravity: { min: 2.6, max: 2.63 },
+        tenacity: 'brittle', crystalSystem: 'triclinic', habit: 'Clay masses, earthy',
+        colors: ['white', 'cream', 'pink', 'yellow'],
+        acidReaction: 'none', special: ['soapy'],
+        category: 'silicate',
+        nepal: {
+            zones: ['lesser-himalaya', 'siwalik'],
+            locations: ['Weathering products of granites', 'Siwalik clay deposits'],
+            notes: 'Clay mineral formed by weathering of feldspars. Common in soil and sedimentary rocks.'
+        },
+        lookAlikes: ['talc', 'gypsum'],
+        description: 'White clay mineral with earthy luster. Plastic when wet, crumbly when dry. Main component of porcelain clay.',
+        uses: 'Ceramics, paper, cosmetics'
+    },
+    {
+        id: 'talc', name: 'Talc', formula: 'Mg₃Si₄O₁₀(OH)₂', emoji: '🧼',
+        hardness: { min: 1, max: 1 },
+        streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction, perfect',
+        fracture: 'earthy', luster: ['pearly', 'earthy'], diaphaneity: 'translucent',
+        specificGravity: { min: 2.58, max: 2.83 },
+        tenacity: 'elastic', crystalSystem: 'monoclinic', habit: 'Foliated masses, granular',
+        colors: ['white', 'green', 'gray'],
+        acidReaction: 'none', special: ['soapy'],
+        category: 'silicate',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Kumaon-adjacent Lesser Himalayan belt', 'Magnesite-talc deposits in western Nepal'],
+            notes: 'Found in metamorphosed dolomites. Softest mineral — scratched by fingernail.'
+        },
+        lookAlikes: ['kaolinite', 'gypsum'],
+        description: 'Softest mineral (Mohs 1). Distinctive soapy/greasy feel. Forms foliated masses with pearly luster.',
+        uses: 'Talcum powder, ceramics, paper, paint'
+    },
+    {
+        id: 'zircon', name: 'Zircon', formula: 'ZrSiO₄', emoji: '🔷',
+        hardness: { min: 7.5, max: 7.5 },
+        streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+        cleavage: 'none', cleavageDesc: 'Poor — conchoidal fracture',
+        fracture: 'conchoidal', luster: ['vitreous', 'adamantine'], diaphaneity: 'transparent',
+        specificGravity: { min: 4.6, max: 4.7 },
+        tenacity: 'brittle', crystalSystem: 'tetragonal', habit: 'Short tetragonal prisms, pyramidal terminations',
+        colors: ['brown', 'red', 'yellow', 'colorless', 'blue'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya', 'terai'],
+            locations: ['Detrital zircon in river gravels', 'Pegmatites in Higher Himalaya'],
+            notes: 'Very dense (4.6–4.7) — concentrates in placer deposits. Used for U-Pb geochronology.'
+        },
+        lookAlikes: ['garnet', 'corundum'],
+        description: 'Very dense, hard mineral. Used in radiometric dating (U-Pb). Gem variety is "hyacinth".',
+        uses: 'Gemstone, refractory, U-Pb geochronology'
+    },
+    {
+        id: 'kyanite', name: 'Kyanite', formula: 'Al₂SiO₅', emoji: '🔵',
+        hardness: { min: 4.5, max: 7 },
+        streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction, perfect (basal)',
+        fracture: 'irregular', luster: ['vitreous', 'pearly'], diaphaneity: 'translucent',
+        specificGravity: { min: 3.53, max: 3.65 },
+        tenacity: 'brittle', crystalSystem: 'triclinic', habit: 'Bladed crystals, elongate',
+        colors: ['blue', 'gray', 'green', 'white'],
+        acidReaction: 'none', special: [],
+        category: 'silicate',
+        nepal: {
+            zones: ['higher-himalaya'],
+            locations: ['Higher Himalayan pelitic schists', 'Ganesh Himal region'],
+            notes: 'High-pressure metamorphic indicator. Blue blades common in Himalayan schists.'
+        },
+        lookAlikes: ['hornblende'],
+        description: 'Blue bladed crystals. Hardness is anisotropic — 4.5 along cleavage, 7 across. High-pressure metamorphic indicator.',
+        uses: 'Refractory, ceramics, abrasives'
+    },
+
+    // ===== CARBONATES =====
+    {
+        id: 'calcite', name: 'Calcite', formula: 'CaCO₃', emoji: '🤍',
+        hardness: { min: 3, max: 3 },
+        streak: ['white'], cleavage: '3-direction-rhombohedral', cleavageDesc: '3 directions (rhombohedral)',
+        fracture: 'conchoidal', luster: ['vitreous', 'pearly'], diaphaneity: 'transparent',
+        specificGravity: { min: 2.71, max: 2.71 },
+        tenacity: 'brittle', crystalSystem: 'trigonal', habit: 'Rhombohedra, scalenohedra, massive',
+        colors: ['colorless', 'white', 'yellow', 'pink', 'blue'],
+        acidReaction: 'vigorous', special: ['hcl-reacts', 'double-refraction'],
+        category: 'carbonate',
+        nepal: {
+            zones: ['lesser-himalaya', 'higher-himalaya'],
+            locations: ['Lesser Himalayan limestone belts', 'Tethyan carbonate sequences'],
+            notes: 'Vigorously reacts with dilute HCl. Common in all carbonate rocks. Shows double refraction.'
+        },
+        lookAlikes: ['dolomite', 'quartz'],
+        description: 'Vigorously reacts with dilute HCl (fizzes). Shows double refraction — text appears doubled through clear crystals. Perfect rhombohedral cleavage.',
+        uses: 'Cement, lime, steel flux, ornamental stone'
+    },
+    {
+        id: 'dolomite', name: 'Dolomite', formula: 'CaMg(CO₃)₂', emoji: '🩷',
+        hardness: { min: 3.5, max: 4 },
+        streak: ['white'], cleavage: '3-direction-rhombohedral', cleavageDesc: '3 directions (rhombohedral)',
+        fracture: 'conchoidal', luster: ['vitreous', 'pearly'], diaphaneity: 'translucent',
+        specificGravity: { min: 2.84, max: 2.86 },
+        tenacity: 'brittle', crystalSystem: 'trigonal', habit: 'Rhombohedra, saddle-shaped crystals, massive',
+        colors: ['white', 'pink', 'gray', 'brown'],
+        acidReaction: 'powder-only', special: ['hcl-reacts'],
+        category: 'carbonate',
+        nepal: {
+            zones: ['lesser-himalaya', 'higher-himalaya'],
+            locations: ['Lesser Himalayan dolomite belts', 'Kathmandu Valley — dolomite host rock'],
+            notes: 'Reacts weakly with HCl (only when powdered). Often pinkish. Common in carbonate platforms.'
+        },
+        lookAlikes: ['calcite'],
+        description: 'Reacts weakly with HCl (only when powdered). Often pinkish. Harder than calcite (3.5–4 vs 3). Saddle-shaped crystals sometimes.',
+        uses: 'Building stone, magnesium source, refractory'
+    },
+    {
+        id: 'magnesite', name: 'Magnesite', formula: 'MgCO₃', emoji: '⚪',
+        hardness: { min: 3.5, max: 4.5 },
+        streak: ['white'], cleavage: '3-direction-rhombohedral', cleavageDesc: '3 directions (rhombohedral)',
+        fracture: 'conchoidal', luster: ['vitreous', 'earthy'], diaphaneity: 'translucent',
+        specificGravity: { min: 3.0, max: 3.2 },
+        tenacity: 'brittle', crystalSystem: 'trigonal', habit: 'Massive, porcelain-like',
+        colors: ['white', 'cream', 'gray'],
+        acidReaction: 'weak', special: ['hcl-reacts'],
+        category: 'carbonate',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Lesser Himalayan magnesite deposits', 'Dolomite-hosted veins'],
+            notes: 'Found in veins in dolomite and ultramafic rocks. Reacts weakly with HCl.'
+        },
+        lookAlikes: ['dolomite', 'calcite'],
+        description: 'White to cream, porcelain-like. Reacts weakly with HCl. Harder than calcite and dolomite.',
+        uses: 'Refractory, magnesium metal, cement'
+    },
+    {
+        id: 'malachite', name: 'Malachite', formula: 'Cu₂CO₃(OH)₂', emoji: '🟢',
+        hardness: { min: 3.5, max: 4 },
+        streak: ['green'], cleavage: 'none', cleavageDesc: 'None — fibrous, granular',
+        fracture: 'irregular', luster: ['vitreous', 'earthy'], diaphaneity: 'opaque',
+        specificGravity: { min: 3.6, max: 4.05 },
+        tenacity: 'brittle', crystalSystem: 'monoclinic', habit: 'Fibrous, botryoidal, massive',
+        colors: ['green'],
+        acidReaction: 'vigorous', special: ['hcl-reacts'],
+        category: 'carbonate',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Copper showings in Lesser Himalaya', 'Oxidized zones of sulfide deposits'],
+            notes: 'Green oxidation product of copper sulfides. Reacts with HCl — effervesces and turns solution green.'
+        },
+        lookAlikes: ['azurite'],
+        description: 'Green botryoidal masses with banded appearance. Copper ore. Reacts with HCl.',
+        uses: 'Copper ore, ornamental stone, pigment'
+    },
+    {
+        id: 'azurite', name: 'Azurite', formula: 'Cu₃(CO₃)₂(OH)₂', emoji: '🔵',
+        hardness: { min: 3.5, max: 4 },
+        streak: ['blue'], cleavage: '2-direction-90', cleavageDesc: '2 directions — not prominent',
+        fracture: 'conchoidal', luster: ['vitreous'], diaphaneity: 'translucent',
+        specificGravity: { min: 3.7, max: 3.9 },
+        tenacity: 'brittle', crystalSystem: 'monoclinic', habit: 'Prismatic crystals, massive',
+        colors: ['blue'],
+        acidReaction: 'vigorous', special: ['hcl-reacts'],
+        category: 'carbonate',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Copper showings in Lesser Himalaya'],
+            notes: 'Blue oxidation product of copper sulfides. Reacts with HCl — effervesces and turns solution blue.'
+        },
+        lookAlikes: ['malachite'],
+        description: 'Deep blue color, glassy luster. Copper ore. Reacts with HCl. Often found with malachite.',
+        uses: 'Copper ore, pigment, ornamental'
+    },
+
+    // ===== SULFIDES & SULFATES =====
+    {
+        id: 'gypsum', name: 'Gypsum', formula: 'CaSO₄·2H₂O', emoji: '🫧',
+        hardness: { min: 2, max: 2 },
+        streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction, perfect',
+        fracture: 'fibrous', luster: ['vitreous', 'pearly'], diaphaneity: 'transparent',
+        specificGravity: { min: 2.31, max: 2.32 },
+        tenacity: 'flexible', crystalSystem: 'monoclinic', habit: 'Tabular, fibrous, massive',
+        colors: ['white', 'colorless', 'gray'],
+        acidReaction: 'none', special: [],
+        category: 'sulfate',
+        nepal: {
+            zones: ['lesser-himalaya', 'terai'],
+            locations: ['Evaporite deposits in Lesser Himalaya', 'Terai gypsum beds'],
+            notes: 'Very soft — can be scratched by fingernail. Used in plaster. Common in evaporite sequences.'
+        },
+        lookAlikes: ['talc', 'halite'],
+        description: 'Very soft — can be scratched by fingernail (Mohs 2). One direction of perfect cleavage. Used in plaster and drywall.',
+        uses: 'Plaster, drywall, cement, ornamental'
+    },
+    {
+        id: 'barite', name: 'Barite', formula: 'BaSO₄', emoji: '⚪',
+        hardness: { min: 3, max: 3.5 },
+        streak: ['white'], cleavage: '2-direction-90', cleavageDesc: '2 directions at 90°, perfect',
+        fracture: 'irregular', luster: ['vitreous', 'pearly'], diaphaneity: 'transparent',
+        specificGravity: { min: 4.3, max: 4.5 },
+        tenacity: 'brittle', crystalSystem: 'orthorhombic', habit: 'Tabular, bladed, rosette',
+        colors: ['white', 'colorless', 'yellow', 'blue'],
+        acidReaction: 'none', special: [],
+        category: 'sulfate',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Hydrothermal veins in Lesser Himalaya'],
+            notes: 'Very heavy (4.3–4.5) for a non-metallic mineral. Common in hydrothermal veins.'
+        },
+        lookAlikes: ['calcite'],
+        description: 'Very heavy (4.3–4.5) — feels notably heavy for its color. Perfect cleavage in 2 directions at 90°. Common in hydrothermal veins.',
+        uses: 'Drilling mud, pigment, X-ray shielding'
+    },
+    {
+        id: 'pyrite', name: "Pyrite", formula: 'FeS₂', emoji: '🟡',
+        hardness: { min: 6, max: 6.5 },
+        streak: ['black'], cleavage: 'none', cleavageDesc: 'Poor — irregular fracture',
+        fracture: 'hackly', luster: ['metallic'], diaphaneity: 'opaque',
+        specificGravity: { min: 4.95, max: 5.17 },
+        tenacity: 'brittle', crystalSystem: 'cubic', habit: 'Cubes, pyritohedra, massive',
+        colors: ['yellow', 'brown'],
+        acidReaction: 'none', special: [],
+        category: 'sulfide',
+        nepal: {
+            zones: ['lesser-himalaya', 'higher-himalaya'],
+            locations: ['Copper-pyrite deposits in Lesser Himalaya', 'Pegmatites in Higher Himalaya'],
+            notes: 'Brass-yellow color with metallic luster. Harder than gold. Often forms cubic crystals.'
+        },
+        lookAlikes: ['gold', 'chalcopyrite'],
+        description: 'Brass-yellow color with metallic luster. Often forms cubic crystals with striated faces. Harder than gold — scratches glass.',
+        uses: 'Sulfur source, sulfuric acid, minor gold ore'
+    },
+    {
+        id: 'chalcopyrite', name: 'Chalcopyrite', formula: 'CuFeS₂', emoji: '🟡',
+        hardness: { min: 3.5, max: 4 },
+        streak: ['greenish-black'], cleavage: 'none', cleavageDesc: 'Poor — irregular fracture',
+        fracture: 'irregular', luster: ['metallic'], diaphaneity: 'opaque',
+        specificGravity: { min: 4.1, max: 4.3 },
+        tenacity: 'brittle', crystalSystem: 'tetragonal', habit: 'Tetrahedra, massive',
+        colors: ['yellow', 'brass-yellow'],
+        acidReaction: 'none', special: [],
+        category: 'sulfide',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Copper deposits in Lesser Himalaya'],
+            notes: 'Main copper ore. Softer than pyrite. Often tarnished to iridescent colors.'
+        },
+        lookAlikes: ['pyrite', 'gold'],
+        description: 'Brass-yellow color, often tarnished to iridescent purple/blue. Softer than pyrite (3.5–4 vs 6–6.5). Main copper ore.',
+        uses: 'Copper ore'
+    },
+    {
+        id: 'galena', name: 'Galena', formula: 'PbS', emoji: '⬛',
+        hardness: { min: 2.5, max: 2.5 },
+        streak: ['gray'], cleavage: '3-direction-cubic', cleavageDesc: '3 directions at 90° (cubic)',
+        fracture: 'irregular', luster: ['metallic'], diaphaneity: 'opaque',
+        specificGravity: { min: 7.4, max: 7.6 },
+        tenacity: 'brittle', crystalSystem: 'cubic', habit: 'Cubes with stepped cleavage',
+        colors: ['gray', 'silver-gray'],
+        acidReaction: 'none', special: [],
+        category: 'sulfide',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Lead-zinc deposits in Lesser Himalaya'],
+            notes: 'Very heavy (7.4–7.6). Perfect cubic cleavage. Main lead ore. Silver often found with it.'
+        },
+        lookAlikes: ['sphalerite'],
+        description: 'Very heavy (7.4–7.6). Perfect cubic cleavage — breaks into small cubes. Lead-gray color, metallic luster. Main lead ore.',
+        uses: 'Lead ore, silver source'
+    },
+    {
+        id: 'sphalerite', name: 'Sphalerite', formula: 'ZnS', emoji: '🟤',
+        hardness: { min: 3.5, max: 4 },
+        streak: ['white', 'yellow-brown'], cleavage: '4-direction', cleavageDesc: '4 directions (dodecahedral, perfect)',
+        fracture: 'conchoidal', luster: ['resinous', 'adamantine'], diaphaneity: 'transparent',
+        specificGravity: { min: 3.9, max: 4.1 },
+        tenacity: 'brittle', crystalSystem: 'cubic', habit: 'Tetrahedra, massive',
+        colors: ['brown', 'yellow', 'black', 'red'],
+        acidReaction: 'none', special: [],
+        category: 'sulfide',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Lead-zinc deposits in Lesser Himalaya'],
+            notes: 'Main zinc ore. Resinous luster, brown color. Often found with galena.'
+        },
+        lookAlikes: ['galena'],
+        description: 'Resinous luster, brown to yellow-brown color. Main zinc ore. Often found with galena. Perfect dodecahedral cleavage.',
+        uses: 'Zinc ore, minor cadmium/gallium'
+    },
+
+    // ===== OXIDES & HYDROXIDES =====
+    {
+        id: 'hematite', name: 'Hematite', formula: 'Fe₂O₃', emoji: '🔴',
+        hardness: { min: 5, max: 6.5 },
+        streak: ['red-brown'], cleavage: 'none', cleavageDesc: 'None',
+        fracture: 'irregular', luster: ['metallic', 'earthy'], diaphaneity: 'opaque',
+        specificGravity: { min: 5.26, max: 5.26 },
+        tenacity: 'brittle', crystalSystem: 'trigonal', habit: 'Tabular, botryoidal, massive',
+        colors: ['black', 'gray', 'red'],
+        acidReaction: 'none', special: [],
+        category: 'oxide',
+        nepal: {
+            zones: ['lesser-himalaya', 'siwalik'],
+            locations: ['Iron deposits in Lesser Himalaya', 'Red beds in Siwalik'],
+            notes: 'Diagnostic red-brown streak. Most important iron ore. Common as red pigment.'
+        },
+        lookAlikes: ['magnetite'],
+        description: 'Diagnostic red-brown streak (always test this). Black to red color. Most important iron ore. Sometimes has botryoidal (grape-like) habit.',
+        uses: 'Iron ore, pigment, jewelry'
+    },
+    {
+        id: 'magnetite', name: 'Magnetite', formula: 'Fe₃O₄', emoji: '🧲',
+        hardness: { min: 5.5, max: 6.5 },
+        streak: ['black'], cleavage: 'none', cleavageDesc: 'None — irregular fracture',
+        fracture: 'irregular', luster: ['metallic'], diaphaneity: 'opaque',
+        specificGravity: { min: 5.17, max: 5.18 },
+        tenacity: 'brittle', crystalSystem: 'cubic', habit: 'Octahedra, massive',
+        colors: ['black'],
+        acidReaction: 'none', special: ['magnetic'],
+        category: 'oxide',
+        nipal: null,
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Iron deposits in Lesser Himalaya', 'Ultramafic rocks'],
+            notes: 'Strongly magnetic — attracts to a magnet. Black, opaque, metallic luster.'
+        },
+        lookAlikes: ['hematite', 'pyrite'],
+        description: 'Strongly magnetic — attracts to a magnet. Black, opaque, metallic luster. Important iron ore.',
+        uses: 'Iron ore, magnetic tape, pigment'
+    },
+    {
+        id: 'corundum', name: 'Corundum', formula: 'Al₂O₃', emoji: '💠',
+        hardness: { min: 9, max: 9 },
+        streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain',
+        cleavage: 'none', cleavageDesc: 'None — conchoidal fracture',
+        fracture: 'conchoidal', luster: ['vitreous', 'adamantine'], diaphaneity: 'transparent',
+        specificGravity: { min: 3.95, max: 4.1 },
+        tenacity: 'brittle', crystalSystem: 'trigonal', habit: 'Hexagonal prisms, barrel-shaped',
+        colors: ['red', 'blue', 'gray', 'yellow', 'pink'],
+        acidReaction: 'none', special: [],
+        category: 'oxide',
+        nepal: {
+            zones: ['higher-himalaya'],
+            locations: ['Higher Himalayan marble belts', 'Tethyan marble — ruby and sapphire'],
+            notes: 'Second hardest natural mineral (Mohs 9). Ruby (red) and sapphire (blue) varieties. Found in marble of the Higher Himalaya.'
+        },
+        lookAlikes: ['garnet', 'topaz'],
+        description: 'Second hardest natural mineral (Mohs 9). Ruby (red) and sapphire (blue) varieties. Hexagonal barrel-shaped crystals.',
+        uses: 'Abrasive, gemstone, watch bearings'
+    },
+    {
+        id: 'rutile', name: 'Rutile', formula: 'TiO₂', emoji: '🔴',
+        hardness: { min: 6, max: 6.5 },
+        streak: ['white', 'yellow-brown'], cleavage: '2-direction-90', cleavageDesc: '2 directions (prismatic), good',
+        fracture: 'conchoidal', luster: ['adamantine', 'metallic'], diaphaneity: 'transparent',
+        specificGravity: { min: 4.23, max: 4.23 },
+        tenacity: 'brittle', crystalSystem: 'tetragonal', habit: 'Prismatic, needle-like, twinned',
+        colors: ['red-brown', 'black', 'yellow'],
+        acidReaction: 'none', special: [],
+        category: 'oxide',
+        nepal: {
+            zones: ['higher-himalaya', 'lesser-himalaya'],
+            locations: ['Pegmatites in Higher Himalaya', 'Metamorphic rocks'],
+            notes: 'Red-brown to black. Very dense. Important titanium ore.'
+        },
+        lookAlikes: ['garnet'],
+        description: 'Red-brown to black, adamantine luster. Very dense (4.2). Needle-like crystals common. Important titanium ore.',
+        uses: 'Titanium ore, pigment (white), welding rods'
+    },
+    {
+        id: 'bauxite', name: 'Bauxite', formula: 'Al(OH)₃ + FeO(OH)', emoji: '🟤',
+        hardness: { min: 1, max: 3 },
+        streak: ['white'], cleavage: 'none', cleavageDesc: 'None',
+        fracture: 'earthy', luster: ['earthy'], diaphaneity: 'opaque',
+        specificGravity: { min: 2.0, max: 2.5 },
+        tenacity: 'brittle', crystalSystem: 'amorphous', habit: 'Pisolitic, earthy masses',
+        colors: ['red', 'brown', 'yellow', 'white'],
+        acidReaction: 'none', special: [],
+        category: 'oxide',
+        nepal: {
+            zones: ['siwalik', 'lesser-himalaya'],
+            locations: ['Laterite deposits in Siwalik'],
+            notes: 'Aluminum ore. Forms in tropical weathering. Red-brown, earthy, often pisolitic (pea-like).'
+        },
+        lookAlikes: ['limonite'],
+        description: 'Earthy, red-brown to yellow. Aluminum ore. Often pisolitic (pea-like) or nodular. Very soft (1–3).',
+        uses: 'Aluminum ore, refractories, abrasives'
+    },
+
+    // ===== HALIDES =====
+    {
+        id: 'halite', name: 'Halite', formula: 'NaCl', emoji: '🧂',
+        hardness: { min: 2.5, max: 2.5 },
+        streak: ['white'], cleavage: '3-direction-cubic', cleavageDesc: '3 directions at 90° (cubic)',
+        fracture: 'conchoidal', luster: ['vitreous'], diaphaneity: 'transparent',
+        specificGravity: { min: 2.16, max: 2.17 },
+        tenacity: 'brittle', crystalSystem: 'cubic', habit: 'Cubic crystals, massive',
+        colors: ['colorless', 'white', 'pink', 'red'],
+        acidReaction: 'none', special: ['salty'],
+        category: 'halide',
+        nepal: {
+            zones: ['lesser-himalaya', 'terai'],
+            locations: ['Evaporite deposits in Lesser Himalaya'],
+            notes: 'Tastes salty! Perfect cubic cleavage. Common evaporite.'
+        },
+        lookAlikes: ['gypsum', 'galena'],
+        description: 'Tastes salty! Perfect cubic cleavage — breaks into small cubes. Common evaporite mineral. Very soft (2.5).',
+        uses: 'Salt, food, chemical industry'
+    },
+    {
+        id: 'fluorite', name: 'Fluorite', formula: 'CaF₂', emoji: '🟣',
+        hardness: { min: 4, max: 4 },
+        streak: ['white'], cleavage: '4-direction', cleavageDesc: '4 directions (octahedral), perfect',
+        fracture: 'conchoidal', luster: ['vitreous'], diaphaneity: 'transparent',
+        specificGravity: { min: 3.0, max: 3.25 },
+        tenacity: 'brittle', crystalSystem: 'cubic', habit: 'Cubic, octahedral, massive',
+        colors: ['purple', 'green', 'yellow', 'blue', 'colorless'],
+        acidReaction: 'none', special: ['fluorescent'],
+        category: 'halide',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Hydrothermal veins in Lesser Himalaya'],
+            notes: 'Purple, green, or yellow. Perfect octahedral cleavage. Fluoresces under UV light.'
+        },
+        lookAlikes: ['quartz', 'calcite'],
+        description: 'Perfect octahedral cleavage (4 directions). Often purple, green, or blue. Fluoresces under UV light. Hardness 4.',
+        uses: 'Flux, glass, optical lenses, fluoridation'
+    },
+
+    // ===== NATIVE ELEMENTS =====
+    {
+        id: 'graphite', name: 'Graphite', formula: 'C', emoji: '⬛',
+        hardness: { min: 1, max: 2 },
+        streak: ['black'], cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect',
+        fracture: 'earthy', luster: ['metallic', 'earthy'], diaphaneity: 'opaque',
+        specificGravity: { min: 2.1, max: 2.3 },
+        tenacity: 'flexible', crystalSystem: 'hexagonal', habit: 'Foliated masses, flakes',
+        colors: ['black', 'gray'],
+        acidReaction: 'none', special: [],
+        category: 'native',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Graphite deposits in Lesser Himalaya'],
+            notes: 'Marks paper (pencil lead). Very soft, greasy feel. Perfect basal cleavage.'
+        },
+        lookAlikes: ['biotite', 'molybdenite'],
+        description: 'Marks paper (pencil lead). Very soft, greasy feel. Perfect basal cleavage. Black streak, metallic luster.',
+        uses: 'Pencil lead, lubricant, electrodes, steelmaking'
+    },
+    {
+        id: 'sulfur', name: 'Sulfur', formula: 'S', emoji: '🟡',
+        hardness: { min: 1.5, max: 2.5 },
+        streak: ['yellow'], cleavage: 'none', cleavageDesc: 'None — conchoidal fracture',
+        fracture: 'conchoidal', luster: ['resinous'], diaphaneity: 'translucent',
+        specificGravity: { min: 2.07, max: 2.07 },
+        tenacity: 'brittle', crystalSystem: 'orthorhombic', habit: 'Pyramidal crystals, massive',
+        colors: ['yellow', 'yellow-green'],
+        acidReaction: 'none', special: ['smell'],
+        category: 'native',
+        nepal: {
+            zones: ['lesser-himalaya'],
+            locations: ['Volcanic fumaroles (rare in Nepal)'],
+            notes: 'Bright yellow. Distinctive rotten-egg smell. Burns with blue flame.'
+        },
+        lookAlikes: ['pyrite'],
+        description: 'Bright yellow, resinous luster. Distinctive rotten-egg smell. Soft (1.5–2.5). Burns with blue flame.',
+        uses: 'Sulfuric acid, fertilizers, vulcanization'
+    }
+];
+
+// ============================================================
+// WIZARD DEFINITION
+// ============================================================
+const WIZARD_STEPS = [
+    {
+        id: 'hardness',
+        icon: '💪',
+        title: 'Hardness',
+        question: 'Can your sample scratch glass?',
+        hint: 'This is the single most useful test. If you don\'t have a glass plate, try a knife or steel file.',
+        options: [
+            { value: 'very-hard', label: 'Yes — easily', hint: 'Hardness ≥ 7 (scratches glass easily)', icon: '💪' },
+            { value: 'hard', label: 'Barely', hint: 'Hardness ~ 5.5–6.5 (steel file scratches it)', icon: '🔧' },
+            { value: 'medium', label: 'No, knife scratches it', hint: 'Hardness ~ 5–5.5', icon: '🔪' },
+            { value: 'soft-medium', label: 'Copper coin scratches it', hint: 'Hardness ~ 3.5', icon: '🪙' },
+            { value: 'soft', label: 'Fingernail scratches it', hint: 'Hardness ≤ 2.5', icon: '👆' }
+        ]
+    },
+    {
+        id: 'streak',
+        icon: '🎨',
+        title: 'Streak',
+        question: 'What color is the powder when you rub it on unglazed porcelain?',
+        hint: 'If the mineral is harder than the plate (~6.5), it may scratch the plate instead of leaving a streak. Try scraping a corner on a ceramic tile.',
+        options: [
+            { value: 'white', label: 'White or colorless', hint: 'Most common streak', icon: '⚪' },
+            { value: 'black', label: 'Black', hint: 'Magnetite, pyrite, graphite', icon: '⚫' },
+            { value: 'red-brown', label: 'Red-brown', hint: 'Hematite — very diagnostic', icon: '🔴' },
+            { value: 'gray', label: 'Gray', hint: 'Galena, some sulfides', icon: '🔘' },
+            { value: 'yellow', label: 'Yellow', hint: 'Sulfur, some sulfides', icon: '🟡' },
+            { value: 'green', label: 'Green', hint: 'Malachite, some minerals', icon: '🟢' }
+        ]
+    },
+    {
+        id: 'luster',
+        icon: '✨',
+        title: 'Luster',
+        question: 'Does it look like metal?',
+        hint: 'Hold the sample under light. Metallic minerals look like polished metal. Non-metallic minerals look like glass, pearl, or earth.',
+        options: [
+            { value: 'metallic', label: 'Looks like metal', hint: 'Pyrite, galena, magnetite, hematite', icon: '⚙️' },
+            { value: 'vitreous', label: 'Looks like glass', hint: 'Quartz, calcite, feldspar', icon: '🔮' },
+            { value: 'pearly', label: 'Pearly / shiny sheets', hint: 'Mica, talc', icon: '🐚' },
+            { value: 'earthy', label: 'Dull / chalky', hint: 'Kaolinite, bauxite', icon: '🌱' },
+            { value: 'resinous', label: 'Like amber (sticky)', hint: 'Sphalerite, sulfur', icon: '🟤' }
+        ]
+    },
+    {
+        id: 'cleavage',
+        icon: '📐',
+        title: 'Cleavage',
+        question: 'How does it break? Are there flat shiny surfaces?',
+        hint: 'Cleavage = the way a mineral breaks along flat, shiny planes. Fracture = breaks irregularly. Look closely at a fresh break.',
+        options: [
+            { value: 'none', label: 'No flat surfaces — irregular break', hint: 'Quartz, olivine, garnet', icon: '💥' },
+            { value: '1-direction', label: 'Breaks into flat sheets', hint: 'Mica, talc, graphite', icon: '📄' },
+            { value: '2-direction-90', label: 'Two directions at ~90°', hint: 'Feldspar, pyroxene', icon: '⊞' },
+            { value: '2-direction-60', label: 'Two directions at ~60°', hint: 'Amphibole (hornblende)', icon: '⬡' },
+            { value: '3-direction-cubic', label: 'Breaks into cubes', hint: 'Halite, galena', icon: '🧊' },
+            { value: '3-direction-rhombohedral', label: 'Breaks into rhombohedra (slanted cubes)', hint: 'Calcite, dolomite', icon: '◇' },
+            { value: '4-direction', label: 'Breaks into octahedra (8 sides)', hint: 'Fluorite', icon: '◈' }
+        ]
+    },
+    {
+        id: 'special',
+        icon: '🔍',
+        title: 'Special Tests',
+        question: 'Does it show any of these distinctive properties?',
+        hint: 'These are very diagnostic. If you don\'t have the test tools, skip this step.',
+        options: [
+            { value: 'magnetic', label: '🧲 Magnetic', hint: 'Attracts to a magnet — magnetite', icon: '🧲' },
+            { value: 'hcl-reacts', label: '🧪 Fizzes in vinegar / HCl', hint: 'Calcite (vigorous), dolomite (powder only)', icon: '🧪' },
+            { value: 'salty', label: '🧂 Tastes salty', hint: 'Halite', icon: '🧂' },
+            { value: 'soapy', label: '🧼 Feels soapy / greasy', hint: 'Talc, kaolinite', icon: '🧼' },
+            { value: 'double-refraction', label: '🔍 Double image through crystal', hint: 'Calcite', icon: '🔍' },
+            { value: 'fluorescent', label: '💡 Glows under UV light', hint: 'Fluorite, some minerals', icon: '💡' }
+        ]
+    }
+];
+
+// ============================================================
+// LOOK-ALIKE PAIRS
+// ============================================================
+const LOOKALIKES = [
+    { pair: ['pyrite', 'gold'], title: 'Pyrite vs. Gold', key: 'Pyrite is harder than glass and has a black streak. Gold is soft (2.5–3), malleable, and has a yellow streak.' },
+    { pair: ['hematite', 'magnetite'], title: 'Hematite vs. Magnetite', key: 'Hematite has a red-brown streak and is non-magnetic. Magnetite has a black streak and is strongly magnetic.' },
+    { pair: ['calcite', 'dolomite'], title: 'Calcite vs. Dolomite', key: 'Calcite fizzes vigorously in dilute HCl. Dolomite reacts only when powdered.' },
+    { pair: ['quartz', 'topaz'], title: 'Quartz vs. Topaz', key: 'Topaz is harder (8 vs 7) and has perfect basal cleavage. Quartz has no cleavage.' },
+    { pair: ['muscovite', 'talc'], title: 'Muscovite vs. Talc', key: 'Talc is softest (1) and feels soapy. Muscovite is harder (2.5) and feels smooth but not soapy.' },
+    { pair: ['fluorite', 'quartz'], title: 'Fluorite vs. Quartz', key: 'Fluorite has perfect octahedral cleavage and is softer (4). Quartz has no cleavage and is harder (7).' },
+    { pair: ['galena', 'sphalerite'], title: 'Galena vs. Sphalerite', key: 'Galena is lead-gray with perfect cubic cleavage. Sphalerite is brown/yellow with resinous luster and dodecahedral cleavage.' },
+    { pair: ['orthoclase', 'plagioclase'], title: 'Orthoclase vs. Plagioclase', key: 'Plagioclase shows parallel striations on cleavage surfaces. Orthoclase does not (may show Carlsbad twinning instead).' },
+    { pair: ['gypsum', 'halite'], title: 'Gypsum vs. Halite', key: 'Halite tastes salty and has cubic cleavage. Gypsum is tasteless with one perfect cleavage direction.' },
+    { pair: ['olivine', 'hornblende'], title: 'Olivine vs. Hornblende', key: 'Olivine is glassy green with no cleavage. Hornblende is dark with two cleavages at 60°/120°.' },
+    { pair: ['malachite', 'azurite'], title: 'Malachite vs. Azurite', key: 'Malachite is green. Azurite is blue. Both react with HCl — both are copper carbonates.' },
+    { pair: ['corundum', 'garnet'], title: 'Corundum vs. Garnet', key: 'Corundum is harder (9 vs 7) and has no cleavage. Garnet is usually red-brown with dodecahedral crystals.' }
+];
+
+// ============================================================
+// FIELD KIT
+// ============================================================
+const FIELD_KIT = [
+    { icon: '🔍', name: 'Hand lens (10×)', hint: 'See crystal form, cleavage, luster' },
+    { icon: '🎨', name: 'Streak plate', hint: 'Unglazed porcelain — for streak color' },
+    { icon: '🔪', name: 'Steel knife / pocket knife', hint: 'For hardness test (5.5)' },
+    { icon: '🪙', name: 'Copper coin (penny)', hint: 'For hardness test (~3.5)' },
+    { icon: '🔲', name: 'Glass plate', hint: 'For hardness test (5.5)' },
+    { icon: '🔧', name: 'Steel file', hint: 'For hardness test (6–6.5)' },
+    { icon: '🧲', name: 'Small magnet', hint: 'For magnetite test' },
+    { icon: '🧪', name: 'Dilute HCl (5%)', hint: 'In a dropper bottle — for carbonate test' },
+    { icon: '📓', name: 'Notebook + pencil', hint: 'Record observations' },
+    { icon: '📷', name: 'Camera (phone)', hint: 'Photograph the specimen' }
+];
+
+// ============================================================
+// HARDNESS TESTS
+// ============================================================
+const HARDNESS_TOOLS = [
+    { id: 'nail', name: 'Fingernail', hint: 'Scratches minerals ≤ 2.5', range: 2.5, icon: '👆' },
+    { id: 'penny', name: 'Copper coin', hint: 'Scratches minerals ~ 3.5', range: 3.5, icon: '🪙' },
+    { id: 'knife', name: 'Knife blade', hint: 'Scratches minerals ~ 5.5', range: 5.5, icon: '🔪' },
+    { id: 'glass', name: 'Glass plate', hint: 'Scratches minerals ~ 5.5', range: 5.5, icon: '🔲' },
+    { id: 'file', name: 'Steel file', hint: 'Scratches minerals ~ 6.5', range: 6.5, icon: '🔧' },
+    { id: 'quartz', name: 'Quartz', hint: 'Scratches minerals ≤ 7', range: 7, icon: '💎' }
+];
+
+// ============================================================
+// GLOSSARY
+// ============================================================
+const GLOSSARY = [
+    { term: 'Hardness', def: 'Resistance to being scratched. Measured on Mohs scale (1–10). Fingernail = 2.5, copper coin = 3.5, knife = 5.5, steel file = 6.5, quartz = 7.' },
+    { term: 'Streak', def: 'Color of the powder left when a mineral is rubbed on unglazed porcelain. More reliable than color of the mineral itself.' },
+    { term: 'Cleavage', def: 'The way a mineral breaks along flat, shiny planes. Described by number of directions and angles between them (e.g., "3 directions at 90°" = cubic cleavage).' },
+    { term: 'Fracture', def: 'How a mineral breaks when it doesn\'t have cleavage. Types: conchoidal (shell-like), irregular, hackly (jagged), earthy.' },
+    { term: 'Luster', def: 'How the mineral surface reflects light. Metallic (looks like metal), vitreous (looks like glass), pearly, resinous, earthy.' },
+    { term: 'Diaphaneity', def: 'Whether light passes through the mineral. Transparent (clear), translucent (light passes but not clear), opaque (no light).' },
+    { term: 'Specific Gravity', def: 'Density relative to water. Quartz = 2.65 (feels "normal"), magnetite = 5.2 (feels heavy), galena = 7.5 (feels very heavy).' },
+    { term: 'Tenacity', def: 'How a mineral responds to stress. Brittle (shatters), malleable (can be flattened), flexible (bends and stays), elastic (bends and springs back).' },
+    { term: 'Crystal System', def: 'The symmetry of a mineral\'s crystal. There are 7: cubic, hexagonal, tetragonal, orthorhombic, monoclinic, triclinic, trigonal.' },
+    { term: 'Crystal Habit', def: 'The typical shape a mineral grows in — e.g., prismatic (quartz), tabular (feldspar), dodecahedral (garnet).' },
+    { term: 'Mohs Scale', def: 'A relative hardness scale from 1 (talc, softest) to 10 (diamond, hardest). Each mineral scratches all softer ones.' },
+    { term: 'Index Mineral', def: 'A mineral used to correlate rock layers — trilobites, ammonites (fossils), or minerals like glaucophane (metamorphism).' },
+    { term: 'Conchoidal', def: 'A type of fracture that produces smooth, curved, shell-like surfaces — like broken glass. Quartz and garnet show this.' },
+    { term: 'Hackly', def: 'A type of fracture that produces jagged, sharp edges — like broken metal. Pyrite shows this.' },
+    { term: 'Twinning', def: 'Symmetric intergrowth of two crystals. Plagioclase shows polysynthetic (striped) twinning. Orthoclase shows Carlsbad twinning.' },
+    { term: 'Evaporite', def: 'A mineral that forms when water evaporates, leaving dissolved minerals behind. Gypsum, halite, and barite are evaporites.' },
+    { term: 'Carbonate', def: 'A mineral containing CO₃²⁻. Calcite, dolomite, malachite, azurite. Usually reacts with HCl.' },
+    { term: 'Silicate', def: 'The largest group of minerals, containing SiO₄⁴⁻. Quartz, feldspar, mica, olivine, garnet are silicates.' },
+    { term: 'Sulfide', def: 'A mineral containing sulfur with a metal. Pyrite, galena, sphalerite, chalcopyrite. Usually metallic luster, heavy.' },
+    { term: 'Oxide', def: 'A mineral containing oxygen with a metal. Hematite, magnetite, corundum, rutile. Often metallic or adamantine.' }
+];
+
+// ============================================================
+// NEPAL ZONES
+// ============================================================
+const NEPAL_ZONES = [
+    { id: 'higher-himalaya', name: 'Higher Himalaya', desc: 'Greater Himalayan Sequence — metamorphic rocks, leucogranites, Tethyan sediments' },
+    { id: 'lesser-himalaya', name: 'Lesser Himalaya', desc: 'Lesser Himalayan Sequence — Paleozoic sediments, carbonate belts, metapelites' },
+    { id: 'siwalik', name: 'Siwalik', desc: 'Siwalik Group — Neogene molasse, clastic sediments' },
+    { id: 'terai', name: 'Terai', desc: 'Gangetic alluvium — river gravels, clays' }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const State = {
+    activeTab: 'wizard',
+    wizardStep: 0,
+    wizardAnswers: {},
+    wizardDone: false,
+    filters: { search: '', hardness: null, streak: null, cleavage: null, luster: null, color: null, special: null, diaphaneity: null, fracture: null, category: null, nepal: null },
+    favorites: [],
+    compare: [],
+    selectedHardnessTool: null
+};
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function escapeHtml(t) {
+    if (typeof t !== 'string') return '';
+    return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+function showToast(msg, type = 'info') {
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (type === 'error' ? ' error' : '');
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(20px)';
+        setTimeout(() => toast.remove(), 300);
+    }, 2500);
+}
+
+function getMineral(id) {
+    return MINERALS.find(m => m.id === id);
+}
+
+// ============================================================
+// MATCH SCORING (shared between wizard and filter)
+// ============================================================
+function scoreMineral(mineral, filters) {
+    let score = 0, total = 0, matches = [], misses = [];
+
+    // Search
+    if (filters.search && filters.search.trim()) {
+        total += 1;
+        const q = filters.search.trim().toLowerCase();
+        if (mineral.name.toLowerCase().includes(q) ||
+            (mineral.formula || '').toLowerCase().includes(q) ||
+            (mineral.description || '').toLowerCase().includes(q)) {
+            score += 1;
+            matches.push({ key: 'search', label: `Search: "${q}"`, yes: true });
+        } else {
+            misses.push({ key: 'search', label: `Search: "${q}"`, yes: false });
+        }
     }
 
-    const MINERALS = [
-        { id: 'quartz', name: 'Quartz', formula: 'SiO₂', emoji: '💎', hardness: { min: 7, max: 7 }, streak: ['white', 'colorless'], streakNote: 'Harder than streak plate; may scratch porcelain', cleavage: 'none', cleavageDesc: 'None — conchoidal fracture', luster: ['vitreous'], colors: ['colorless', 'white', 'pink', 'purple', 'gray'], special: [], description: 'Most abundant mineral in Earth\'s crust. No cleavage, glassy luster, conchoidal fracture.' },
-        { id: 'orthoclase', name: 'Orthoclase (K-Feldspar)', formula: 'KAlSi₃O₈', emoji: '🌸', hardness: { min: 6, max: 6 }, streak: ['white'], cleavage: '2-direction-90', cleavageDesc: '2 directions at 90°', luster: ['vitreous', 'pearly'], colors: ['pink', 'white', 'yellow'], special: [], description: 'Potassium feldspar with two cleavages at right angles. Common in granite.' },
-        { id: 'plagioclase', name: 'Plagioclase Feldspar', formula: 'NaAlSi₃O₈ – CaAl₂Si₂O₈', emoji: '⚪', hardness: { min: 6, max: 6.5 }, streak: ['white'], cleavage: '2-direction-90', cleavageDesc: '2 directions at ~86°', luster: ['vitreous'], colors: ['white', 'gray'], special: [], description: 'Most common feldspar. Distinguished by striations on cleavage surfaces.' },
-        { id: 'biotite', name: 'Biotite (Black Mica)', formula: 'K(Mg,Fe)₃AlSi₃O₁₀(OH)₂', emoji: '⚫', hardness: { min: 2.5, max: 3 }, streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect', luster: ['vitreous', 'pearly'], colors: ['black', 'brown'], special: [], description: 'Black mica with perfect basal cleavage. Forms elastic, flexible sheets.' },
-        { id: 'muscovite', name: 'Muscovite (White Mica)', formula: 'KAl₂(AlSi₃O₁₀)(OH)₂', emoji: '✨', hardness: { min: 2, max: 2.5 }, streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect', luster: ['pearly', 'vitreous'], colors: ['colorless', 'white', 'gray'], special: [], description: 'White/clear mica with perfect basal cleavage. Forms thin, transparent sheets.' },
-        { id: 'augite', name: 'Augite (Pyroxene)', formula: '(Ca,Na)(Mg,Fe,Al,Ti)(Si,Al)₂O₆', emoji: '🖤', hardness: { min: 5, max: 6 }, streak: ['gray', 'white'], cleavage: '2-direction-90', cleavageDesc: '2 directions at ~87° and 93°', luster: ['vitreous'], colors: ['black', 'green'], special: [], description: 'Common rock-forming pyroxene. Two cleavages at nearly 90°.' },
-        { id: 'hornblende', name: 'Hornblende (Amphibole)', formula: 'Ca₂(Mg,Fe)₄Al(AlSi₇O₂₂)(OH)₂', emoji: '🌑', hardness: { min: 5, max: 6 }, streak: ['gray', 'white'], cleavage: '2-direction-60', cleavageDesc: '2 directions at 56° and 124°', luster: ['vitreous'], colors: ['black', 'green'], special: [], description: 'Common amphibole with two cleavages at 60°/120° angles.' },
-        { id: 'olivine', name: 'Olivine', formula: '(Mg,Fe)₂SiO₄', emoji: '💚', hardness: { min: 6.5, max: 7 }, streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain', cleavage: 'none', cleavageDesc: 'Poor — irregular fracture', luster: ['vitreous'], colors: ['green', 'yellow'], special: [], description: 'Glassy green mineral common in mafic rocks. Gem variety is peridot.' },
-        { id: 'calcite', name: 'Calcite', formula: 'CaCO₃', emoji: '🤍', hardness: { min: 3, max: 3 }, streak: ['white'], cleavage: '3-direction-rhombohedral', cleavageDesc: '3 directions (rhombohedral)', luster: ['vitreous'], colors: ['colorless', 'white'], special: ['hcl-reacts', 'double-refraction'], description: 'Vigorously reacts with dilute HCl. Shows double refraction.' },
-        { id: 'dolomite', name: 'Dolomite', formula: 'CaMg(CO₃)₂', emoji: '🩷', hardness: { min: 3.5, max: 4 }, streak: ['white'], cleavage: '3-direction-rhombohedral', cleavageDesc: '3 directions (rhombohedral)', luster: ['vitreous', 'pearly'], colors: ['white', 'pink', 'gray'], special: ['hcl-reacts'], description: 'Reacts weakly with HCl (only when powdered). Often pinkish.' },
-        { id: 'gypsum', name: 'Gypsum', formula: 'CaSO₄·2H₂O', emoji: '🫧', hardness: { min: 2, max: 2 }, streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction, perfect', luster: ['vitreous', 'pearly'], colors: ['white', 'colorless', 'gray'], special: [], description: 'Very soft — can be scratched by fingernail. Used in plaster.' },
-        { id: 'halite', name: 'Halite (Rock Salt)', formula: 'NaCl', emoji: '🧂', hardness: { min: 2.5, max: 2.5 }, streak: ['white'], cleavage: '3-direction-cubic', cleavageDesc: '3 directions at 90° (cubic)', luster: ['vitreous'], colors: ['colorless', 'white'], special: ['salty'], description: 'Tastes salty! Perfect cubic cleavage. Common evaporite.' },
-        { id: 'talc', name: 'Talc', formula: 'Mg₃Si₄O₁₀(OH)₂', emoji: '🧼', hardness: { min: 1, max: 1 }, streak: ['white'], cleavage: '1-direction', cleavageDesc: '1 direction, perfect', luster: ['pearly'], colors: ['white', 'green'], special: ['soapy'], description: 'Softest mineral (Mohs 1). Distinctive soapy/greasy feel.' },
-        { id: 'magnetite', name: 'Magnetite', formula: 'Fe₃O₄', emoji: '🧲', hardness: { min: 5.5, max: 6.5 }, streak: ['black'], cleavage: 'none', cleavageDesc: 'None — irregular fracture', luster: ['metallic'], colors: ['black'], special: ['magnetic'], description: 'Strongly magnetic! Black, opaque, metallic luster. Important iron ore.' },
-        { id: 'hematite', name: 'Hematite', formula: 'Fe₂O₃', emoji: '🔴', hardness: { min: 5, max: 6.5 }, streak: ['red-brown'], cleavage: 'none', cleavageDesc: 'None', luster: ['metallic', 'earthy'], colors: ['black', 'gray', 'red'], special: [], description: 'Diagnostic red-brown streak. Most important iron ore.' },
-        { id: 'garnet', name: 'Garnet', formula: 'X₃Y₂(SiO₄)₃', emoji: '🔶', hardness: { min: 6.5, max: 7.5 }, streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain', cleavage: 'none', cleavageDesc: 'None — irregular fracture', luster: ['vitreous', 'resinous'], colors: ['red', 'brown', 'green', 'black'], special: [], description: 'No cleavage, glassy to resinous luster. Often forms dodecahedral crystals.' },
-        { id: 'fluorite', name: 'Fluorite', formula: 'CaF₂', emoji: '🟣', hardness: { min: 4, max: 4 }, streak: ['white'], cleavage: '4-direction', cleavageDesc: '4 directions (octahedral)', luster: ['vitreous'], colors: ['purple', 'green', 'yellow', 'blue'], special: [], description: 'Perfect octahedral cleavage. Often purple, green, or blue.' },
-        { id: 'apatite', name: 'Apatite', formula: 'Ca₅(PO₄)₃(F,Cl,OH)', emoji: '🟢', hardness: { min: 5, max: 5 }, streak: ['white'], cleavage: 'none', cleavageDesc: 'Poor — not easily seen', luster: ['vitreous'], colors: ['green', 'brown', 'purple'], special: [], description: 'Hardness 5. Common phosphate mineral. Main component of bones.' },
-        { id: 'pyrite', name: 'Pyrite (Fool\'s Gold)', formula: 'FeS₂', emoji: '🟡', hardness: { min: 6, max: 6.5 }, streak: ['black'], cleavage: 'none', cleavageDesc: 'Poor — irregular fracture', luster: ['metallic'], colors: ['yellow'], special: [], description: 'Brass-yellow color with metallic luster. Harder than gold.' },
-        { id: 'galena', name: 'Galena', formula: 'PbS', emoji: '⬛', hardness: { min: 2.5, max: 2.5 }, streak: ['gray'], cleavage: '3-direction-cubic', cleavageDesc: '3 directions at 90° (cubic)', luster: ['metallic'], colors: ['gray'], special: [], description: 'Perfect cubic cleavage, metallic luster, lead-gray color. Very heavy.' },
-        { id: 'topaz', name: 'Topaz', formula: 'Al₂SiO₄(F,OH)₂', emoji: '💛', hardness: { min: 8, max: 8 }, streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain', cleavage: '1-direction', cleavageDesc: '1 direction (basal), perfect', luster: ['vitreous'], colors: ['colorless', 'blue', 'yellow', 'pink'], special: [], description: 'Very hard (Mohs 8) with one direction of perfect basal cleavage.' },
-        { id: 'corundum', name: 'Corundum', formula: 'Al₂O₃', emoji: '💠', hardness: { min: 9, max: 9 }, streak: ['white'], streakNote: 'Harder than streak plate; may scratch porcelain', cleavage: 'none', cleavageDesc: 'None — conchoidal fracture', luster: ['vitreous'], colors: ['red', 'blue', 'gray'], special: [], description: 'Second hardest natural mineral (Mohs 9). Ruby and sapphire.' }
-    ];
+    // Hardness
+    if (filters.hardness) {
+        total += 1;
+        const match = matchesHardness(mineral, filters.hardness);
+        if (match) { score += 1; matches.push({ key: 'hardness', label: 'Hardness', value: `${mineral.hardness.min}${mineral.hardness.max !== mineral.hardness.min ? '–' + mineral.hardness.max : ''}`, yes: true }); }
+        else { misses.push({ key: 'hardness', label: 'Hardness', value: `${mineral.hardness.min}${mineral.hardness.max !== mineral.hardness.min ? '–' + mineral.hardness.max : ''}`, yes: false }); }
+    }
 
-    const activeFilters = { search: '', hardness: null, streak: null, cleavage: null, luster: null, color: null, special: null };
+    // Streak
+    if (filters.streak) {
+        total += 1;
+        const match = mineral.streak.some(s => s.toLowerCase().includes(filters.streak.toLowerCase()));
+        if (match) { score += 1; matches.push({ key: 'streak', label: 'Streak', value: mineral.streak.join(', '), yes: true }); }
+        else { misses.push({ key: 'streak', label: 'Streak', value: mineral.streak.join(', '), yes: false }); }
+    }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        setupFilterChips();
-        setupSearch();
-        setupResetButton();
-        setupMohsToggle();
-        applyFilters();
+    // Cleavage
+    if (filters.cleavage) {
+        total += 1;
+        const match = mineral.cleavage === filters.cleavage;
+        if (match) { score += 1; matches.push({ key: 'cleavage', label: 'Cleavage', value: mineral.cleavageDesc, yes: true }); }
+        else { misses.push({ key: 'cleavage', label: 'Cleavage', value: mineral.cleavageDesc, yes: false }); }
+    }
+
+    // Luster
+    if (filters.luster) {
+        total += 1;
+        const match = mineral.luster.includes(filters.luster);
+        if (match) { score += 1; matches.push({ key: 'luster', label: 'Luster', value: mineral.luster.join(', '), yes: true }); }
+        else { misses.push({ key: 'luster', label: 'Luster', value: mineral.luster.join(', '), yes: false }); }
+    }
+
+    // Color
+    if (filters.color) {
+        total += 1;
+        const match = mineral.colors.some(c => c.toLowerCase().includes(filters.color.toLowerCase()));
+        if (match) { score += 1; matches.push({ key: 'color', label: 'Color', value: mineral.colors.join(', '), yes: true }); }
+        else { misses.push({ key: 'color', label: 'Color', value: mineral.colors.join(', '), yes: false }); }
+    }
+
+    // Special
+    if (filters.special) {
+        total += 1;
+        const match = mineral.special.includes(filters.special);
+        if (match) { score += 1; matches.push({ key: 'special', label: 'Special test', value: filters.special, yes: true }); }
+        else { misses.push({ key: 'special', label: 'Special test', value: filters.special, yes: false }); }
+    }
+
+    // Diaphaneity
+    if (filters.diaphaneity) {
+        total += 1;
+        const match = mineral.diaphaneity === filters.diaphaneity;
+        if (match) { score += 1; matches.push({ key: 'diaphaneity', label: 'Diaphaneity', value: mineral.diaphaneity, yes: true }); }
+        else { misses.push({ key: 'diaphaneity', label: 'Diaphaneity', value: mineral.diaphaneity, yes: false }); }
+    }
+
+    // Fracture
+    if (filters.fracture) {
+        total += 1;
+        const match = mineral.fracture === filters.fracture;
+        if (match) { score += 1; matches.push({ key: 'fracture', label: 'Fracture', value: mineral.fracture, yes: true }); }
+        else { misses.push({ key: 'fracture', label: 'Fracture', value: mineral.fracture, yes: false }); }
+    }
+
+    // Category
+    if (filters.category) {
+        total += 1;
+        const match = mineral.category === filters.category;
+        if (match) { score += 1; matches.push({ key: 'category', label: 'Category', value: mineral.category, yes: true }); }
+        else { misses.push({ key: 'category', label: 'Category', value: mineral.category, yes: false }); }
+    }
+
+    // Nepal zone
+    if (filters.nepal) {
+        total += 1;
+        const match = mineral.nepal && mineral.nepal.zones && mineral.nepal.zones.includes(filters.nepal);
+        if (match) { score += 1; matches.push({ key: 'nepal', label: 'Found in Nepal', value: filters.nepal, yes: true }); }
+        else { misses.push({ key: 'nepal', label: 'Found in Nepal', value: filters.nepal, yes: false }); }
+    }
+
+    return { score, total, matches, misses };
+}
+
+function matchesHardness(mineral, filterVal) {
+    if (!filterVal) return true;
+    const { min, max } = mineral.hardness;
+    if (filterVal === 'soft') return max <= 2.5;
+    if (filterVal === 'medium') return min <= 5.5 && max >= 3;
+    if (filterVal === 'hard') return max >= 5.5 && min <= 6.5;
+    if (filterVal === 'very-hard') return min >= 7;
+    return false;
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function initTabs() {
+    document.querySelectorAll('.tool-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tool-tab').forEach(t => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            const panel = document.getElementById('panel-' + tab.dataset.tab);
+            if (panel) panel.classList.add('active');
+            State.activeTab = tab.dataset.tab;
+        });
+    });
+}
+
+// ============================================================
+// WIZARD
+// ============================================================
+function initWizard() {
+    renderWizardStep();
+}
+
+function getWizardFilters() {
+    const f = {};
+    Object.entries(State.wizardAnswers).forEach(([key, val]) => {
+        if (val) f[key] = val;
+    });
+    return f;
+}
+
+function getWizardCandidates() {
+    const filters = getWizardFilters();
+    if (Object.keys(filters).length === 0) {
+        return MINERALS.map(m => ({ mineral: m, score: 0, total: 0, matches: [], misses: [] }));
+    }
+    return MINERALS.map(m => {
+        const s = scoreMineral(m, filters);
+        return { mineral: m, score: s.score, total: s.total, matches: s.matches, misses: s.misses };
+    }).filter(x => x.total > 0);
+}
+
+function renderWizardStep() {
+    const card = document.getElementById('wizardCard');
+    const live = document.getElementById('wizardLive');
+
+    if (State.wizardDone) {
+        renderWizardResults();
+        return;
+    }
+
+    const step = WIZARD_STEPS[State.wizardStep];
+    if (!step) {
+        State.wizardDone = true;
+        renderWizardResults();
+        return;
+    }
+
+    const candidates = getWizardCandidates();
+    const answer = State.wizardAnswers[step.id];
+
+    card.innerHTML = `
+        <div class="wizard-progress">
+            <div class="wizard-progress-bar">
+                <div class="wizard-progress-fill" style="width:${((State.wizardStep) / WIZARD_STEPS.length) * 100}%"></div>
+            </div>
+            <div class="wizard-progress-label">
+                <span>Step ${State.wizardStep + 1} of ${WIZARD_STEPS.length}</span>
+                <span>${candidates.length} candidate${candidates.length === 1 ? '' : 's'}</span>
+            </div>
+        </div>
+
+        <h2 class="wizard-step-title">
+            <span class="wizard-step-num">${State.wizardStep + 1}</span>
+            ${step.icon} ${step.title}
+        </h2>
+        <p class="wizard-question">${step.question}</p>
+        <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.5;margin:0 0 16px 0;">${step.hint}</p>
+
+        <div class="wizard-options" role="group" aria-label="${step.title}">
+            ${step.options.map(opt => {
+                const count = MINERALS.filter(m => {
+                    const testFilters = { ...getWizardFilters(), [step.id]: opt.value };
+                    const s = scoreMineral(m, testFilters);
+                    return s.score === s.total && s.total > 0;
+                }).length;
+                const selected = answer === opt.value;
+                return `<button class="wizard-option${selected ? ' selected' : ''}" data-value="${opt.value}" type="button">
+                    <span class="wizard-option-icon">${opt.icon}</span>
+                    <span class="wizard-option-text">
+                        <span class="wizard-option-label">${escapeHtml(opt.label)}</span>
+                        <span class="wizard-option-hint">${escapeHtml(opt.hint)}</span>
+                    </span>
+                    ${count > 0 ? `<span class="wizard-option-count">${count}</span>` : ''}
+                </button>`;
+            }).join('')}
+            <button class="wizard-option skip" data-value="" type="button">
+                <span class="wizard-option-icon">⏭️</span>
+                <span class="wizard-option-text">
+                    <span class="wizard-option-label">Not sure / Skip this step</span>
+                    <span class="wizard-option-hint">Continue without this test</span>
+                </span>
+            </button>
+        </div>
+
+        <div class="wizard-nav">
+            <button class="wizard-btn wizard-btn-ghost" id="wizardBack" type="button" ${State.wizardStep === 0 ? 'disabled' : ''}>← Back</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="wizard-btn wizard-btn-ghost" id="wizardSkipAll" type="button">Show all minerals</button>
+                <button class="wizard-btn wizard-btn-primary" id="wizardNext" type="button" ${!answer && answer !== '' ? '' : 'disabled'}>${State.wizardStep === WIZARD_STEPS.length - 1 ? 'See results →' : 'Next →'}</button>
+            </div>
+        </div>
+    `;
+
+    // Bind option clicks
+    card.querySelectorAll('.wizard-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const val = btn.dataset.value;
+            if (val === '') {
+                State.wizardAnswers[step.id] = null;
+            } else {
+                State.wizardAnswers[step.id] = val;
+            }
+            renderWizardStep();
+        });
     });
 
-    function setupSearch() {
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            activeFilters.search = e.target.value;
-            applyFilters();
-        });
-    }
+    document.getElementById('wizardBack').addEventListener('click', () => {
+        if (State.wizardStep > 0) State.wizardStep--;
+        renderWizardStep();
+    });
 
-    function setupResetButton() {
-        document.getElementById('resetBtn').addEventListener('click', resetFilters);
-    }
-
-    function setupMohsToggle() {
-        const mohsToggle = document.getElementById('mohsToggle');
-        mohsToggle.addEventListener('click', toggleMohs);
-        mohsToggle.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMohs(); }
-        });
-    }
-
-    function setupFilterChips() {
-        document.querySelectorAll('.filter-chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                const filterType = chip.dataset.filter;
-                const value = chip.dataset.value;
-                const isSame = activeFilters[filterType] === value;
-                chip.parentElement.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-                if (isSame) { activeFilters[filterType] = null; } else { activeFilters[filterType] = value; chip.classList.add('active'); }
-                applyFilters();
-            });
-            chip.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); }
-            });
-        });
-    }
-
-    function isAnyFilterActive() {
-        return Boolean(activeFilters.search.trim() || activeFilters.hardness || activeFilters.luster || activeFilters.streak || activeFilters.cleavage || activeFilters.color || activeFilters.special);
-    }
-
-    function matchesHardnessFilter(mineral, filterVal) {
-        if (!filterVal) return true;
-        const { min } = mineral.hardness;
-        if (filterVal === 'soft') return min <= 2.5;
-        if (filterVal === 'medium') return min > 2.5 && min <= 5.5;
-        if (filterVal === 'hard') return min > 5.5 && min <= 6.5;
-        if (filterVal === 'very-hard') return min > 6.5;
-        return false;
-    }
-
-    function matchesColorFilter(mineral, colorVal) {
-        if (!colorVal) return true;
-        const needle = colorVal.toLowerCase();
-        return (mineral.colors || []).some(c => c.toLowerCase().includes(needle));
-    }
-
-    function scoreMineral(mineral) {
-        let score = 0, total = 0;
-        if (activeFilters.search.trim()) {
-            total += 1;
-            const q = activeFilters.search.trim().toLowerCase();
-            if (mineral.name.toLowerCase().includes(q) || (mineral.formula || '').toLowerCase().includes(q) || (mineral.description || '').toLowerCase().includes(q)) score += 1;
-        }
-        if (activeFilters.hardness) { total += 1; if (matchesHardnessFilter(mineral, activeFilters.hardness)) score += 1; }
-        if (activeFilters.luster) { total += 1; if (mineral.luster.includes(activeFilters.luster)) score += 1; }
-        if (activeFilters.streak) { total += 1; if (mineral.streak.some(s => s.toLowerCase().includes(activeFilters.streak.toLowerCase()))) score += 1; }
-        if (activeFilters.cleavage) { total += 1; if (mineral.cleavage === activeFilters.cleavage) score += 1; }
-        if (activeFilters.color) { total += 1; if (matchesColorFilter(mineral, activeFilters.color)) score += 1; }
-        if (activeFilters.special) { total += 1; if ((mineral.special || []).includes(activeFilters.special)) score += 1; }
-        return { score, total };
-    }
-
-    function applyFilters() {
-        if (!isAnyFilterActive()) {
-            renderMinerals(MINERALS.map(m => ({ ...m, _isNearMatch: false })));
-            updateActiveFiltersDisplay();
-            return;
-        }
-        const scored = MINERALS.map(mineral => {
-            const { score, total } = scoreMineral(mineral);
-            return { ...mineral, _score: score, _total: total };
-        });
-        const exactMatches = scored.filter(m => m._score === m._total && m._total > 0).map(m => ({ ...m, _isNearMatch: false }));
-        if (exactMatches.length > 0) {
-            renderMinerals(exactMatches);
+    document.getElementById('wizardNext').addEventListener('click', () => {
+        if (State.wizardStep < WIZARD_STEPS.length - 1) {
+            State.wizardStep++;
         } else {
-            const nearMatches = scored.filter(m => m._score > 0).sort((a, b) => b._score - a._score || a.name.localeCompare(b.name)).slice(0, 6).map(m => ({ ...m, _isNearMatch: true }));
-            renderMinerals(nearMatches);
+            State.wizardDone = true;
         }
-        updateActiveFiltersDisplay();
-    }
+        renderWizardStep();
+    });
 
-    function renderMinerals(minerals) {
-        const grid = document.getElementById('mineralsGrid');
-        const countEl = document.getElementById('matchCount');
-        const hasActiveFilters = isAnyFilterActive();
-        if (!minerals || minerals.length === 0) {
-            if (countEl) countEl.innerHTML = '<span>0</span> minerals match';
-            grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><div class="empty-state-icon">🔍</div><div class="empty-state-title">No minerals match your filters</div><div class="empty-state-text">Try removing some filters or check your observations.</div></div>';
-            return;
-        }
-        const isNearMatchList = Boolean(minerals[0]._isNearMatch);
-        if (countEl) {
-            if (isNearMatchList) countEl.innerHTML = '<span>0</span> exact matches · <span class="near-match-note">showing ' + minerals.length + ' closest</span>';
-            else countEl.innerHTML = '<span>' + minerals.length + '</span> ' + (minerals.length === 1 ? 'mineral' : 'minerals') + ' match';
-        }
-        const specialBadges = { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 Reacts with HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double refraction' };
-        grid.innerHTML = minerals.map(mineral => {
-            const isNearMatch = Boolean(mineral._isNearMatch);
-            const cardClasses = ['mineral-card'];
-            if (hasActiveFilters && !isNearMatch) cardClasses.push('matched');
-            if (isNearMatch) cardClasses.push('near-match');
-            const lusterMatched = activeFilters.luster && mineral.luster.includes(activeFilters.luster);
-            const streakMatched = activeFilters.streak && mineral.streak.some(s => s.toLowerCase().includes(activeFilters.streak.toLowerCase()));
-            const cleavageMatched = activeFilters.cleavage && mineral.cleavage === activeFilters.cleavage;
-            const hardnessMatched = activeFilters.hardness && matchesHardnessFilter(mineral, activeFilters.hardness);
-            const specialHtml = (mineral.special || []).map(key => '<span class="special-badge">' + (specialBadges[key] || key) + '</span>').join('');
-            const streakNoteHtml = mineral.streakNote ? '<div class="property-note">' + mineral.streakNote + '</div>' : '';
-            const scoreBadgeHtml = hasActiveFilters && typeof mineral._score === 'number' ? '<span class="match-score">' + mineral._score + '/' + mineral._total + '</span>' : '';
-            return '<div class="' + cardClasses.join(' ') + '"><div class="mineral-header"><div class="mineral-emoji">' + mineral.emoji + '</div><div class="mineral-header-text"><div class="mineral-name">' + mineral.name + '</div><div class="mineral-formula">' + mineral.formula + '</div></div><div class="mineral-badges">' + scoreBadgeHtml + '<span class="hardness-badge">Mohs ' + mineral.hardness.min + (mineral.hardness.max !== mineral.hardness.min ? '–' + mineral.hardness.max : '') + '</span></div></div><div class="mineral-properties"><div class="property ' + (hardnessMatched ? 'matched' : '') + '"><div class="property-label">Hardness</div><div class="property-value">' + mineral.hardness.min + (mineral.hardness.max !== mineral.hardness.min ? '-' + mineral.hardness.max : '') + '</div></div><div class="property ' + (streakMatched ? 'matched' : '') + '"><div class="property-label">Streak</div><div class="property-value">' + mineral.streak.join(', ') + '</div>' + streakNoteHtml + '</div><div class="property ' + (cleavageMatched ? 'matched' : '') + '"><div class="property-label">Cleavage</div><div class="property-value">' + mineral.cleavageDesc + '</div></div><div class="property ' + (lusterMatched ? 'matched' : '') + '"><div class="property-label">Luster</div><div class="property-value">' + mineral.luster.join(', ') + '</div></div></div>' + specialHtml + '<div class="mineral-description">' + mineral.description + '</div></div>';
-        }).join('');
-    }
+    document.getElementById('wizardSkipAll').addEventListener('click', () => {
+        State.wizardAnswers = {};
+        State.wizardDone = true;
+        renderWizardResults();
+    });
 
-    function updateActiveFiltersDisplay() {
-        const container = document.getElementById('activeFilters');
-        const labels = {
-            hardness: { 'soft': 'Soft (≤2.5)', 'medium': 'Medium (3-5.5)', 'hard': 'Hard (5.5-6.5)', 'very-hard': 'Very Hard (≥7)' },
-            streak: { 'white': 'White streak', 'black': 'Black streak', 'red-brown': 'Red-brown streak', 'gray': 'Gray streak' },
-            cleavage: { 'none': 'No cleavage', '1-direction': '1 direction', '2-direction-90': '2@90°', '2-direction-60': '2@60°', '3-direction-cubic': '3 (cubic)', '3-direction-rhombohedral': '3 (rhombo)', '4-direction': '4 (octa)' },
-            luster: { 'metallic': 'Metallic', 'vitreous': 'Vitreous', 'pearly': 'Pearly', 'earthy': 'Earthy', 'resinous': 'Resinous' },
-            color: { 'colorless': 'Colorless', 'white': 'White', 'black': 'Black', 'red': 'Red', 'green': 'Green', 'pink': 'Pink', 'yellow': 'Yellow', 'gray': 'Gray', 'brown': 'Brown', 'blue': 'Blue', 'purple': 'Purple' },
-            special: { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double ref.' }
-        };
-        const tags = [];
-        if (activeFilters.search.trim()) { tags.push('<span class="active-filter-tag">Search: "' + escapeHtml(activeFilters.search.trim()) + '"</span>'); }
-        for (const [key, value] of Object.entries(activeFilters)) {
-            if (key === 'search' || !value) continue;
-            const friendly = (labels[key] && labels[key][value]) || value;
-            tags.push('<span class="active-filter-tag">' + escapeHtml(friendly) + '</span>');
-        }
-        container.innerHTML = tags.join('');
-    }
+    // Update live panel
+    renderWizardLive(candidates);
+}
 
-    function resetFilters() {
-        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+function renderWizardLive(candidates) {
+    const live = document.getElementById('wizardLive');
+    if (!live) return;
+
+    const count = document.getElementById('wizardLiveCount');
+    const sub = document.getElementById('wizardLiveSub');
+    const list = document.getElementById('wizardLiveList');
+
+    const sorted = [...candidates].sort((a, b) => {
+        const pa = a.total > 0 ? a.score / a.total : 0;
+        const pb = b.total > 0 ? b.score / b.total : 0;
+        return pb - pa;
+    });
+
+    if (count) count.textContent = sorted.length;
+    if (sub) sub.textContent = sorted.length === 1 ? 'mineral matches so far' : 'minerals match so far';
+
+    if (list) {
+        if (sorted.length === 0) {
+            list.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);text-align:center;padding:12px;font-style:italic;">No matches yet. Try different answers.</div>';
+        } else {
+            list.innerHTML = sorted.slice(0, 8).map(c => `
+                <div class="wizard-live-item">
+                    <span class="emoji">${c.mineral.emoji}</span>
+                    <span class="name">${escapeHtml(c.mineral.name)}</span>
+                    <span class="score">${c.score}/${c.total}</span>
+                </div>
+            `).join('') + (sorted.length > 8 ? `<div class="wizard-live-more">+${sorted.length - 8} more</div>` : '');
+        }
+    }
+}
+
+function renderWizardResults() {
+    const card = document.getElementById('wizardCard');
+    const live = document.getElementById('wizardLive');
+    if (live) live.style.display = 'none';
+
+    const candidates = getWizardCandidates();
+    const sorted = [...candidates].sort((a, b) => {
+        const pa = a.total > 0 ? a.score / a.total : 0;
+        const pb = b.total > 0 ? b.score / b.total : 0;
+        return pb - pa;
+    });
+
+    const top = sorted.slice(0, 5);
+    const perfect = top.filter(c => c.score === c.total && c.total > 0);
+
+    card.innerHTML = `
+        <div style="margin-bottom:20px;">
+            <h2 style="font-family:'Newsreader',serif;font-size:1.4rem;color:var(--text-primary);margin:0 0 6px 0;display:flex;align-items:center;gap:8px;">
+                🎯 ${top.length > 0 ? 'Your Top Candidates' : 'No matches found'}
+            </h2>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin:0;line-height:1.5;">
+                ${perfect.length > 0
+                    ? `${perfect.length} mineral${perfect.length === 1 ? '' : 's'} match${perfect.length === 1 ? 'es' : ''} all your observations.`
+                    : top.length > 0
+                        ? `No exact matches. Showing ${top.length} closest candidates.`
+                        : 'Try starting over or use the Filter tab instead.'}
+            </p>
+        </div>
+
+        <div class="wizard-results">
+            ${top.length === 0 ? `
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <div class="empty-state-title">No minerals match your observations</div>
+                    <div class="empty-state-text">Try removing some filters or starting over.</div>
+                </div>
+            ` : top.map((c, i) => {
+                const pct = c.total > 0 ? Math.round((c.score / c.total) * 100) : 0;
+                const isPerfect = c.score === c.total && c.total > 0;
+                const matchesHtml = c.matches.map(m => `<div class="wizard-match yes"><span>✓</span> ${escapeHtml(m.label)}: ${escapeHtml(m.value || '')}</div>`).join('');
+                const missesHtml = c.misses.map(m => `<div class="wizard-match no"><span>✗</span> ${escapeHtml(m.label)}: ${escapeHtml(m.value || '')}</div>`).join('');
+                return `
+                    <div class="wizard-result-card${i === 0 && isPerfect ? ' top' : ''}">
+                        <div class="wizard-result-head">
+                            <span class="wizard-result-emoji">${c.mineral.emoji}</span>
+                            <div>
+                                <h3 class="wizard-result-name">${escapeHtml(c.mineral.name)}</h3>
+                                <div class="wizard-result-formula">${escapeHtml(c.mineral.formula)}</div>
+                            </div>
+                            <span class="wizard-result-score${isPerfect ? '' : ' partial'}">${pct}% match</span>
+                        </div>
+                        <div class="wizard-match-list">
+                            ${matchesHtml}
+                            ${missesHtml}
+                        </div>
+                        ${c.mineral.lookAlikes && c.mineral.lookAlikes.length > 0 ? renderLookalikeWarning(c.mineral) : ''}
+                        <div class="wizard-result-actions">
+                            <button class="wizard-btn wizard-btn-primary" onclick="openModal('${c.mineral.id}')">📖 Full details</button>
+                            <button class="wizard-btn wizard-btn-ghost" onclick="toggleFavorite('${c.mineral.id}')">⭐ Save</button>
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+
+        <div class="wizard-nav" style="margin-top:20px;">
+            <button class="wizard-btn wizard-btn-ghost" id="wizardRestart" type="button">↺ Start over</button>
+        </div>
+    `;
+
+    document.getElementById('wizardRestart').addEventListener('click', () => {
+        State.wizardStep = 0;
+        State.wizardAnswers = {};
+        State.wizardDone = false;
+        if (live) live.style.display = '';
+        renderWizardStep();
+    });
+}
+
+function renderLookalikeWarning(mineral) {
+    if (!mineral.lookAlikes || mineral.lookAlikes.length === 0) return '';
+    const pairs = LOOKALIKES.filter(l => l.pair.includes(mineral.id));
+    if (pairs.length === 0) return '';
+    const pair = pairs[0];
+    return `
+        <div class="lookalike-box">
+            <div class="lookalike-title">⚠️ Look-alike warning</div>
+            <p class="lookalike-text"><strong>${escapeHtml(pair.title)}:</strong> ${escapeHtml(pair.key)}</p>
+        </div>
+    `;
+}
+
+// ============================================================
+// FILTER TAB
+// ============================================================
+function initFilter() {
+    renderFilterChips();
+    renderMinerals();
+
+    document.getElementById('resetBtn').addEventListener('click', resetFilters);
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        State.filters.search = e.target.value;
+        document.getElementById('searchClear').classList.toggle('show', e.target.value.length > 0);
+        renderMinerals();
+    });
+    document.getElementById('searchClear').addEventListener('click', () => {
         document.getElementById('searchInput').value = '';
-        for (const key in activeFilters) activeFilters[key] = key === 'search' ? '' : null;
-        applyFilters();
+        State.filters.search = '';
+        document.getElementById('searchClear').classList.remove('show');
+        renderMinerals();
+    });
+}
+
+function renderFilterChips() {
+    const container = document.getElementById('filterGroups');
+    const groups = [
+        { key: 'hardness', icon: '💪', label: 'Hardness', options: [
+            { value: 'soft', label: 'Soft (≤2.5)' },
+            { value: 'medium', label: 'Medium (3–5.5)' },
+            { value: 'hard', label: 'Hard (5.5–6.5)' },
+            { value: 'very-hard', label: 'Very Hard (≥7)' }
+        ]},
+        { key: 'streak', icon: '🎨', label: 'Streak', options: [
+            { value: 'white', label: 'White', dot: '#fff' },
+            { value: 'black', label: 'Black', dot: '#222' },
+            { value: 'red-brown', label: 'Red-Brown', dot: '#8b4513' },
+            { value: 'gray', label: 'Gray', dot: '#6b7280' },
+            { value: 'green', label: 'Green', dot: '#16a34a' },
+            { value: 'yellow', label: 'Yellow', dot: '#eab308' }
+        ]},
+        { key: 'cleavage', icon: '📐', label: 'Cleavage', options: [
+            { value: 'none', label: 'None' },
+            { value: '1-direction', label: '1 Direction' },
+            { value: '2-direction-90', label: '2 @ 90°' },
+            { value: '2-direction-60', label: '2 @ 60°' },
+            { value: '3-direction-cubic', label: '3 (Cubic)' },
+            { value: '3-direction-rhombohedral', label: '3 (Rhombohedral)' },
+            { value: '4-direction', label: '4 (Octahedral)' }
+        ]},
+        { key: 'luster', icon: '✨', label: 'Luster', options: [
+            { value: 'metallic', label: 'Metallic' },
+            { value: 'vitreous', label: 'Vitreous' },
+            { value: 'pearly', label: 'Pearly' },
+            { value: 'earthy', label: 'Earthy' },
+            { value: 'resinous', label: 'Resinous' }
+        ]},
+        { key: 'diaphaneity', icon: '👁️', label: 'Diaphaneity', options: [
+            { value: 'transparent', label: 'Transparent' },
+            { value: 'translucent', label: 'Translucent' },
+            { value: 'opaque', label: 'Opaque' }
+        ]},
+        { key: 'fracture', icon: '💥', label: 'Fracture', options: [
+            { value: 'conchoidal', label: 'Conchoidal' },
+            { value: 'irregular', label: 'Irregular' },
+            { value: 'hackly', label: 'Hackly' },
+            { value: 'earthy', label: 'Earthy' }
+        ]},
+        { key: 'color', icon: '🌈', label: 'Color', warning: '⚠️ Unreliable alone', options: [
+            { value: 'colorless', label: 'Colorless', dot: '#fff' },
+            { value: 'white', label: 'White', dot: '#f5f5f5' },
+            { value: 'black', label: 'Black', dot: '#222' },
+            { value: 'red', label: 'Red', dot: '#b91c1c' },
+            { value: 'green', label: 'Green', dot: '#16a34a' },
+            { value: 'pink', label: 'Pink', dot: '#ec4899' },
+            { value: 'yellow', label: 'Yellow', dot: '#eab308' },
+            { value: 'gray', label: 'Gray', dot: '#6b7280' },
+            { value: 'brown', label: 'Brown', dot: '#92400e' },
+            { value: 'blue', label: 'Blue', dot: '#2563eb' },
+            { value: 'purple', label: 'Purple', dot: '#9333ea' }
+        ]},
+        { key: 'special', icon: '⭐', label: 'Special Properties', options: [
+            { value: 'magnetic', label: '🧲 Magnetic' },
+            { value: 'hcl-reacts', label: '🧪 Reacts with HCl' },
+            { value: 'salty', label: '🧂 Salty taste' },
+            { value: 'soapy', label: '🧼 Soapy feel' },
+            { value: 'double-refraction', label: '🔍 Double refraction' },
+            { value: 'fluorescent', label: '💡 Fluorescent' }
+        ]},
+        { key: 'category', icon: '📦', label: 'Mineral Class', options: [
+            { value: 'silicate', label: 'Silicate' },
+            { value: 'carbonate', label: 'Carbonate' },
+            { value: 'sulfide', label: 'Sulfide' },
+            { value: 'sulfate', label: 'Sulfate' },
+            { value: 'oxide', label: 'Oxide' },
+            { value: 'halide', label: 'Halide' },
+            { value: 'native', label: 'Native element' }
+        ]},
+        { key: 'nepal', icon: '🇳🇵', label: 'Found in Nepal', options: NEPAL_ZONES.map(z => ({ value: z.id, label: z.name })) }
+    ];
+
+    container.innerHTML = groups.map(g => `
+        <div class="filter-group">
+            <div class="filter-group-label">
+                <span>${g.icon}</span> ${g.label}
+                ${g.warning ? `<span class="filter-warning">${g.warning}</span>` : ''}
+            </div>
+            <div class="filter-chips">
+                ${g.options.map(opt => `
+                    <button class="filter-chip${State.filters[g.key] === opt.value ? ' active' : ''}" data-filter="${g.key}" data-value="${opt.value}" type="button" aria-pressed="${State.filters[g.key] === opt.value}">
+                        ${opt.dot ? `<span class="color-dot" style="background:${opt.dot}"></span>` : ''}${escapeHtml(opt.label)}
+                    </button>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+
+    container.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const key = chip.dataset.filter;
+            const val = chip.dataset.value;
+            State.filters[key] = State.filters[key] === val ? null : val;
+            renderFilterChips();
+            renderMinerals();
+        });
+    });
+}
+
+function renderMinerals() {
+    const grid = document.getElementById('mineralsGrid');
+    const countEl = document.getElementById('matchCount');
+    const activeEl = document.getElementById('activeFilters');
+
+    const filters = State.filters;
+    const hasAny = filters.search.trim() || filters.hardness || filters.streak || filters.cleavage || filters.luster || filters.color || filters.special || filters.diaphaneity || filters.fracture || filters.category || filters.nepal;
+
+    let results;
+    if (!hasAny) {
+        results = MINERALS.map(m => ({ mineral: m, score: 0, total: 0, matches: [], misses: [] }));
+    } else {
+        const scored = MINERALS.map(m => {
+            const s = scoreMineral(m, filters);
+            return { mineral: m, ...s };
+        });
+        const exact = scored.filter(x => x.total > 0 && x.score === x.total);
+        if (exact.length > 0) {
+            results = exact;
+        } else {
+            results = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
+        }
     }
 
-    function toggleMohs() {
-        document.getElementById('mohsScale').classList.toggle('show');
+    if (countEl) {
+        countEl.innerHTML = `<span>${results.length}</span> ${results.length === 1 ? 'mineral' : 'minerals'} match`;
     }
+
+    // Active filter tags
+    if (activeEl) {
+        const tags = [];
+        if (filters.search.trim()) tags.push(`<span class="active-filter-tag">Search: "${escapeHtml(filters.search.trim())}"</span>`);
+        Object.entries(filters).forEach(([key, val]) => {
+            if (key === 'search' || !val) return;
+            const label = getFilterLabel(key, val);
+            tags.push(`<span class="active-filter-tag">${escapeHtml(label)}<button data-remove="${key}" aria-label="Remove ${escapeHtml(label)}">×</button></span>`);
+        });
+        activeEl.innerHTML = tags.join('');
+        activeEl.querySelectorAll('button[data-remove]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.remove;
+                State.filters[key] = null;
+                if (key === 'search') {
+                    document.getElementById('searchInput').value = '';
+                    document.getElementById('searchClear').classList.remove('show');
+                }
+                renderFilterChips();
+                renderMinerals();
+            });
+        });
+    }
+
+    if (results.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-icon">🔍</div><div class="empty-state-title">No minerals match</div><div class="empty-state-text">Try removing filters or checking your observations.</div></div>';
+        return;
+    }
+
+    grid.innerHTML = results.map(r => {
+        const m = r.mineral;
+        const isFavorite = State.favorites.includes(m.id);
+        const hardnessMatched = filters.hardness && matchesHardness(m, filters.hardness);
+        const streakMatched = filters.streak && m.streak.some(s => s.toLowerCase().includes(filters.streak.toLowerCase()));
+        const cleavageMatched = filters.cleavage && m.cleavage === filters.cleavage;
+        const lusterMatched = filters.luster && m.luster.includes(filters.luster);
+        const scoreBadge = r.total > 0 ? `<span class="match-score">${r.score}/${r.total}</span>` : '';
+        const specialBadges = m.special.map(s => `<span class="special-badge">${getSpecialLabel(s)}</span>`).join('');
+        const lookalikeHtml = renderLookalikeWarning(m);
+        return `
+            <div class="mineral-card${r.total > 0 ? ' matched' : ''}" data-id="${m.id}">
+                <button class="favorite-btn${isFavorite ? ' active' : ''}" data-favorite="${m.id}" aria-label="Toggle favorite">⭐</button>
+                <div class="mineral-header">
+                    <span class="mineral-emoji">${m.emoji}</span>
+                    <div class="mineral-header-text">
+                        <div class="mineral-name">${escapeHtml(m.name)}</div>
+                        <div class="mineral-formula">${escapeHtml(m.formula)}</div>
+                    </div>
+                    <div class="mineral-badges">
+                        ${scoreBadge}
+                        <span class="hardness-badge">Mohs ${m.hardness.min}${m.hardness.max !== m.hardness.min ? '–' + m.hardness.max : ''}</span>
+                    </div>
+                </div>
+                <div class="mineral-properties">
+                    <div class="property${hardnessMatched ? ' matched' : ''}">
+                        <div class="property-label">Hardness</div>
+                        <div class="property-value">${m.hardness.min}${m.hardness.max !== m.hardness.min ? '–' + m.hardness.max : ''}</div>
+                    </div>
+                    <div class="property${streakMatched ? ' matched' : ''}">
+                        <div class="property-label">Streak</div>
+                        <div class="property-value">${escapeHtml(m.streak.join(', '))}</div>
+                    </div>
+                    <div class="property${cleavageMatched ? ' matched' : ''}">
+                        <div class="property-label">Cleavage</div>
+                        <div class="property-value">${escapeHtml(m.cleavageDesc)}</div>
+                    </div>
+                    <div class="property${lusterMatched ? ' matched' : ''}">
+                        <div class="property-label">Luster</div>
+                        <div class="property-value">${escapeHtml(m.luster.join(', '))}</div>
+                    </div>
+                </div>
+                ${specialBadges}
+                <div class="mineral-description">${escapeHtml(m.description)}</div>
+            </div>
+        `;
+    }).join('');
+
+    // Bind card clicks
+    grid.querySelectorAll('.mineral-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.favorite-btn')) return;
+            openModal(card.dataset.id);
+        });
+    });
+    grid.querySelectorAll('[data-favorite]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavorite(btn.dataset.favorite);
+        });
+    });
+}
+
+function getFilterLabel(key, val) {
+    const labels = {
+        hardness: { 'soft': 'Soft (≤2.5)', 'medium': 'Medium (3–5.5)', 'hard': 'Hard (5.5–6.5)', 'very-hard': 'Very Hard (≥7)' },
+        streak: { 'white': 'White streak', 'black': 'Black streak', 'red-brown': 'Red-brown streak', 'gray': 'Gray streak', 'green': 'Green streak', 'yellow': 'Yellow streak' },
+        cleavage: { 'none': 'No cleavage', '1-direction': '1 direction', '2-direction-90': '2 @ 90°', '2-direction-60': '2 @ 60°', '3-direction-cubic': '3 (cubic)', '3-direction-rhombohedral': '3 (rhombohedral)', '4-direction': '4 (octahedral)' },
+        luster: { 'metallic': 'Metallic', 'vitreous': 'Vitreous', 'pearly': 'Pearly', 'earthy': 'Earthy', 'resinous': 'Resinous' },
+        diaphaneity: { 'transparent': 'Transparent', 'translucent': 'Translucent', 'opaque': 'Opaque' },
+        fracture: { 'conchoidal': 'Conchoidal', 'irregular': 'Irregular', 'hackly': 'Hackly', 'earthy': 'Earthy' },
+        color: { 'colorless': 'Colorless', 'white': 'White', 'black': 'Black', 'red': 'Red', 'green': 'Green', 'pink': 'Pink', 'yellow': 'Yellow', 'gray': 'Gray', 'brown': 'Brown', 'blue': 'Blue', 'purple': 'Purple' },
+        special: { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double refraction', 'fluorescent': '💡 Fluorescent' },
+        category: { 'silicate': 'Silicate', 'carbonate': 'Carbonate', 'sulfide': 'Sulfide', 'sulfate': 'Sulfate', 'oxide': 'Oxide', 'halide': 'Halide', 'native': 'Native' },
+        nepal: { 'higher-himalaya': 'Higher Himalaya', 'lesser-himalaya': 'Lesser Himalaya', 'siwalik': 'Siwalik', 'terai': 'Terai' }
+    };
+    return (labels[key] && labels[key][val]) || val;
+}
+
+function getSpecialLabel(s) {
+    const labels = { 'magnetic': '🧲 Magnetic', 'hcl-reacts': '🧪 HCl', 'salty': '🧂 Salty', 'soapy': '🧼 Soapy', 'double-refraction': '🔍 Double refraction', 'fluorescent': '💡 Fluorescent', 'smell': '👃 Distinctive smell' };
+    return labels[s] || s;
+}
+
+function resetFilters() {
+    State.filters = { search: '', hardness: null, streak: null, cleavage: null, luster: null, color: null, special: null, diaphaneity: null, fracture: null, category: null, nepal: null };
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClear').classList.remove('show');
+    renderFilterChips();
+    renderMinerals();
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(id) {
+    const m = getMineral(id);
+    if (!m) return;
+    const modal = document.getElementById('modalBox');
+    const isFavorite = State.favorites.includes(m.id);
+    const lookalikeHtml = renderLookalikeWarning(m);
+    const nepalHtml = m.nepal ? `
+        <div class="modal-section">
+            <h4>🇳🇵 Found in Nepal</h4>
+            <div class="nepal-zones">
+                ${NEPAL_ZONES.map(z => `
+                    <span class="nepal-zone${m.nepal.zones && m.nepal.zones.includes(z.id) ? '' : ' absent'}">${escapeHtml(z.name)}</span>
+                `).join('')}
+            </div>
+            ${m.nepal.locations && m.nepal.locations.length > 0 ? `<p><strong>Notable locations:</strong></p><ul>${m.nepal.locations.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : ''}
+            ${m.nepal.notes ? `<p>${escapeHtml(m.nepal.notes)}</p>` : ''}
+        </div>
+    ` : '';
+
+    modal.innerHTML = `
+        <div class="modal-header">
+            <span class="modal-emoji">${m.emoji}</span>
+            <div class="modal-title-area">
+                <h2 class="modal-title" id="modalTitle">${escapeHtml(m.name)}</h2>
+                <div class="modal-formula">${escapeHtml(m.formula)}</div>
+            </div>
+            <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+        </div>
+
+        <p class="modal-desc">${escapeHtml(m.description)}</p>
+
+        <div class="modal-props">
+            <div class="modal-prop"><div class="label">Hardness</div><div class="value">${m.hardness.min}${m.hardness.max !== m.hardness.min ? '–' + m.hardness.max : ''}</div></div>
+            <div class="modal-prop"><div class="label">Streak</div><div class="value">${escapeHtml(m.streak.join(', '))}</div></div>
+            <div class="modal-prop"><div class="label">Luster</div><div class="value">${escapeHtml(m.luster.join(', '))}</div></div>
+            <div class="modal-prop"><div class="label">Cleavage</div><div class="value">${escapeHtml(m.cleavageDesc)}</div></div>
+            <div class="modal-prop"><div class="label">Fracture</div><div class="value">${escapeHtml(m.fracture)}</div></div>
+            <div class="modal-prop"><div class="label">Diaphaneity</div><div class="value">${escapeHtml(m.diaphaneity)}</div></div>
+            <div class="modal-prop"><div class="label">Specific Gravity</div><div class="value">${m.specificGravity.min}${m.specificGravity.max !== m.specificGravity.min ? '–' + m.specificGravity.max : ''}</div></div>
+            <div class="modal-prop"><div class="label">Tenacity</div><div class="value">${escapeHtml(m.tenacity)}</div></div>
+            <div class="modal-prop"><div class="label">Crystal System</div><div class="value">${escapeHtml(m.crystalSystem)}</div></div>
+            <div class="modal-prop"><div class="label">Habit</div><div class="value">${escapeHtml(m.habit)}</div></div>
+            <div class="modal-prop"><div class="label">Acid Reaction</div><div class="value">${escapeHtml(m.acidReaction)}</div></div>
+            <div class="modal-prop"><div class="label">Category</div><div class="value">${escapeHtml(m.category)}</div></div>
+        </div>
+
+        ${m.special && m.special.length > 0 ? `
+            <div class="modal-section">
+                <h4>⭐ Special Properties</h4>
+                <div>${m.special.map(s => `<span class="special-badge">${getSpecialLabel(s)}</span>`).join('')}</div>
+            </div>
+        ` : ''}
+
+        ${m.uses ? `
+            <div class="modal-section">
+                <h4>🔧 Uses</h4>
+                <p>${escapeHtml(m.uses)}</p>
+            </div>
+        ` : ''}
+
+        ${lookalikeHtml}
+        ${nepalHtml}
+
+        <div class="modal-section" style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="wizard-btn wizard-btn-ghost" onclick="toggleFavorite('${m.id}')">${isFavorite ? '⭐ Remove favorite' : '⭐ Save to favorites'}</button>
+            <button class="wizard-btn wizard-btn-primary" onclick="closeModal()">Close</button>
+        </div>
+    `;
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+// ============================================================
+// FAVORITES
+// ============================================================
+function loadFavorites() {
+    try {
+        State.favorites = JSON.parse(localStorage.getItem('mineral_favorites') || '[]');
+    } catch (e) { State.favorites = []; }
+}
+function saveFavorites() {
+    try { localStorage.setItem('mineral_favorites', JSON.stringify(State.favorites)); } catch (e) {}
+}
+function toggleFavorite(id) {
+    const idx = State.favorites.indexOf(id);
+    if (idx >= 0) {
+        State.favorites.splice(idx, 1);
+        showToast('Removed from favorites');
+    } else {
+        State.favorites.push(id);
+        showToast('⭐ Added to favorites');
+    }
+    saveFavorites();
+    // Re-render if in filter tab
+    if (State.activeTab === 'filter') renderMinerals();
+    // Update modal if open
+    const modal = document.getElementById('modalOverlay');
+    if (modal.classList.contains('open')) {
+        // Find the currently shown mineral
+        const title = document.getElementById('modalTitle');
+        if (title) {
+            const m = MINERALS.find(m => m.name === title.textContent);
+            if (m) openModal(m.id);
+        }
+    }
+}
+
+// ============================================================
+// REFERENCE TAB
+// ============================================================
+function initReference() {
+    // Look-alikes
+    document.getElementById('lookalikeList').innerHTML = LOOKALIKES.map(l => {
+        const [a, b] = l.pair.map(id => getMineral(id));
+        if (!a || !b) return '';
+        return `
+            <div class="lookalike-card">
+                <div class="lookalike-card-title">${escapeHtml(l.title)}</div>
+                <div class="lookalike-table">
+                    <div class="lookalike-col">
+                        <strong>${a.emoji} ${escapeHtml(a.name)}</strong>
+                        Hardness: ${a.hardness.min}${a.hardness.max !== a.hardness.min ? '–' + a.hardness.max : ''}<br>
+                        Streak: ${escapeHtml(a.streak.join(', '))}<br>
+                        Cleavage: ${escapeHtml(a.cleavageDesc)}
+                    </div>
+                    <div class="lookalike-col">
+                        <strong>${b.emoji} ${escapeHtml(b.name)}</strong>
+                        Hardness: ${b.hardness.min}${b.hardness.max !== b.hardness.min ? '–' + b.hardness.max : ''}<br>
+                        Streak: ${escapeHtml(b.streak.join(', '))}<br>
+                        Cleavage: ${escapeHtml(b.cleavageDesc)}
+                    </div>
+                </div>
+                <div class="lookalike-key">🔑 ${escapeHtml(l.key)}</div>
+            </div>
+        `;
+    }).join('');
+
+    // Field kit
+    document.getElementById('fieldKitList').innerHTML = FIELD_KIT.map(item => `
+        <li><span class="check">✓</span><div><strong>${item.icon} ${escapeHtml(item.name)}</strong><br><span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(item.hint)}</span></div></li>
+    `).join('');
+
+    // Hardness simulator
+    document.getElementById('hardnessSim').innerHTML = HARDNESS_TOOLS.map(tool => `
+        <button class="hardness-tool" data-tool="${tool.id}" type="button">
+            <span class="icon">${tool.icon}</span>
+            <span class="name">${escapeHtml(tool.name)}</span>
+            <span class="range">${tool.hint}</span>
+        </button>
+    `).join('');
+    document.querySelectorAll('.hardness-tool').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.hardness-tool').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            const tool = HARDNESS_TOOLS.find(t => t.id === btn.dataset.tool);
+            const result = document.getElementById('hardnessResult');
+            result.innerHTML = `<strong>Hardness ≈ ${tool.range}</strong> — ${tool.hint}. The mineral is softer than ${tool.name} but harder than the tool below it.`;
+            result.classList.add('show');
+        });
+    });
+
+    // Mohs scale
+    document.getElementById('mohsScale').innerHTML = [
+        { n: 1, name: 'Talc', test: 'easily scratched by fingernail' },
+        { n: 2, name: 'Gypsum', test: 'scratched by fingernail' },
+        { n: 3, name: 'Calcite', test: 'scratched by copper coin (~3.5)' },
+        { n: 4, name: 'Fluorite', test: 'scratched by iron nail (~4.5)' },
+        { n: 5, name: 'Apatite', test: 'scratched by knife/glass (~5.5)' },
+        { n: 6, name: 'Orthoclase', test: 'scratched by steel file (~6.5)' },
+        { n: 7, name: 'Quartz', test: 'scratches glass easily' },
+        { n: 8, name: 'Topaz', test: 'scratches quartz' },
+        { n: 9, name: 'Corundum', test: 'scratches topaz' },
+        { n: 10, name: 'Diamond', test: 'hardest natural mineral' }
+    ].map(item => `
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border-subtle);font-size:0.82rem;">
+            <span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--accent);min-width:20px;">${item.n}</span>
+            <span style="font-weight:600;color:var(--text-primary);flex:1;">${item.name}</span>
+            <span style="color:var(--text-muted);font-size:0.72rem;font-style:italic;">${item.test}</span>
+        </div>
+    `).join('');
+
+    // Glossary
+    document.getElementById('glossaryList').innerHTML = GLOSSARY.map(g => `
+        <div class="glossary-item">
+            <div class="glossary-term">${escapeHtml(g.term)}</div>
+            <div class="glossary-def">${escapeHtml(g.def)}</div>
+        </div>
+    `).join('');
+}
+
+// ============================================================
+// COMPARE TAB
+// ============================================================
+function initCompare() {
+    const sel = document.getElementById('compareSelector');
+    const options = MINERALS.map(m => `<option value="${m.id}">${m.emoji} ${m.name}</option>`).join('');
+    sel.innerHTML = `
+        <select class="compare-select" id="compareA">${options}</select>
+        <select class="compare-select" id="compareB">${options}</select>
+        <select class="compare-select" id="compareC"><option value="">— Add third —</option>${options}</select>
+        <select class="compare-select" id="compareD"><option value="">— Add fourth —</option>${options}</select>
+    `;
+    document.getElementById('compareA').value = 'quartz';
+    document.getElementById('compareB').value = 'calcite';
+    ['compareA', 'compareB', 'compareC', 'compareD'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderCompare);
+    });
+    renderCompare();
+}
+
+function renderCompare() {
+    const ids = ['compareA', 'compareB', 'compareC', 'compareD']
+        .map(id => document.getElementById(id).value)
+        .filter(v => v);
+    const minerals = ids.map(id => getMineral(id)).filter(Boolean);
+    const container = document.getElementById('compareTable');
+
+    if (minerals.length < 2) {
+        container.innerHTML = '<div class="compare-empty">Select at least 2 minerals to compare.</div>';
+        return;
+    }
+
+    const props = [
+        { label: 'Formula', get: m => escapeHtml(m.formula) },
+        { label: 'Hardness', get: m => `${m.hardness.min}${m.hardness.max !== m.hardness.min ? '–' + m.hardness.max : ''}` },
+        { label: 'Streak', get: m => escapeHtml(m.streak.join(', ')) },
+        { label: 'Luster', get: m => escapeHtml(m.luster.join(', ')) },
+        { label: 'Cleavage', get: m => escapeHtml(m.cleavageDesc) },
+        { label: 'Fracture', get: m => escapeHtml(m.fracture) },
+        { label: 'Diaphaneity', get: m => escapeHtml(m.diaphaneity) },
+        { label: 'Specific Gravity', get: m => `${m.specificGravity.min}${m.specificGravity.max !== m.specificGravity.min ? '–' + m.specificGravity.max : ''}` },
+        { label: 'Tenacity', get: m => escapeHtml(m.tenacity) },
+        { label: 'Crystal System', get: m => escapeHtml(m.crystalSystem) },
+        { label: 'Habit', get: m => escapeHtml(m.habit) },
+        { label: 'Acid Reaction', get: m => escapeHtml(m.acidReaction) },
+        { label: 'Category', get: m => escapeHtml(m.category) },
+        { label: 'Special', get: m => m.special.length > 0 ? m.special.map(getSpecialLabel).join(', ') : '—' }
+    ];
+
+    container.innerHTML = `
+        <table class="compare-table">
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    ${minerals.map(m => `<th>${m.emoji} ${escapeHtml(m.name)}</th>`).join('')}
+                </tr>
+            </thead>
+            <tbody>
+                ${props.map(p => {
+                    const values = minerals.map(m => p.get(m));
+                    const allSame = values.every(v => v === values[0]);
+                    return `
+                        <tr>
+                            <td class="prop-name">${p.label}</td>
+                            ${values.map(v => `<td class="${allSame ? 'same' : 'diff'}">${v}</td>`).join('')}
+                        </tr>
+                    `;
+                }).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+// ============================================================
+// KEYBOARD SHORTCUTS
+// ============================================================
+function initKeyboard() {
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tabs = ['wizard', 'filter', 'reference', 'compare'];
+        const n = parseInt(e.key);
+        if (n >= 1 && n <= tabs.length) {
+            e.preventDefault();
+            document.querySelector(`.tool-tab[data-tab="${tabs[n - 1]}"]`)?.click();
+        }
+    });
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+    });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+    initTabs();
+    initWizard();
+    initFilter();
+    initReference();
+    initCompare();
+    initKeyboard();
+    loadFavorites();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
 </script>
 </body>
 </html>
