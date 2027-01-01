@@ -1,12 +1,35 @@
-<!-- Standard favicon -->
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sasmit Adhikari Logo">
+  <title>Sasmit Adhikari</title>
+  <desc>Hand-drawn cursive S logo, theme-aware</desc>
 
-<!-- Safari pinned tab (optional) -->
-<link rel="mask-icon" href="/favicon-mono.svg" color="#D4A373">
+  <style>
+    /* Light theme */
+    .s-stroke { fill: none; stroke: #2C3E35; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+    .s-dot    { fill: #D4A373; }
+    .s-flourish { fill: none; stroke: #D4A373; stroke-width: 2; stroke-linecap: round; opacity: 0.85; }
 
-<!-- Apple touch icon (180×180 PNG, generated from SVG) -->
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    /* Dark theme — invert */
+    @media (prefers-color-scheme: dark) {
+      .s-stroke { stroke: #D4A373; }
+      .s-dot    { fill: #F5F0E8; }
+      .s-flourish { stroke: #F5F0E8; opacity: 0.7; }
+    }
+  </style>
 
-<!-- Android home screen icon (192×192 + 512×512 PNG) -->
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+  <!-- Main cursive S — flowing hand-drawn curve -->
+  <path class="s-stroke"
+        d="M 74 26
+           C 72 18, 60 14, 48 16
+           C 34 18, 26 28, 26 40
+           C 26 52, 38 58, 52 60
+           C 68 62, 76 70, 74 80
+           C 72 90, 58 92, 44 88
+           C 32 85, 24 80, 22 76" />
+
+  <!-- Accent dot — signature mark -->
+  <circle class="s-dot" cx="78" cy="18" r="3" />
+
+  <!-- Subtle flourish underline -->
+  <path class="s-flourish"
+        d="M 30 94 Q 50 98 70 94" />
+</svg>
