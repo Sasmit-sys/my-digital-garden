@@ -62,16 +62,18 @@
       <img src="" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
       <span class="mh-name">Sasmit Adhikari</span>
       <div class="mh-actions">
-        <!-- RESTORED: Mobile Search Button -->
         <button class="search-trigger" id="mobileSearch"><i data-lucide="search"></i></button>
         <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
       </div>
     </header>
 
-    <header class="top-bar">
-      <h2 style="margin:0; font-family:var(--font-heading, serif);">Gallery</h2>
-      <div style="display:flex; gap:12px; align-items:center;">
-        <!-- RESTORED: Desktop Search Button -->
+    <!-- UPGRADED TOP BAR: Title on Left, Actions on Right -->
+    <header class="top-bar" style="display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 20px 0;">
+      <div>
+        <h2 style="margin: 0 0 4px 0; font-family: var(--font-heading, serif); font-size: 2rem; color: var(--text-primary);">Gallery</h2>
+        <p style="margin: 0; font-size: 0.95rem; color: var(--text-muted); font-family: var(--font-body, sans-serif);">A visual collection of moments, places, and memories.</p>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center;">
         <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
         <button class="theme-toggle" id="themeToggle"><i data-lucide="moon"></i></button>
       </div>
@@ -93,7 +95,7 @@
   <figcaption id="lightbox-cap"></figcaption>
 </div>
 
-<!-- RESTORED: Search Modal -->
+<!-- Search Modal -->
 <div class="search-modal" id="searchModal">
   <div class="search-box">
     <input type="text" class="search-input" id="searchInput" placeholder="Search photos..." autocomplete="off">
