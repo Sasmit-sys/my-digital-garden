@@ -116,9 +116,9 @@ const HTML_TOOLS_META = {
     'geological-time.html': {
         title: 'Geological Time Scale Explorer',
         icon: '🌍',
-        description: 'Interactive time scale with deep time calculator, radiometric dating, and quiz.',
-        keywords: ['geological', 'time', 'scale', 'explorer', 'dating', 'history']
-    },
+        description: 'Interactive ICS geological time scale with hierarchy, deep time calculator, radiometric dating (7 isotopes), mass extinctions, Nepal geological context, and 3 visualizations.',
+        keywords: ['geology', 'time scale', 'deep time', 'radiometric', 'dating', 'extinction', 'nepal', 'himalaya', 'stereonet', 'gssp', 'eon', 'era', 'period']
+    }
     'himalayan-geology-tools.html': {
         title: 'Himalayan Geology Field Tools',
         icon: '🏔️',
