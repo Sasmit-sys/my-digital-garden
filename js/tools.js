@@ -22,7 +22,7 @@ const TOOLS_LIST = [
     'dehydration-engine.html',
     'nepali-recipe-nutrition.html',
     'nepali-land-converter.html',
-    'strike-dip-converter.html',
+    'structural-geology-calculator.html',
     'mineral-identifier.html',
     'geological-time.html',
     'himalayan-geology-tools.html',
@@ -101,11 +101,11 @@ const HTML_TOOLS_META = {
         description: 'Download high-quality thumbnails from any YouTube video instantly.',
         keywords: ['youtube', 'thumbnail', 'downloader', 'video', 'image']
     },
-    'strike-dip-converter.html': {
-        title: 'Strike & Dip Converter',
-        icon: '🧭',
-        description: 'Convert geological measurements between Quadrant and Azimuth notation.',
-        keywords: ['strike', 'dip', 'geology', 'converter', 'azimuth']
+    'structural-geology-calculator.html': {
+    title: 'Structural Geology Calculator',
+    icon: '🧭',
+    description: 'Complete structural geology toolkit: strike & dip converter, apparent dip, three-point problem, stereonet, pole/plane, rake, stratigraphic thickness, and more. 100% client-side.',
+    keywords: ['geology', 'strike', 'dip', 'structural', 'apparent dip', 'three-point', 'stereonet', 'pole', 'rake', 'thickness', 'azimuth', 'quadrant', 'field']
     },
     'mineral-identifier.html': {
         title: 'Mineral Identification Helper',
