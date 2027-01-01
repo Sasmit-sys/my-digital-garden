@@ -24,7 +24,7 @@ const TOOLS_LIST = [
     'nepali-land-converter.html',
     'structural-geology-calculator.html',
     'mineral-identifier.html',
-    'geological-time.html',
+    'geological-time-explorer.html',
     'himalayan-geology-tools.html',
     'citizenship-pdf-maker.html',
     'signature-remover.html',
@@ -102,10 +102,10 @@ const HTML_TOOLS_META = {
         keywords: ['youtube', 'thumbnail', 'downloader', 'video', 'image']
     },
     'structural-geology-calculator.html': {
-    title: 'Structural Geology Calculator',
-    icon: '🧭',
-    description: 'Complete structural geology toolkit: strike & dip converter, apparent dip, three-point problem, stereonet, pole/plane, rake, stratigraphic thickness, and more. 100% client-side.',
-    keywords: ['geology', 'strike', 'dip', 'structural', 'apparent dip', 'three-point', 'stereonet', 'pole', 'rake', 'thickness', 'azimuth', 'quadrant', 'field']
+        title: 'Structural Geology Calculator',
+        icon: '🧭',
+        description: 'Complete structural geology toolkit: strike & dip converter, apparent dip, three-point problem, stereonet, pole/plane, rake, stratigraphic thickness, and more. 100% client-side.',
+        keywords: ['geology', 'strike', 'dip', 'structural', 'apparent dip', 'three-point', 'stereonet', 'pole', 'rake', 'thickness', 'azimuth', 'quadrant', 'field']
     },
     'mineral-identifier.html': {
         title: 'Mineral Identification Helper',
@@ -113,12 +113,12 @@ const HTML_TOOLS_META = {
         description: 'Interactive mineral ID tool. Filter by hardness, streak, cleavage, and luster.',
         keywords: ['mineral', 'identification', 'geology', 'rock', 'mohs']
     },
-    'geological-time.html': {
-        title: 'Geological Time Scale Explorer',
+    'geological-time-explorer.html': {
+        title: 'Geological Time, Fossils & Deep Time Explorer',
         icon: '🌍',
-        description: 'Interactive ICS geological time scale with hierarchy, deep time calculator, radiometric dating (7 isotopes), mass extinctions, Nepal geological context, and 3 visualizations.',
-        keywords: ['geology', 'time scale', 'deep time', 'radiometric', 'dating', 'extinction', 'nepal', 'himalaya', 'stereonet', 'gssp', 'eon', 'era', 'period']
-    }
+        description: 'Complete geological time toolkit: ICS time scale with hierarchy, fossil range explorer, radiometric dating, mass extinctions, paleoclimate charts, Nepal geology, and quiz.',
+        keywords: ['geology', 'time scale', 'deep time', 'fossil', 'radiometric', 'dating', 'extinction', 'nepal', 'himalaya', 'eon', 'era', 'period', 'gssp', 'paleontology', 'paleoclimate']
+    },
     'himalayan-geology-tools.html': {
         title: 'Himalayan Geology Field Tools',
         icon: '🏔️',
