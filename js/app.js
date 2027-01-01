@@ -1,127 +1,76 @@
 (function () {
   "use strict";
-  const GITHUB_RAW = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
+  const RAW = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
   console.log("✅ app.js loaded");
 
-  // --- Utilities ---
-  function stageFor(slug) {
-    var h = 0; for (var i = 0; i < slug.length; i++) { h = (h * 31 + slug.charCodeAt(i)) >>> 0; }
-    var m = h % 3;
-    return m === 0 ? ['Evergreen', 'stage-evergreen'] : m === 1 ? ['Budding', 'stage-budding'] : ['Seedling', 'stage-seedling'];
-  }
-  function fmtDate(d) { if (!d) return ''; var dt = new Date(d); return isNaN(dt) ? d : dt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); }
-  function renderIcons() { if (window.lucide) lucide.createIcons(); }
+  function stageFor(slug){ let h=0; for(let i=0;i<slug.length;i++){h=(h*31+slug.charCodeAt(i))>>>0;} const m=h%3; return m===0?['Evergreen','stage-evergreen']:m===1?['Budding','stage-budding']:['Seedling','stage-seedling']; }
+  function fmtDate(d){ if(!d)return ''; const dt=new Date(d); return isNaN(dt)?d:dt.toLocaleDateString('en-GB',{month:'short',year:'numeric'}); }
+  function renderIcons(){ if(window.lucide) lucide.createIcons(); }
 
-  // --- Parser ---
-  function parseFrontmatter(text) {
-    const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    if (!match) return { body: text };
-    const data = { body: text.slice(match[0].length).trim() };
-    match[1].split('\n').forEach(line => {
-      const idx = line.indexOf(':');
-      if (idx > -1) {
-        let val = line.slice(idx + 1).trim();
-        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
-        data[line.slice(0, idx).trim()] = val;
-      }
-    });
+  function parseFrontmatter(text){
+    const match=text.match(/^---\r?\n([\s\S]*?)\r?\n---/); if(!match)return {body:text};
+    const data={body:text.slice(match[0].length).trim()};
+    match[1].split('\n').forEach(line=>{ const i=line.indexOf(':'); if(i>-1){ let v=line.slice(i+1).trim(); if((v.startsWith('"')&&v.endsWith('"'))||(v.startsWith("'")&&v.endsWith("'")))v=v.slice(1,-1); data[line.slice(0,i).trim()]=v; } });
     return data;
   }
 
-  // --- Loaders ---
-  function loadHomepage() {
-    fetch(GITHUB_RAW + "home.md?t=" + Date.now()).then(r => r.ok ? r.text() : null).then(text => {
-      if (!text) return;
-      const get = (k) => { const m = text.match(new RegExp(`^${k}:\\s*["']?(.*?)["']?\\s*$`, 'm')); return m ? m[1].trim() : ''; };
-      const motto = get('motto'); if (motto) { const el = document.getElementById('site-motto'); if (el) el.textContent = motto; }
-      const thought = get('thought_of_the_day'); if (thought) { const el = document.getElementById('thought-text'); if (el) el.textContent = '"' + thought + '"'; }
-      const photo = get('profile_photo'); if (photo) document.querySelectorAll('.sidebar-avatar').forEach(img => img.src = photo);
-    }).catch(err => console.error("Home error:", err));
+  function loadHomepage(){
+    fetch(RAW+"home.md?t="+Date.now()).then(r=>r.ok?r.text():null).then(text=>{
+      if(!text)return;
+      const get=k=>{const m=text.match(new RegExp('^'+k+':\\s*["\']?(.*?)["\']?\\s*$','m'));return m?m[1].trim():'';};
+      const motto=get('motto'); if(motto){const el=document.getElementById('site-motto'); if(el)el.textContent=motto;}
+      const thought=get('thought_of_the_day'); if(thought){const el=document.getElementById('thought-text'); if(el)el.textContent='"'+thought+'"';}
+      const photo=get('profile_photo'); if(photo) document.querySelectorAll('.sidebar-avatar').forEach(img=>img.src=photo);
+    }).catch(()=>{});
   }
 
-  var notesData = [], galleryData = [], toolsData = [];
-  
-  async function loadNotes() {
-    try {
-      const res = await fetch(GITHUB_RAW + "notes-manifest.json?t=" + Date.now());
-      if (!res.ok) return;
-      const manifest = await res.json();
-      const promises = (manifest.notes || []).map(slug => fetch(GITHUB_RAW + "notes/" + encodeURIComponent(slug) + ".md?t=" + Date.now()).then(r => r.ok ? r.text() : null));
-      notesData = (await Promise.all(promises)).filter(t => t).map(t => parseFrontmatter(t)).sort((a,b) => new Date(b.date) - new Date(a.date));
-    } catch (e) { console.error("Notes error:", e); }
-  }
+  var notesData=[], galleryData=[], toolsData=[];
+  async function loadNotes(){ try{ const r=await fetch(RAW+'notes-manifest.json?t='+Date.now()); if(!r.ok)return; const m=await r.json(); const p=(m.notes||[]).map(s=>fetch(RAW+'notes/'+encodeURIComponent(s)+'.md?t='+Date.now()).then(x=>x.ok?x.text():null)); notesData=(await Promise.all(p)).filter(Boolean).map(t=>parseFrontmatter(t)).sort((a,b)=>new Date(b.date)-new Date(a.date)); }catch(e){} }
+  async function loadGallery(){ try{ const r=await fetch(RAW+'gallery-manifest.json?t='+Date.now()); if(!r.ok)return; const m=await r.json(); const p=(m.items||[]).map(s=>fetch(RAW+'gallery/'+encodeURIComponent(s)+'.md?t='+Date.now()).then(x=>x.ok?x.text():null)); galleryData=(await Promise.all(p)).filter(Boolean).map(t=>parseFrontmatter(t)).sort((a,b)=>new Date(b.date)-new Date(a.date)); }catch(e){} }
+  function loadTools(){ if(typeof TOOLS_LIST==='undefined'){toolsData=[];return;} toolsData=TOOLS_LIST.filter(f=>f.endsWith('.html')).slice(0,9).map(f=>{ const m=(typeof HTML_TOOLS_META!=='undefined'&&HTML_TOOLS_META[f])||{}; return {file:f,title:m.title||f.replace('.html',''),icon:m.icon||'🔧',description:m.description||''}; }); }
 
-  async function loadGallery() {
-    try {
-      const res = await fetch(GITHUB_RAW + "gallery-manifest.json?t=" + Date.now());
-      if (!res.ok) return;
-      const manifest = await res.json();
-      const promises = (manifest.items || []).map(slug => fetch(GITHUB_RAW + "gallery/" + encodeURIComponent(slug) + ".md?t=" + Date.now()).then(r => r.ok ? r.text() : null));
-      galleryData = (await Promise.all(promises)).filter(t => t).map(t => parseFrontmatter(t)).sort((a,b) => new Date(b.date) - new Date(a.date));
-    } catch (e) { console.error("Gallery error:", e); }
-  }
+  function renderNotes(){ const box=document.getElementById('notes-list'); if(!box)return; if(!notesData.length){box.innerHTML='<div class="loading-state">No notes yet.</div>';return;} let html=''; for(let i=0;i<Math.min(3,notesData.length);i++){ const n=notesData[i]; const st=stageFor(n.slug||n.title); html+='<a class="note-row" href="note.html?slug='+encodeURIComponent(n.slug||'')+'"><div><span class="note-row-title">'+(n.title||'Untitled')+'</span><span class="note-row-date">'+fmtDate(n.date)+'</span></div><span class="stage-pill '+st[1]+'">'+st[0]+'</span></a>'; } box.innerHTML=html; }
 
-  function loadTools() {
-    if (typeof TOOLS_LIST === 'undefined') { toolsData = []; return; }
-    toolsData = TOOLS_LIST.filter(f => f.endsWith('.html')).slice(0, 9).map(f => {
-      var m = (typeof HTML_TOOLS_META !== 'undefined' && HTML_TOOLS_META[f]) || {};
-      return { file: f, title: m.title || f.replace('.html', ''), icon: m.icon || '🔧', description: m.description || "" };
+  var noteIdx=0,picIdx=0,toolIdx=0,noteTimer,picTimer,toolTimer;
+  function cycleNotes(){ noteIdx=(noteIdx+1)%notesData.length; renderNotes(); }
+  function cyclePic(){ const im=document.getElementById('polaroid-img'),cap=document.getElementById('polaroid-cap'); if(!im||!galleryData.length)return; const g=galleryData[picIdx]; im.style.opacity=0; setTimeout(()=>{im.src=g.image||'https://via.placeholder.com/300';im.alt=g.title||'Photo';cap.textContent=g.title||'Untitled';im.style.transition='opacity .4s ease';im.style.opacity=1;},200); picIdx=(picIdx+1)%galleryData.length; }
+  function cycleTool(){ const t=document.getElementById('tool-title'),d=document.getElementById('tool-desc'),ic=document.getElementById('tool-icon-display'); if(!t||!toolsData.length)return; const tl=toolsData[toolIdx]; t.textContent=tl.title; if(d)d.textContent=tl.description; if(ic)ic.textContent=tl.icon; const c=document.getElementById('toolCard'); if(c)c.setAttribute('data-href','tools/'+tl.file); toolIdx=(toolIdx+1)%toolsData.length; }
+  function startTimers(){ if(notesData.length>3)noteTimer=setInterval(cycleNotes,8000); if(galleryData.length>1)picTimer=setInterval(cyclePic,10000); if(toolsData.length>1)toolTimer=setInterval(cycleTool,8000); }
+  function pause(el,w){ if(!el)return; el.addEventListener('mouseenter',()=>clearInterval(w==='n'?noteTimer:w==='p'?picTimer:toolTimer)); el.addEventListener('mouseleave',startTimers); }
+  function bindToolCard(){ const c=document.getElementById('toolCard'); if(!c)return; c.addEventListener('click',()=>{ const h=c.getAttribute('data-href'); if(h)window.location.href=h; }); }
+
+  // ---- SEARCH (restored) ----
+  function initSearch(){
+    const modal=document.getElementById('searchModal'); if(!modal)return;
+    const input=document.getElementById('searchInput'); const res=document.getElementById('searchResults');
+    const path=window.location.pathname.split('/').pop()||'index.html'; const pageKey=path.replace('.html','')||'index';
+    const ctx={ index:{ph:'Search notes, photos, tools...',empty:'Type to search across your garden.'}, notes:{ph:'Search notes...',empty:'Type to search your notes.'}, gallery:{ph:'Search photos...',empty:'Type to search your gallery.'}, tools:{ph:'Search tools...',empty:'Type to search your tools.'} }[pageKey]||{ph:'Search...',empty:'Type to search.'};
+    input.placeholder=ctx.ph;
+    const open=()=>{modal.classList.add('open');input.placeholder=ctx.ph;setTimeout(()=>input.focus(),50);};
+    const close=()=>{modal.classList.remove('open');input.value='';res.innerHTML='<div class="search-empty">'+ctx.empty+'</div>';};
+    const b1=document.getElementById('searchBtn'), b2=document.getElementById('mobileSearch');
+    if(b1)b1.addEventListener('click',open); if(b2)b2.addEventListener('click',open);
+    modal.addEventListener('click',e=>{if(e.target===modal)close();});
+    document.addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault(); modal.classList.contains('open')?close():open();} if(e.key==='Escape')close(); });
+    res.innerHTML='<div class="search-empty">'+ctx.empty+'</div>';
+    input.addEventListener('input',()=>{
+      const q=input.value.trim().toLowerCase(); if(!q){res.innerHTML='<div class="search-empty">'+ctx.empty+'</div>';return;}
+      let out='';
+      const sN=(pageKey==='index'||pageKey==='notes'), sG=(pageKey==='index'||pageKey==='gallery'), sT=(pageKey==='index'||pageKey==='tools');
+      if(sN&&notesData.length){ const h=notesData.filter(n=>((n.title||'')+(n.excerpt||'')).toLowerCase().includes(q)).slice(0,5); if(h.length){out+='<div class="search-group-label">Notes</div>';h.forEach(n=>{out+='<a class="search-item" href="note.html?slug='+encodeURIComponent(n.slug||'')+'"><span class="search-item-title">'+(n.title||'')+'</span><span class="search-item-type">note</span></a>';});} }
+      if(sG&&galleryData.length){ const h=galleryData.filter(g=>((g.title||'')+(g.description||'')).toLowerCase().includes(q)).slice(0,5); if(h.length){out+='<div class="search-group-label">Gallery</div>';h.forEach(g=>{out+='<a class="search-item" href="gallery.html"><span class="search-item-title">'+(g.title||'')+'</span><span class="search-item-type">photo</span></a>';});} }
+      if(sT&&toolsData.length){ const h=toolsData.filter(t=>(t.title||'').toLowerCase().includes(q)).slice(0,5); if(h.length){out+='<div class="search-group-label">Tools</div>';h.forEach(t=>{out+='<a class="search-item" href="tools/'+t.file+'"><span class="search-item-title">'+(t.title||'')+'</span><span class="search-item-type">tool</span></a>';});} }
+      res.innerHTML=out?out:'<div class="search-empty">No results for "'+q+'".</div>';
     });
   }
 
-  // --- Render & Cycle ---
-  function renderNotes() {
-    var box = document.getElementById('notes-list'); if (!box) return;
-    if (!notesData.length) { box.innerHTML = '<div class="loading-state">No notes yet.</div>'; return; }
-    var html = '';
-    for (var i = 0; i < Math.min(3, notesData.length); i++) {
-      var n = notesData[i]; var st = stageFor(n.slug || n.title);
-      html += '<a class="note-row" href="note.html?slug=' + encodeURIComponent(n.slug || '') + '"><div><span class="note-row-title">' + (n.title || 'Untitled') + '</span><span class="note-row-date">' + fmtDate(n.date) + '</span></div><span class="stage-pill ' + st[1] + '">' + st[0] + '</span></a>';
-    }
-    box.innerHTML = html;
-  }
-
-  var noteIdx = 0, picIdx = 0, toolIdx = 0, noteTimer, picTimer, toolTimer;
-  function cycleNotes() { noteIdx = (noteIdx + 1) % notesData.length; renderNotes(); }
-  function cyclePic() {
-    var im = document.getElementById('polaroid-img'), cap = document.getElementById('polaroid-cap');
-    if (!im || !galleryData.length) return;
-    var g = galleryData[picIdx];
-    im.style.opacity = 0;
-    setTimeout(() => { im.src = g.image || 'https://via.placeholder.com/300'; im.alt = g.title; cap.textContent = g.title; im.style.opacity = 1; }, 200);
-    picIdx = (picIdx + 1) % galleryData.length;
-  }
-  function cycleTool() {
-    var tEl = document.getElementById('tool-title'), dEl = document.getElementById('tool-desc'), icEl = document.getElementById('tool-icon-display');
-    if (!tEl || !toolsData.length) return;
-    var tl = toolsData[toolIdx];
-    tEl.textContent = tl.title; if (dEl) dEl.textContent = tl.description; if (icEl) icEl.textContent = tl.icon;
-    document.getElementById('toolCard').setAttribute('data-href', 'tools/' + tl.file);
-    toolIdx = (toolIdx + 1) % toolsData.length;
-  }
-  function startTimers() {
-    if (notesData.length > 3) noteTimer = setInterval(cycleNotes, 8000);
-    if (galleryData.length > 1) picTimer = setInterval(cyclePic, 10000);
-    if (toolsData.length > 1) toolTimer = setInterval(cycleTool, 8000);
-  }
-  function pause(el, which) {
-    if (!el) return;
-    el.addEventListener('mouseenter', () => clearInterval(which === 'n' ? noteTimer : which === 'p' ? picTimer : toolTimer));
-    el.addEventListener('mouseleave', startTimers);
-  }
-  function bindToolCard() {
-    var c = document.getElementById('toolCard'); if (!c) return;
-    c.addEventListener('click', () => { var h = c.getAttribute('data-href'); if (h) window.location.href = h; });
-  }
-
-  // --- Init ---
-  function init() {
+  function init(){
     loadHomepage();
-    Promise.all([loadNotes(), loadGallery()]).then(() => {
+    Promise.all([loadNotes(),loadGallery()]).then(()=>{
       loadTools(); renderNotes(); cyclePic(); cycleTool(); bindToolCard(); startTimers();
-      pause(document.getElementById('notesCard'), 'n'); pause(document.getElementById('polaroidCard'), 'p'); pause(document.getElementById('toolCard'), 't');
-      renderIcons();
+      pause(document.getElementById('notesCard'),'n'); pause(document.getElementById('polaroidCard'),'p'); pause(document.getElementById('toolCard'),'t');
+      initSearch(); renderIcons();
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
