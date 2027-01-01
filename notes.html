@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notes | Sasmit Adhikari</title>
 <meta name="description" content="Read thoughts, notes, and ideas from Sasmit Adhikari's digital garden.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/notes.css?v=6">
 <script src="https://unpkg.com/lucide@latest"></script>
 <!-- Content Pipeline Dependencies -->
 <script src="https://cdn.jsdelivr.net/npm/marked@18.4.5/lib/marked.umd.js"></script>
@@ -56,8 +58,9 @@
         <h1>Notes</h1>
         <p id="notesCount">Thoughts, hymns and ideas.</p>
       </div>
+      <div class="notes-rule" aria-hidden="true"><span></span></div>
       <div class="filter-bar" id="categoryFilter"></div>
-      <div id="notesList">
+      <div id="notesList" class="note-grid">
         <div class="loading-state"><div class="spinner"></div>Loading notes...</div>
       </div>
     </main>
@@ -82,7 +85,7 @@
 <script src="js/footer.js?v=5"></script>
 <script src="js/protection.js?v=4.0"></script>
 <script src="js/app.js?v=5"></script>
-<script src="js/notes-core.js?v=5"></script>
-<script src="js/notes.js?v=5"></script>
+<script src="js/notes-core.js?v=6"></script>
+<script src="js/notes.js?v=6"></script>
 </body>
 </html>
