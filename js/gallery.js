@@ -1,7 +1,8 @@
 (function() {
   'use strict';
 
-  // Helper to extract data from Markdown files
+  const GITHUB_RAW = "https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/";
+
   function parseFrontmatter(text) {
     const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     if (!match) return {};
@@ -29,8 +30,7 @@
     const lbCap = document.getElementById('lightbox-cap');
     const lbClose = document.getElementById('lightbox-close');
 
-    // 1. Fetch the Manifest
-    fetch('https://raw.githubusercontent.com/Sasmit-sys/my-digital-garden/main/content/gallery-manifest.json...')
+    fetch(GITHUB_RAW + 'gallery-manifest.json?t=' + Date.now())
       .then(res => res.ok ? res.json() : null)
       .then(async (manifest) => {
         if (!manifest || !manifest.items || !manifest.items.length) {
@@ -38,9 +38,9 @@
           return;
         }
 
-        // 2. Fetch each individual Markdown file
         const fetchPromises = manifest.items.map(slug => 
-          fetch(hˋttps://raw.githubusercontent.com/Sasmit−sys/my−digital−garden/main/content/gallery/{slug}.md...`)`
+          fetch(GITHUB_RAW + 'gallery/' + slug + '.md?t=' + Date.now()).then(r => r.ok ? r.text() : null)
+        );
 
         const texts = await Promise.all(fetchPromises);
         
@@ -49,8 +49,6 @@
           if (!text) return;
           const meta = parseFrontmatter(text);
           const imgSrc = meta.image || '';
-          
-          // Only render if there is an image
           if (imgSrc) {
             html += '<figure class="polaroid gallery-item" style="cursor:pointer;">' +
                     '<img src="' + imgSrc + '" alt="' + (meta.title || 'Photo') + '" loading="lazy">' +
@@ -68,7 +66,6 @@
         grid.innerHTML = '<div class="loading-state">Failed to load gallery.</div>';
       });
 
-    // --- Lightbox Logic (Unchanged) ---
     function openLightbox(src, cap) {
       if (!lbImg || !lbCap || !lightbox) return;
       lbImg.src = src;
@@ -86,7 +83,6 @@
 
     function bindLightbox() {
       if (!lightbox || !lbImg || !lbClose) return;
-      
       grid.querySelectorAll('.gallery-item').forEach(fig => {
         fig.addEventListener('click', () => {
           const img = fig.querySelector('img');
@@ -94,7 +90,6 @@
           if (img && img.src) openLightbox(img.src, cap ? cap.textContent : '');
         });
       });
-
       lbClose.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
       lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
