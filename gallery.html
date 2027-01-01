@@ -12,17 +12,60 @@
 (function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
 </script>
 <style>
-  /* ==========================================
-     PAGE HEADER (Matches Tools Page)
-     ========================================== */
+  /* ===== PAGE HEADER (matches Tools) ===== */
   .gallery-header { margin-bottom: 32px; }
   .gallery-header .eyebrow { font-family:var(--font-mono, monospace); font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent, #2c3e35); margin:0 0 8px 0; }
   .gallery-header h2 { margin:0 0 12px 0; font-family:var(--font-heading, serif); font-size:2.2rem; color:var(--text-primary); }
   .gallery-header p { margin:0; font-size:1rem; color:var(--text-muted); max-width:600px; line-height:1.6; }
 
-  /* ==========================================
-     LIGHTBOX STYLES
-     ========================================== */
+  /* ===== GRID: 3 columns, responsive ===== */
+  #galleryGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 900px) { #galleryGrid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { #galleryGrid { grid-template-columns: 1fr; } }
+
+  /* ===== PHOTO CARD (straight polaroid) ===== */
+  .polaroid, .gallery-item, figure.polaroid {
+    transform: none !important;
+    rotate: 0deg !important;
+    background: var(--bg-card, #fff);
+    padding: 12px 12px 18px 12px;
+    border-radius: 4px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .polaroid:hover, .gallery-item:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.10);
+  }
+
+  /* THE MAGIC: uniform box + auto-fill any orientation */
+  .polaroid img, .gallery-item img {
+    width: 100%;
+    aspect-ratio: 4 / 5;   /* change to 1/1 or 3/4 if you prefer */
+    object-fit: cover;     /* fills the box, crops only what's needed */
+    object-position: center;
+    display: block;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .polaroid figcaption, .gallery-item figcaption {
+    text-align: center;
+    font-family: var(--font-heading, serif);
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  /* ===== LIGHTBOX ===== */
   #lightbox {
     display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center;
@@ -33,37 +76,6 @@
   #lightbox-close {
     position: absolute; top: 20px; right: 30px; background: none; border: none; color: #fff;
     font-size: 2rem; cursor: pointer;
-  }
-
-  /* ==========================================
-     PHOTO CARDS (Straight & Clean)
-     ========================================== */
-  .polaroid, .gallery-item, figure.polaroid {
-    transform: none !important;
-    rotate: 0deg !important;
-    background: var(--bg-card, #fff);
-    padding: 12px 12px 20px 12px; /* Polaroid padding */
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-radius: 4px;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .polaroid img {
-    width: 100%;
-    height: 240px; /* Fixed height for uniformity */
-    object-fit: cover;
-    border-radius: 2px;
-    margin-bottom: 12px;
-    cursor: pointer;
-  }
-  .polaroid figcaption {
-    text-align: center;
-    font-family: var(--font-heading, serif);
-    font-style: italic;
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    margin: 0;
   }
 </style>
 </head>
@@ -98,7 +110,6 @@
       </div>
     </header>
 
-    <!-- Top Bar: Only actions, aligned right -->
     <header class="top-bar" style="justify-content: flex-end;">
       <div style="display:flex; gap:12px; align-items:center;">
         <button class="search-trigger" id="searchBtn"><i data-lucide="search"></i> Search... <kbd>⌘K</kbd></button>
@@ -107,29 +118,25 @@
     </header>
 
     <main>
-      <!-- Title Block: Aligned with cards below -->
       <div class="gallery-header">
         <p class="eyebrow">Visuals</p>
         <h2>Gallery</h2>
         <p>A visual collection of moments, places, and memories.</p>
       </div>
 
-      <!-- Gallery Grid -->
-      <div id="galleryGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:24px;">
+      <div id="galleryGrid">
         <div class="loading-state"><div class="spinner"></div>Loading photos...</div>
       </div>
     </main>
   </div>
 </div>
 
-<!-- Lightbox Overlay -->
 <div id="lightbox">
   <button id="lightbox-close">&times;</button>
   <img id="lightbox-img" src="" alt="Full size">
   <figcaption id="lightbox-cap"></figcaption>
 </div>
 
-<!-- Search Modal -->
 <div class="search-modal" id="searchModal">
   <div class="search-box">
     <input type="text" class="search-input" id="searchInput" placeholder="Search photos..." autocomplete="off">
@@ -144,7 +151,6 @@
   <a href="tools.html" class="dock-item" title="Tools"><i data-lucide="wrench"></i></a>
 </nav>
 
-<!-- Scripts -->
 <script src="js/theme.js?v=5.0"></script>
 <script src="js/footer.js?v=5.0"></script>
 <script src="js/protection.js?v=5.0"></script>
