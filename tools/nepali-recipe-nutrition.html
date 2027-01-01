@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepali Recipe Nutrition Calculator | Sasmit Adhikari</title>
+    <meta name="description" content="Calculate calories, protein, carbs and fat for Nepali dishes. Built-in Nepali ingredient library with official DFTQC data for sekuwa, sukuti, choyla and more. 100% client-side.">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-primary: var(--bg-canvas);
+            --bg-secondary: var(--bg-card);
+            --border: var(--border-subtle);
+            --text-secondary: var(--text-muted);
+            --accent-light: rgba(212, 163, 115, 0.1);
+            --accent-glow: rgba(212, 163, 115, 0.3);
+            --shadow: var(--shadow-sm);
+        }
+        *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+        html, body { overflow-x: clip; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 1100px; margin: 0 auto; overflow-x: clip; }
+        .page-head { margin-bottom: 20px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+        input, select, button, textarea { max-width: 100%; font-family: inherit; }
+
+        /* Tabs */
+        .studio-tabs {
+            position: sticky; top: 0; z-index: 50;
+            display: flex; gap: 6px; padding: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto; overflow-y: hidden;
+            scrollbar-width: thin;
+            margin-bottom: 20px;
+        }
+        .studio-tabs::-webkit-scrollbar { height: 4px; }
+        .studio-tabs::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
+        .studio-tab {
+            flex: 0 0 auto;
+            padding: 9px 14px; border-radius: 10px;
+            border: 1px solid transparent; background: transparent;
+            color: var(--text-muted); font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: background .18s ease, color .18s ease, border-color .18s ease, transform .12s ease;
+        }
+        .studio-tab:hover { color: var(--text-primary); background: var(--bg-canvas); }
+        .studio-tab:active { transform: scale(0.97); }
+        .studio-tab.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); box-shadow: 0 2px 10px var(--accent-glow); }
+        .tab-panel { display: none; animation: panelIn .28s cubic-bezier(.22,1,.36,1); }
+        .tab-panel.active { display: grid; gap: 20px; }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .studio-section {
+            background: var(--bg-card); border-radius: 16px; padding: 20px;
+            border: 1px solid var(--border-subtle); box-shadow: var(--shadow-sm);
+        }
+        .section-heading {
+            font-family: 'Newsreader', serif; font-size: 1.15rem;
+            color: var(--text-primary); margin: 0 0 16px 0;
+            padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);
+            font-weight: 600; display: flex; align-items: center; gap: 8px;
+        }
+        .section-sub { color: var(--text-muted); font-size: 0.85rem; margin: -10px 0 14px; }
+        .card-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+        .btn {
+            padding: 8px 14px; border-radius: 10px; cursor: pointer;
+            font-weight: 600; transition: background .18s ease, color .18s ease, border-color .18s ease, transform .12s ease, box-shadow .18s ease;
+            border: 1px solid transparent; font-size: 0.82rem;
+            display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+        .btn-primary:hover { box-shadow: 0 4px 14px var(--accent-glow); }
+        .btn-secondary { background: transparent; border-color: var(--border-subtle); color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--bg-canvas); border-color: var(--accent); color: var(--accent); }
+        .btn-small { padding: 6px 10px; font-size: 0.76rem; }
+        .btn-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+
+        /* Ingredient library */
+        .lib-controls { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; margin-bottom: 12px; }
+        @media (max-width: 640px) { .lib-controls { grid-template-columns: 1fr; } }
+        .lib-search {
+            width: 100%; padding: 9px 12px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.88rem;
+        }
+        .lib-search:focus { outline: none; border-color: var(--accent); }
+        .lib-select {
+            padding: 9px 12px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle); border-radius: 10px;
+            color: var(--text-primary); font-size: 0.85rem; cursor: pointer;
+        }
+        .lib-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 8px;
+            max-height: 420px; overflow-y: auto; overflow-x: hidden;
+            padding-right: 4px;
+        }
+        .lib-grid::-webkit-scrollbar { width: 5px; }
+        .lib-grid::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 5px; }
+        .lib-item {
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; padding: 9px 10px; cursor: pointer;
+            transition: border-color .18s ease, transform .12s ease, box-shadow .18s ease;
+            text-align: left;
+        }
+        .lib-item:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+        .lib-item:active { transform: scale(0.98); }
+        .lib-item.added { border-color: #16a34a; background: rgba(22,163,74,.06); }
+        .lib-name { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+        .lib-name-np { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; }
+        .lib-macros { font-size: 0.68rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        .lib-cat-badge { font-size: 0.6rem; padding: 1px 5px; border-radius: 4px; background: var(--accent-light); color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+
+        /* Recipe table */
+        .recipe-table-wrap { overflow-x: auto; }
+        .recipe-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .recipe-table th {
+            text-align: left; padding: 8px 6px; font-size: 0.72rem;
+            color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em;
+            border-bottom: 1px solid var(--border-subtle); font-weight: 600;
+            white-space: nowrap;
+        }
+        .recipe-table td { padding: 7px 6px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); vertical-align: middle; }
+        .recipe-table tr:last-child td { border-bottom: none; }
+        .recipe-table .r-name { font-weight: 600; }
+        .recipe-table .r-np { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; display: block; }
+        .recipe-table .r-num { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; text-align: right; white-space: nowrap; }
+        .recipe-table input[type="number"] {
+            width: 80px; padding: 5px 7px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 7px; color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; text-align: right;
+        }
+        .recipe-table input[type="number"]:focus { outline: none; border-color: var(--accent); }
+        .recipe-table .r-remove {
+            background: transparent; border: 1px solid var(--border-subtle);
+            color: var(--text-muted); width: 26px; height: 26px;
+            border-radius: 6px; cursor: pointer; font-size: 0.9rem; line-height: 1;
+            transition: background .18s ease, color .18s ease, border-color .18s ease;
+        }
+        .recipe-table .r-remove:hover { background: #ef4444; color: white; border-color: #ef4444; }
+        .recipe-empty {
+            text-align: center; color: var(--text-muted); padding: 28px;
+            border: 2px dashed var(--border-subtle); border-radius: 10px; font-style: italic;
+        }
+
+        /* Summary */
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+        .stat-box {
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; padding: 12px; text-align: center;
+        }
+        .stat-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; font-weight: 600; }
+        .stat-value { font-size: 1.4rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text-primary); }
+        .stat-unit { font-size: 0.7rem; color: var(--text-muted); font-weight: 400; margin-left: 2px; }
+        .stat-value.cal { color: #f59e0b; }
+        .stat-value.pro { color: #16a34a; }
+        .stat-value.carb { color: #3b82f6; }
+        .stat-value.fat { color: #ec4899; }
+
+        /* Macro bar */
+        .macro-bar {
+            height: 28px; border-radius: 10px; overflow: hidden;
+            display: flex; border: 1px solid var(--border-subtle);
+            margin-bottom: 10px; background: var(--bg-canvas);
+        }
+        .macro-bar span {
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 700; color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,.3);
+            transition: width .4s ease;
+            overflow: hidden; white-space: nowrap;
+        }
+        .macro-pro { background: #16a34a; }
+        .macro-carb { background: #3b82f6; }
+        .macro-fat { background: #ec4899; }
+        .macro-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.75rem; color: var(--text-muted); }
+        .macro-legend span { display: inline-flex; align-items: center; gap: 5px; }
+        .macro-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+        /* Targets */
+        .target-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--bg-canvas); border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 6px; font-size: 0.82rem; gap: 10px; }
+        .target-bar { flex: 1; height: 8px; background: var(--border-subtle); border-radius: 4px; overflow: hidden; min-width: 60px; }
+        .target-fill { height: 100%; border-radius: 4px; transition: width .4s ease; }
+        .target-label { min-width: 90px; font-weight: 600; color: var(--text-primary); }
+        .target-val { min-width: 80px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Controls */
+        .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .control-box { display: flex; flex-direction: column; gap: 5px; }
+        .control-box label { color: var(--text-primary); font-size: 0.8rem; font-weight: 500; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .control-box input[type="number"], .control-box input[type="text"], .control-box select {
+            width: 100%; padding: 8px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle); border-radius: 10px;
+            color: var(--text-primary); font-size: 0.85rem;
+        }
+        .control-box input[type="number"]:focus, .control-box input[type="text"]:focus, .control-box select:focus { outline: none; border-color: var(--accent); }
+        .steps-value { color: var(--accent); font-weight: 600; font-size: 0.88rem; font-family: 'JetBrains Mono', monospace; }
+
+        .css-code {
+            background: var(--bg-canvas); padding: 10px 12px; border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+            color: var(--accent); border: 1px solid var(--border-subtle);
+            white-space: pre-wrap; word-break: break-word;
+            max-height: 220px; overflow-y: auto;
+        }
+
+        /* Presets */
+        .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+        .preset-card {
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; padding: 10px; cursor: pointer;
+            transition: border-color .18s ease, transform .12s ease;
+            text-align: left;
+        }
+        .preset-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .preset-title { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+        .preset-desc { font-size: 0.7rem; color: var(--text-muted); }
+
+        /* Saved recipes */
+        .saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+        .saved-card { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px; transition: border-color .18s ease, transform .12s ease; }
+        .saved-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .saved-title { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+        .saved-meta { font-size: 0.7rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-bottom: 8px; }
+        .saved-actions { display: flex; gap: 4px; }
+        .saved-actions button { background: transparent; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 3px 7px; font-size: 0.68rem; cursor: pointer; color: var(--text-muted); transition: color .18s ease, border-color .18s ease; }
+        .saved-actions button:hover { color: var(--accent); border-color: var(--accent); }
+
+        /* Toast */
+        .studio-toast {
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--accent); color: var(--accent-text);
+            padding: 10px 20px; border-radius: 999px;
+            font-weight: 600; font-size: 0.88rem;
+            z-index: 10000; box-shadow: var(--shadow-md);
+            opacity: 0; transition: opacity .25s ease, transform .25s ease;
+            pointer-events: none; max-width: 90vw; text-align: center;
+        }
+        .studio-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .studio-toast-success { background: #16a34a; }
+        .studio-toast-warning { background: #f59e0b; color: #000; }
+        .studio-toast-error { background: #ef4444; }
+
+        /* Command palette */
+        .cmd-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); z-index: 10001; display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; }
+        .cmd-overlay.open { display: flex; }
+        .cmd-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; width: min(520px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,.4); overflow: hidden; }
+        .cmd-input { width: 100%; padding: 14px; border: none; border-bottom: 1px solid var(--border-subtle); background: transparent; color: var(--text-primary); font-size: 0.95rem; outline: none; }
+        .cmd-list { max-height: 50vh; overflow-y: auto; padding: 6px; }
+        .cmd-item { padding: 9px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--text-primary); font-size: 0.88rem; }
+        .cmd-item:hover, .cmd-item.active { background: var(--accent-light); }
+
+        .shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+        .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; background: var(--bg-canvas); border-radius: 8px; border: 1px solid var(--border-subtle); font-size: 0.78rem; color: var(--text-primary); gap: 8px; }
+        .kbd { display: inline-block; padding: 2px 6px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+    </header>
+
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🍛 Nepali Recipe Nutrition Calculator</h1>
+          <p>Calculate calories, protein, carbs and fat for Nepali dishes. Built-in Nepali ingredient library with official DFTQC data for sekuwa, sukuti, choyla and more.</p>
+          <div class="privacy-badge">🔒 100% Client-Side. Your recipes never leave your browser.</div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="studio-tabs" role="tablist" aria-label="Sections">
+          <button class="studio-tab active" role="tab" aria-selected="true" data-tab="recipe">🍽️ Recipe</button>
+          <button class="studio-tab" role="tab" aria-selected="false" data-tab="library">📚 Ingredients</button>
+          <button class="studio-tab" role="tab" aria-selected="false" data-tab="presets">⚡ Presets</button>
+          <button class="studio-tab" role="tab" aria-selected="false" data-tab="saved">💾 Saved</button>
+          <button class="studio-tab" role="tab" aria-selected="false" data-tab="about">ℹ️ About</button>
+        </div>
+
+        <!-- PANEL: RECIPE -->
+        <div class="tab-panel active" id="panel-recipe" role="tabpanel">
+          <div class="studio-section">
+            <h3 class="section-heading">🍽️ Your Recipe</h3>
+            <div class="recipe-table-wrap">
+              <table class="recipe-table">
+                <thead>
+                  <tr>
+                    <th>Ingredient</th>
+                    <th style="text-align:right;">Weight (g)</th>
+                    <th style="text-align:right;">kcal</th>
+                    <th style="text-align:right;">Protein</th>
+                    <th style="text-align:right;">Carbs</th>
+                    <th style="text-align:right;">Fat</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="recipeBody"></tbody>
+              </table>
+            </div>
+            <div id="recipeEmpty" class="recipe-empty" style="display:none;">No ingredients yet. Go to the <strong>Ingredients</strong> tab to add some, or load a <strong>Preset</strong>.</div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button id="clearRecipe" class="btn btn-secondary btn-small">🗑️ Clear recipe</button>
+              <button id="copyRecipe" class="btn btn-secondary btn-small">📋 Copy as text</button>
+              <button id="downloadRecipeCsv" class="btn btn-secondary btn-small">⬇️ Download CSV</button>
+              <button id="saveRecipe" class="btn btn-primary btn-small">💾 Save recipe</button>
+            </div>
+          </div>
+
+          <div class="studio-section">
+            <h3 class="section-heading">📊 Nutrition Summary</h3>
+            <div class="summary-grid">
+              <div class="stat-box">
+                <div class="stat-label">Calories</div>
+                <div class="stat-value cal" id="statCalories">0<span class="stat-unit">kcal</span></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Protein</div>
+                <div class="stat-value pro" id="statProtein">0<span class="stat-unit">g</span></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Carbs</div>
+                <div class="stat-value carb" id="statCarbs">0<span class="stat-unit">g</span></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Fat</div>
+                <div class="stat-value fat" id="statFat">0<span class="stat-unit">g</span></div>
+              </div>
+            </div>
+
+            <div class="macro-bar" id="macroBar">
+              <span class="macro-pro" style="width:0%"></span>
+              <span class="macro-carb" style="width:0%"></span>
+              <span class="macro-fat" style="width:0%"></span>
+            </div>
+            <div class="macro-legend">
+              <span><span class="macro-dot macro-pro"></span>Protein</span>
+              <span><span class="macro-dot macro-carb"></span>Carbs</span>
+              <span><span class="macro-dot macro-fat"></span>Fat</span>
+            </div>
+
+            <div class="controls-grid" style="margin-top:16px;">
+              <div class="control-box">
+                <label for="servings">Servings</label>
+                <input type="number" id="servings" value="2" min="1" step="1">
+              </div>
+              <div class="control-box">
+                <label for="weightChange">Cooking weight change <span class="steps-value" id="weightChangeVal">0%</span></label>
+                <input type="range" id="weightChange" min="-40" max="40" value="0">
+              </div>
+              <div class="control-box">
+                <label for="totalWeightOut">Total cooked weight <span class="steps-value" id="totalWeightOutVal">0 g</span></label>
+                <input type="text" id="totalWeightOut" value="—" readonly>
+              </div>
+            </div>
+            <div class="summary-grid" style="margin-top:10px;">
+              <div class="stat-box">
+                <div class="stat-label">Per 100 g</div>
+                <div class="stat-value" id="per100Cal" style="font-size:1rem;">0 kcal</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Per Serving</div>
+                <div class="stat-value" id="perServingCal" style="font-size:1rem; color:#f59e0b;">0 kcal</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Per Serving Protein</div>
+                <div class="stat-value" id="perServingPro" style="font-size:1rem; color:#16a34a;">0 g</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Per Serving Carbs</div>
+                <div class="stat-value" id="perServingCarb" style="font-size:1rem; color:#3b82f6;">0 g</div>
+              </div>
+            </div>
+
+            <h4 style="font-size:0.85rem;color:var(--text-primary);margin:16px 0 8px;font-weight:600;">Compare to daily targets (per serving)</h4>
+            <div id="targets"></div>
+          </div>
+        </div>
+
+        <!-- PANEL: LIBRARY -->
+        <div class="tab-panel" id="panel-library" role="tabpanel">
+          <div class="studio-section">
+            <h3 class="section-heading">📚 Nepali Ingredient Library</h3>
+            <p class="section-sub">Click any ingredient to add it to your recipe. Data per 100 g.</p>
+            <div class="lib-controls">
+              <input type="text" id="libSearch" class="lib-search" placeholder="Search ingredient… (English or नेपाली)">
+              <select id="libCategory" class="lib-select" aria-label="Category filter">
+                <option value="all">All categories</option>
+              </select>
+              <button id="libReset" class="btn btn-secondary btn-small">Reset</button>
+            </div>
+            <div id="libGrid" class="lib-grid"></div>
+            <p style="font-size:0.72rem;color:var(--text-muted);margin-top:12px;">
+              Data sources: USDA FoodData Central (base ingredients) and Nepal's Department of Food Technology and Quality Control (DFTQC) for traditional foods (sekuwa, sukuti, choyla, kachila).
+            </p>
+          </div>
+        </div>
+
+        <!-- PANEL: PRESETS -->
+        <div class="tab-panel" id="panel-presets" role="tabpanel">
+          <div class="studio-section">
+            <h3 class="section-heading">⚡ Common Nepali Meals</h3>
+            <p class="section-sub">One-click load a classic Nepali meal into your recipe.</p>
+            <div id="presetGrid" class="preset-grid"></div>
+          </div>
+        </div>
+
+        <!-- PANEL: SAVED -->
+        <div class="tab-panel" id="panel-saved" role="tabpanel">
+          <div class="studio-section">
+            <h3 class="section-heading">💾 Saved Recipes</h3>
+            <p class="section-sub">Your saved recipes are stored locally in this browser.</p>
+            <div id="savedList" class="saved-list"></div>
+          </div>
+        </div>
+
+        <!-- PANEL: ABOUT -->
+        <div class="tab-panel" id="panel-about" role="tabpanel">
+          <div class="card-grid">
+            <div class="studio-section">
+              <h3 class="section-heading">ℹ️ About This Tool</h3>
+              <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.6;">
+                This calculator uses a <strong>fixed, embedded nutrition table</strong> of Nepali ingredients — no external database, no server, no updates needed.
+                Calculations follow the standard weighted-average method (same as FAO/INFOODS and FSANZ Nutrition Panel Calculator):
+              </p>
+              <div class="css-code" style="margin-top:10px;">Nutrient per 100 g of dish = Σ (nutrient per 100 g of ingredient × ingredient weight) ÷ total weight</div>
+              <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.6;margin-top:12px;">
+                The <strong>cooking weight change</strong> slider adjusts for evaporation (negative) or water absorption (positive). Serving count divides the final values.
+              </p>
+            </div>
+
+            <div class="studio-section">
+              <h3 class="section-heading">⌨️ Keyboard Shortcuts</h3>
+              <div class="shortcut-grid">
+                <div class="shortcut-row"><span>Command palette</span><span class="kbd">Ctrl/⌘ K</span></div>
+                <div class="shortcut-row"><span>Clear recipe</span><span class="kbd">Ctrl/⌘ ⇧ X</span></div>
+                <div class="shortcut-row"><span>Copy as text</span><span class="kbd">Ctrl/⌘ ⇧ C</span></div>
+                <div class="shortcut-row"><span>Switch tab</span><span class="kbd">← →</span></div>
+              </div>
+              <h4 style="font-size:0.85rem;color:var(--text-primary);margin:16px 0 8px;font-weight:600;">Data sources</h4>
+              <ul style="color:var(--text-muted);font-size:0.82rem;line-height:1.7;padding-left:18px;margin:0;">
+                <li>USDA FoodData Central — base ingredients</li>
+                <li>Nepal DFTQC — sekuwa, sukuti, choyla, kachila</li>
+                <li>FAO/INFOODS — mixed recipe method</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
+
+<div class="cmd-overlay" id="cmdOverlay">
+  <div class="cmd-box">
+    <input type="text" id="cmdInput" class="cmd-input" placeholder="Jump to a section…">
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
+
+<script>
+  'use strict';
+
+  // ============================================================
+  // Fixed Nepali ingredient database
+  // Values per 100 g (edible portion), from USDA FoodData Central
+  // and Nepal DFTQC for traditional foods.
+  // ============================================================
+  const INGREDIENTS = [
+    // --- Staples / grains ---
+    { id: 'rice_white_raw', name: 'Rice (white, raw)', np: 'चामल (सेतो, कच्चा)', cat: 'Staples', kcal: 365, p: 7.1, c: 80.0, f: 0.7 },
+    { id: 'rice_white_cooked', name: 'Rice (white, cooked)', np: 'भात (सेतो)', cat: 'Staples', kcal: 130, p: 2.7, c: 28.2, f: 0.3 },
+    { id: 'rice_brown_cooked', name: 'Rice (brown, cooked)', np: 'भात (मरमसा)', cat: 'Staples', kcal: 123, p: 2.7, c: 25.6, f: 1.0 },
+    { id: 'roti_wheat', name: 'Wheat roti', np: 'गहुँको रोटी', cat: 'Staples', kcal: 297, p: 9.0, c: 60.0, f: 1.5 },
+    { id: 'chapati', name: 'Chapati', np: 'चपाती', cat: 'Staples', kcal: 297, p: 9.0, c: 60.0, f: 1.5 },
+    { id: 'maize_flour', name: 'Maize flour', np: 'मकैको पिठो', cat: 'Staples', kcal: 361, p: 6.9, c: 76.9, f: 3.9 },
+    { id: 'millet_flour', name: 'Millet flour (kodo)', np: 'कोदोको पिठो', cat: 'Staples', kcal: 378, p: 11.0, c: 72.9, f: 4.2 },
+    { id: 'barley_flour', name: 'Barley flour', np: 'जौको पिठो', cat: 'Staples', kcal: 354, p: 9.9, c: 73.0, f: 2.3 },
+    { id: 'dhido_millet', name: 'Dhido (millet)', np: 'कोदोको ढिँडो', cat: 'Staples', kcal: 150, p: 4.0, c: 30.0, f: 1.5 },
+    { id: 'dhido_maize', name: 'Dhido (maize)', np: 'मकैको ढिँडो', cat: 'Staples', kcal: 145, p: 3.5, c: 30.0, f: 1.5 },
+    { id: 'chiura', name: 'Beaten rice (chiura)', np: 'चिउरा', cat: 'Staples', kcal: 354, p: 6.5, c: 76.0, f: 1.5 },
+    { id: 'vermicelli', name: 'Vermicelli (dry)', np: 'सुख्खा सुँघनी', cat: 'Staples', kcal: 357, p: 11.0, c: 72.0, f: 1.5 },
+
+    // --- Pulses / dal ---
+    { id: 'lentil_raw', name: 'Lentil (dal, raw)', np: 'मसुरो दाल (कच्चा)', cat: 'Pulses', kcal: 352, p: 24.6, c: 60.1, f: 1.1 },
+    { id: 'lentil_cooked', name: 'Lentil (dal, cooked)', np: 'दाल (पाकेको)', cat: 'Pulses', kcal: 116, p: 9.0, c: 20.1, f: 0.4 },
+    { id: 'black_dal_raw', name: 'Black gram (maas, raw)', np: 'मास (कच्चा)', cat: 'Pulses', kcal: 341, p: 25.2, c: 58.9, f: 1.6 },
+    { id: 'black_dal_cooked', name: 'Black gram (maas, cooked)', np: 'मास (पाकेको)', cat: 'Pulses', kcal: 127, p: 8.0, c: 22.0, f: 0.5 },
+    { id: 'chickpea_raw', name: 'Chickpea (chana, raw)', np: 'चना (कच्चा)', cat: 'Pulses', kcal: 378, p: 20.5, c: 63.0, f: 6.0 },
+    { id: 'chickpea_cooked', name: 'Chickpea (chana, cooked)', np: 'चना (पाकेको)', cat: 'Pulses', kcal: 164, p: 8.9, c: 27.4, f: 2.6 },
+    { id: 'soybean_raw', name: 'Soybean (raw)', np: 'भटमास (कच्चा)', cat: 'Pulses', kcal: 446, p: 36.5, c: 30.2, f: 19.9 },
+    { id: 'soybean_cooked', name: 'Soybean (cooked)', np: 'भटमास (पाकेको)', cat: 'Pulses', kcal: 172, p: 18.2, c: 8.4, f: 9.0 },
+    { id: 'peas_raw', name: 'Peas (raw)', np: 'केराउ (कच्चा)', cat: 'Pulses', kcal: 81, p: 5.4, c: 14.5, f: 0.4 },
+    { id: 'peas_cooked', name: 'Peas (cooked)', np: 'केराउ (पाकेको)', cat: 'Pulses', kcal: 84, p: 5.4, c: 15.6, f: 0.2 },
+    { id: 'rajma_raw', name: 'Kidney beans (rajma, raw)', np: 'राजमा (कच्चा)', cat: 'Pulses', kcal: 333, p: 23.6, c: 60.0, f: 0.8 },
+    { id: 'rajma_cooked', name: 'Kidney beans (rajma, cooked)', np: 'राजमा (पाकेको)', cat: 'Pulses', kcal: 127, p: 8.7, c: 22.8, f: 0.5 },
+
+    // --- Vegetables ---
+    { id: 'potato', name: 'Potato', np: 'आलु', cat: 'Vegetables', kcal: 77, p: 2.0, c: 17.5, f: 0.1 },
+    { id: 'cauliflower', name: 'Cauliflower', np: 'काउली', cat: 'Vegetables', kcal: 25, p: 1.9, c: 5.0, f: 0.3 },
+    { id: 'cabbage', name: 'Cabbage', np: 'बन्दा', cat: 'Vegetables', kcal: 25, p: 1.3, c: 5.8, f: 0.1 },
+    { id: 'spinach', name: 'Spinach', np: 'पालुङ्गो', cat: 'Vegetables', kcal: 23, p: 2.9, c: 3.6, f: 0.4 },
+    { id: 'tomato', name: 'Tomato', np: 'गोलभेडा', cat: 'Vegetables', kcal: 18, p: 0.9, c: 3.9, f: 0.2 },
+    { id: 'onion', name: 'Onion', np: 'प्याज', cat: 'Vegetables', kcal: 40, p: 1.1, c: 9.3, f: 0.1 },
+    { id: 'carrot', name: 'Carrot', np: 'गाजर', cat: 'Vegetables', kcal: 41, p: 0.9, c: 9.6, f: 0.2 },
+    { id: 'radish', name: 'Radish', np: 'मूला', cat: 'Vegetables', kcal: 16, p: 0.7, c: 3.4, f: 0.1 },
+    { id: 'pumpkin', name: 'Pumpkin', np: 'फर्सी', cat: 'Vegetables', kcal: 26, p: 1.0, c: 6.5, f: 0.1 },
+    { id: 'bitter_gourd', name: 'Bitter gourd (karela)', np: 'करेला', cat: 'Vegetables', kcal: 17, p: 1.0, c: 3.7, f: 0.2 },
+    { id: 'okra', name: 'Okra (bhindi)', np: 'भिण्डी', cat: 'Vegetables', kcal: 33, p: 1.9, c: 7.5, f: 0.2 },
+    { id: 'green_beans', name: 'Green beans', np: 'सेमी', cat: 'Vegetables', kcal: 31, p: 1.8, c: 6.9, f: 0.2 },
+    { id: 'eggplant', name: 'Eggplant (baigan)', np: 'बैजनी', cat: 'Vegetables', kcal: 25, p: 1.0, c: 5.9, f: 0.2 },
+    { id: 'mustard_greens', name: 'Mustard greens (saag)', np: 'साग', cat: 'Vegetables', kcal: 27, p: 2.9, c: 4.7, f: 0.4 },
+    { id: 'coriander', name: 'Coriander leaves', np: 'धनियाँ', cat: 'Vegetables', kcal: 23, p: 2.1, c: 3.7, f: 0.5 },
+    { id: 'chili_green', name: 'Chili (green)', np: 'खुर्सानी (हरियो)', cat: 'Vegetables', kcal: 40, p: 1.9, c: 7.5, f: 0.4 },
+    { id: 'garlic', name: 'Garlic', np: 'लसुन', cat: 'Vegetables', kcal: 149, p: 6.4, c: 33.0, f: 0.5 },
+    { id: 'ginger', name: 'Ginger', np: 'अदुवा', cat: 'Vegetables', kcal: 80, p: 1.8, c: 17.8, f: 0.8 },
+    { id: 'gundruk', name: 'Gundruk (fermented greens)', np: 'गुन्द्रुक', cat: 'Traditional', kcal: 190, p: 11.0, c: 30.0, f: 2.0 },
+    { id: 'tama', name: 'Tama (fermented bamboo)', np: 'तामा', cat: 'Traditional', kcal: 25, p: 1.5, c: 4.0, f: 0.2 },
+    { id: 'dried_radish', name: 'Dried radish (mula ko sarki)', np: 'सुकेको मूला', cat: 'Traditional', kcal: 60, p: 2.0, c: 12.0, f: 0.3 },
+
+    // --- Meat / fish / eggs ---
+    { id: 'chicken_breast', name: 'Chicken breast (raw)', np: 'कुखुराको मासु (छाती)', cat: 'Meat & Fish', kcal: 165, p: 31.0, c: 0, f: 3.6 },
+    { id: 'chicken_thigh', name: 'Chicken thigh (raw)', np: 'कुखुराको मासु (जांघ)', cat: 'Meat & Fish', kcal: 209, p: 26.0, c: 0, f: 11.0 },
+    { id: 'mutton', name: 'Mutton (goat, raw)', np: 'खसीको मासु', cat: 'Meat & Fish', kcal: 294, p: 25.0, c: 0, f: 21.0 },
+    { id: 'buffalo_meat', name: 'Buffalo meat (raw)', np: 'राँगाको मासु', cat: 'Meat & Fish', kcal: 131, p: 26.0, c: 0, f: 2.5 },
+    { id: 'pork', name: 'Pork (raw)', np: 'सुँगुरको मासु', cat: 'Meat & Fish', kcal: 242, p: 27.0, c: 0, f: 14.0 },
+    { id: 'fish_rohu', name: 'Fish (rohu, raw)', np: 'माछा (रोहु)', cat: 'Meat & Fish', kcal: 97, p: 16.6, c: 0, f: 3.0 },
+    { id: 'fish_trout', name: 'Fish (trout, raw)', np: 'माछा (ट्राउट)', cat: 'Meat & Fish', kcal: 148, p: 20.8, c: 0, f: 6.6 },
+    { id: 'egg_whole', name: 'Egg (whole, raw)', np: 'अण्डा', cat: 'Meat & Fish', kcal: 143, p: 12.6, c: 0.7, f: 9.5 },
+
+    // --- Traditional Nepali foods (DFTQC data) ---
+    { id: 'sekuwa', name: 'Sekuwa (barbecued meat)', np: 'सेकुवा', cat: 'Traditional', kcal: 251, p: 22.6, c: 2.0, f: 16.0 },
+    { id: 'sukuti', name: 'Sukuti (dried meat)', np: 'सुकुटी', cat: 'Traditional', kcal: 289, p: 41.3, c: 2.0, f: 12.0 },
+    { id: 'choyla_buff', name: 'Choyla (buffalo)', np: 'छोयला (राँगा)', cat: 'Traditional', kcal: 220, p: 24.0, c: 3.0, f: 12.0 },
+    { id: 'choyla_chicken', name: 'Choyla (chicken)', np: 'छोयला (कुखुरा)', cat: 'Traditional', kcal: 196, p: 22.0, c: 3.0, f: 10.0 },
+    { id: 'kachila_raw', name: 'Kachila (raw minced)', np: 'कचिला (कच्चा)', cat: 'Traditional', kcal: 290, p: 22.0, c: 1.0, f: 22.0 },
+    { id: 'kachila_fried', name: 'Kachila (fried)', np: 'कचिला (भुटेको)', cat: 'Traditional', kcal: 254, p: 23.0, c: 2.0, f: 17.0 },
+    { id: 'dahi', name: 'Dahi (yogurt, whole milk)', np: 'दही', cat: 'Traditional', kcal: 61, p: 3.5, c: 4.7, f: 3.3 },
+    { id: 'mohi', name: 'Mohi (buttermilk)', np: 'मोही', cat: 'Traditional', kcal: 40, p: 3.3, c: 4.8, f: 0.9 },
+    { id: 'ghee', name: 'Ghee (clarified butter)', np: 'घिउ', cat: 'Traditional', kcal: 900, p: 0, c: 0, f: 100.0 },
+    { id: 'milk_whole', name: 'Milk (whole)', np: 'दूध (पूरा)', cat: 'Traditional', kcal: 61, p: 3.2, c: 4.8, f: 3.3 },
+    { id: 'milk_toned', name: 'Milk (toned)', np: 'दूध (टोन्ड)', cat: 'Traditional', kcal: 47, p: 3.3, c: 4.9, f: 1.7 },
+    { id: 'chhurpi', name: 'Chhurpi (hard cheese)', np: 'छुर्पी', cat: 'Traditional', kcal: 380, p: 30.0, c: 5.0, f: 26.0 },
+    { id: 'paneer', name: 'Paneer', np: 'पनिर', cat: 'Traditional', kcal: 265, p: 18.3, c: 3.4, f: 20.8 },
+    { id: 'sel_roti', name: 'Sel roti', np: 'सेल रोटी', cat: 'Traditional', kcal: 350, p: 5.0, c: 55.0, f: 13.0 },
+    { id: 'momo_veg', name: 'Momo (vegetable)', np: 'मम (तरकारी)', cat: 'Traditional', kcal: 170, p: 5.0, c: 25.0, f: 5.5 },
+    { id: 'momo_chicken', name: 'Momo (chicken)', np: 'मम (कुखुरा)', cat: 'Traditional', kcal: 210, p: 12.0, c: 22.0, f: 8.5 },
+    { id: 'momo_buff', name: 'Momo (buffalo)', np: 'मम (राँगा)', cat: 'Traditional', kcal: 220, p: 13.0, c: 22.0, f: 9.0 },
+    { id: 'thukpa', name: 'Thukpa (noodle soup)', np: 'थुक्पा', cat: 'Traditional', kcal: 120, p: 6.0, c: 15.0, f: 4.0 },
+    { id: 'dal_bhat', name: 'Dal bhat tarkari (standard)', np: 'दाल भात तरकारी', cat: 'Traditional', kcal: 130, p: 5.0, c: 22.0, f: 2.5 },
+    { id: 'achar', name: 'Achar (mixed pickle)', np: 'अचार', cat: 'Traditional', kcal: 80, p: 1.5, c: 8.0, f: 5.0 },
+    { id: 'gundruk_achar', name: 'Gundruk achar', np: 'गुन्द्रुक अचार', cat: 'Traditional', kcal: 90, p: 3.0, c: 10.0, f: 4.5 },
+    { id: 'samay_baji', name: 'Samay baji (Newari set)', np: 'समय बजी', cat: 'Traditional', kcal: 180, p: 6.0, c: 24.0, f: 7.0 },
+    { id: 'aloo_tama', name: 'Aloo tama (potato bamboo)', np: 'आलु तामा', cat: 'Traditional', kcal: 90, p: 2.5, c: 14.0, f: 2.5 },
+    { id: 'sinki', name: 'Sinki (fermented radish)', np: 'सिन्की', cat: 'Traditional', kcal: 40, p: 1.5, c: 7.0, f: 0.5 },
+
+    // --- Oils / fats / sugar ---
+    { id: 'oil_mustard', name: 'Mustard oil', np: 'तोरीको तेल', cat: 'Oils & Fats', kcal: 884, p: 0, c: 0, f: 100.0 },
+    { id: 'oil_sunflower', name: 'Sunflower oil', np: 'सूर्यमुखी तेल', cat: 'Oils & Fats', kcal: 884, p: 0, c: 0, f: 100.0 },
+    { id: 'oil_soybean', name: 'Soybean oil', np: 'भटमास तेल', cat: 'Oils & Fats', kcal: 884, p: 0, c: 0, f: 100.0 },
+    { id: 'butter', name: 'Butter', np: 'मक्खन', cat: 'Oils & Fats', kcal: 717, p: 0.9, c: 0.1, f: 81.0 },
+    { id: 'sugar', name: 'Sugar', np: 'चिनी', cat: 'Oils & Fats', kcal: 387, p: 0, c: 100.0, f: 0 },
+    { id: 'honey', name: 'Honey', np: 'मह', cat: 'Oils & Fats', kcal: 304, p: 0.3, c: 82.4, f: 0 },
+
+    // --- Spices / condiments ---
+    { id: 'salt', name: 'Salt', np: 'नुन', cat: 'Spices', kcal: 0, p: 0, c: 0, f: 0 },
+    { id: 'turmeric', name: 'Turmeric powder', np: 'बेसार', cat: 'Spices', kcal: 312, p: 9.7, c: 67.1, f: 3.3 },
+    { id: 'cumin', name: 'Cumin (jeera)', np: 'जीरा', cat: 'Spices', kcal: 375, p: 17.8, c: 44.2, f: 22.3 },
+    { id: 'coriander_seed', name: 'Coriander seed', np: 'धनियाँ (बीउ)', cat: 'Spices', kcal: 298, p: 12.4, c: 55.0, f: 17.8 },
+    { id: 'chili_red', name: 'Chili powder (red)', np: 'खुर्सानी (रातो धुलो)', cat: 'Spices', kcal: 282, p: 13.0, c: 54.0, f: 14.0 },
+    { id: 'timur', name: 'Timur (Sichuan pepper)', np: 'टिमुर', cat: 'Spices', kcal: 300, p: 9.0, c: 50.0, f: 10.0 },
+    { id: 'fenugreek', name: 'Fenugreek seed (methi)', np: 'मेथी', cat: 'Spices', kcal: 323, p: 23.0, c: 58.0, f: 6.4 },
+    { id: 'sesame', name: 'Sesame seed', np: 'तील', cat: 'Spices', kcal: 573, p: 17.7, c: 23.4, f: 49.7 }
+  ];
+
+  // Daily target references (WHO/FAO adult, fixed)
+  const DAILY_TARGETS = {
+    calories: 2000,
+    protein: 50,
+    carbs: 275,
+    fat: 70
+  };
+
+  // Presets — classic Nepali meals
+  const PRESETS = [
+    {
+      name: 'Dal Bhat Tarkari',
+      desc: 'Classic Nepali thali',
+      items: [
+        { id: 'rice_white_cooked', g: 250 },
+        { id: 'lentil_cooked', g: 150 },
+        { id: 'potato', g: 100 },
+        { id: 'cauliflower', g: 80 },
+        { id: 'spinach', g: 50 },
+        { id: 'oil_mustard', g: 10 },
+        { id: 'dahi', g: 50 }
+      ]
+    },
+    {
+      name: 'Dal Bhat + Chicken',
+      desc: 'Thali with chicken curry',
+      items: [
+        { id: 'rice_white_cooked', g: 250 },
+        { id: 'lentil_cooked', g: 150 },
+        { id: 'chicken_thigh', g: 100 },
+        { id: 'tomato', g: 50 },
+        { id: 'onion', g: 50 },
+        { id: 'oil_mustard', g: 10 }
+      ]
+    },
+    {
+      name: 'Momo (Chicken, 10 pcs)',
+      desc: 'Steamed chicken momo',
+      items: [
+        { id: 'momo_chicken', g: 250 },
+        { id: 'tomato', g: 40 },
+        { id: 'sesame', g: 10 }
+      ]
+    },
+    {
+      name: 'Thakali Khana Set',
+      desc: 'Thakali thali with sukuti',
+      items: [
+        { id: 'rice_white_cooked', g: 200 },
+        { id: 'lentil_cooked', g: 150 },
+        { id: 'sukuti', g: 50 },
+        { id: 'gundruk', g: 40 },
+        { id: 'ghee', g: 10 },
+        { id: 'dahi', g: 50 }
+      ]
+    },
+    {
+      name: 'Dhido + Gundruk',
+      desc: 'Rural staple',
+      items: [
+        { id: 'dhido_millet', g: 250 },
+        { id: 'gundruk', g: 50 },
+        { id: 'mohi', g: 100 },
+        { id: 'oil_mustard', g: 5 }
+      ]
+    },
+    {
+      name: 'Newari Samay Baji',
+      desc: 'Newari festive set',
+      items: [
+        { id: 'chiura', g: 80 },
+        { id: 'choyla_buff', g: 80 },
+        { id: 'soybean_cooked', g: 50 },
+        { id: 'potato', g: 80 },
+        { id: 'achar', g: 30 },
+        { id: 'ghee', g: 5 }
+      ]
+    },
+    {
+      name: 'Sekuwa + Chiura',
+      desc: 'Street food combo',
+      items: [
+        { id: 'sekuwa', g: 150 },
+        { id: 'chiura', g: 80 },
+        { id: 'achar', g: 30 },
+        { id: 'onion', g: 30 }
+      ]
+    },
+    {
+      name: 'Aloo Tama',
+      desc: 'Traditional potato bamboo',
+      items: [
+        { id: 'aloo_tama', g: 200 },
+        { id: 'rice_white_cooked', g: 200 },
+        { id: 'dahi', g: 50 }
+      ]
+    }
+  ];
+
+  const safeStorage = {
+    get(key, fallback) {
+      try { const raw = localStorage.getItem(key); if (!raw) return fallback; return JSON.parse(raw); } catch (e) { return fallback; }
+    },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+  };
+
+  const State = {
+    recipe: safeStorage.get('nrn_recipe', []), // [{ id, grams }]
+    servings: safeStorage.get('nrn_servings', 2),
+    weightChange: safeStorage.get('nrn_weightChange', 0),
+    saved: safeStorage.get('nrn_saved', []),
+    activeTab: 'recipe',
+    libFilter: 'all',
+    libSearch: ''
+  };
+
+  // ============================================================
+  // Utilities
+  // ============================================================
+  let toastTimer;
+  function showToast(message, type = 'info') {
+    const existing = document.querySelector('.studio-toast');
+    if (existing) existing.remove();
+    if (toastTimer) clearTimeout(toastTimer);
+    const toast = document.createElement('div');
+    toast.className = `studio-toast studio-toast-${type}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, 2000);
+  }
+  async function copyToClipboard(text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(`✓ ${label} copied!`, 'success');
+    } catch (err) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast(`✓ ${label} copied!`, 'success');
+    }
+  }
+  function downloadFile(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    showToast(`✓ Downloaded ${filename}`, 'success');
+  }
+  function getIngredient(id) { return INGREDIENTS.find(i => i.id === id); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function fmt(n, d = 1) { return (Math.round(n * 10 ** d) / 10 ** d).toFixed(d); }
+
+  // ============================================================
+  // Tabs
+  // ============================================================
+  function initTabs() {
+    const tabs = document.querySelectorAll('.studio-tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => setActiveTab(tab.dataset.tab));
+      tab.addEventListener('keydown', (e) => {
+        const list = [...tabs];
+        const idx = list.indexOf(tab);
+        if (e.key === 'ArrowRight') { e.preventDefault(); list[(idx + 1) % list.length].focus(); list[(idx + 1) % list.length].click(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); list[(idx - 1 + list.length) % list.length].focus(); list[(idx - 1 + list.length) % list.length].click(); }
+      });
+    });
+    if (location.hash.startsWith('#tab=')) {
+      const t = location.hash.slice(5);
+      if (document.getElementById('panel-' + t)) setActiveTab(t);
+    }
+  }
+  function setActiveTab(name) {
+    State.activeTab = name;
+    document.querySelectorAll('.studio-tab').forEach(t => {
+      const active = t.dataset.tab === name;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'panel-' + name);
+    });
+    try { history.replaceState(null, '', '#tab=' + name); } catch (e) {}
+  }
+
+  // ============================================================
+  // Ingredient library
+  // ============================================================
+  function initLibrary() {
+    const catSel = document.getElementById('libCategory');
+    const cats = [...new Set(INGREDIENTS.map(i => i.cat))].sort();
+    cats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      catSel.appendChild(opt);
+    });
+    const search = document.getElementById('libSearch');
+    const reset = document.getElementById('libReset');
+    search.addEventListener('input', (e) => { State.libSearch = e.target.value; renderLibrary(); });
+    catSel.addEventListener('change', (e) => { State.libFilter = e.target.value; renderLibrary(); });
+    reset.addEventListener('click', () => {
+      State.libSearch = ''; State.libFilter = 'all';
+      search.value = ''; catSel.value = 'all';
+      renderLibrary();
+    });
+    renderLibrary();
+  }
+
+  function renderLibrary() {
+    const grid = document.getElementById('libGrid');
+    if (!grid) return;
+    const f = State.libSearch.toLowerCase().trim();
+    const filtered = INGREDIENTS.filter(i => {
+      if (State.libFilter !== 'all' && i.cat !== State.libFilter) return false;
+      if (f && !(i.name.toLowerCase().includes(f) || i.np.includes(f) || i.id.includes(f))) return false;
+      return true;
+    });
+    grid.innerHTML = '';
+    if (filtered.length === 0) {
+      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-style:italic;">No ingredients match.</p>';
+      return;
+    }
+    filtered.forEach(ing => {
+      const inRecipe = State.recipe.some(r => r.id === ing.id);
+      const el = document.createElement('button');
+      el.className = 'lib-item' + (inRecipe ? ' added' : '');
+      el.type = 'button';
+      el.innerHTML = `
+        <div class="lib-name"><span>${escapeHtml(ing.name)}</span><span class="lib-cat-badge">${escapeHtml(ing.cat)}</span></div>
+        <div class="lib-name-np">${escapeHtml(ing.np)}</div>
+        <div class="lib-macros">${ing.kcal} kcal · P ${ing.p}g · C ${ing.c}g · F ${ing.f}g</div>
+      `;
+      el.addEventListener('click', () => addIngredientToRecipe(ing.id));
+      grid.appendChild(el);
+    });
+  }
+
+  function addIngredientToRecipe(id) {
+    const existing = State.recipe.find(r => r.id === id);
+    if (existing) {
+      showToast('Already in recipe — edit weight in Recipe tab', 'warning');
+      setActiveTab('recipe');
+      return;
+    }
+    State.recipe.push({ id, grams: 100 });
+    saveState();
+    renderRecipe();
+    renderLibrary();
+    showToast(`✓ Added ${getIngredient(id).name}`, 'success');
+  }
+
+  function removeIngredientFromRecipe(index) {
+    State.recipe.splice(index, 1);
+    saveState();
+    renderRecipe();
+    renderLibrary();
+  }
+
+  // ============================================================
+  // Recipe rendering + calculation
+  // ============================================================
+  function initRecipe() {
+    document.getElementById('servings').value = State.servings;
+    document.getElementById('weightChange').value = State.weightChange;
+    document.getElementById('weightChangeVal').textContent = State.weightChange + '%';
+    document.getElementById('servings').addEventListener('input', (e) => {
+      State.servings = Math.max(1, parseFloat(e.target.value) || 1);
+      saveState(); renderSummary();
+    });
+    document.getElementById('weightChange').addEventListener('input', (e) => {
+      State.weightChange = parseFloat(e.target.value);
+      document.getElementById('weightChangeVal').textContent = State.weightChange + '%';
+      saveState(); renderSummary();
+    });
+    document.getElementById('clearRecipe').addEventListener('click', () => {
+      if (State.recipe.length === 0) return showToast('Already empty', 'warning');
+      State.recipe = []; saveState(); renderRecipe(); renderLibrary(); showToast('🗑️ Cleared', 'success');
+    });
+    document.getElementById('copyRecipe').addEventListener('click', () => {
+      if (State.recipe.length === 0) return showToast('Recipe empty', 'warning');
+      const txt = buildRecipeText();
+      copyToClipboard(txt, 'Recipe');
+    });
+    document.getElementById('downloadRecipeCsv').addEventListener('click', () => {
+      if (State.recipe.length === 0) return showToast('Recipe empty', 'warning');
+      downloadFile(buildRecipeCsv(), 'recipe.csv', 'text/csv');
+    });
+    document.getElementById('saveRecipe').addEventListener('click', () => {
+      if (State.recipe.length === 0) return showToast('Recipe empty', 'warning');
+      const name = prompt('Recipe name:', `Recipe ${State.saved.length + 1}`);
+      if (!name) return;
+      State.saved.push({ name, items: JSON.parse(JSON.stringify(State.recipe)), servings: State.servings, weightChange: State.weightChange, date: Date.now() });
+      safeStorage.set('nrn_saved', State.saved);
+      renderSaved();
+      showToast('💾 Saved', 'success');
+    });
+    renderRecipe();
+  }
+
+  function renderRecipe() {
+    const tbody = document.getElementById('recipeBody');
+    const empty = document.getElementById('recipeEmpty');
+    const tableWrap = document.querySelector('.recipe-table-wrap');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (State.recipe.length === 0) {
+      if (empty) empty.style.display = '';
+      if (tableWrap) tableWrap.style.display = 'none';
+      renderSummary();
+      return;
+    }
+    if (empty) empty.style.display = 'none';
+    if (tableWrap) tableWrap.style.display = '';
+    State.recipe.forEach((item, index) => {
+      const ing = getIngredient(item.id);
+      if (!ing) return;
+      const g = item.grams || 0;
+      const factor = g / 100;
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><span class="r-name">${escapeHtml(ing.name)}</span><span class="r-np">${escapeHtml(ing.np)}</span></td>
+        <td style="text-align:right;"><input type="number" value="${g}" min="0" step="1" data-index="${index}" aria-label="Weight in grams"></td>
+        <td class="r-num">${fmt(ing.kcal * factor, 0)}</td>
+        <td class="r-num">${fmt(ing.p * factor, 1)}</td>
+        <td class="r-num">${fmt(ing.c * factor, 1)}</td>
+        <td class="r-num">${fmt(ing.f * factor, 1)}</td>
+        <td><button class="r-remove" data-index="${index}" aria-label="Remove">×</button></td>
+      `;
+      row.querySelector('input').addEventListener('input', (e) => {
+        const idx = parseInt(e.target.dataset.index);
+        State.recipe[idx].grams = Math.max(0, parseFloat(e.target.value) || 0);
+        saveState();
+        renderRecipe();
+      });
+      row.querySelector('.r-remove').addEventListener('click', () => removeIngredientFromRecipe(index));
+      tbody.appendChild(row);
+    });
+    renderSummary();
+  }
+
+  function calcTotals() {
+    let totalG = 0, totalKcal = 0, totalP = 0, totalC = 0, totalF = 0;
+    State.recipe.forEach(item => {
+      const ing = getIngredient(item.id);
+      if (!ing) return;
+      const g = item.grams || 0;
+      const f = g / 100;
+      totalG += g;
+      totalKcal += ing.kcal * f;
+      totalP += ing.p * f;
+      totalC += ing.c * f;
+      totalF += ing.f * f;
+    });
+    return { totalG, totalKcal, totalP, totalC, totalF };
+  }
+
+  function renderSummary() {
+    const t = calcTotals();
+    // Apply cooking weight change
+    const wc = State.weightChange || 0;
+    const cookedG = Math.max(0, t.totalG * (1 + wc / 100));
+    const scale = cookedG > 0 ? t.totalG / cookedG : 1;
+    const cKcal = t.totalKcal * scale;
+    const cP = t.totalP * scale;
+    const cC = t.totalC * scale;
+    const cF = t.totalF * scale;
+
+    const per100 = cookedG > 0 ? {
+      kcal: cKcal / cookedG * 100,
+      p: cP / cookedG * 100,
+      c: cC / cookedG * 100,
+      f: cF / cookedG * 100
+    } : { kcal: 0, p: 0, c: 0, f: 0 };
+
+    const servings = State.servings || 1;
+    const perServing = {
+      kcal: cKcal / servings,
+      p: cP / servings,
+      c: cC / servings,
+      f: cF / servings
+    };
+
+    setText('statCalories', `${fmt(cKcal, 0)}<span class="stat-unit">kcal</span>`);
+    setText('statProtein', `${fmt(cP, 1)}<span class="stat-unit">g</span>`);
+    setText('statCarbs', `${fmt(cC, 1)}<span class="stat-unit">g</span>`);
+    setText('statFat', `${fmt(cF, 1)}<span class="stat-unit">g</span>`);
+    setText('per100Cal', `${fmt(per100.kcal, 0)} kcal`);
+    setText('perServingCal', `${fmt(perServing.kcal, 0)} kcal`);
+    setText('perServingPro', `${fmt(perServing.p, 1)} g`);
+    setText('perServingCarb', `${fmt(perServing.c, 1)} g`);
+    setText('totalWeightOutVal', `${fmt(cookedG, 0)} g`);
+    setText('totalWeightOut', `${fmt(cookedG, 0)} g`);
+
+    // Macro bar by calories: protein 4 kcal/g, carbs 4, fat 9
+    const calP = cP * 4, calC = cC * 4, calF = cF * 9;
+    const totalCalFromMacros = calP + calC + calF;
+    const pctP = totalCalFromMacros > 0 ? (calP / totalCalFromMacros * 100) : 0;
+    const pctC = totalCalFromMacros > 0 ? (calC / totalCalFromMacros * 100) : 0;
+    const pctF = totalCalFromMacros > 0 ? (calF / totalCalFromMacros * 100) : 0;
+
+    const bar = document.getElementById('macroBar');
+    if (bar) {
+      const spans = bar.querySelectorAll('span');
+      if (spans.length === 3) {
+        spans[0].style.width = pctP + '%';
+        spans[0].textContent = pctP > 8 ? pctP.toFixed(0) + '%' : '';
+        spans[1].style.width = pctC + '%';
+        spans[1].textContent = pctC > 8 ? pctC.toFixed(0) + '%' : '';
+        spans[2].style.width = pctF + '%';
+        spans[2].textContent = pctF > 8 ? pctF.toFixed(0) + '%' : '';
+      }
+    }
+
+    // Targets
+    const targetsEl = document.getElementById('targets');
+    if (targetsEl) {
+      const rows = [
+        { label: 'Calories', val: perServing.kcal, max: DAILY_TARGETS.calories, unit: 'kcal', color: '#f59e0b' },
+        { label: 'Protein', val: perServing.p, max: DAILY_TARGETS.protein, unit: 'g', color: '#16a34a' },
+        { label: 'Carbs', val: perServing.c, max: DAILY_TARGETS.carbs, unit: 'g', color: '#3b82f6' },
+        { label: 'Fat', val: perServing.f, max: DAILY_TARGETS.fat, unit: 'g', color: '#ec4899' }
+      ];
+      targetsEl.innerHTML = rows.map(r => {
+        const pct = Math.min(100, (r.val / r.max * 100));
+        const over = r.val > r.max;
+        return `<div class="target-row">
+          <span class="target-label">${r.label}</span>
+          <div class="target-bar"><div class="target-fill" style="width:${pct}%;background:${r.color};"></div></div>
+          <span class="target-val" style="color:${over ? '#ef4444' : 'var(--text-muted)'};">${fmt(r.val, 0)} / ${r.max} ${r.unit}</span>
+        </div>`;
+      }).join('');
+    }
+    return { t, per100, perServing, cookedG };
+  }
+
+  function setText(id, html) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // ============================================================
+  // Presets
+  // ============================================================
+  function initPresets() {
+    const grid = document.getElementById('presetGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    PRESETS.forEach(p => {
+      const card = document.createElement('button');
+      card.className = 'preset-card';
+      card.type = 'button';
+      card.innerHTML = `<div class="preset-title">${escapeHtml(p.name)}</div><div class="preset-desc">${escapeHtml(p.desc)}</div>`;
+      card.addEventListener('click', () => {
+        State.recipe = p.items.map(it => ({ id: it.id, grams: it.g }));
+        State.servings = 2;
+        State.weightChange = 0;
+        document.getElementById('servings').value = 2;
+        document.getElementById('weightChange').value = 0;
+        document.getElementById('weightChangeVal').textContent = '0%';
+        saveState();
+        renderRecipe();
+        renderLibrary();
+        setActiveTab('recipe');
+        showToast(`⚡ Loaded "${p.name}"`, 'success');
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // Saved
+  // ============================================================
+  function initSaved() {
+    renderSaved();
+  }
+  function renderSaved() {
+    const list = document.getElementById('savedList');
+    if (!list) return;
+    if (State.saved.length === 0) {
+      list.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;font-style:italic;margin:0;">No saved recipes yet. Build a recipe and click "Save recipe".</p>';
+      return;
+    }
+    list.innerHTML = '';
+    State.saved.forEach((sp, i) => {
+      const card = document.createElement('div');
+      card.className = 'saved-card';
+      // Quick calc for preview
+      let kcal = 0;
+      sp.items.forEach(it => {
+        const ing = getIngredient(it.id);
+        if (ing) kcal += ing.kcal * (it.grams || 0) / 100;
+      });
+      const perServing = kcal / (sp.servings || 1);
+      card.innerHTML = `
+        <div class="saved-title">${escapeHtml(sp.name)}</div>
+        <div class="saved-meta">${sp.items.length} items · ${sp.servings} servings · ${fmt(perServing, 0)} kcal/serving</div>
+        <div class="saved-actions">
+          <button data-act="load">Load</button>
+          <button data-act="delete">Delete</button>
+        </div>
+      `;
+      card.querySelector('[data-act="load"]').addEventListener('click', () => {
+        State.recipe = JSON.parse(JSON.stringify(sp.items));
+        State.servings = sp.servings || 2;
+        State.weightChange = sp.weightChange || 0;
+        document.getElementById('servings').value = State.servings;
+        document.getElementById('weightChange').value = State.weightChange;
+        document.getElementById('weightChangeVal').textContent = State.weightChange + '%';
+        saveState();
+        renderRecipe();
+        renderLibrary();
+        setActiveTab('recipe');
+        showToast('✓ Loaded', 'success');
+      });
+      card.querySelector('[data-act="delete"]').addEventListener('click', () => {
+        State.saved.splice(i, 1);
+        safeStorage.set('nrn_saved', State.saved);
+        renderSaved();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // Export helpers
+  // ============================================================
+  function buildRecipeText() {
+    const t = calcTotals();
+    const wc = State.weightChange || 0;
+    const cookedG = t.totalG * (1 + wc / 100);
+    const scale = cookedG > 0 ? t.totalG / cookedG : 1;
+    const cKcal = t.totalKcal * scale;
+    const cP = t.totalP * scale;
+    const cC = t.totalC * scale;
+    const cF = t.totalF * scale;
+    const servings = State.servings || 1;
+    let txt = `Recipe Nutrition Summary\n========================\n\nIngredients:\n`;
+    State.recipe.forEach(it => {
+      const ing = getIngredient(it.id);
+      if (ing) txt += `  - ${ing.name}: ${it.grams} g\n`;
+    });
+    txt += `\nTotal weight (raw): ${fmt(t.totalG, 0)} g\n`;
+    txt += `Cooking weight change: ${wc}%\n`;
+    txt += `Total weight (cooked): ${fmt(cookedG, 0)} g\n`;
+    txt += `\nTotals:\n  Calories: ${fmt(cKcal, 0)} kcal\n  Protein: ${fmt(cP, 1)} g\n  Carbs: ${fmt(cC, 1)} g\n  Fat: ${fmt(cF, 1)} g\n`;
+    txt += `\nPer 100 g:\n  Calories: ${fmt(cKcal / cookedG * 100, 1)} kcal\n  Protein: ${fmt(cP / cookedG * 100, 1)} g\n  Carbs: ${fmt(cC / cookedG * 100, 1)} g\n  Fat: ${fmt(cF / cookedG * 100, 1)} g\n`;
+    txt += `\nPer serving (${servings} servings):\n  Calories: ${fmt(cKcal / servings, 0)} kcal\n  Protein: ${fmt(cP / servings, 1)} g\n  Carbs: ${fmt(cC / servings, 1)} g\n  Fat: ${fmt(cF / servings, 1)} g\n`;
+    return txt;
+  }
+  function buildRecipeCsv() {
+    const t = calcTotals();
+    const wc = State.weightChange || 0;
+    const cookedG = t.totalG * (1 + wc / 100);
+    const scale = cookedG > 0 ? t.totalG / cookedG : 1;
+    let csv = 'Ingredient,Nepali,Weight (g),Calories (kcal),Protein (g),Carbs (g),Fat (g)\n';
+    State.recipe.forEach(it => {
+      const ing = getIngredient(it.id);
+      if (!ing) return;
+      const g = it.grams || 0, f = g / 100;
+      csv += `"${ing.name}","${ing.np}",${g},${fmt(ing.kcal * f, 0)},${fmt(ing.p * f, 1)},${fmt(ing.c * f, 1)},${fmt(ing.f * f, 1)}\n`;
+    });
+    csv += `TOTAL,,${fmt(t.totalG, 0)},${fmt(t.totalKcal * scale, 0)},${fmt(t.totalP * scale, 1)},${fmt(t.totalC * scale, 1)},${fmt(t.totalF * scale, 1)}\n`;
+    return csv;
+  }
+
+  // ============================================================
+  // State persistence
+  // ============================================================
+  function saveState() {
+    safeStorage.set('nrn_recipe', State.recipe);
+    safeStorage.set('nrn_servings', State.servings);
+    safeStorage.set('nrn_weightChange', State.weightChange);
+  }
+
+  // ============================================================
+  // Keyboard shortcuts + command palette
+  // ============================================================
+  function setupKeyboardShortcuts() {
+    document.addEventListener('keydown', (e) => {
+      const tag = e.target.tagName;
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'x') { e.preventDefault(); document.getElementById('clearRecipe')?.click(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') { e.preventDefault(); document.getElementById('copyRecipe')?.click(); return; }
+      if (e.key === 'Escape') { closeCmd(); return; }
+      if (inField) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+    });
+  }
+  const CMD_ITEMS = [
+    { label: 'Recipe', tab: 'recipe', icon: '🍽️' },
+    { label: 'Ingredients', tab: 'library', icon: '📚' },
+    { label: 'Presets', tab: 'presets', icon: '⚡' },
+    { label: 'Saved Recipes', tab: 'saved', icon: '💾' },
+    { label: 'About', tab: 'about', icon: 'ℹ️' }
+  ];
+  function openCmd() {
+    const overlay = document.getElementById('cmdOverlay');
+    const input = document.getElementById('cmdInput');
+    if (!overlay) return;
+    overlay.classList.add('open');
+    input.value = ''; input.focus();
+    renderCmdList('');
+  }
+  function closeCmd() { document.getElementById('cmdOverlay')?.classList.remove('open'); }
+  function renderCmdList(filter) {
+    const list = document.getElementById('cmdList');
+    if (!list) return;
+    const f = filter.toLowerCase().trim();
+    list.innerHTML = '';
+    CMD_ITEMS.filter(it => !f || it.label.toLowerCase().includes(f)).forEach((it, i) => {
+      const el = document.createElement('div');
+      el.className = 'cmd-item' + (i === 0 ? ' active' : '');
+      el.innerHTML = `<span>${it.icon}</span><span>${it.label}</span>`;
+      el.addEventListener('click', () => { closeCmd(); setActiveTab(it.tab); });
+      list.appendChild(el);
+    });
+  }
+  function initCmd() {
+    const overlay = document.getElementById('cmdOverlay');
+    const input = document.getElementById('cmdInput');
+    if (!overlay || !input) return;
+    input.addEventListener('input', (e) => renderCmdList(e.target.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const active = document.querySelector('.cmd-item.active');
+        if (active) active.click();
+      } else if (e.key === 'ArrowDown') {
+        const items = [...document.querySelectorAll('.cmd-item')];
+        const cur = items.findIndex(i => i.classList.contains('active'));
+        items.forEach(i => i.classList.remove('active'));
+        items[(cur + 1) % items.length]?.classList.add('active');
+        e.preventDefault();
+      } else if (e.key === 'ArrowUp') {
+        const items = [...document.querySelectorAll('.cmd-item')];
+        const cur = items.findIndex(i => i.classList.contains('active'));
+        items.forEach(i => i.classList.remove('active'));
+        items[(cur - 1 + items.length) % items.length]?.classList.add('active');
+        e.preventDefault();
+      }
+    });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCmd(); });
+  }
+
+  // ============================================================
+  // Init
+  // ============================================================
+  function init() {
+    initTabs();
+    initRecipe();
+    initLibrary();
+    initPresets();
+    initSaved();
+    initCmd();
+    setupKeyboardShortcuts();
+    setActiveTab(State.activeTab || 'recipe');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+</body>
+</html>
