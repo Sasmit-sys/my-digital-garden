@@ -5,6 +5,16 @@ backend:
   base_url: https://sveltia-cms-auth.floral-tree-b219.workers.dev
   publish_mode: simple
 
+# ==========================================
+# SITE METADATA (shown in CMS top bar)
+# ==========================================
+site_url: https://sasmitadhikari.com.np
+display_url: https://sasmitadhikari.com.np
+logo_url: https://sasmitadhikari.com.np/favicon.svg
+
+# ==========================================
+# MEDIA (unchanged — your manifests depend on this)
+# ==========================================
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
@@ -19,8 +29,22 @@ collections:
         label: "General Settings"
         file: "settings.json"
         fields:
-          - { label: "Social Media Links", name: "socialMedia", widget: "list", summary: "{{fields.name}}", fields: [ { label: "Platform Name", name: "name", widget: "string" }, { label: "URL", name: "url", widget: "string" }, { label: "Active", name: "active", widget: "boolean", default: true } ] }
-          - { label: "Footer Links", name: "footerLinks", widget: "list", summary: "{{fields.name}}", fields: [ { label: "Link Text", name: "name", widget: "string" }, { label: "URL", name: "url", widget: "string" }, { label: "Active", name: "active", widget: "boolean", default: true } ] }
+          - label: "Social Media Links"
+            name: "socialMedia"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - { label: "Platform Name", name: "name", widget: "string", hint: "e.g., GitHub, Instagram, Email" }
+              - { label: "URL", name: "url", widget: "string", hint: "https://... or mailto:..." }
+              - { label: "Active", name: "active", widget: "boolean", default: true }
+          - label: "Footer Links"
+            name: "footerLinks"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - { label: "Link Text", name: "name", widget: "string" }
+              - { label: "URL", name: "url", widget: "string", hint: "e.g., legal.html?page=privacy" }
+              - { label: "Active", name: "active", widget: "boolean", default: true }
 
   # ==========================================
   # 2. HOMEPAGE
@@ -32,84 +56,118 @@ collections:
         label: "Homepage Content"
         file: "content/home.md"
         fields:
-          - { label: "Motto", name: "motto", widget: "string" }
-          - { label: "Thought of the Day", name: "thought_of_the_day", widget: "string" }
-          - { label: "Profile Photo (Avatar)", name: "profile_photo", widget: "image", required: false }
+          - { label: "Motto", name: "motto", widget: "string", hint: "Shown under your name in the sidebar" }
+          - { label: "Thought of the Day", name: "thought_of_the_day", widget: "string", hint: "Shown in the hero quote" }
+          - { label: "Profile Photo (Avatar)", name: "profile_photo", widget: "image", required: false, hint: "Shown in the sidebar and mobile header" }
 
   # ==========================================
-  # 3. CATEGORIES (Must be before Notes)
+  # 3. CATEGORIES
   # ==========================================
   - name: "categories"
     label: "🏷️ Categories"
     folder: "content/categories"
     create: true
     slug: "{{slug}}"
+    identifier_field: "title"
     extension: "md"
     format: "frontmatter"
+    sortable_fields: ["title"]
     fields:
       - { label: "Category Name", name: "title", widget: "string" }
       - { label: "Description", name: "description", widget: "text", required: false }
 
   # ==========================================
-  # 4. NOTES (Markdown Files)
+  # 4. NOTES (Markdown + frontmatter)
+  # ==========================================
+  # NOTE: The "slug" field is preserved — your motto-manifest.json
+  # and gallery-manifest.json read it. Do NOT remove it.
   # ==========================================
   - name: "notes"
     label: "📝 Notes"
     folder: "content/notes"
     create: true
     slug: "{{slug}}"
+    identifier_field: "title"
     extension: "md"
     format: "frontmatter"
     summary: "{{title}} ({{category}})"
+    sortable_fields: ["date", "title"]
     fields:
-      - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name (e.g., gopigeet). This becomes the filename." }
+      - label: "Slug"
+        name: "slug"
+        widget: "string"
+        hint: "URL-friendly name (e.g., gopigeet). Becomes the filename AND is read by manifests."
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
       - label: "Category"
         name: "category"
         widget: "relation"
         collection: "categories"
-        value_field: "title"
-        search_fields: ["title"]
+        value_field: "slug"
+        search_fields: ["title", "slug"]
         display_fields: ["title"]
         required: false
       - { label: "Excerpt", name: "excerpt", widget: "text", required: false }
       - { label: "Featured Image", name: "image", widget: "image", required: false }
       - { label: "Content", name: "body", widget: "markdown" }
 
-   # ==========================================
-  # 5. GALLERY (Markdown Files)
+  # ==========================================
+  # 5. GALLERY (Photos + Videos)
   # ==========================================
   - name: "gallery"
     label: "🖼️ Gallery"
     folder: "content/gallery"
     create: true
     slug: "{{slug}}"
+    identifier_field: "title"
     extension: "md"
     format: "frontmatter"
     summary: "{{title}}"
+    sortable_fields: ["date", "title"]
+    view_groups:
+      - { label: "Photos", field: "type", pattern: "photo" }
+      - { label: "Videos", field: "type", pattern: "video" }
     fields:
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Type", name: "type", widget: "select", options: ["photo", "video"], default: "photo" }
       - { label: "Description", name: "description", widget: "text", required: false }
-      - { label: "Image", name: "image", widget: "image", required: false }
-      - { label: "YouTube URL", name: "video_url", widget: "string", required: false }
+      - { label: "Image", name: "image", widget: "image", required: false, hint: "Required for photo type" }
+      - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "e.g., https://youtube.com/watch?v=..." }
       - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-      
+
   # ==========================================
-  # 6. TOOLS (Markdown Files)
+  # 6. TOOLS
+  # ==========================================
+  # FIXED: "body" was markdown (rendered, not editable as HTML).
+  # Now "html_content" is a code widget — you can paste raw HTML.
   # ==========================================
   - name: "tools"
     label: "🛠️ Tools"
     folder: "content/tools"
     create: true
     slug: "{{slug}}"
+    identifier_field: "title"
     extension: "md"
     format: "frontmatter"
+    summary: "{{title}}"
+    sortable_fields: ["title"]
     fields:
       - { label: "Tool Name", name: "title", widget: "string" }
-      - { label: "Icon (Emoji)", name: "icon", widget: "string" }
+      - { label: "Icon (Emoji)", name: "icon", widget: "string", hint: "e.g., 🎨, 📐, 🔬" }
       - { label: "Description", name: "description", widget: "text" }
-      - { label: "HTML Content", name: "body", widget: "markdown" }
-      - { label: "JavaScript Code", name: "js_content", widget: "code", code: { default_language: "javascript" }, required: false }
-      - { label: "Custom CSS", name: "css_content", widget: "code", code: { default_language: "css" }, required: false }
+      - label: "HTML Content"
+        name: "html_content"
+        widget: "code"
+        code: { default_language: "html" }
+        required: false
+        hint: "Tool body markup. Use code widget (not markdown) to edit raw HTML."
+      - label: "JavaScript Code"
+        name: "js_content"
+        widget: "code"
+        code: { default_language: "javascript" }
+        required: false
+      - label: "Custom CSS"
+        name: "css_content"
+        widget: "code"
+        code: { default_language: "css" }
+        required: false
