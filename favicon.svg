@@ -1,18 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sasmit Adhikari Logo">
   <title>Sasmit Adhikari</title>
+  <desc>Stylized S logo for Sasmit Adhikari</desc>
+
   <style>
-    .s-logo { 
-      font-family: Georgia, 'Times New Roman', serif; 
-      font-size: 64px; 
-      font-weight: bold; 
-      text-anchor: middle; 
-      dominant-baseline: central; 
+    /* Default (light theme) */
+    .s-logo { fill: #2C3E35; }
+    .s-logo-accent { fill: #D4A373; }
+    .s-logo-bg { fill: transparent; }
+
+    /* Dark theme — invert */
+    @media (prefers-color-scheme: dark) {
+      .s-logo { fill: #D4A373; }
+      .s-logo-accent { fill: #2C3E35; }
     }
-    /* Automatically matches the browser's light/dark theme color */
-    @media (prefers-color-scheme: light) { .s-logo { fill: #2C3E35; } }
-    @media (prefers-color-scheme: dark) { .s-logo { fill: #D4A373; } }
+
+    /* Optional: use CSS variables if embedded in HTML with your theme */
+    /* If you embed this inline, the site's --accent and --text-primary win */
   </style>
-  
-  <!-- Transparent background -->
-  <text x="50" y="52" class="s-logo">S</text>
+
+  <!-- Subtle background circle (optional, helps favicon readability) -->
+  <circle class="s-logo-bg" cx="50" cy="50" r="46" />
+
+  <!-- Custom "S" path — renders identically across browsers, no font dependency -->
+  <path class="s-logo"
+        d="M 66 28
+           C 62 22, 54 20, 46 20
+           C 34 20, 26 27, 26 37
+           C 26 47, 33 52, 45 56
+           C 56 59, 62 62, 62 69
+           C 62 75, 56 79, 48 79
+           C 40 79, 34 76, 30 71
+           L 30 80
+           C 35 84, 42 86, 50 86
+           C 63 86, 72 79, 72 68
+           C 72 57, 64 52, 52 48
+           C 41 45, 36 42, 36 36
+           C 36 31, 40 28, 48 28
+           C 55 28, 61 30, 65 34
+           Z" />
+
+  <!-- Small accent dot — signature detail -->
+  <circle class="s-logo-accent" cx="72" cy="72" r="2.5" />
+
 </svg>
