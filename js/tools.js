@@ -124,11 +124,11 @@ const HTML_TOOLS_META = {
         keywords: ['siwalik', 'himalayan', 'geology', 'thrust', 'field log']
     },
     'color-studio.html': {
-        title: 'Advanced Color Blender',
-        icon: '🌈',
-        description: 'Professional color blending with RGB, HSL, LAB, and OKLAB color spaces. Export to CSS/Tailwind.',
-        keywords: ['color', 'blending', 'css', 'design', 'oklab']
-    },
+    title: 'Advanced Color Studio',
+    icon: '🎨',
+    description: 'Professional color studio with OKLCH picker, harmonies, palettes with lock pins & drag reorder, gradients, shadows, glassmorphism, noise, SVG generator, WCAG 2.1 + APCA contrast, and color blindness simulation.',
+    keywords: ['color', 'color picker', 'oklch', 'palette', 'palette generator', 'color harmonies', 'gradient', 'gradient generator', 'box shadow', 'glassmorphism', 'noise', 'grain', 'svg generator', 'contrast checker', 'wcag', 'apca', 'accessibility', 'a11y', 'color blindness', 'color blender', 'css', 'design']
+},
     'pdf-toolkit.html': {
         title: 'Privacy-First PDF Toolkit',
         icon: '🛡️',
