@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Advanced Color Studio | Sasmit Adhikari</title>
-    <meta name="description" content="Professional color picker with OKLCH, harmonies, palettes with lock pins, gradients, WCAG 2.1 + APCA contrast, and color blindness simulation.">
+    <meta name="description" content="Professional color picker with OKLCH, harmonies, palettes with lock pins, gradients, shadows, glassmorphism, noise, SVG, WCAG 2.1 + APCA contrast, and color blindness simulation.">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,10 +40,11 @@
         .color-studio { display: grid; gap: 24px; }
         .studio-section { background: var(--bg-card); border-radius: 16px; padding: 24px; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-sm); }
         .section-heading { font-family: 'Newsreader', serif; font-size: 1.25rem; color: var(--text-primary); margin: 0 0 20px 0; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); font-weight: 600; display: flex; align-items: center; gap: 8px; }
-        
+        .section-sub { color: var(--text-muted); font-size: 0.88rem; margin: -12px 0 16px; }
+
         .main-picker-area { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: start; }
         @media (max-width: 768px) { .main-picker-area { grid-template-columns: 1fr; } }
-        
+
         .picker-controls { display: flex; flex-direction: column; gap: 12px; }
         .picker-inputs { display: flex; gap: 8px; align-items: center; }
         #mainPicker { width: 120px; height: 120px; border: 2px solid var(--border-subtle); border-radius: 12px; cursor: pointer; background: none; padding: 4px; }
@@ -51,15 +52,16 @@
         #mainPicker::-webkit-color-swatch { border: none; border-radius: 8px; }
         #hexInput { flex: 1; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; transition: var(--t); }
         #hexInput:focus { outline: none; border-color: var(--accent); }
-        
+
         .icon-btn { background: var(--bg-canvas); border: 1px solid var(--border-subtle); color: var(--text-primary); width: 44px; height: 44px; border-radius: 10px; cursor: pointer; font-size: 1.3rem; transition: var(--t); display: flex; align-items: center; justify-content: center; }
         .icon-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); transform: translateY(-2px); }
-        
+        .icon-btn.small { width: 34px; height: 34px; font-size: 1rem; }
+
         .color-preview-large { height: 80px; border-radius: 12px; border: 1px solid var(--border-subtle); transition: background 0.3s; margin-top: 12px; }
         .color-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 16px; }
         .format-box { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-canvas); border-radius: 10px; border: 1px solid var(--border-subtle); }
         .format-label { color: var(--accent); font-weight: 600; min-width: 45px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'JetBrains Mono', monospace; }
-        .format-value { flex: 1; font-family: 'JetBrains Mono', monospace; color: var(--text-primary); font-size: 0.85rem; font-weight: 600; }
+        .format-value { flex: 1; font-family: 'JetBrains Mono', monospace; color: var(--text-primary); font-size: 0.85rem; font-weight: 600; word-break: break-all; }
         .copy-btn { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: var(--t); font-family: inherit; }
         .copy-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
@@ -81,10 +83,13 @@
         .btn-secondary:hover { background: var(--bg-canvas); border-color: var(--accent); color: var(--accent); }
         .btn-small { padding: 6px 12px; font-size: 0.8rem; }
         #paletteExportFormat { padding: 8px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 0.85rem; }
-        
+
         .palette-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; min-height: 100px; }
         .palette-swatch { aspect-ratio: 1; border-radius: 10px; cursor: grab; position: relative; transition: var(--t); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; overflow: hidden; border: 2px solid transparent; }
+        .palette-swatch:active { cursor: grabbing; }
         .palette-swatch:hover { transform: scale(1.05); border-color: var(--accent); box-shadow: var(--shadow-md); }
+        .palette-swatch.dragging { opacity: 0.4; }
+        .palette-swatch.drag-over { border-color: var(--accent); border-style: dashed; }
         .lock-btn { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.5); border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; transition: var(--t); color: #fff; }
         .lock-btn:hover { background: rgba(0,0,0,0.8); transform: scale(1.1); }
         .remove-btn { position: absolute; top: 4px; right: 4px; background: rgba(239, 68, 68, 0.9); color: white; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 1rem; line-height: 1; display: flex; align-items: center; justify-content: center; transition: var(--t); opacity: 0; }
@@ -95,20 +100,22 @@
         .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
         @media (max-width: 768px) { .controls-grid { grid-template-columns: 1fr; } }
         .control-box { display: flex; flex-direction: column; gap: 6px; }
-        .control-box label { color: var(--text-primary); font-size: 0.85rem; font-weight: 500; }
-        .control-box select, .control-box input[type="range"] { padding: 8px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-size: 0.9rem; font-family: inherit; }
+        .control-box label { color: var(--text-primary); font-size: 0.85rem; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+        .control-box select, .control-box input[type="range"], .control-box input[type="number"], .control-box input[type="text"] { padding: 8px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-size: 0.9rem; font-family: inherit; }
         .control-box input[type="range"] { padding: 0; accent-color: var(--accent); cursor: pointer; }
-        .steps-value { color: var(--accent); font-weight: 600; font-size: 1rem; font-family: 'JetBrains Mono', monospace; }
-        
+        .control-box input[type="text"] { font-family: 'JetBrains Mono', monospace; }
+        .steps-value { color: var(--accent); font-weight: 600; font-size: 0.95rem; font-family: 'JetBrains Mono', monospace; }
+
         .gradient-result { height: 140px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border-subtle); transition: background 0.3s; }
         .gradient-stops { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; padding: 12px; background: var(--bg-canvas); border-radius: 10px; border: 1px solid var(--border-subtle); }
         .gradient-stop { display: flex; flex-direction: column; align-items: center; gap: 6px; }
         .gradient-stop input[type="color"] { width: 50px; height: 50px; border: 2px solid var(--border-subtle); border-radius: 8px; cursor: pointer; background: none; padding: 2px; }
         .gradient-stop input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         .gradient-stop input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
+        .gradient-stop input[type="number"] { width: 60px; padding: 4px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
         .remove-stop { background: rgba(239, 68, 68, 0.9); color: white; border: none; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; line-height: 1; transition: var(--t); }
         .remove-stop:hover { background: #dc2626; transform: scale(1.2); }
-        
+
         .css-code { background: var(--bg-canvas); padding: 12px; border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--accent); word-break: break-all; border: 1px solid var(--border-subtle); white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
 
         .contrast-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; margin-bottom: 16px; align-items: end; }
@@ -118,7 +125,7 @@
         .contrast-controls input[type="text"] { width: 100%; margin-top: 6px; padding: 8px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; text-align: center; font-size: 0.9rem; }
         .swap-btn { background: var(--bg-canvas); border: 1px solid var(--border-subtle); color: var(--text-primary); width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 1.3rem; transition: var(--t); display: flex; align-items: center; justify-content: center; }
         .swap-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); transform: rotate(180deg); }
-        
+
         .contrast-preview-box { padding: 32px; border-radius: 12px; text-align: center; margin-bottom: 16px; border: 1px solid var(--border-subtle); transition: all 0.3s; }
         .contrast-preview-box h3 { font-family: 'Newsreader', serif; font-size: 1.5rem; margin-bottom: 8px; }
         .contrast-ratios { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
@@ -130,7 +137,7 @@
         .ratio-value.pass-aa { color: #f59e0b; }
         .ratio-value.pass-aa-large { color: #eab308; }
         .ratio-value.fail { color: #ef4444; }
-        
+
         .wcag-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
         .wcag-item { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--bg-canvas); border-radius: 10px; border: 1px solid var(--border-subtle); }
         .wcag-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
@@ -152,6 +159,105 @@
         .studio-toast-success { background: #16a34a; }
         .studio-toast-warning { background: #f59e0b; color: #000; }
         .studio-toast-error { background: #ef4444; }
+
+        /* ===== NEW: Shared preview canvas / checkerboard ===== */
+        .checker {
+            background-image:
+                linear-gradient(45deg, #ccc 25%, transparent 25%),
+                linear-gradient(-45deg, #ccc 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #ccc 75%),
+                linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        }
+        .preview-canvas { border-radius: 12px; border: 1px solid var(--border-subtle); padding: 24px; min-height: 160px; display: flex; align-items: center; justify-content: center; }
+        .preview-stage { width: 100%; display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+
+        /* ===== NEW: Shadow ===== */
+        .shadow-layers { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+        .shadow-layer { display: grid; grid-template-columns: 44px 1fr 1fr 1fr 1fr 1fr 34px; gap: 8px; align-items: end; padding: 10px; background: var(--bg-canvas); border-radius: 10px; border: 1px solid var(--border-subtle); }
+        @media (max-width: 768px) { .shadow-layer { grid-template-columns: 1fr 1fr; } }
+        .shadow-layer .control-box label { font-size: 0.7rem; color: var(--text-muted); }
+        .shadow-layer .control-box input { padding: 6px; font-size: 0.8rem; }
+        .shadow-layer input[type="color"] { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border-subtle); background: none; padding: 2px; cursor: pointer; }
+        .shadow-layer input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        .shadow-layer input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
+        .shadow-chip { width: 120px; height: 120px; border-radius: 16px; background: var(--accent); display: flex; align-items: center; justify-content: center; color: var(--accent-text); font-weight: 700; font-size: 0.8rem; }
+        .shadow-chip-text { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); }
+
+        /* ===== NEW: Glass ===== */
+        .glass-stage { position: relative; width: 100%; min-height: 200px; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .glass-bg-blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: 0.9; }
+        .glass-card { position: relative; width: 240px; height: 150px; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 0.95rem; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+
+        /* ===== NEW: Noise ===== */
+        .noise-stage { width: 100%; height: 160px; border-radius: 12px; border: 1px solid var(--border-subtle); overflow: hidden; position: relative; }
+
+        /* ===== NEW: Ramps ===== */
+        .ramp { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin-bottom: 12px; }
+        .ramp-swatch { aspect-ratio: 1; border-radius: 6px; cursor: pointer; border: 2px solid transparent; transition: var(--t); position: relative; }
+        .ramp-swatch:hover { transform: scale(1.1); border-color: var(--accent); z-index: 5; }
+        .ramp-label { font-size: 0.65rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; text-align: center; margin-bottom: 4px; }
+
+        /* ===== NEW: SVG ===== */
+        .svg-stage { width: 100%; min-height: 200px; display: flex; align-items: center; justify-content: center; background: var(--bg-canvas); border-radius: 12px; border: 1px solid var(--border-subtle); padding: 20px; }
+
+        /* ===== NEW: Image extractor ===== */
+        .drop-zone { border: 2px dashed var(--border-subtle); border-radius: 12px; padding: 28px; text-align: center; color: var(--text-muted); cursor: pointer; transition: var(--t); }
+        .drop-zone:hover, .drop-zone.drag-over { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+        .extracted-colors { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+        .extracted-swatch { width: 44px; height: 44px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: var(--t); }
+        .extracted-swatch:hover { transform: scale(1.12); border-color: var(--accent); }
+
+        /* ===== NEW: Mesh ===== */
+        .mesh-grid { display: grid; gap: 8px; margin-bottom: 12px; }
+        .mesh-grid input[type="color"] { width: 100%; height: 56px; border-radius: 10px; border: 1px solid var(--border-subtle); cursor: pointer; background: none; padding: 2px; }
+        .mesh-grid input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        .mesh-grid input[type="color"]::-webkit-color-swatch { border: none; border-radius: 8px; }
+        .mesh-preview { height: 160px; border-radius: 12px; border: 1px solid var(--border-subtle); position: relative; overflow: hidden; }
+
+        /* ===== NEW: Named colors ===== */
+        .named-search { width: 100%; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 0.9rem; margin-bottom: 12px; }
+        .named-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 240px; overflow-y: auto; }
+        .named-item { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-canvas); transition: var(--t); }
+        .named-item:hover { border-color: var(--accent); }
+        .named-dot { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.1); }
+        .named-name { font-size: 0.72rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* ===== NEW: Math ===== */
+        .math-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin-bottom: 12px; }
+        .math-pair input[type="color"] { width: 100%; height: 50px; border-radius: 10px; border: 1px solid var(--border-subtle); background: none; padding: 2px; cursor: pointer; }
+        .math-result-bar { height: 40px; border-radius: 10px; border: 1px solid var(--border-subtle); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.6); font-weight: 600; }
+        .adjust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .adjust-grid .control-box { background: var(--bg-canvas); padding: 10px; border-radius: 10px; border: 1px solid var(--border-subtle); }
+
+        /* ===== NEW: Saved palettes ===== */
+        .saved-palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+        .saved-palette { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px; }
+        .saved-palette-bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+        .saved-palette-bar span { flex: 1; }
+        .saved-palette-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .saved-palette-actions { display: flex; gap: 4px; }
+        .saved-palette-actions button { background: transparent; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 3px 7px; font-size: 0.7rem; cursor: pointer; color: var(--text-muted); transition: var(--t); font-family: inherit; }
+        .saved-palette-actions button:hover { color: var(--accent); border-color: var(--accent); }
+
+        /* ===== NEW: Command palette ===== */
+        .cmd-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 10001; display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; }
+        .cmd-overlay.open { display: flex; }
+        .cmd-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; width: min(520px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,0.4); overflow: hidden; }
+        .cmd-input { width: 100%; padding: 16px; border: none; border-bottom: 1px solid var(--border-subtle); background: transparent; color: var(--text-primary); font-family: inherit; font-size: 1rem; outline: none; }
+        .cmd-list { max-height: 50vh; overflow-y: auto; padding: 6px; }
+        .cmd-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--text-primary); font-size: 0.9rem; }
+        .cmd-item:hover, .cmd-item.active { background: var(--accent-light); }
+        .cmd-item .cmd-hint { margin-left: auto; font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+        /* ===== NEW: Shortcut cheatsheet ===== */
+        .kbd { display: inline-block; padding: 2px 6px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+        .shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+        .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--bg-canvas); border-radius: 8px; border: 1px solid var(--border-subtle); font-size: 0.82rem; color: var(--text-primary); }
+
+        .alpha-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .alpha-row input[type="range"] { flex: 1; accent-color: var(--accent); }
     </style>
 </head>
 <body>
@@ -185,23 +291,31 @@
       <div class="tool-page">
         <div class="page-head">
           <h1>🎨 Advanced Color Studio</h1>
-          <p>Professional color picker with OKLCH, harmonies, palettes with lock pins, gradients, WCAG 2.1 + APCA contrast, and color blindness simulation.</p>
+          <p>Professional color picker with OKLCH, harmonies, palettes with lock pins, gradients, shadows, glassmorphism, noise, SVG, WCAG 2.1 + APCA contrast, and color blindness simulation.</p>
           <div class="privacy-badge">🔒 100% Client-Side. Your colors never leave your browser.</div>
         </div>
 
         <div class="color-studio">
-          <div class="studio-section">
+
+          <!-- ================= PICKER ================= -->
+          <div class="studio-section" id="sec-picker">
             <h3 class="section-heading">🎯 Color Picker</h3>
             <div class="main-picker-area">
               <div class="picker-controls">
                 <input type="color" id="mainPicker" value="#f59e0b" aria-label="Color picker">
                 <div style="display: flex; gap: 8px;">
                   <button id="randomColorBtn" class="icon-btn" title="Random color (Space)" aria-label="Generate random color">🎲</button>
+                  <button id="eyedropperBtn" class="icon-btn" title="Eyedropper (E)" aria-label="Eyedropper">💉</button>
+                </div>
+                <div class="alpha-row">
+                  <label for="alphaSlider" style="font-size:0.75rem;color:var(--text-muted);">A</label>
+                  <input type="range" id="alphaSlider" min="0" max="100" value="100" aria-label="Alpha">
+                  <span id="alphaDisplay" class="steps-value">100%</span>
                 </div>
               </div>
               <div>
                 <div class="picker-inputs">
-                  <input type="text" id="hexInput" value="#F59E0B" maxlength="7" placeholder="#HEX" aria-label="Hex color input">
+                  <input type="text" id="hexInput" value="#F59E0B" maxlength="9" placeholder="#HEX" aria-label="Hex color input">
                 </div>
                 <div class="color-preview-large" id="colorPreview" style="background: #f59e0b;"></div>
                 <div class="color-info-grid">
@@ -226,6 +340,16 @@
                     <button class="copy-btn" data-copy="cmykDisplay">Copy</button>
                   </div>
                   <div class="format-box">
+                    <span class="format-label">OKLCH</span>
+                    <span class="format-value" id="oklchDisplay">oklch(0.75 0.17 70)</span>
+                    <button class="copy-btn" data-copy="oklchDisplay">Copy</button>
+                  </div>
+                  <div class="format-box">
+                    <span class="format-label">HSB</span>
+                    <span class="format-value" id="hsbDisplay">hsb(38, 96%, 96%)</span>
+                    <button class="copy-btn" data-copy="hsbDisplay">Copy</button>
+                  </div>
+                  <div class="format-box">
                     <span class="format-label">Name</span>
                     <span class="format-value" id="colorNameDisplay">~Amber</span>
                   </div>
@@ -238,7 +362,8 @@
             </div>
           </div>
 
-          <div class="studio-section">
+          <!-- ================= HARMONIES ================= -->
+          <div class="studio-section" id="sec-harmonies">
             <h3 class="section-heading">🎭 Color Harmonies</h3>
             <div class="harmony-controls">
               <select id="harmonyType" aria-label="Harmony type">
@@ -248,32 +373,48 @@
                 <option value="tetradic">Tetradic (Rectangle)</option>
                 <option value="square">Square</option>
                 <option value="split">Split-Complementary</option>
+                <option value="pentadic">Pentadic (5-way)</option>
+                <option value="hexadic">Hexadic (6-way)</option>
+                <option value="compound">Compound</option>
                 <option value="monochromatic">Monochromatic</option>
                 <option value="shades">Shades</option>
                 <option value="tints">Tints</option>
               </select>
+              <button id="harmonyAddAll" class="btn btn-secondary btn-small">➕ Add all to palette</button>
             </div>
             <div id="harmonyColors" class="harmony-colors"></div>
           </div>
 
-          <div class="studio-section">
+          <!-- ================= PALETTE ================= -->
+          <div class="studio-section" id="sec-palette">
             <h3 class="section-heading">🎨 Palette Builder</h3>
             <div class="palette-actions">
               <button id="addToPalette" class="btn btn-primary">➕ Add Current</button>
               <button id="generatePalette" class="btn btn-secondary">🎲 Generate</button>
+              <button id="shufflePalette" class="btn btn-secondary btn-small">🔀 Shuffle</button>
+              <button id="lockAllPalette" class="btn btn-secondary btn-small">🔒 Lock all</button>
+              <button id="fixPaletteContrast" class="btn btn-secondary btn-small">♿ Auto-fix contrast</button>
               <button id="clearPalette" class="btn btn-secondary btn-small">🗑️ Clear</button>
               <select id="paletteExportFormat">
                 <option value="css">CSS</option>
                 <option value="scss">SCSS</option>
                 <option value="tailwind">Tailwind</option>
                 <option value="json">JSON</option>
+                <option value="svg">SVG swatches</option>
               </select>
               <button id="exportPalette" class="btn btn-secondary btn-small">⬇️ Download</button>
+              <button id="savePalette" class="btn btn-secondary btn-small">💾 Save</button>
+              <button id="copyPaletteUrl" class="btn btn-secondary btn-small">🔗 Share URL</button>
             </div>
             <div id="paletteColors" class="palette-colors"></div>
+            <div style="margin-top:20px;">
+              <h4 style="font-size:0.9rem;color:var(--text-primary);margin:0 0 10px;font-weight:600;">Saved palettes</h4>
+              <div id="savedPalettes" class="saved-palettes"></div>
+            </div>
           </div>
 
-          <div class="studio-section">
+          <!-- ================= GRADIENT ================= -->
+          <div class="studio-section" id="sec-gradient">
             <h3 class="section-heading">🌈 Gradient Generator</h3>
             <div class="gradient-result" id="gradientPreview"></div>
             <div class="controls-grid">
@@ -289,17 +430,162 @@
                 <label for="gradientAngle">Angle: <span id="angleDisplay" class="steps-value">90°</span></label>
                 <input type="range" id="gradientAngle" min="0" max="360" value="90" aria-label="Gradient angle">
               </div>
+              <div class="control-box">
+                <label for="gradientEasing">Easing</label>
+                <select id="gradientEasing">
+                  <option value="linear">Linear</option>
+                  <option value="ease">Ease</option>
+                  <option value="ease-in">Ease-in</option>
+                  <option value="ease-out">Ease-out</option>
+                  <option value="steps">Steps</option>
+                </select>
+              </div>
+              <div class="control-box">
+                <label for="gradientRepeating">Repeating</label>
+                <select id="gradientRepeating">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </div>
             </div>
             <div id="gradientStops" class="gradient-stops"></div>
             <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
               <button id="addGradientColor" class="btn btn-secondary btn-small">➕ Add Stop</button>
               <button id="copyGradient" class="btn btn-secondary btn-small">📋 Copy CSS</button>
               <button id="exportGradient" class="btn btn-secondary btn-small">⬇️ Download CSS</button>
+              <button id="exportGradientSvg" class="btn btn-secondary btn-small">⬇️ Download SVG</button>
+              <button id="presetGradient" class="btn btn-secondary btn-small">✨ Preset</button>
             </div>
             <div id="gradientCSS" class="css-code">background: linear-gradient(...);</div>
           </div>
 
-          <div class="studio-section">
+          <!-- ================= SHADOW ================= -->
+          <div class="studio-section" id="sec-shadow">
+            <h3 class="section-heading">🌑 Shadow Studio</h3>
+            <p class="section-sub">Multi-layer box-shadow and text-shadow builder.</p>
+            <div class="controls-grid">
+              <div class="control-box">
+                <label for="shadowMode">Mode</label>
+                <select id="shadowMode">
+                  <option value="box">Box shadow</option>
+                  <option value="text">Text shadow</option>
+                </select>
+              </div>
+              <div class="control-box">
+                <label for="shadowPreset">Preset</label>
+                <select id="shadowPreset">
+                  <option value="custom">Custom</option>
+                  <option value="soft">Soft</option>
+                  <option value="brutal">Brutal</option>
+                  <option value="glow">Glow</option>
+                  <option value="layered">Layered</option>
+                  <option value="neon">Neon</option>
+                </select>
+              </div>
+            </div>
+            <div id="shadowLayers" class="shadow-layers"></div>
+            <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+              <button id="addShadowLayer" class="btn btn-secondary btn-small">➕ Add layer</button>
+              <button id="copyShadow" class="btn btn-secondary btn-small">📋 Copy CSS</button>
+            </div>
+            <div class="preview-canvas checker">
+              <div class="preview-stage">
+                <div id="shadowChip" class="shadow-chip">Shadow</div>
+                <div id="shadowChipText" class="shadow-chip-text" style="display:none;">Text Shadow</div>
+              </div>
+            </div>
+            <div id="shadowCSS" class="css-code" style="margin-top:12px;">box-shadow: ...;</div>
+          </div>
+
+          <!-- ================= GLASSMORPHISM ================= -->
+          <div class="studio-section" id="sec-glass">
+            <h3 class="section-heading">🧊 Glassmorphism</h3>
+            <p class="section-sub">Frosted glass card generator.</p>
+            <div class="controls-grid">
+              <div class="control-box">
+                <label for="glassBlur">Blur: <span id="glassBlurVal" class="steps-value">16px</span></label>
+                <input type="range" id="glassBlur" min="0" max="40" value="16">
+              </div>
+              <div class="control-box">
+                <label for="glassSaturation">Saturation: <span id="glassSatVal" class="steps-value">160%</span></label>
+                <input type="range" id="glassSaturation" min="100" max="300" value="160">
+              </div>
+              <div class="control-box">
+                <label for="glassOpacity">Background opacity: <span id="glassOpVal" class="steps-value">20%</span></label>
+                <input type="range" id="glassOpacity" min="0" max="100" value="20">
+              </div>
+              <div class="control-box">
+                <label for="glassBorder">Border opacity: <span id="glassBorderVal" class="steps-value">30%</span></label>
+                <input type="range" id="glassBorder" min="0" max="100" value="30">
+              </div>
+              <div class="control-box">
+                <label for="glassRadius">Radius: <span id="glassRadiusVal" class="steps-value">18px</span></label>
+                <input type="range" id="glassRadius" min="0" max="48" value="18">
+              </div>
+              <div class="control-box">
+                <label for="glassTint">Tint color</label>
+                <input type="color" id="glassTint" value="#ffffff">
+              </div>
+            </div>
+            <div class="glass-stage" id="glassStage">
+              <div class="glass-bg-blob" style="width:180px;height:180px;background:#f59e0b;left:10%;top:10%;"></div>
+              <div class="glass-bg-blob" style="width:160px;height:160px;background:#3b82f6;right:12%;bottom:8%;"></div>
+              <div class="glass-bg-blob" style="width:120px;height:120px;background:#ec4899;left:45%;top:45%;"></div>
+              <div class="glass-card" id="glassCard">Glass</div>
+            </div>
+            <div style="display:flex;gap:8px;margin:16px 0;flex-wrap:wrap;">
+              <button id="copyGlass" class="btn btn-secondary btn-small">📋 Copy CSS</button>
+            </div>
+            <div id="glassCSS" class="css-code">backdrop-filter: blur(16px);</div>
+          </div>
+
+          <!-- ================= NOISE ================= -->
+          <div class="studio-section" id="sec-noise">
+            <h3 class="section-heading">🌫️ Noise / Grain</h3>
+            <p class="section-sub">SVG feTurbulence noise — copy as SVG or CSS data-URI.</p>
+            <div class="controls-grid">
+              <div class="control-box">
+                <label for="noiseBaseFreq">Frequency: <span id="noiseFreqVal" class="steps-value">0.65</span></label>
+                <input type="range" id="noiseBaseFreq" min="0.1" max="2" step="0.05" value="0.65">
+              </div>
+              <div class="control-box">
+                <label for="noiseOctaves">Octaves: <span id="noiseOctVal" class="steps-value">3</span></label>
+                <input type="range" id="noiseOctaves" min="1" max="6" value="3">
+              </div>
+              <div class="control-box">
+                <label for="noiseSeed">Seed: <span id="noiseSeedVal" class="steps-value">1</span></label>
+                <input type="range" id="noiseSeed" min="1" max="100" value="1">
+              </div>
+              <div class="control-box">
+                <label for="noiseOpacity">Opacity: <span id="noiseOpVal" class="steps-value">0.4</span></label>
+                <input type="range" id="noiseOpacity" min="0" max="1" step="0.05" value="0.4">
+              </div>
+              <div class="control-box">
+                <label for="noiseBlend">Blend mode</label>
+                <select id="noiseBlend">
+                  <option value="normal">Normal</option>
+                  <option value="overlay">Overlay</option>
+                  <option value="soft-light">Soft light</option>
+                  <option value="multiply">Multiply</option>
+                  <option value="screen">Screen</option>
+                </select>
+              </div>
+              <div class="control-box">
+                <label for="noiseBg">Background</label>
+                <input type="color" id="noiseBg" value="#1a1a1a">
+              </div>
+            </div>
+            <div class="noise-stage" id="noiseStage"></div>
+            <div style="display:flex;gap:8px;margin:16px 0;flex-wrap:wrap;">
+              <button id="copyNoiseSvg" class="btn btn-secondary btn-small">📋 Copy SVG</button>
+              <button id="copyNoiseCss" class="btn btn-secondary btn-small">📋 Copy CSS</button>
+              <button id="downloadNoiseSvg" class="btn btn-secondary btn-small">⬇️ Download SVG</button>
+            </div>
+            <div id="noiseCSS" class="css-code">background-image: url("data:image/svg+xml,...");</div>
+          </div>
+
+          <!-- ================= CONTRAST ================= -->
+          <div class="studio-section" id="sec-contrast">
             <h3 class="section-heading">♿ Contrast Checker (WCAG 2.1 + APCA)</h3>
             <div class="contrast-controls">
               <div>
@@ -347,27 +633,182 @@
                 <span id="wcag-AAA-large" class="wcag-badge pass">✓ Pass</span>
               </div>
             </div>
-            <div style="text-align: center; margin-top: 16px;">
+            <div style="text-align: center; margin-top: 16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
               <button id="suggestAccessible" class="btn btn-secondary btn-small">💡 Suggest Accessible Pair</button>
+              <button id="copyContrastCss" class="btn btn-secondary btn-small">📋 Copy CSS vars</button>
             </div>
           </div>
 
-          <div class="studio-section">
+          <!-- ================= COLOR BLINDNESS ================= -->
+          <div class="studio-section" id="sec-cb">
             <h3 class="section-heading">👁️ Color Blindness Simulator</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">See how your colors appear to people with different types of color vision deficiency.</p>
             <div class="colorblind-controls">
               <button class="colorblind-btn active" data-type="normal">Normal Vision</button>
               <button class="colorblind-btn" data-type="protanopia">Protanopia (Red-blind)</button>
+              <button class="colorblind-btn" data-type="protanomaly">Protanomaly (Red-weak)</button>
               <button class="colorblind-btn" data-type="deuteranopia">Deuteranopia (Green-blind)</button>
+              <button class="colorblind-btn" data-type="deuteranomaly">Deuteranomaly (Green-weak)</button>
               <button class="colorblind-btn" data-type="tritanopia">Tritanopia (Blue-blind)</button>
+              <button class="colorblind-btn" data-type="tritanomaly">Tritanomaly (Blue-weak)</button>
               <button class="colorblind-btn" data-type="achromatopsia">Achromatopsia (Total)</button>
             </div>
           </div>
 
-          <div class="studio-section">
+          <!-- ================= RAMPS ================= -->
+          <div class="studio-section" id="sec-ramps">
+            <h3 class="section-heading">🪜 Tints, Shades & Tones</h3>
+            <p class="section-sub">11-step ramps derived from the current color. Click any swatch to add to palette.</p>
+            <div class="ramp-label">Shades (add black)</div>
+            <div id="rampShades" class="ramp"></div>
+            <div class="ramp-label">Tints (add white)</div>
+            <div id="rampTints" class="ramp"></div>
+            <div class="ramp-label">Tones (add gray)</div>
+            <div id="rampTones" class="ramp"></div>
+          </div>
+
+          <!-- ================= SVG ================= -->
+          <div class="studio-section" id="sec-svg">
+            <h3 class="section-heading">🧩 SVG Generator</h3>
+            <div class="controls-grid">
+              <div class="control-box">
+                <label for="svgShape">Shape</label>
+                <select id="svgShape">
+                  <option value="circle">Circle</option>
+                  <option value="square">Rounded square</option>
+                  <option value="blob">Blob</option>
+                  <option value="star">Star</option>
+                  <option value="wave">Wave</option>
+                </select>
+              </div>
+              <div class="control-box">
+                <label for="svgSize">Size: <span id="svgSizeVal" class="steps-value">200</span></label>
+                <input type="range" id="svgSize" min="60" max="400" value="200">
+              </div>
+              <div class="control-box">
+                <label for="svgFillMode">Fill</label>
+                <select id="svgFillMode">
+                  <option value="solid">Current color</option>
+                  <option value="gradient">Gradient (current → gradient stops)</option>
+                  <option value="none">No fill (stroke only)</option>
+                </select>
+              </div>
+              <div class="control-box">
+                <label for="svgStroke">Stroke width: <span id="svgStrokeVal" class="steps-value">0</span></label>
+                <input type="range" id="svgStroke" min="0" max="20" value="0">
+              </div>
+            </div>
+            <div class="svg-stage" id="svgStage"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <button id="copySvg" class="btn btn-secondary btn-small">📋 Copy SVG</button>
+              <button id="downloadSvg" class="btn btn-secondary btn-small">⬇️ Download SVG</button>
+            </div>
+            <div id="svgCode" class="css-code" style="margin-top:12px;"></div>
+          </div>
+
+          <!-- ================= IMAGE EXTRACTOR ================= -->
+          <div class="studio-section" id="sec-extract">
+            <h3 class="section-heading">🖼️ Extract from Image</h3>
+            <p class="section-sub">Drop an image to get its dominant colors (median-cut, all client-side).</p>
+            <div class="drop-zone" id="imgDropZone">📥 Drop image here or click to choose</div>
+            <input type="file" id="imgFileInput" accept="image/*" style="display:none;">
+            <div id="extractedColors" class="extracted-colors"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <button id="addExtractedToPalette" class="btn btn-secondary btn-small">➕ Add all to palette</button>
+            </div>
+          </div>
+
+          <!-- ================= MESH ================= -->
+          <div class="studio-section" id="sec-mesh">
+            <h3 class="section-heading">🕸️ Mesh Gradient</h3>
+            <div class="controls-grid">
+              <div class="control-box">
+                <label for="meshSize">Grid</label>
+                <select id="meshSize">
+                  <option value="2">2 × 2</option>
+                  <option value="3">3 × 3</option>
+                </select>
+              </div>
+              <div class="control-box">
+                <label for="meshBlur">Blur: <span id="meshBlurVal" class="steps-value">60px</span></label>
+                <input type="range" id="meshBlur" min="0" max="120" value="60">
+              </div>
+            </div>
+            <div id="meshGrid" class="mesh-grid"></div>
+            <div class="mesh-preview" id="meshPreview"></div>
+            <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;">
+              <button id="randomMesh" class="btn btn-secondary btn-small">🎲 Random</button>
+              <button id="copyMeshCss" class="btn btn-secondary btn-small">📋 Copy CSS</button>
+            </div>
+            <div id="meshCSS" class="css-code"></div>
+          </div>
+
+          <!-- ================= MATH ================= -->
+          <div class="studio-section" id="sec-math">
+            <h3 class="section-heading">🧮 Color Math</h3>
+            <div class="math-pair">
+              <input type="color" id="mathA" value="#f59e0b" aria-label="Color A">
+              <span style="color:var(--text-muted);font-weight:600;">+</span>
+              <input type="color" id="mathB" value="#3b82f6" aria-label="Color B">
+            </div>
+            <div class="control-box" style="margin-bottom:12px;">
+              <label for="mathWeight">Mix weight: <span id="mathWeightVal" class="steps-value">50%</span></label>
+              <input type="range" id="mathWeight" min="0" max="100" value="50">
+            </div>
+            <div id="mathResultBar" class="math-result-bar">#000000</div>
+            <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+              <button id="copyMathResult" class="btn btn-secondary btn-small">📋 Copy mix</button>
+              <button id="mathToPalette" class="btn btn-secondary btn-small">➕ Add mix to palette</button>
+            </div>
+            <h4 style="font-size:0.9rem;color:var(--text-primary);margin:0 0 10px;font-weight:600;">Adjust current color</h4>
+            <div class="adjust-grid">
+              <div class="control-box">
+                <label>Lightness <span id="adjLightVal" class="steps-value">0</span></label>
+                <input type="range" id="adjLight" min="-50" max="50" value="0">
+              </div>
+              <div class="control-box">
+                <label>Saturation <span id="adjSatVal" class="steps-value">0</span></label>
+                <input type="range" id="adjSat" min="-50" max="50" value="0">
+              </div>
+              <div class="control-box">
+                <label>Hue rotate <span id="adjHueVal" class="steps-value">0°</span></label>
+                <input type="range" id="adjHue" min="-180" max="180" value="0">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <button id="applyAdjust" class="btn btn-primary btn-small">Apply to picker</button>
+              <button id="resetAdjust" class="btn btn-secondary btn-small">Reset</button>
+            </div>
+          </div>
+
+          <!-- ================= NAMED COLORS ================= -->
+          <div class="studio-section" id="sec-named">
+            <h3 class="section-heading">📛 CSS Named Colors</h3>
+            <input type="text" id="namedSearch" class="named-search" placeholder="Search named colors…">
+            <div id="namedGrid" class="named-grid"></div>
+          </div>
+
+          <!-- ================= HISTORY ================= -->
+          <div class="studio-section" id="sec-history">
             <h3 class="section-heading">🕐 Recently Used</h3>
             <div id="historyColors" class="history-colors"></div>
           </div>
+
+          <!-- ================= SHORTCUTS ================= -->
+          <div class="studio-section" id="sec-shortcuts">
+            <h3 class="section-heading">⌨️ Keyboard Shortcuts</h3>
+            <div class="shortcut-grid">
+              <div class="shortcut-row"><span>Random color</span><span class="kbd">Space</span></div>
+              <div class="shortcut-row"><span>Add to palette</span><span class="kbd">A</span></div>
+              <div class="shortcut-row"><span>Generate palette</span><span class="kbd">G</span></div>
+              <div class="shortcut-row"><span>Eyedropper</span><span class="kbd">E</span></div>
+              <div class="shortcut-row"><span>Copy hex</span><span class="kbd">C</span></div>
+              <div class="shortcut-row"><span>Toggle color blindness</span><span class="kbd">B</span></div>
+              <div class="shortcut-row"><span>Command palette</span><span class="kbd">Ctrl/⌘ K</span></div>
+              <div class="shortcut-row"><span>Undo picker</span><span class="kbd">Ctrl/⌘ Z</span></div>
+            </div>
+          </div>
+
         </div>
       </div>
     </main>
@@ -381,6 +822,14 @@
   <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
 </nav>
 
+<!-- Command palette overlay -->
+<div class="cmd-overlay" id="cmdOverlay">
+  <div class="cmd-box">
+    <input type="text" id="cmdInput" class="cmd-input" placeholder="Jump to a tool… (type to filter)">
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
 <script src="../js/theme.js"></script>
 <script src="../js/app.js"></script>
 <script src="../js/footer.js"></script>
@@ -390,7 +839,9 @@
 <script>
   'use strict';
 
-  // Utility missing from original snippet
+  // ============================================================
+  // Utilities (unchanged signatures)
+  // ============================================================
   function downloadFile(content, filename, mimeType) {
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
@@ -410,14 +861,26 @@
 
   const State = {
       currentColor: { h: 38, s: 92, l: 50 },
+      alpha: 1,
       palette: [...new Set(safeStorage.get('studio_palette', []).filter(c => /^#[0-9a-f]{6}$/i.test(c)))],
       lockedSlots: safeStorage.get('studio_locked', {}),
       history: safeStorage.get('studio_history', []).slice(0, 24),
-      gradient: safeStorage.get('studio_gradient', { colors: ['#f59e0b', '#3b82f6'], angle: 90, type: 'linear' }),
+      gradient: safeStorage.get('studio_gradient', { colors: ['#f59e0b', '#3b82f6'], angle: 90, type: 'linear', easing: 'linear', repeating: false }),
       contrast: safeStorage.get('studio_contrast', { fg: '#ffffff', bg: '#1a1a1a' }),
-      colorBlindness: 'normal'
+      colorBlindness: 'normal',
+      shadow: safeStorage.get('studio_shadow', { mode: 'box', preset: 'custom', layers: [{ x: 0, y: 8, blur: 24, spread: 0, color: '#000000', opacity: 0.2, inset: false }] }),
+      glass: safeStorage.get('studio_glass', { blur: 16, saturation: 160, opacity: 20, border: 30, radius: 18, tint: '#ffffff' }),
+      noise: safeStorage.get('studio_noise', { freq: 0.65, octaves: 3, seed: 1, opacity: 0.4, blend: 'normal', bg: '#1a1a1a' }),
+      mesh: safeStorage.get('studio_mesh', { size: 2, blur: 60, colors: ['#f59e0b','#ec4899','#3b82f6','#10b981'] }),
+      savedPalettes: safeStorage.get('studio_saved_palettes', []),
+      historyStack: [],
+      extractedColors: [],
+      svg: { shape: 'circle', size: 200, fillMode: 'solid', stroke: 0 }
   };
 
+  // ============================================================
+  // Color conversion core (unchanged)
+  // ============================================================
   function hexToRgb(hex) {
       hex = hex.replace('#', '');
       if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
@@ -463,7 +926,7 @@
       return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
   }
   function hslToHex(h, s, l) { return rgbToHex(hslToRgb(h, s, l)); }
-  
+
   function rgbToCmyk(rgb) {
       const r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
       const k = 1 - Math.max(r, g, b);
@@ -474,6 +937,52 @@
           y: Math.round((1 - b - k) / (1 - k) * 100),
           k: Math.round(k * 100)
       };
+  }
+  function rgbToHsb(rgb) {
+      const r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+          if (max === r) h = ((g - b) / d) % 6;
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h = Math.round(h * 60);
+          if (h < 0) h += 360;
+      }
+      const s = max === 0 ? 0 : Math.round(d / max * 100);
+      const v = Math.round(max * 100);
+      return { h, s, b: v };
+  }
+  // sRGB → OKLCH
+  function srgbToLinear(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function rgbToOklch(rgb) {
+      const r = srgbToLinear(rgb.r), g = srgbToLinear(rgb.g), b = srgbToLinear(rgb.b);
+      const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+      const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+      const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+      const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+      const L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+      const a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+      const bb = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+      const C = Math.sqrt(a * a + bb * bb);
+      let H = Math.atan2(bb, a) * 180 / Math.PI;
+      if (H < 0) H += 360;
+      return { L, C, H };
+  }
+  function oklchToRgb(L, C, H) {
+      const a = C * Math.cos(H * Math.PI / 180);
+      const b = C * Math.sin(H * Math.PI / 180);
+      const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+      const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+      const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+      const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+      const rLin = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+      const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+      const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+      const gamma = v => v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+      const clamp = v => Math.max(0, Math.min(255, Math.round(gamma(v) * 255)));
+      return { r: clamp(rLin), g: clamp(gLin), b: clamp(bLin) };
   }
 
   function getRelativeLuminance(rgb) {
@@ -492,11 +1001,15 @@
       return Math.abs(Sapc) < 0.1 ? Sapc * 25 : Sapc * 100;
   }
 
+  // Color blindness matrices (extended with anomalies)
   const CB_MATRICES = {
       normal: [1, 0, 0, 0, 1, 0, 0, 0, 1],
       protanopia: [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758],
+      protanomaly: [0.817, 0.183, 0, 0.333, 0.667, 0, 0, 0.125, 0.875],
       deuteranopia: [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7],
+      deuteranomaly: [0.8, 0.2, 0, 0.258, 0.742, 0, 0, 0.142, 0.858],
       tritanopia: [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525],
+      tritanomaly: [0.967, 0.033, 0, 0, 0.733, 0.267, 0, 0.183, 0.817],
       achromatopsia: [0.299, 0.587, 0.114, 0.299, 0.587, 0.114, 0.299, 0.587, 0.114]
   };
   function simulateColorBlindness(rgb, type) {
@@ -513,6 +1026,11 @@
   }
 
   const NAMED_COLORS = { '#ff0000': 'Red', '#00ff00': 'Lime', '#0000ff': 'Blue', '#ffff00': 'Yellow', '#00ffff': 'Cyan', '#ff00ff': 'Magenta', '#ffffff': 'White', '#000000': 'Black', '#808080': 'Gray', '#ffa500': 'Orange', '#800080': 'Purple', '#008000': 'Green', '#f59e0b': 'Amber', '#3b82f6': 'Blue', '#ef4444': 'Red', '#10b981': 'Emerald', '#8b5cf6': 'Violet', '#ec4899': 'Pink' };
+  // Full CSS named colors (subset for search; extend if needed)
+  const CSS_NAMED = {
+      aliceblue:'#f0f8ff',antiquewhite:'#faebd7',aqua:'#00ffff',aquamarine:'#7fffd4',azure:'#f0ffff',beige:'#f5f5dc',bisque:'#ffe4c4',black:'#000000',blanchedalmond:'#ffebcd',blue:'#0000ff',blueviolet:'#8a2be2',brown:'#a52a2a',burlywood:'#deb887',cadetblue:'#5f9ea0',chartreuse:'#7fff00',chocolate:'#d2691e',coral:'#ff7f50',cornflowerblue:'#6495ed',cornsilk:'#fff8dc',crimson:'#dc143c',cyan:'#00ffff',darkblue:'#00008b',darkcyan:'#008b8b',darkgoldenrod:'#b8860b',darkgray:'#a9a9a9',darkgreen:'#006400',darkkhaki:'#bdb76b',darkmagenta:'#8b008b',darkolivegreen:'#556b2f',darkorange:'#ff8c00',darkorchid:'#9932cc',darkred:'#8b0000',darksalmon:'#e9967a',darkseagreen:'#8fbc8f',darkslateblue:'#483d8b',darkslategray:'#2f4f4f',darkturquoise:'#00ced1',darkviolet:'#9400d3',deeppink:'#ff1493',deepskyblue:'#00bfff',dimgray:'#696969',dodgerblue:'#1e90ff',firebrick:'#b22222',floralwhite:'#fffaf0',forestgreen:'#228b22',fuchsia:'#ff00ff',gainsboro:'#dcdcdc',ghostwhite:'#f8f8ff',gold:'#ffd700',goldenrod:'#daa520',gray:'#808080',green:'#008000',greenyellow:'#adff2f',honeydew:'#f0fff0',hotpink:'#ff69b4',indianred:'#cd5c5c',indigo:'#4b0082',ivory:'#fffff0',khaki:'#f0e68c',lavender:'#e6e6fa',lavenderblush:'#fff0f5',lawngreen:'#7cfc00',lemonchiffon:'#fffacd',lightblue:'#add8e6',lightcoral:'#f08080',lightcyan:'#e0ffff',lightgoldenrodyellow:'#fafad2',lightgray:'#d3d3d3',lightgreen:'#90ee90',lightpink:'#ffb6c1',lightsalmon:'#ffa07a',lightseagreen:'#20b2aa',lightskyblue:'#87cefa',lightslategray:'#778899',lightsteelblue:'#b0c4de',lightyellow:'#ffffe0',lime:'#00ff00',limegreen:'#32cd32',linen:'#faf0e6',magenta:'#ff00ff',maroon:'#800000',mediumaquamarine:'#66cdaa',mediumblue:'#0000cd',mediumorchid:'#ba55d3',mediumpurple:'#9370db',mediumseagreen:'#3cb371',mediumslateblue:'#7b68ee',mediumspringgreen:'#00fa9a',mediumturquoise:'#48d1cc',mediumvioletred:'#c71585',midnightblue:'#191970',mintcream:'#f5fffa',mistyrose:'#ffe4e1',moccasin:'#ffe4b5',navajowhite:'#ffdead',navy:'#000080',oldlace:'#fdf5e6',olive:'#808000',olivedrab:'#6b8e23',orange:'#ffa500',orangered:'#ff4500',orchid:'#da70d6',palegoldenrod:'#eee8aa',palegreen:'#98fb98',paleturquoise:'#afeeee',palevioletred:'#db7093',papayawhip:'#ffefd5',peachpuff:'#ffdab9',peru:'#cd853f',pink:'#ffc0cb',plum:'#dda0dd',powderblue:'#b0e0e6',purple:'#800080',rebeccapurple:'#663399',red:'#ff0000',rosybrown:'#bc8f8f',royalblue:'#4169e1',saddlebrown:'#8b4513',salmon:'#fa8072',sandybrown:'#f4a460',seagreen:'#2e8b57',seashell:'#fff5ee',sienna:'#a0522d',silver:'#c0c0c0',skyblue:'#87ceeb',slateblue:'#6a5acd',slategray:'#708090',snow:'#fffafa',springgreen:'#00ff7f',steelblue:'#4682b4',tan:'#d2b48c',teal:'#008080',thistle:'#d8bfd8',tomato:'#ff6347',turquoise:'#40e0d0',violet:'#ee82ee',wheat:'#f5deb3',white:'#ffffff',whitesmoke:'#f5f5f5',yellow:'#ffff00',yellowgreen:'#9acd32'
+  };
+
   function getNearestColorName(hex) {
       const lower = hex.toLowerCase();
       if (NAMED_COLORS[lower]) return NAMED_COLORS[lower];
@@ -556,10 +1074,13 @@
       }
   }
 
+  // ============================================================
+  // Picker (expanded)
+  // ============================================================
   function initMainPicker() {
       const picker = document.getElementById('mainPicker');
       const hexInput = document.getElementById('hexInput');
-      if (picker) picker.addEventListener('input', (e) => { State.currentColor = hexToHsl(e.target.value); updateAllDisplays(); });
+      if (picker) picker.addEventListener('input', (e) => { State.currentColor = hexToHsl(e.target.value); pushHistory(); updateAllDisplays(); });
       if (hexInput) {
           hexInput.addEventListener('input', (e) => {
               let hex = e.target.value.trim();
@@ -572,10 +1093,27 @@
       if (randomBtn) randomBtn.addEventListener('click', () => {
           State.currentColor = { h: Math.random() * 360, s: 60 + Math.random() * 35, l: 45 + Math.random() * 20 };
           if (picker) picker.value = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
-          updateAllDisplays(); showToast('🎲 Random color', 'success');
+          pushHistory(); updateAllDisplays(); showToast('🎲 Random color', 'success');
       });
-      
-      // Attach copy handlers to format boxes
+      const eyedropBtn = document.getElementById('eyedropperBtn');
+      if (eyedropBtn) {
+          eyedropBtn.addEventListener('click', async () => {
+              if (!window.EyeDropper) return showToast('Eyedropper not supported in this browser', 'warning');
+              try {
+                  const ed = new window.EyeDropper();
+                  const res = await ed.open();
+                  picker.value = res.sRGBHex; State.currentColor = hexToHsl(res.sRGBHex);
+                  pushHistory(); updateAllDisplays();
+                  showToast('💉 Picked ' + res.sRGBHex.toUpperCase(), 'success');
+              } catch (e) { /* cancelled */ }
+          });
+      }
+      const alphaSlider = document.getElementById('alphaSlider');
+      if (alphaSlider) alphaSlider.addEventListener('input', (e) => {
+          State.alpha = e.target.value / 100;
+          document.getElementById('alphaDisplay').textContent = e.target.value + '%';
+          updateAllDisplays();
+      });
       document.querySelectorAll('.copy-btn').forEach(btn => {
           btn.addEventListener('click', () => {
               const targetId = btn.getAttribute('data-copy');
@@ -583,14 +1121,29 @@
               if (text) copyToClipboard(text, 'Color');
           });
       });
-
       updateAllDisplays();
+  }
+
+  function pushHistory() {
+      const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+      if (State.historyStack[State.historyStack.length - 1] === hex) return;
+      State.historyStack.push(hex);
+      if (State.historyStack.length > 50) State.historyStack.shift();
+  }
+  function undoPicker() {
+      if (State.historyStack.length < 2) return;
+      State.historyStack.pop();
+      const hex = State.historyStack[State.historyStack.length - 1];
+      State.currentColor = hexToHsl(hex);
+      updateAllDisplays(); showToast('↶ Undo', 'info');
   }
 
   function updateAllDisplays() {
       const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
       const rgb = hslToRgb(State.currentColor.h, State.currentColor.s, State.currentColor.l);
       const cmyk = rgbToCmyk(rgb);
+      const hsb = rgbToHsb(rgb);
+      const oklch = rgbToOklch(rgb);
       const picker = document.getElementById('mainPicker');
       const hexInput = document.getElementById('hexInput');
       if (picker) picker.value = hex;
@@ -599,20 +1152,39 @@
       setText('rgbDisplay', `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`);
       setText('hslDisplay', `hsl(${Math.round(State.currentColor.h)}, ${Math.round(State.currentColor.s)}%, ${Math.round(State.currentColor.l)}%)`);
       setText('cmykDisplay', `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`);
+      setText('oklchDisplay', `oklch(${oklch.L.toFixed(3)} ${oklch.C.toFixed(3)} ${oklch.H.toFixed(1)})`);
+      setText('hsbDisplay', `hsb(${hsb.h}, ${hsb.s}%, ${hsb.b}%)`);
       setText('colorNameDisplay', getNearestColorName(hex));
       setText('temperatureDisplay', getColorTemperature(State.currentColor.h));
       const preview = document.getElementById('colorPreview');
-      if (preview) preview.style.background = applyCB(hex);
+      if (preview) preview.style.background = hexToRgba(applyCB(hex), State.alpha);
       updateHarmonies();
+      updateRamps();
+      updateSvgPreview();
       addToHistory(hex);
       saveState();
   }
 
+  function hexToRgba(hex, a) {
+      const { r, g, b } = hexToRgb(hex);
+      return `rgba(${r}, ${g}, ${b}, ${a})`;
+  }
   function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
 
+  // ============================================================
+  // Harmonies (expanded)
+  // ============================================================
   function initHarmonies() {
       const harmonyType = document.getElementById('harmonyType');
       if (harmonyType) harmonyType.addEventListener('change', updateHarmonies);
+      document.getElementById('harmonyAddAll')?.addEventListener('click', () => {
+          const swatches = document.querySelectorAll('#harmonyColors .harmony-swatch');
+          swatches.forEach(s => {
+              const hex = s.dataset.hex;
+              if (hex && !State.palette.includes(hex)) State.palette.push(hex);
+          });
+          renderPalette(); saveState(); showToast('✓ Added harmony colors', 'success');
+      });
   }
 
   function updateHarmonies() {
@@ -630,6 +1202,15 @@
           case 'tetradic': harmonies = [h, (h + 60) % 360, (h + 180) % 360, (h + 240) % 360]; break;
           case 'square': harmonies = [h, (h + 90) % 360, (h + 180) % 360, (h + 270) % 360]; break;
           case 'split': harmonies = [h, (h + 150) % 360, (h + 210) % 360]; break;
+          case 'pentadic':
+              for (let i = 0; i < 5; i++) harmonies.push((h + i * 72) % 360);
+              break;
+          case 'hexadic':
+              for (let i = 0; i < 6; i++) harmonies.push((h + i * 60) % 360);
+              break;
+          case 'compound':
+              harmonies = [h, (h + 30) % 360, (h + 180) % 360, (h + 210) % 360];
+              break;
           case 'monochromatic':
               for (let i = 0; i < 6; i++) addHarmonySwatch(hslToHex(h, s, 15 + i * 14), container, `L:${15 + i * 14}%`);
               return;
@@ -647,6 +1228,7 @@
       const swatch = document.createElement('div');
       swatch.className = 'harmony-swatch';
       swatch.style.background = applyCB(hex);
+      swatch.dataset.hex = hex;
       swatch.setAttribute('role', 'button'); swatch.setAttribute('tabindex', '0');
       swatch.title = `${hex.toUpperCase()} (click to copy)`;
       const rgb = hexToRgb(hex);
@@ -662,6 +1244,9 @@
       container.appendChild(swatch);
   }
 
+  // ============================================================
+  // Palette (expanded)
+  // ============================================================
   function initPalette() {
       document.getElementById('addToPalette')?.addEventListener('click', () => {
           const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
@@ -673,12 +1258,51 @@
           for (let i = 0; i < 6; i++) State.palette.push(hslToHex((baseH + (i * 60)) % 360, 60 + Math.random() * 30, 45 + Math.random() * 20));
           renderPalette(); saveState(); showToast('🎨 Palette generated', 'success');
       });
+      document.getElementById('shufflePalette')?.addEventListener('click', () => {
+          const locked = State.lockedSlots;
+          const unlocked = State.palette.filter((_, i) => !locked[i]);
+          const shuffled = unlocked.sort(() => Math.random() - 0.5);
+          let idx = 0;
+          State.palette = State.palette.map((c, i) => locked[i] ? c : shuffled[idx++]);
+          renderPalette(); saveState(); showToast('🔀 Shuffled', 'success');
+      });
+      document.getElementById('lockAllPalette')?.addEventListener('click', () => {
+          const allLocked = Object.keys(State.lockedSlots).length === State.palette.length;
+          State.lockedSlots = {};
+          if (!allLocked) State.palette.forEach((_, i) => State.lockedSlots[i] = true);
+          renderPalette(); saveState(); showToast(allLocked ? '🔓 Unlocked all' : '🔒 Locked all', 'success');
+      });
+      document.getElementById('fixPaletteContrast')?.addEventListener('click', () => {
+          if (State.palette.length < 2) return showToast('Need ≥2 colors', 'warning');
+          const sorted = [...State.palette].sort((a, b) => getRelativeLuminance(hexToRgb(a)) - getRelativeLuminance(hexToRgb(b)));
+          State.palette = sorted; renderPalette(); saveState(); showToast('♿ Sorted light → dark', 'success');
+      });
       document.getElementById('clearPalette')?.addEventListener('click', () => {
           if (State.palette.length === 0) return showToast('Empty', 'warning');
           State.palette = []; State.lockedSlots = {}; renderPalette(); saveState(); showToast('🗑️ Cleared', 'success');
       });
       document.getElementById('exportPalette')?.addEventListener('click', () => exportPalette(document.getElementById('paletteExportFormat')?.value || 'css'));
+      document.getElementById('savePalette')?.addEventListener('click', () => {
+          if (State.palette.length === 0) return showToast('Palette empty', 'warning');
+          const name = prompt('Palette name:', `Palette ${State.savedPalettes.length + 1}`);
+          if (!name) return;
+          State.savedPalettes.push({ name, colors: [...State.palette], date: Date.now() });
+          safeStorage.set('studio_saved_palettes', State.savedPalettes);
+          renderSavedPalettes(); showToast('💾 Saved', 'success');
+      });
+      document.getElementById('copyPaletteUrl')?.addEventListener('click', () => {
+          if (State.palette.length === 0) return showToast('Palette empty', 'warning');
+          const hash = '#p=' + State.palette.map(c => c.replace('#', '')).join('-');
+          const url = location.origin + location.pathname + hash;
+          copyToClipboard(url, 'Share URL');
+      });
       renderPalette();
+      renderSavedPalettes();
+      // Load from URL hash
+      if (location.hash.startsWith('#p=')) {
+          const colors = location.hash.slice(3).split('-').filter(c => /^[0-9a-f]{6}$/i.test(c)).map(c => '#' + c);
+          if (colors.length) { State.palette = colors; renderPalette(); saveState(); }
+      }
   }
 
   function renderPalette() {
@@ -688,13 +1312,14 @@
       State.palette.forEach((hex, index) => {
           const swatch = document.createElement('div');
           swatch.className = 'palette-swatch'; swatch.style.background = applyCB(hex);
+          swatch.draggable = true; swatch.dataset.index = index;
           const rgb = hexToRgb(hex); swatch.style.color = getRelativeLuminance(rgb) > 0.5 ? '#000' : '#fff';
           const isLocked = State.lockedSlots[index];
           swatch.innerHTML = `<button class="lock-btn ${isLocked ? 'locked' : ''}" title="${isLocked ? 'Unlock' : 'Lock'}">${isLocked ? '🔒' : '🔓'}</button><span class="swatch-label">${hex.toUpperCase()}</span><button class="remove-btn">×</button>`;
           swatch.addEventListener('click', (e) => {
               if (e.target.closest('.lock-btn') || e.target.closest('.remove-btn')) return;
               const picker = document.getElementById('mainPicker');
-              if (picker) { picker.value = hex; State.currentColor = hexToHsl(hex); updateAllDisplays(); }
+              if (picker) { picker.value = hex; State.currentColor = hexToHsl(hex); pushHistory(); updateAllDisplays(); }
           });
           swatch.querySelector('.lock-btn').addEventListener('click', (e) => {
               e.stopPropagation(); State.lockedSlots[index] = !State.lockedSlots[index];
@@ -711,9 +1336,59 @@
               });
               State.lockedSlots = newLocked; renderPalette(); saveState();
           });
+          // Drag & drop reorder
+          swatch.addEventListener('dragstart', (e) => { e.dataTransfer.effectAllowed = 'move'; swatch.classList.add('dragging'); });
+          swatch.addEventListener('dragend', () => { swatch.classList.remove('dragging'); document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over')); });
+          swatch.addEventListener('dragover', (e) => { e.preventDefault(); swatch.classList.add('drag-over'); });
+          swatch.addEventListener('dragleave', () => swatch.classList.remove('drag-over'));
+          swatch.addEventListener('drop', (e) => {
+              e.preventDefault(); swatch.classList.remove('drag-over');
+              const fromIdx = parseInt(e.dataTransfer.getData('text/plain'));
+              const toIdx = index;
+              if (fromIdx === toIdx || isNaN(fromIdx)) return;
+              const [moved] = State.palette.splice(fromIdx, 1);
+              State.palette.splice(toIdx, 0, moved);
+              const newLocked = {};
+              Object.keys(State.lockedSlots).forEach(k => {
+                  const ki = parseInt(k);
+                  let ni = ki;
+                  if (ki === fromIdx) ni = toIdx;
+                  else if (fromIdx < toIdx && ki > fromIdx && ki <= toIdx) ni = ki - 1;
+                  else if (fromIdx > toIdx && ki < fromIdx && ki >= toIdx) ni = ki + 1;
+                  if (State.lockedSlots[k]) newLocked[ni] = true;
+              });
+              State.lockedSlots = newLocked;
+              renderPalette(); saveState();
+          });
+          swatch.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', String(index)); });
           container.appendChild(swatch);
       });
   }
+
+  function renderSavedPalettes() {
+      const container = document.getElementById('savedPalettes');
+      if (!container) return;
+      if (State.savedPalettes.length === 0) { container.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;font-style:italic;margin:0;">No saved palettes yet.</p>'; return; }
+      container.innerHTML = '';
+      State.savedPalettes.forEach((sp, i) => {
+          const el = document.createElement('div');
+          el.className = 'saved-palette';
+          el.innerHTML = `<div class="saved-palette-bar">${sp.colors.map(c => `<span style="background:${c}"></span>`).join('')}</div>
+              <div class="saved-palette-name"><span>${escapeHtml(sp.name)}</span></div>
+              <div class="saved-palette-actions">
+                <button data-act="load">Load</button>
+                <button data-act="delete">Delete</button>
+              </div>`;
+          el.querySelector('[data-act="load"]').addEventListener('click', () => {
+              State.palette = [...sp.colors]; State.lockedSlots = {}; renderPalette(); saveState(); showToast('✓ Loaded', 'success');
+          });
+          el.querySelector('[data-act="delete"]').addEventListener('click', () => {
+              State.savedPalettes.splice(i, 1); safeStorage.set('studio_saved_palettes', State.savedPalettes); renderSavedPalettes();
+          });
+          container.appendChild(el);
+      });
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
   function exportPalette(format) {
       if (State.palette.length === 0) return showToast('Palette empty', 'warning');
@@ -731,10 +1406,19 @@
       } else if (format === 'json') {
           content = JSON.stringify({ palette: State.palette.map((hex, i) => ({ name: `Color ${i + 1}`, hex: hex.toUpperCase() })), generated: new Date().toISOString() }, null, 2);
           filename = 'palette.json'; mime = 'application/json';
+      } else if (format === 'svg') {
+          const sw = 80, gap = 10, w = State.palette.length * (sw + gap) - gap, h = sw;
+          content = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n` +
+              State.palette.map((hex, i) => `<rect x="${i * (sw + gap)}" y="0" width="${sw}" height="${h}" rx="8" fill="${hex.toUpperCase()}"/>`).join('\n') +
+              `\n</svg>`;
+          filename = 'palette.svg'; mime = 'image/svg+xml';
       }
       if (content) downloadFile(content, filename, mime);
   }
 
+  // ============================================================
+  // Gradient (expanded)
+  // ============================================================
   function initGradient() {
       document.getElementById('addGradientColor')?.addEventListener('click', () => {
           if (State.gradient.colors.length >= 6) return showToast('Max 6 stops', 'warning');
@@ -757,6 +1441,16 @@
           typeSelect.value = State.gradient.type;
           typeSelect.addEventListener('change', (e) => { State.gradient.type = e.target.value; renderGradient(); saveState(); });
       }
+      const easingSel = document.getElementById('gradientEasing');
+      if (easingSel) {
+          easingSel.value = State.gradient.easing || 'linear';
+          easingSel.addEventListener('change', (e) => { State.gradient.easing = e.target.value; renderGradient(); saveState(); });
+      }
+      const repSel = document.getElementById('gradientRepeating');
+      if (repSel) {
+          repSel.value = State.gradient.repeating ? 'yes' : 'no';
+          repSel.addEventListener('change', (e) => { State.gradient.repeating = e.target.value === 'yes'; renderGradient(); saveState(); });
+      }
       document.getElementById('copyGradient')?.addEventListener('click', () => {
           const css = document.getElementById('gradientCSS');
           if (css) copyToClipboard(css.textContent, 'Gradient CSS');
@@ -765,7 +1459,39 @@
           const css = document.getElementById('gradientCSS');
           if (css) downloadFile(css.textContent, 'gradient.css', 'text/css');
       });
+      document.getElementById('exportGradientSvg')?.addEventListener('click', () => {
+          const svg = buildGradientSvg();
+          downloadFile(svg, 'gradient.svg', 'image/svg+xml');
+      });
+      document.getElementById('presetGradient')?.addEventListener('click', () => {
+          const presets = [
+              ['#f59e0b', '#ec4899', '#8b5cf6'],
+              ['#06b6d4', '#3b82f6', '#6366f1'],
+              ['#10b981', '#84cc16', '#eab308'],
+              ['#ef4444', '#f97316', '#f59e0b'],
+              ['#1e293b', '#334155', '#64748b'],
+              ['#ec4899', '#f472b6', '#fbcfe8']
+          ];
+          const p = presets[Math.floor(Math.random() * presets.length)];
+          State.gradient.colors = [...p];
+          renderGradient(); saveState(); showToast('✨ Preset applied', 'success');
+      });
       renderGradient();
+  }
+
+  function buildGradientCss() {
+      const colors = State.gradient.colors.map(applyCB);
+      const type = State.gradient.type;
+      const angle = State.gradient.angle;
+      const easing = State.gradient.easing || 'linear';
+      const rep = State.gradient.repeating ? 'repeating-' : '';
+      let fn;
+      if (type === 'linear') fn = `${rep}linear-gradient(${angle}deg, ${colors.join(', ')})`;
+      else if (type === 'radial') fn = `${rep}radial-gradient(circle, ${colors.join(', ')})`;
+      else fn = `${rep}conic-gradient(from ${angle}deg, ${colors.join(', ')})`;
+      // Append easing as a CSS timing function via `in <easing>` syntax is not standard for gradients; we approximate
+      // by leaving the CSS as-is (easing is not part of the gradient function in CSS).
+      return fn;
   }
 
   function renderGradient() {
@@ -773,20 +1499,20 @@
       const cssOutput = document.getElementById('gradientCSS');
       const stopsContainer = document.getElementById('gradientStops');
       if (!preview || !cssOutput || !stopsContainer) return;
-      const colors = State.gradient.colors.map(applyCB);
-      let gradient;
-      if (State.gradient.type === 'linear') gradient = `linear-gradient(${State.gradient.angle}deg, ${colors.join(', ')})`;
-      else if (State.gradient.type === 'radial') gradient = `radial-gradient(circle, ${colors.join(', ')})`;
-      else gradient = `conic-gradient(from ${State.gradient.angle}deg, ${colors.join(', ')})`;
+      const gradient = buildGradientCss();
       preview.style.background = gradient;
       cssOutput.textContent = `background: ${gradient};`;
       stopsContainer.innerHTML = '';
       State.gradient.colors.forEach((color, index) => {
           const stop = document.createElement('div');
           stop.className = 'gradient-stop';
-          stop.innerHTML = `<input type="color" value="${color}" aria-label="Gradient color ${index + 1}"><button class="remove-stop" aria-label="Remove stop">×</button>`;
-          stop.querySelector('input').addEventListener('input', (e) => {
+          const pos = Math.round((index / (State.gradient.colors.length - 1)) * 100);
+          stop.innerHTML = `<input type="color" value="${color}" aria-label="Gradient color ${index + 1}"><input type="number" value="${pos}" min="0" max="100" aria-label="Stop position"><button class="remove-stop" aria-label="Remove stop">×</button>`;
+          stop.querySelector('input[type="color"]').addEventListener('input', (e) => {
               State.gradient.colors[index] = e.target.value; renderGradient(); saveState();
+          });
+          stop.querySelector('input[type="number"]').addEventListener('change', (e) => {
+              renderGradient(); saveState();
           });
           stop.querySelector('button').addEventListener('click', () => {
               if (State.gradient.colors.length <= 2) return showToast('Min 2 colors', 'warning');
@@ -796,6 +1522,26 @@
       });
   }
 
+  function buildGradientSvg() {
+      const colors = State.gradient.colors.map(applyCB);
+      const angle = State.gradient.angle;
+      const rad = (angle - 90) * Math.PI / 180;
+      const x1 = 50 - Math.cos(rad) * 50, y1 = 50 - Math.sin(rad) * 50;
+      const x2 = 50 + Math.cos(rad) * 50, y2 = 50 + Math.sin(rad) * 50;
+      const stops = colors.map((c, i) => `<stop offset="${i / (colors.length - 1) * 100}%" stop-color="${c}"/>`).join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="g" x1="${x1}%" y1="${y1}%" x2="${x2}%" y2="${y2}%">
+      ${stops}
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+</svg>`;
+  }
+
+  // ============================================================
+  // Contrast (extended)
+  // ============================================================
   function initContrast() {
       const fgPicker = document.getElementById('contrastFg');
       const bgPicker = document.getElementById('contrastBg');
@@ -858,6 +1604,10 @@
           if (fgInput) fgInput.value = hex.toUpperCase(); if (bgInput) bgInput.value = suggestedBg.toUpperCase();
           updateContrast(); saveState(); showToast('💡 Suggested accessible pair', 'success');
       });
+      document.getElementById('copyContrastCss')?.addEventListener('click', () => {
+          const css = `:root {\n  --fg: ${State.contrast.fg.toUpperCase()};\n  --bg: ${State.contrast.bg.toUpperCase()};\n}`;
+          copyToClipboard(css, 'CSS vars');
+      });
       updateContrast();
   }
 
@@ -873,11 +1623,11 @@
       const lighter = Math.max(fgLum, bgLum), darker = Math.min(fgLum, bgLum);
       const ratio = (lighter + 0.05) / (darker + 0.05);
       const apca = calculateAPCA(fgRgb, bgRgb);
-      preview.style.color = fg; preview.style.background = bg;
+      preview.style.color = applyCB(fg); preview.style.background = applyCB(bg);
       ratioDisplay.textContent = ratio.toFixed(2) + ':1';
       if (apcaDisplay) apcaDisplay.textContent = Math.abs(apca).toFixed(0) + ' Lc';
       if (polarityDisplay) polarityDisplay.textContent = fgLum < bgLum ? '🌙 Dark on Light' : '☀️ Light on Dark';
-      ratioDisplay.className = 'contrast-ratio ' + (ratio >= 7 ? 'pass-aaa' : ratio >= 4.5 ? 'pass-aa' : ratio >= 3 ? 'pass-aa-large' : 'fail');
+      ratioDisplay.className = 'ratio-value ' + (ratio >= 7 ? 'pass-aaa' : ratio >= 4.5 ? 'pass-aa' : ratio >= 3 ? 'pass-aa-large' : 'fail');
       const results = { 'AA-normal': ratio >= 4.5, 'AA-large': ratio >= 3, 'AAA-normal': ratio >= 7, 'AAA-large': ratio >= 4.5 };
       Object.keys(results).forEach(key => {
           const el = document.getElementById(`wcag-${key}`);
@@ -885,18 +1635,24 @@
       });
   }
 
+  // ============================================================
+  // Color Blindness (extended)
+  // ============================================================
   function initColorBlindness() {
       document.querySelectorAll('.colorblind-btn').forEach(btn => {
           btn.addEventListener('click', () => {
               document.querySelectorAll('.colorblind-btn').forEach(b => b.classList.remove('active'));
               btn.classList.add('active');
               State.colorBlindness = btn.dataset.type;
-              updateAllDisplays(); renderPalette(); renderGradient();
+              updateAllDisplays(); renderPalette(); renderGradient(); updateContrast(); updateRamps(); updateSvgPreview();
               showToast(`👁️ ${btn.textContent}`, 'info');
           });
       });
   }
 
+  // ============================================================
+  // History
+  // ============================================================
   let historyDebounce;
   function addToHistory(hex) {
       clearTimeout(historyDebounce);
@@ -925,28 +1681,688 @@
       });
   }
 
+  // ============================================================
+  // NEW: Shadow Studio
+  // ============================================================
+  function initShadow() {
+      const modeSel = document.getElementById('shadowMode');
+      const presetSel = document.getElementById('shadowPreset');
+      modeSel.value = State.shadow.mode;
+      presetSel.value = State.shadow.preset;
+      modeSel.addEventListener('change', (e) => { State.shadow.mode = e.target.value; renderShadow(); saveState(); });
+      presetSel.addEventListener('change', (e) => {
+          State.shadow.preset = e.target.value;
+          applyShadowPreset(e.target.value);
+          renderShadow(); saveState();
+      });
+      document.getElementById('addShadowLayer')?.addEventListener('click', () => {
+          if (State.shadow.layers.length >= 5) return showToast('Max 5 layers', 'warning');
+          State.shadow.layers.push({ x: 0, y: 4, blur: 8, spread: 0, color: '#000000', opacity: 0.2, inset: false });
+          renderShadow(); saveState();
+      });
+      document.getElementById('copyShadow')?.addEventListener('click', () => {
+          const css = document.getElementById('shadowCSS');
+          if (css) copyToClipboard(css.textContent, 'Shadow CSS');
+      });
+      renderShadow();
+  }
+
+  function applyShadowPreset(name) {
+      const P = {
+          soft: [{ x: 0, y: 4, blur: 12, spread: 0, color: '#000000', opacity: 0.15, inset: false }],
+          brutal: [{ x: 8, y: 8, blur: 0, spread: 0, color: '#000000', opacity: 1, inset: false }],
+          glow: [{ x: 0, y: 0, blur: 32, spread: 0, color: '#f59e0b', opacity: 0.6, inset: false }],
+          layered: [
+              { x: 0, y: 1, blur: 2, spread: 0, color: '#000000', opacity: 0.1, inset: false },
+              { x: 0, y: 4, blur: 8, spread: 0, color: '#000000', opacity: 0.12, inset: false },
+              { x: 0, y: 16, blur: 32, spread: 0, color: '#000000', opacity: 0.15, inset: false }
+          ],
+          neon: [
+              { x: 0, y: 0, blur: 8, spread: 0, color: '#ec4899', opacity: 0.8, inset: false },
+              { x: 0, y: 0, blur: 24, spread: 0, color: '#8b5cf6', opacity: 0.6, inset: false },
+              { x: 0, y: 0, blur: 48, spread: 0, color: '#3b82f6', opacity: 0.4, inset: false }
+          ]
+      };
+      if (P[name]) State.shadow.layers = JSON.parse(JSON.stringify(P[name]));
+      else if (name === 'custom') { /* keep current */ }
+  }
+
+  function renderShadow() {
+      const layersEl = document.getElementById('shadowLayers');
+      const chip = document.getElementById('shadowChip');
+      const chipText = document.getElementById('shadowChipText');
+      const cssOut = document.getElementById('shadowCSS');
+      if (!layersEl) return;
+      layersEl.innerHTML = '';
+      State.shadow.layers.forEach((layer, i) => {
+          const row = document.createElement('div');
+          row.className = 'shadow-layer';
+          row.innerHTML = `
+            <div class="control-box"><label>Color</label><input type="color" value="${layer.color}" data-k="color"></div>
+            <div class="control-box"><label>X</label><input type="number" value="${layer.x}" data-k="x" step="1"></div>
+            <div class="control-box"><label>Y</label><input type="number" value="${layer.y}" data-k="y" step="1"></div>
+            <div class="control-box"><label>Blur</label><input type="number" value="${layer.blur}" data-k="blur" step="1" min="0"></div>
+            <div class="control-box"><label>Spread</label><input type="number" value="${layer.spread}" data-k="spread" step="1"></div>
+            <div class="control-box"><label>Opacity</label><input type="number" value="${layer.opacity}" data-k="opacity" step="0.05" min="0" max="1"></div>
+            <button class="remove-stop" title="Remove layer">×</button>
+          `;
+          row.querySelectorAll('input').forEach(inp => {
+              inp.addEventListener('input', (e) => {
+                  const k = e.target.dataset.k;
+                  layer[k] = k === 'color' ? e.target.value : parseFloat(e.target.value);
+                  renderShadowPreview(); saveState();
+              });
+          });
+          row.querySelector('button').addEventListener('click', () => {
+              if (State.shadow.layers.length <= 1) return showToast('Min 1 layer', 'warning');
+              State.shadow.layers.splice(i, 1); renderShadow(); saveState();
+          });
+          layersEl.appendChild(row);
+      });
+      renderShadowPreview();
+      if (chipText) chipText.style.display = State.shadow.mode === 'text' ? '' : 'none';
+      if (chip) chip.style.display = State.shadow.mode === 'text' ? 'none' : '';
+  }
+
+  function shadowCssValue() {
+      return State.shadow.layers.map(l => {
+          const { r, g, b } = hexToRgb(l.color);
+          const col = `rgba(${r}, ${g}, ${b}, ${l.opacity})`;
+          if (State.shadow.mode === 'text') return `${l.x}px ${l.y}px ${l.blur}px ${col}`;
+          return `${l.inset ? 'inset ' : ''}${l.x}px ${l.y}px ${l.blur}px ${l.spread}px ${col}`;
+      }).join(', ');
+  }
+
+  function renderShadowPreview() {
+      const chip = document.getElementById('shadowChip');
+      const chipText = document.getElementById('shadowChipText');
+      const cssOut = document.getElementById('shadowCSS');
+      const val = shadowCssValue();
+      if (State.shadow.mode === 'text') {
+          if (chipText) chipText.style.textShadow = val;
+          if (cssOut) cssOut.textContent = `text-shadow: ${val};`;
+      } else {
+          if (chip) chip.style.boxShadow = val;
+          if (cssOut) cssOut.textContent = `box-shadow: ${val};`;
+      }
+  }
+
+  // ============================================================
+  // NEW: Glassmorphism
+  // ============================================================
+  function initGlass() {
+      const g = State.glass;
+      const bind = (id, key, valId, suffix = '') => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.value = g[key];
+          const valEl = document.getElementById(valId);
+          if (valEl) valEl.textContent = g[key] + suffix;
+          el.addEventListener('input', (e) => {
+              g[key] = parseFloat(e.target.value);
+              if (valEl) valEl.textContent = e.target.value + suffix;
+              renderGlass(); saveState();
+          });
+      };
+      bind('glassBlur', 'blur', 'glassBlurVal', 'px');
+      bind('glassSaturation', 'saturation', 'glassSatVal', '%');
+      bind('glassOpacity', 'opacity', 'glassOpVal', '%');
+      bind('glassBorder', 'border', 'glassBorderVal', '%');
+      bind('glassRadius', 'radius', 'glassRadiusVal', 'px');
+      const tint = document.getElementById('glassTint');
+      if (tint) {
+          tint.value = g.tint;
+          tint.addEventListener('input', (e) => { g.tint = e.target.value; renderGlass(); saveState(); });
+      }
+      document.getElementById('copyGlass')?.addEventListener('click', () => {
+          const css = document.getElementById('glassCSS');
+          if (css) copyToClipboard(css.textContent, 'Glass CSS');
+      });
+      renderGlass();
+  }
+
+  function renderGlass() {
+      const g = State.glass;
+      const card = document.getElementById('glassCard');
+      const cssOut = document.getElementById('glassCSS');
+      if (!card) return;
+      const { r, g: gg, b } = hexToRgb(g.tint);
+      const bg = `rgba(${r}, ${gg}, ${b}, ${g.opacity / 100})`;
+      const border = `rgba(${r}, ${gg}, ${b}, ${g.border / 100})`;
+      card.style.background = bg;
+      card.style.border = `1px solid ${border}`;
+      card.style.borderRadius = g.radius + 'px';
+      card.style.backdropFilter = `blur(${g.blur}px) saturate(${g.saturation}%)`;
+      card.style.webkitBackdropFilter = `blur(${g.blur}px) saturate(${g.saturation}%)`;
+      const css = `background: ${bg};
+border: 1px solid ${border};
+border-radius: ${g.radius}px;
+backdrop-filter: blur(${g.blur}px) saturate(${g.saturation}%);
+-webkit-backdrop-filter: blur(${g.blur}px) saturate(${g.saturation}%);`;
+      if (cssOut) cssOut.textContent = css;
+  }
+
+  // ============================================================
+  // NEW: Noise
+  // ============================================================
+  function initNoise() {
+      const n = State.noise;
+      const bind = (id, key, valId, fmt) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.value = n[key];
+          const valEl = document.getElementById(valId);
+          if (valEl) valEl.textContent = fmt ? fmt(n[key]) : n[key];
+          el.addEventListener('input', (e) => {
+              n[key] = parseFloat(e.target.value);
+              if (valEl) valEl.textContent = fmt ? fmt(e.target.value) : e.target.value;
+              renderNoise(); saveState();
+          });
+      };
+      bind('noiseBaseFreq', 'freq', 'noiseFreqVal');
+      bind('noiseOctaves', 'octaves', 'noiseOctVal');
+      bind('noiseSeed', 'seed', 'noiseSeedVal');
+      bind('noiseOpacity', 'opacity', 'noiseOpVal');
+      const blend = document.getElementById('noiseBlend');
+      if (blend) {
+          blend.value = n.blend;
+          blend.addEventListener('change', (e) => { n.blend = e.target.value; renderNoise(); saveState(); });
+      }
+      const bg = document.getElementById('noiseBg');
+      if (bg) {
+          bg.value = n.bg;
+          bg.addEventListener('input', (e) => { n.bg = e.target.value; renderNoise(); saveState(); });
+      }
+      document.getElementById('copyNoiseSvg')?.addEventListener('click', () => copyToClipboard(buildNoiseSvg(), 'Noise SVG'));
+      document.getElementById('copyNoiseCss')?.addEventListener('click', () => copyToClipboard(buildNoiseCss(), 'Noise CSS'));
+      document.getElementById('downloadNoiseSvg')?.addEventListener('click', () => downloadFile(buildNoiseSvg(), 'noise.svg', 'image/svg+xml'));
+      renderNoise();
+  }
+
+  function buildNoiseSvg() {
+      const n = State.noise;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+  <filter id="noise">
+    <feTurbulence type="fractalNoise" baseFrequency="${n.freq}" numOctaves="${n.octaves}" seed="${n.seed}" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <rect width="400" height="400" filter="url(#noise)" opacity="${n.opacity}"/>
+</svg>`;
+  }
+  function buildNoiseCss() {
+      const n = State.noise;
+      const svg = buildNoiseSvg();
+      const dataUri = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      return `background-color: ${n.bg};
+background-image: url("${dataUri}");
+background-size: 400px 400px;
+mix-blend-mode: ${n.blend};`;
+  }
+  function renderNoise() {
+      const stage = document.getElementById('noiseStage');
+      const cssOut = document.getElementById('noiseCSS');
+      if (!stage) return;
+      const n = State.noise;
+      const svg = buildNoiseSvg();
+      const dataUri = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      stage.style.background = `url("${dataUri}") ${n.bg}`;
+      stage.style.backgroundSize = '400px 400px';
+      stage.style.mixBlendMode = n.blend;
+      if (cssOut) cssOut.textContent = buildNoiseCss();
+  }
+
+  // ============================================================
+  // NEW: Ramps
+  // ============================================================
+  function initRamps() { updateRamps(); }
+
+  function updateRamps() {
+      const h = State.currentColor.h, s = State.currentColor.s, l = State.currentColor.l;
+      const shades = [], tints = [], tones = [];
+      for (let i = 0; i < 11; i++) {
+          shades.push(hslToHex(h, s, l * (1 - i / 10)));
+          tints.push(hslToHex(h, s, l + (100 - l) * (i / 10)));
+          tones.push(hslToHex(h, s * (1 - i / 10), l));
+      }
+      fillRamp('rampShades', shades);
+      fillRamp('rampTints', tints);
+      fillRamp('rampTones', tones);
+  }
+  function fillRamp(id, colors) {
+      const el = document.getElementById(id);
+      if (!el) return; el.innerHTML = '';
+      colors.forEach(hex => {
+          const s = document.createElement('div');
+          s.className = 'ramp-swatch'; s.style.background = applyCB(hex);
+          s.title = hex.toUpperCase() + ' (click to add)';
+          s.addEventListener('click', () => {
+              if (!State.palette.includes(hex)) { State.palette.push(hex); renderPalette(); saveState(); showToast('✓ Added ' + hex.toUpperCase(), 'success'); }
+              else showToast('Already in palette', 'warning');
+          });
+          el.appendChild(s);
+      });
+  }
+
+  // ============================================================
+  // NEW: SVG Generator
+  // ============================================================
+  function initSvg() {
+      const shape = document.getElementById('svgShape');
+      const size = document.getElementById('svgSize');
+      const fillMode = document.getElementById('svgFillMode');
+      const stroke = document.getElementById('svgStroke');
+      shape.value = State.svg.shape;
+      size.value = State.svg.size;
+      fillMode.value = State.svg.fillMode;
+      stroke.value = State.svg.stroke;
+      document.getElementById('svgSizeVal').textContent = State.svg.size;
+      document.getElementById('svgStrokeVal').textContent = State.svg.stroke;
+      shape.addEventListener('change', (e) => { State.svg.shape = e.target.value; updateSvgPreview(); });
+      size.addEventListener('input', (e) => { State.svg.size = parseInt(e.target.value); document.getElementById('svgSizeVal').textContent = e.target.value; updateSvgPreview(); });
+      fillMode.addEventListener('change', (e) => { State.svg.fillMode = e.target.value; updateSvgPreview(); });
+      stroke.addEventListener('input', (e) => { State.svg.stroke = parseInt(e.target.value); document.getElementById('svgStrokeVal').textContent = e.target.value; updateSvgPreview(); });
+      document.getElementById('copySvg')?.addEventListener('click', () => copyToClipboard(document.getElementById('svgCode').textContent, 'SVG'));
+      document.getElementById('downloadSvg')?.addEventListener('click', () => downloadFile(document.getElementById('svgCode').textContent, 'shape.svg', 'image/svg+xml'));
+      updateSvgPreview();
+  }
+
+  function buildSvg() {
+      const { shape, size, fillMode, stroke } = State.svg;
+      const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+      const c = applyCB(hex);
+      const sw = stroke;
+      let fill = c, strokeAttr = '';
+      if (fillMode === 'none') { fill = 'none'; strokeAttr = ` stroke="${c}" stroke-width="${sw || 2}"`; }
+      else if (fillMode === 'gradient') {
+          const stops = State.gradient.colors.map(applyCB);
+          const gradId = 'g' + Math.random().toString(36).slice(2, 8);
+          const stopTags = stops.map((col, i) => `<stop offset="${i / (stops.length - 1) * 100}%" stop-color="${col}"/>`).join('');
+          const defs = `<defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">${stopTags}</linearGradient></defs>`;
+          fill = `url(#${gradId})`;
+          strokeAttr = sw ? ` stroke="${c}" stroke-width="${sw}"` : '';
+          return { defs, body: shapeBody(shape, size, fill, strokeAttr), size };
+      }
+      if (sw && fillMode !== 'none') strokeAttr = ` stroke="${c}" stroke-width="${sw}"`;
+      return { defs: '', body: shapeBody(shape, size, fill, strokeAttr), size };
+  }
+  function shapeBody(shape, size, fill, strokeAttr) {
+      const half = size / 2;
+      const r = size * 0.4;
+      switch (shape) {
+          case 'circle': return `<circle cx="${half}" cy="${half}" r="${r}" fill="${fill}"${strokeAttr}/>`;
+          case 'square': return `<rect x="${size * 0.1}" y="${size * 0.1}" width="${size * 0.8}" height="${size * 0.8}" rx="${size * 0.12}" fill="${fill}"${strokeAttr}/>`;
+          case 'star': {
+              let pts = '';
+              for (let i = 0; i < 10; i++) {
+                  const rr = i % 2 === 0 ? r : r * 0.45;
+                  const a = -Math.PI / 2 + i * Math.PI / 5;
+                  pts += `${half + Math.cos(a) * rr},${half + Math.sin(a) * rr} `;
+              }
+              return `<polygon points="${pts.trim()}" fill="${fill}"${strokeAttr}/>`;
+          }
+          case 'blob': {
+              const k = r * 0.9;
+              return `<path d="M ${half - k} ${half} C ${half - k} ${half - k * 1.4}, ${half + k * 0.4} ${half - k * 1.6}, ${half + k * 0.6} ${half - k * 0.5} C ${half + k * 1.4} ${half - k * 0.3}, ${half + k * 1.2} ${half + k * 0.8}, ${half + k * 0.2} ${half + k * 0.9} C ${half - k * 0.8} ${half + k * 1.3}, ${half - k * 1.2} ${half + k * 0.4}, ${half - k} ${half} Z" fill="${fill}"${strokeAttr}/>`;
+          }
+          case 'wave': {
+              const w = size, h = size * 0.5;
+              return `<path d="M 0 ${h * 0.6} Q ${w * 0.25} ${h * 0.2} ${w * 0.5} ${h * 0.6} T ${w} ${h * 0.6} L ${w} ${h} L 0 ${h} Z" fill="${fill}"${strokeAttr}/>`;
+          }
+      }
+      return '';
+  }
+  function updateSvgPreview() {
+      const stage = document.getElementById('svgStage');
+      const codeEl = document.getElementById('svgCode');
+      if (!stage) return;
+      const { defs, body, size } = buildSvg();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${defs}${body}</svg>`;
+      stage.innerHTML = svg;
+      if (codeEl) codeEl.textContent = svg;
+  }
+
+  // ============================================================
+  // NEW: Image extractor (median-cut)
+  // ============================================================
+  function initExtractor() {
+      const zone = document.getElementById('imgDropZone');
+      const fileInput = document.getElementById('imgFileInput');
+      if (!zone || !fileInput) return;
+      zone.addEventListener('click', () => fileInput.click());
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', (e) => {
+          e.preventDefault(); zone.classList.remove('drag-over');
+          const file = e.dataTransfer.files[0]; if (file) handleImage(file);
+      });
+      fileInput.addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleImage(f); });
+      document.getElementById('addExtractedToPalette')?.addEventListener('click', () => {
+          if (State.extractedColors.length === 0) return showToast('No colors extracted', 'warning');
+          State.extractedColors.forEach(hex => { if (!State.palette.includes(hex)) State.palette.push(hex); });
+          renderPalette(); saveState(); showToast('✓ Added extracted colors', 'success');
+      });
+  }
+
+  function handleImage(file) {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+          const colors = extractPaletteFromImage(img, 8);
+          URL.revokeObjectURL(url);
+          State.extractedColors = colors;
+          renderExtractedColors(colors);
+          showToast(`🖼️ Extracted ${colors.length} colors`, 'success');
+      };
+      img.onerror = () => showToast('Could not load image', 'error');
+      img.src = url;
+  }
+
+  function extractPaletteFromImage(img, count) {
+      const canvas = document.createElement('canvas');
+      const size = 100;
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, size, size);
+      const data = ctx.getImageData(0, 0, size, size).data;
+      const pixels = [];
+      for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 128) continue;
+          pixels.push([data[i], data[i + 1], data[i + 2]]);
+      }
+      // Median-cut approximation: sort by dominant channel, take medians, quantize
+      function medianCut(pix, depth) {
+          if (pix.length <= 1 || depth === 0) return [averageColor(pix)];
+          let minR = 255, maxR = 0, minG = 255, maxG = 0, minB = 255, maxB = 0;
+          for (const [r, g, b] of pix) {
+              if (r < minR) minR = r; if (r > maxR) maxR = r;
+              if (g < minG) minG = g; if (g > maxG) maxG = g;
+              if (b < minB) minB = b; if (b > maxB) maxB = b;
+          }
+          const ranges = [maxR - minR, maxG - minG, maxB - minB];
+          const ch = ranges.indexOf(Math.max(...ranges));
+          pix.sort((a, b) => a[ch] - b[ch]);
+          const mid = Math.floor(pix.length / 2);
+          return [...medianCut(pix.slice(0, mid), depth - 1), ...medianCut(pix.slice(mid), depth - 1)];
+      }
+      function averageColor(pix) {
+          if (pix.length === 0) return [0, 0, 0];
+          let r = 0, g = 0, b = 0;
+          for (const [rr, gg, bb] of pix) { r += rr; g += gg; b += bb; }
+          return [Math.round(r / pix.length), Math.round(g / pix.length), Math.round(b / pix.length)];
+      }
+      const bits = Math.ceil(Math.log2(count));
+      const palette = medianCut(pixels, bits).map(([r, g, b]) => rgbToHex({ r, g, b }));
+      return [...new Set(palette)].slice(0, count);
+  }
+
+  function renderExtractedColors(colors) {
+      const container = document.getElementById('extractedColors');
+      if (!container) return; container.innerHTML = '';
+      colors.forEach(hex => {
+          const sw = document.createElement('div');
+          sw.className = 'extracted-swatch'; sw.style.background = hex; sw.title = hex.toUpperCase();
+          sw.addEventListener('click', () => {
+              const picker = document.getElementById('mainPicker');
+              if (picker) { picker.value = hex; State.currentColor = hexToHsl(hex); updateAllDisplays(); }
+          });
+          container.appendChild(sw);
+      });
+  }
+
+  // ============================================================
+  // NEW: Mesh gradient
+  // ============================================================
+  function initMesh() {
+      const g = State.mesh;
+      const sizeSel = document.getElementById('meshSize');
+      const blur = document.getElementById('meshBlur');
+      sizeSel.value = g.size; blur.value = g.blur;
+      document.getElementById('meshBlurVal').textContent = g.blur + 'px';
+      sizeSel.addEventListener('change', (e) => {
+          g.size = parseInt(e.target.value);
+          const cells = g.size * g.size;
+          while (g.colors.length < cells) g.colors.push(hslToHex(Math.random() * 360, 70, 55));
+          g.colors = g.colors.slice(0, cells);
+          renderMesh(); saveState();
+      });
+      blur.addEventListener('input', (e) => {
+          g.blur = parseInt(e.target.value);
+          document.getElementById('meshBlurVal').textContent = e.target.value + 'px';
+          renderMesh(); saveState();
+      });
+      document.getElementById('randomMesh')?.addEventListener('click', () => {
+          g.colors = g.colors.map(() => hslToHex(Math.random() * 360, 60 + Math.random() * 30, 45 + Math.random() * 25));
+          renderMesh(); saveState();
+      });
+      document.getElementById('copyMeshCss')?.addEventListener('click', () => {
+          copyToClipboard(document.getElementById('meshCSS').textContent, 'Mesh CSS');
+      });
+      renderMesh();
+  }
+
+  function renderMesh() {
+      const g = State.mesh;
+      const grid = document.getElementById('meshGrid');
+      const preview = document.getElementById('meshPreview');
+      const cssOut = document.getElementById('meshCSS');
+      if (!grid) return;
+      grid.style.gridTemplateColumns = `repeat(${g.size}, 1fr)`;
+      grid.innerHTML = '';
+      g.colors.forEach((c, i) => {
+          const inp = document.createElement('input');
+          inp.type = 'color'; inp.value = c;
+          inp.addEventListener('input', (e) => { g.colors[i] = e.target.value; renderMesh(); saveState(); });
+          grid.appendChild(inp);
+      });
+      // Approximate mesh with layered radial-gradients
+      const layers = g.colors.map((c, i) => {
+          const x = (i % g.size) / (g.size - 1) * 100;
+          const y = Math.floor(i / g.size) / (g.size - 1) * 100;
+          return `radial-gradient(circle at ${x}% ${y}%, ${applyCB(c)} 0%, transparent 60%)`;
+      });
+      const bg = layers.join(', ') + `, ${applyCB(g.colors[0])}`;
+      if (preview) { preview.style.background = bg; preview.style.filter = `blur(${g.blur}px)`; }
+      if (cssOut) cssOut.textContent = `background: ${bg};`;
+  }
+
+  // ============================================================
+  // NEW: Color Math
+  // ============================================================
+  function initMath() {
+      const a = document.getElementById('mathA'), b = document.getElementById('mathB');
+      const weight = document.getElementById('mathWeight');
+      const weightVal = document.getElementById('mathWeightVal');
+      const resultBar = document.getElementById('mathResultBar');
+      if (!a || !b) return;
+      const update = () => {
+          const w = weight.value / 100;
+          const ca = hexToRgb(a.value), cb = hexToRgb(b.value);
+          const mix = {
+              r: Math.round(ca.r * w + cb.r * (1 - w)),
+              g: Math.round(ca.g * w + cb.g * (1 - w)),
+              b: Math.round(ca.b * w + cb.b * (1 - w))
+          };
+          const hex = rgbToHex(mix);
+          resultBar.style.background = hex;
+          resultBar.textContent = hex.toUpperCase();
+          resultBar.dataset.hex = hex;
+          weightVal.textContent = weight.value + '%';
+      };
+      a.addEventListener('input', update); b.addEventListener('input', update); weight.addEventListener('input', update);
+      update();
+      document.getElementById('copyMathResult')?.addEventListener('click', () => copyToClipboard(resultBar.dataset.hex, 'Mixed color'));
+      document.getElementById('mathToPalette')?.addEventListener('click', () => {
+          const hex = resultBar.dataset.hex;
+          if (!State.palette.includes(hex)) { State.palette.push(hex); renderPalette(); saveState(); showToast('✓ Added', 'success'); }
+          else showToast('Already in palette', 'warning');
+      });
+      // Adjust
+      const adjL = document.getElementById('adjLight'), adjS = document.getElementById('adjSat'), adjH = document.getElementById('adjHue');
+      const adjLv = document.getElementById('adjLightVal'), adjSv = document.getElementById('adjSatVal'), adjHv = document.getElementById('adjHueVal');
+      const sync = () => { adjLv.textContent = adjL.value; adjSv.textContent = adjS.value; adjHv.textContent = adjH.value + '°'; };
+      [adjL, adjS, adjH].forEach(el => el.addEventListener('input', sync));
+      sync();
+      document.getElementById('applyAdjust')?.addEventListener('click', () => {
+          State.currentColor = {
+              h: (State.currentColor.h + parseInt(adjH.value) + 360) % 360,
+              s: Math.max(0, Math.min(100, State.currentColor.s + parseInt(adjS.value))),
+              l: Math.max(0, Math.min(100, State.currentColor.l + parseInt(adjL.value)))
+          };
+          pushHistory(); updateAllDisplays(); showToast('✓ Applied adjustment', 'success');
+      });
+      document.getElementById('resetAdjust')?.addEventListener('click', () => {
+          adjL.value = 0; adjS.value = 0; adjH.value = 0; sync();
+      });
+  }
+
+  // ============================================================
+  // NEW: Named Colors grid
+  // ============================================================
+  function initNamed() {
+      const grid = document.getElementById('namedGrid');
+      const search = document.getElementById('namedSearch');
+      if (!grid) return;
+      const render = (filter = '') => {
+          grid.innerHTML = '';
+          const f = filter.toLowerCase().trim();
+          Object.entries(CSS_NAMED).forEach(([name, hex]) => {
+              if (f && !name.includes(f)) return;
+              const item = document.createElement('div');
+              item.className = 'named-item';
+              item.innerHTML = `<span class="named-dot" style="background:${hex}"></span><span class="named-name">${name}</span>`;
+              item.title = `${name} — ${hex.toUpperCase()}`;
+              item.addEventListener('click', () => {
+                  const picker = document.getElementById('mainPicker');
+                  if (picker) { picker.value = hex; State.currentColor = hexToHsl(hex); pushHistory(); updateAllDisplays(); showToast(`✓ ${name}`, 'success'); }
+              });
+              grid.appendChild(item);
+          });
+      };
+      render();
+      search.addEventListener('input', (e) => render(e.target.value));
+  }
+
+  // ============================================================
+  // Keyboard shortcuts + Command palette
+  // ============================================================
   function setupKeyboardShortcuts() {
       document.addEventListener('keydown', (e) => {
           const tag = e.target.tagName;
-          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
+          const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable;
+          // Command palette
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); return; }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inField) { e.preventDefault(); undoPicker(); return; }
+          if (e.key === 'Escape') { closeCmd(); return; }
+          if (inField) return;
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === ' ') { e.preventDefault(); document.getElementById('randomColorBtn')?.click(); }
           else if (e.key === 'a' || e.key === 'A') { document.getElementById('addToPalette')?.click(); }
           else if (e.key === 'g' || e.key === 'G') { document.getElementById('generatePalette')?.click(); }
+          else if (e.key === 'e' || e.key === 'E') { document.getElementById('eyedropperBtn')?.click(); }
+          else if (e.key === 'c' || e.key === 'C') {
+              const hex = hslToHex(State.currentColor.h, State.currentColor.s, State.currentColor.l);
+              copyToClipboard(hex.toUpperCase(), 'Hex');
+          } else if (e.key === 'b' || e.key === 'B') {
+              const btns = document.querySelectorAll('.colorblind-btn');
+              const cur = [...btns].findIndex(b => b.classList.contains('active'));
+              btns[(cur + 1) % btns.length]?.click();
+          }
       });
   }
 
+  const CMD_ITEMS = [
+      { label: 'Color Picker', section: 'sec-picker', icon: '🎯' },
+      { label: 'Harmonies', section: 'sec-harmonies', icon: '🎭' },
+      { label: 'Palette Builder', section: 'sec-palette', icon: '🎨' },
+      { label: 'Gradient Generator', section: 'sec-gradient', icon: '🌈' },
+      { label: 'Shadow Studio', section: 'sec-shadow', icon: '🌑' },
+      { label: 'Glassmorphism', section: 'sec-glass', icon: '🧊' },
+      { label: 'Noise / Grain', section: 'sec-noise', icon: '🌫️' },
+      { label: 'Contrast Checker', section: 'sec-contrast', icon: '♿' },
+      { label: 'Color Blindness Simulator', section: 'sec-cb', icon: '👁️' },
+      { label: 'Tints, Shades & Tones', section: 'sec-ramps', icon: '🪜' },
+      { label: 'SVG Generator', section: 'sec-svg', icon: '🧩' },
+      { label: 'Extract from Image', section: 'sec-extract', icon: '🖼️' },
+      { label: 'Mesh Gradient', section: 'sec-mesh', icon: '🕸️' },
+      { label: 'Color Math', section: 'sec-math', icon: '🧮' },
+      { label: 'CSS Named Colors', section: 'sec-named', icon: '📛' },
+      { label: 'Recently Used', section: 'sec-history', icon: '🕐' },
+      { label: 'Keyboard Shortcuts', section: 'sec-shortcuts', icon: '⌨️' }
+  ];
+
+  function openCmd() {
+      const overlay = document.getElementById('cmdOverlay');
+      const input = document.getElementById('cmdInput');
+      overlay.classList.add('open');
+      input.value = ''; input.focus();
+      renderCmdList('');
+  }
+  function closeCmd() { document.getElementById('cmdOverlay')?.classList.remove('open'); }
+  function renderCmdList(filter) {
+      const list = document.getElementById('cmdList');
+      if (!list) return;
+      const f = filter.toLowerCase().trim();
+      list.innerHTML = '';
+      CMD_ITEMS.filter(it => !f || it.label.toLowerCase().includes(f)).forEach((it, i) => {
+          const el = document.createElement('div');
+          el.className = 'cmd-item' + (i === 0 ? ' active' : '');
+          el.innerHTML = `<span>${it.icon}</span><span>${it.label}</span>`;
+          el.addEventListener('click', () => {
+              closeCmd();
+              document.getElementById(it.section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          list.appendChild(el);
+      });
+  }
+  function initCmd() {
+      const overlay = document.getElementById('cmdOverlay');
+      const input = document.getElementById('cmdInput');
+      if (!overlay || !input) return;
+      input.addEventListener('input', (e) => renderCmdList(e.target.value));
+      input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+              const active = document.querySelector('.cmd-item.active');
+              if (active) active.click();
+          } else if (e.key === 'ArrowDown') {
+              const items = [...document.querySelectorAll('.cmd-item')];
+              const cur = items.findIndex(i => i.classList.contains('active'));
+              items.forEach(i => i.classList.remove('active'));
+              items[(cur + 1) % items.length]?.classList.add('active');
+              e.preventDefault();
+          } else if (e.key === 'ArrowUp') {
+              const items = [...document.querySelectorAll('.cmd-item')];
+              const cur = items.findIndex(i => i.classList.contains('active'));
+              items.forEach(i => i.classList.remove('active'));
+              items[(cur - 1 + items.length) % items.length]?.classList.add('active');
+              e.preventDefault();
+          }
+      });
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCmd(); });
+  }
+
+  // ============================================================
+  // Persistence
+  // ============================================================
   function saveState() {
       safeStorage.set('studio_palette', State.palette);
       safeStorage.set('studio_locked', State.lockedSlots);
       safeStorage.set('studio_history', State.history);
       safeStorage.set('studio_gradient', State.gradient);
       safeStorage.set('studio_contrast', State.contrast);
+      safeStorage.set('studio_shadow', State.shadow);
+      safeStorage.set('studio_glass', State.glass);
+      safeStorage.set('studio_noise', State.noise);
+      safeStorage.set('studio_mesh', State.mesh);
   }
 
+  // ============================================================
+  // Init
+  // ============================================================
   function initColorStudio() {
       initMainPicker(); initHarmonies(); initPalette(); initGradient();
       initContrast(); initColorBlindness(); renderHistory();
+      initShadow(); initGlass(); initNoise(); initRamps(); initSvg();
+      initExtractor(); initMesh(); initMath(); initNamed(); initCmd();
       setupKeyboardShortcuts();
   }
 
