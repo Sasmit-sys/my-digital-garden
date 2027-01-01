@@ -1,35 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sasmit Adhikari Logo">
   <title>Sasmit Adhikari</title>
-  <desc>Hand-drawn cursive S logo, theme-aware</desc>
+  <desc>Traditional cursive S, theme-aware</desc>
 
   <style>
     /* Light theme */
-    .s-stroke { fill: none; stroke: #2C3E35; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+    .s-stroke { fill: none; stroke: #2C3E35; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
     .s-dot    { fill: #D4A373; }
-    .s-flourish { fill: none; stroke: #D4A373; stroke-width: 2; stroke-linecap: round; opacity: 0.85; }
 
-    /* Dark theme — invert */
+    /* Dark theme */
     @media (prefers-color-scheme: dark) {
       .s-stroke { stroke: #D4A373; }
       .s-dot    { fill: #F5F0E8; }
-      .s-flourish { stroke: #F5F0E8; opacity: 0.7; }
     }
   </style>
 
-  <!-- Main cursive S — flowing hand-drawn curve -->
+  <!-- Traditional cursive S — like a handwriting practice sheet -->
   <path class="s-stroke"
-        d="M 74 26
-           C 72 18, 60 14, 48 16
-           C 34 18, 26 28, 26 40
-           C 26 52, 38 58, 52 60
-           C 68 62, 76 70, 74 80
-           C 72 90, 58 92, 44 88
-           C 32 85, 24 80, 22 76" />
+        d="M 28 34
+           C 28 22, 40 14, 52 14
+           C 66 14, 74 22, 74 32
+           C 74 40, 68 46, 58 48
+           C 48 50, 40 50, 36 50
+           C 44 50, 56 52, 66 58
+           C 76 64, 80 72, 76 80
+           C 72 88, 62 92, 50 92
+           C 38 92, 28 88, 24 82" />
 
-  <!-- Accent dot — signature mark -->
-  <circle class="s-dot" cx="78" cy="18" r="3" />
-
-  <!-- Subtle flourish underline -->
-  <path class="s-flourish"
-        d="M 30 94 Q 50 98 70 94" />
+  <!-- Accent dot — signature -->
+  <circle class="s-dot" cx="80" cy="20" r="2.5" />
 </svg>
