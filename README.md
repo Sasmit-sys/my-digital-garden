@@ -82,7 +82,7 @@ my-digital-garden/
 └── index.html         # Homepage
 
 
-##🤝 Contributing & Feedback
+## 🤝 Contributing & Feedback
 
 This is a personal project, but if you find a bug or have a suggestion for a new tool, feel free to open an issue or reach out!
 
