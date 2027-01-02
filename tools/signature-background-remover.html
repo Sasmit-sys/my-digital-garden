@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Signature Background Remover (हस्ताक्षर) | Sasmit Adhikari</title>
+    <meta name="description" content="Remove the background from a photo of your signature and download a transparent PNG. Free and private: the photo stays on your device.">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-primary: var(--bg-canvas);
+            --bg-secondary: var(--bg-card);
+            --border: var(--border-subtle);
+            --text-secondary: var(--text-muted);
+            --accent-light: rgba(212, 163, 115, 0.1);
+            --accent-glow: rgba(212, 163, 115, 0.3);
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: var(--shadow-sm);
+        }
+        *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+        html, body { overflow-x: clip; }
+        body { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; }
+        .tool-page { max-width: 900px; margin: 0 auto; overflow-x: clip; }
+        .page-head { margin-bottom: 20px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+        input, select, button, textarea { max-width: 100%; font-family: inherit; }
+
+        /* Cards */
+        .tool-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 16px; padding: 22px; margin-bottom: 20px;
+        }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 16px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 10px; flex-wrap: wrap;
+        }
+        .card-header h3 {
+            font-family: 'Newsreader', serif; font-size: 1.2rem;
+            font-weight: 600; color: var(--text-primary); margin: 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem; font-weight: 500;
+            letter-spacing: 0.05em; text-transform: uppercase;
+            color: var(--text-muted); background: var(--bg-canvas);
+            padding: 4px 10px; border-radius: 999px;
+        }
+
+        /* Upload zone */
+        .drop-zone {
+            border: 2px dashed var(--border-subtle);
+            border-radius: 12px; padding: 28px 20px;
+            text-align: center; cursor: pointer;
+            transition: var(--t); background: var(--bg-canvas);
+            position: relative;
+        }
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        .drop-zone-icon { font-size: 2.2rem; margin-bottom: 8px; }
+        .drop-zone-text {
+            font-size: 0.92rem; font-weight: 600;
+            color: var(--text-primary); margin-bottom: 4px;
+        }
+        .drop-zone-hint {
+            font-size: 0.78rem; color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .drop-zone input[type="file"] { display: none; }
+
+        .upload-actions {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            margin-top: 12px; justify-content: center;
+        }
+
+        /* Form */
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block; font-size: 0.82rem; font-weight: 500;
+            color: var(--text-muted); margin-bottom: 5px;
+        }
+        .form-group select, .form-group input[type="text"], .form-group input[type="number"] {
+            width: 100%; padding: 9px 11px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary);
+            font-size: 0.9rem; font-family: inherit;
+            transition: var(--t);
+        }
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none; border-color: var(--accent);
+        }
+
+        .range-row { display: flex; align-items: center; gap: 12px; }
+        .range-row input[type="range"] { flex: 1; }
+        .range-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem; color: var(--accent);
+            font-weight: 600; min-width: 52px; text-align: right;
+        }
+        input[type="range"] {
+            width: 100%; height: 6px;
+            background: var(--border-subtle);
+            border-radius: 3px; outline: none;
+            -webkit-appearance: none; appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 20px; height: 20px;
+            background: var(--accent); border-radius: 50%;
+            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px; height: 20px;
+            background: var(--accent); border-radius: 50%;
+            cursor: pointer; border: none;
+        }
+
+        /* Tabs */
+        .mini-tabs {
+            display: flex; gap: 4px; margin-bottom: 14px;
+            background: var(--bg-canvas); padding: 4px;
+            border-radius: 10px; flex-wrap: wrap;
+        }
+        .mini-tab {
+            flex: 1; min-width: 80px; padding: 7px 10px;
+            border: none; background: transparent;
+            color: var(--text-muted); font-weight: 600;
+            border-radius: 7px; cursor: pointer;
+            transition: var(--t); font-size: 0.78rem;
+            font-family: inherit; white-space: nowrap;
+        }
+        .mini-tab:hover { color: var(--text-primary); }
+        .mini-tab.active {
+            background: var(--accent); color: var(--accent-text);
+        }
+        .mini-panel { display: none; }
+        .mini-panel.active { display: block; }
+
+        /* Canvas preview */
+        .preview-wrap {
+            position: relative;
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 14px 0;
+            text-align: center;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .preview-canvas {
+            max-width: 100%;
+            max-height: 380px;
+            height: auto;
+            border-radius: 8px;
+            transition: background 0.25s ease;
+        }
+        .preview-canvas.checker {
+            background: repeating-conic-gradient(var(--border-subtle) 0 25%, transparent 0 50%) 50% / 16px 16px;
+        }
+        .preview-canvas.white { background: #ffffff; }
+        .preview-canvas.dark { background: #1a1a1a; }
+        .preview-canvas.paper { background: #f5f0e8; }
+        .preview-hint {
+            font-size: 0.72rem; color: var(--text-muted);
+            margin-top: 10px; font-family: 'JetBrains Mono', monospace;
+        }
+        .preview-empty {
+            color: var(--text-muted); font-size: 0.88rem;
+            font-style: italic;
+        }
+
+        /* Original preview */
+        .original-preview {
+            max-width: 100%; max-height: 200px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            margin: 8px 0;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 9px 16px; border-radius: 10px;
+            cursor: pointer; font-weight: 600;
+            font-size: 0.85rem; border: none;
+            font-family: inherit; transition: var(--t);
+            display: inline-flex; align-items: center; gap: 6px;
+            text-decoration: none; justify-content: center;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { box-shadow: 0 4px 14px var(--accent-glow); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+        .btn-ghost {
+            background: transparent; border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-small { padding: 6px 10px; font-size: 0.75rem; }
+        .btn-row {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .btn-row .btn { flex: 1 1 auto; min-width: 120px; }
+
+        /* Status message */
+        .msg {
+            font-weight: 600; color: var(--accent);
+            min-height: 1.4em; margin-top: 12px;
+            font-size: 0.85rem; text-align: center;
+        }
+        .msg.error { color: var(--danger); }
+        .msg.success { color: var(--success); }
+        .msg.warning { color: var(--warning); }
+
+        /* Progress */
+        .progress {
+            height: 4px; background: var(--border-subtle);
+            border-radius: 2px; overflow: hidden;
+            margin-top: 10px; display: none;
+        }
+        .progress.show { display: block; }
+        .progress-fill {
+            height: 100%; background: var(--accent);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        /* Crop modal */
+        .crop-modal {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: none; align-items: center;
+            justify-content: center; padding: 20px;
+        }
+        .crop-modal.open { display: flex; }
+        .crop-box {
+            background: var(--bg-card);
+            border-radius: 14px; padding: 20px;
+            max-width: 90vw; max-height: 90vh;
+            display: flex; flex-direction: column;
+            align-items: center; gap: 14px;
+            overflow: auto;
+        }
+        .crop-canvas-wrap {
+            position: relative; display: inline-block;
+            max-width: 100%; overflow: hidden;
+        }
+        .crop-canvas-wrap canvas {
+            display: block; max-width: 100%;
+            max-height: 70vh; height: auto;
+        }
+        .crop-overlay {
+            position: absolute; inset: 0;
+            cursor: crosshair;
+        }
+        .crop-selection {
+            position: absolute;
+            border: 2px solid var(--accent);
+            background: rgba(212, 163, 115, 0.15);
+            pointer-events: none;
+            display: none;
+        }
+        .crop-selection.show { display: block; }
+        .crop-instructions {
+            font-size: 0.82rem; color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* Info note */
+        .info-note {
+            margin-top: 16px; padding: 14px 16px;
+            background: var(--bg-canvas);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            font-size: 0.82rem; color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .info-note strong { color: var(--text-primary); }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent); color: var(--accent-text);
+            padding: 9px 18px; border-radius: 999px;
+            font-weight: 600; z-index: 10001;
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.3s ease;
+            pointer-events: none; font-size: 0.85rem;
+            max-width: 90vw; text-align: center;
+        }
+        .toast.error { background: var(--danger); }
+        .toast.success { background: var(--success); }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* Skeleton loader */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-canvas) 0%, var(--border-subtle) 50%, var(--bg-canvas) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s ease-in-out infinite;
+            border-radius: 8px;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Hidden input */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+        @media (max-width: 768px) {
+            .page-head h1 { font-size: 1.5rem; }
+            .tool-card { padding: 16px; }
+            .btn-row .btn { flex: 1 1 100%; }
+            .card-header { flex-direction: column; align-items: flex-start; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .001ms !important;
+                transition-duration: .001ms !important;
+            }
+            .skeleton { animation: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+    </header>
+
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>✍️ Signature Background Remover</h1>
+          <p>हस्ताक्षरको पृष्ठभूमि हटाउनुहोस् — Remove the background from a photo of your signature and download a transparent PNG.</p>
+          <div class="privacy-badge">🔒 100% Private. Your photo is never uploaded. All processing happens in your browser.</div>
+        </div>
+
+        <!-- ===== STEP 1: UPLOAD ===== -->
+        <div class="tool-card" id="uploadCard">
+          <div class="card-header">
+            <h3>📤 Upload Signature</h3>
+            <span class="badge">Step 1</span>
+          </div>
+          <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload or drop signature image">
+            <div class="drop-zone-icon">📸</div>
+            <div class="drop-zone-text">Drop image here, or click to browse</div>
+            <div class="drop-zone-hint">JPG · PNG · WebP · Max 10 MB</div>
+            <input type="file" id="fileInput" accept="image/*" capture="environment">
+          </div>
+          <div class="upload-actions">
+            <button class="btn btn-ghost btn-small" id="pasteBtn" type="button">📋 Paste from clipboard</button>
+            <button class="btn btn-ghost btn-small" id="cameraBtn" type="button">📷 Take photo</button>
+            <button class="btn btn-ghost btn-small" id="resetBtn" type="button" style="display:none;">🗑️ Reset</button>
+          </div>
+
+          <!-- Original preview -->
+          <div id="originalPreviewWrap" style="display:none; text-align:center; margin-top:14px;">
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;font-family:'JetBrains Mono',monospace;">Original image</div>
+            <img id="originalPreview" class="original-preview" alt="Original uploaded signature">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;" id="imageInfo"></div>
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn btn-ghost btn-small" id="cropBtn" type="button">✂️ Crop region</button>
+            </div>
+          </div>
+
+          <p class="msg" id="uploadMsg" role="status"></p>
+        </div>
+
+        <!-- ===== STEP 2: SETTINGS ===== -->
+        <div class="tool-card" id="settingsCard" style="display:none;">
+          <div class="card-header">
+            <h3>⚙️ Cleaning Settings</h3>
+            <span class="badge">Step 2</span>
+          </div>
+
+          <div class="mini-tabs" role="tablist">
+            <button class="mini-tab active" role="tab" aria-selected="true" data-mini-tab="basic" type="button">Basic</button>
+            <button class="mini-tab" role="tab" aria-selected="false" data-mini-tab="advanced" type="button">Advanced</button>
+            <button class="mini-tab" role="tab" aria-selected="false" data-mini-tab="preview" type="button">Preview</button>
+          </div>
+
+          <!-- Basic settings -->
+          <div class="mini-panel active" id="mini-basic">
+            <div class="form-group">
+              <label for="strength">Cleaning strength / सफाई शक्ति</label>
+              <div class="range-row">
+                <input type="range" id="strength" min="5" max="100" value="25">
+                <span class="range-value" id="strengthVal">25</span>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Higher = removes more (light pencil marks vanish). Lower = keeps faint ink.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="inkColor">Ink colour / मसीको रङ</label>
+              <select id="inkColor">
+                <option value="original">Original (keep as-is)</option>
+                <option value="0,0,0">Black (कालो)</option>
+                <option value="20,50,160">Blue (निलो)</option>
+                <option value="180,20,20">Red (रातो)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="invert">Mode</label>
+              <select id="invert">
+                <option value="auto">Auto-detect (recommended)</option>
+                <option value="dark">Dark ink on light paper</option>
+                <option value="light">Light ink on dark paper</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="padding">Padding / सीमा</label>
+              <select id="padding">
+                <option value="10">10 px (tight)</option>
+                <option value="20" selected>20 px (normal)</option>
+                <option value="40">40 px (loose)</option>
+                <option value="60">60 px (wide)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="despeckle">Despeckle (remove noise)</label>
+              <select id="despeckle">
+                <option value="0">Off</option>
+                <option value="1">Light</option>
+                <option value="2" selected>Medium</option>
+                <option value="3">Strong</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Advanced settings -->
+          <div class="mini-panel" id="mini-advanced">
+            <div class="form-group">
+              <label for="radius">Local window radius</label>
+              <div class="range-row">
+                <input type="range" id="radius" min="5" max="80" value="30">
+                <span class="range-value" id="radiusVal">30</span>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Larger = smoother; smaller = sharper but noisier.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="sharpen">Edge sharpen</label>
+              <select id="sharpen">
+                <option value="0">Off</option>
+                <option value="1" selected>Light</option>
+                <option value="2">Medium</option>
+                <option value="3">Strong</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="autoCrop">Auto-crop</label>
+              <select id="autoCrop">
+                <option value="on" selected>On (crop to signature)</option>
+                <option value="off">Off (keep full image)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="centerCanvas">Center on canvas</label>
+              <select id="centerCanvas">
+                <option value="on" selected>On</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bgMode">Background for preview</label>
+              <select id="bgMode">
+                <option value="checker" selected>Transparent (checkerboard)</option>
+                <option value="white">White paper</option>
+                <option value="dark">Dark background</option>
+                <option value="paper">Cream paper</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Preview options -->
+          <div class="mini-panel" id="mini-preview">
+            <div class="form-group">
+              <label for="previewBg">Preview background</label>
+              <select id="previewBg">
+                <option value="checker" selected>Transparent (checkerboard)</option>
+                <option value="white">White</option>
+                <option value="dark">Dark</option>
+                <option value="paper">Cream paper</option>
+              </select>
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.5;">
+              💡 Preview shows how the signature will look on different backgrounds. Transparent = checkerboard.
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STEP 3: PREVIEW ===== -->
+        <div class="tool-card" id="previewCard" style="display:none;">
+          <div class="card-header">
+            <h3>👁️ Preview</h3>
+            <span class="badge">Result</span>
+          </div>
+          <div class="preview-wrap">
+            <canvas id="previewCanvas" class="preview-canvas checker" aria-label="Result preview"></canvas>
+            <div class="preview-empty" id="previewEmpty">Upload a signature to see the preview</div>
+            <div class="preview-hint" id="previewHint"></div>
+          </div>
+          <div class="progress" id="progress"><div class="progress-fill" id="progressFill"></div></div>
+          <p class="msg" id="previewMsg" role="status"></p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="downloadBtn" type="button" disabled>📥 Download PNG</button>
+            <button class="btn btn-ghost" id="copyBtn" type="button" disabled>📋 Copy to clipboard</button>
+            <button class="btn btn-ghost" id="downloadJpgBtn" type="button" disabled>🖼️ Download JPG</button>
+          </div>
+        </div>
+
+        <div class="info-note">
+          <strong>💡 Tips for best results:</strong><br>
+          • Sign with a dark pen on plain white paper<br>
+          • Take a close photo with even lighting (no shadows)<br>
+          • If the result loses parts of the signature, lower the cleaning strength<br>
+          • If paper marks remain, increase the cleaning strength or despeckle<br>
+          • For colored paper, use "Auto-detect" mode — the tool will figure out the background color
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Crop modal -->
+<div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" aria-label="Crop signature region">
+  <div class="crop-box">
+    <div class="crop-canvas-wrap">
+      <canvas id="cropCanvas"></canvas>
+      <div class="crop-overlay" id="cropOverlay"></div>
+      <div class="crop-selection" id="cropSelection"></div>
+    </div>
+    <div class="crop-instructions">Drag to select the signature region</div>
+    <div class="btn-row" style="width:100%;">
+      <button class="btn btn-primary" id="cropApplyBtn" type="button">✂️ Apply crop</button>
+      <button class="btn btn-ghost" id="cropCancelBtn" type="button">Cancel</button>
+      <button class="btn btn-ghost" id="cropClearBtn" type="button">Clear selection</button>
+    </div>
+  </div>
+</div>
+
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
+
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
+
+<script>
+'use strict';
+
+// ============================================================
+// CONFIGURATION
+// ============================================================
+const CONFIG = {
+    maxFileSize: 10 * 1024 * 1024, // 10 MB
+    maxDimension: 1600,
+    debounceMs: 150,
+    settingsKey: 'sig_remover_settings_v2'
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const State = {
+    originalImage: null,          // { imageData, width, height }
+    croppedImage: null,           // { imageData, width, height }
+    processedImage: null,         // { imageData, width, height }
+    cropSelection: null,          // { x1, y1, x2, y2 } in canvas coords
+    processing: false,
+    debounceTimer: null
+};
+
+// ============================================================
+// UTILITIES
+// ============================================================
+const $ = id => document.getElementById(id);
+
+let toastTimer = null;
+function showToast(msg, type = 'info') {
+    if (toastTimer) clearTimeout(toastTimer);
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(20px)';
+        setTimeout(() => toast.remove(), 300);
+    }, 2500);
+}
+
+function showMsg(msg, type = '') {
+    const el = $('previewMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'msg' + (type ? ' ' + type : '');
+}
+
+function showUploadMsg(msg, type = '') {
+    const el = $('uploadMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'msg' + (type ? ' ' + type : '');
+}
+
+function showProgress(percent) {
+    const el = $('progress');
+    const fill = $('progressFill');
+    if (percent === null || percent === undefined) {
+        el.classList.remove('show');
+    } else {
+        el.classList.add('show');
+        fill.style.width = Math.round(percent) + '%';
+    }
+}
+
+// ============================================================
+// SETTINGS PERSISTENCE
+// ============================================================
+function loadSettings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(CONFIG.settingsKey) || '{}');
+        const fields = ['strength', 'inkColor', 'invert', 'padding', 'despeckle',
+                        'radius', 'sharpen', 'autoCrop', 'centerCanvas',
+                        'bgMode', 'previewBg'];
+        fields.forEach(f => {
+            if (saved[f] !== undefined) {
+                const el = $(f);
+                if (el) el.value = saved[f];
+            }
+        });
+    } catch (e) {}
+}
+
+function saveSettings() {
+    try {
+        const fields = ['strength', 'inkColor', 'invert', 'padding', 'despeckle',
+                        'radius', 'sharpen', 'autoCrop', 'centerCanvas',
+                        'bgMode', 'previewBg'];
+        const data = {};
+        fields.forEach(f => {
+            const el = $(f);
+            if (el) data[f] = el.value;
+        });
+        localStorage.setItem(CONFIG.settingsKey, JSON.stringify(data));
+    } catch (e) {}
+}
+
+// ============================================================
+// IMAGE LOADING
+// ============================================================
+async function handleFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        showUploadMsg('❌ Please choose an image file (JPG, PNG, WebP).', 'error');
+        return;
+    }
+    if (file.size > CONFIG.maxFileSize) {
+        showUploadMsg(`❌ File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Max ${CONFIG.maxFileSize / 1024 / 1024} MB.`, 'error');
+        return;
+    }
+
+    showUploadMsg('⏳ Loading image...', '');
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    try {
+        img.src = url;
+        await img.decode();
+
+        // Scale down if too large
+        const maxDim = CONFIG.maxDimension;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        // Do NOT paint white — preserve original (fixes old bug)
+        ctx.drawImage(img, 0, 0, w, h);
+        const imageData = ctx.getImageData(0, 0, w, h);
+
+        State.originalImage = { imageData, width: w, height: h };
+        State.croppedImage = { imageData, width: w, height: h };
+        State.cropSelection = null;
+
+        // Show original preview
+        const previewUrl = canvas.toDataURL('image/png');
+        $('originalPreview').src = previewUrl;
+        $('originalPreviewWrap').style.display = 'block';
+        $('imageInfo').textContent = `${img.width} × ${img.height} → ${w} × ${h} (${(file.size / 1024).toFixed(0)} KB)`;
+        $('resetBtn').style.display = 'inline-flex';
+
+        // Show settings + preview cards
+        $('settingsCard').style.display = 'block';
+        $('previewCard').style.display = 'block';
+
+        showUploadMsg('✅ Image loaded. Adjust settings below.', 'success');
+        setTimeout(() => { $('uploadMsg').textContent = ''; }, 2000);
+
+        // Process
+        scheduleRender();
+    } catch (err) {
+        showUploadMsg('❌ Could not open this image. Please try a JPG or PNG.', 'error');
+        console.error('Image load error:', err);
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+// ============================================================
+// PROCESSING — Sauvola binarization
+// ============================================================
+function scheduleRender() {
+    clearTimeout(State.debounceTimer);
+    State.debounceTimer = setTimeout(() => {
+        if (State.croppedImage) render();
+    }, CONFIG.debounceMs);
+}
+
+async function render() {
+    if (State.processing) return;
+    State.processing = true;
+    showProgress(0);
+
+    // Let UI update
+    await new Promise(r => setTimeout(r, 20));
+
+    try {
+        const img = State.croppedImage;
+        if (!img) {
+            State.processing = false;
+            showProgress(null);
+            return;
+        }
+
+        const { width: w, height: h, data: d } = img.imageData;
+        const total = w * h;
+
+        const strength = parseInt($('strength').value);
+        const radius = parseInt($('radius').value);
+        const despeckle = parseInt($('despeckle').value);
+        const sharpen = parseInt($('sharpen').value);
+        const invertMode = $('invert').value;
+        const inkColor = $('inkColor').value;
+        const autoCrop = $('autoCrop').value === 'on';
+        const centerCanvas = $('centerCanvas').value === 'on';
+        const padding = parseInt($('padding').value);
+
+        // Convert to grayscale
+        const gray = new Float32Array(total);
+        for (let p = 0; p < total; p++) {
+            const i = p * 4;
+            gray[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        }
+
+        // Auto-detect mode: if image is mostly dark, invert
+        let isInverted = false;
+        if (invertMode === 'auto') {
+            let sumGray = 0;
+            const samples = Math.min(total, 5000);
+            const step = Math.max(1, Math.floor(total / samples));
+            for (let p = 0; p < total; p += step) sumGray += gray[p];
+            const avg = sumGray / Math.ceil(total / step);
+            isInverted = avg < 128; // dark image = light ink on dark paper
+        } else if (invertMode === 'light') {
+            isInverted = true;
+        }
+
+        // If inverted, invert the gray values so "ink" is always darker than "paper"
+        const workGray = new Float32Array(total);
+        if (isInverted) {
+            for (let p = 0; p < total; p++) workGray[p] = 255 - gray[p];
+        } else {
+            workGray.set(gray);
+        }
+
+        // Integral images for fast box filter
+        const sum = new Float64Array((w + 1) * (h + 1));
+        const sumSq = new Float64Array((w + 1) * (h + 1));
+        for (let y = 0; y < h; y++) {
+            let row = 0, rowSq = 0;
+            for (let x = 0; x < w; x++) {
+                const p = y * w + x;
+                const v = workGray[p];
+                row += v;
+                rowSq += v * v;
+                sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row;
+                sumSq[(y + 1) * (w + 1) + x + 1] = sumSq[y * (w + 1) + x + 1] + rowSq;
+            }
+        }
+
+        // Sauvola binarization
+        // Local mean m, local std s. Threshold T = m * (1 + k * (s / R - 1))
+        // k = 0.2 (adjusts with strength), R = 128 (dynamic range)
+        const k = 0.05 + (strength / 100) * 0.25;
+        const R = 128;
+
+        const result = new ImageData(w, h);
+        const out = result.data;
+        const alpha = new Float32Array(total);
+
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const x1 = Math.max(0, x - radius);
+                const x2 = Math.min(w, x + radius + 1);
+                const y1 = Math.max(0, y - radius);
+                const y2 = Math.min(h, y + radius + 1);
+                const count = (x2 - x1) * (y2 - y1);
+
+                const s = sum[y2 * (w + 1) + x2] - sum[y1 * (w + 1) + x2] - sum[y2 * (w + 1) + x1] + sum[y1 * (w + 1) + x1];
+                const sq = sumSq[y2 * (w + 1) + x2] - sumSq[y1 * (w + 1) + x2] - sumSq[y2 * (w + 1) + x1] + sumSq[y1 * (w + 1) + x1];
+
+                const m = s / count;
+                const variance = Math.max(0, (sq / count) - m * m);
+                const stdDev = Math.sqrt(variance);
+
+                const threshold = m * (1 + k * (stdDev / R - 1));
+                const p = y * w + x;
+                const v = workGray[p];
+
+                // Soft alpha: 0 = background, 1 = ink
+                // If v < threshold, it's ink; distance determines opacity
+                if (v < threshold) {
+                    alpha[p] = Math.min(1, Math.max(0, (threshold - v) / (R * 0.5)));
+                } else {
+                    alpha[p] = 0;
+                }
+            }
+            if (y % 50 === 0) {
+                showProgress((y / h) * 100);
+                await new Promise(r => setTimeout(r, 0));
+            }
+        }
+
+        // Despeckle — remove isolated pixels
+        if (despeckle > 0) {
+            const neighborRadius = despeckle; // 1 = 1px, 2 = 2px, 3 = 3px
+            const alphaOut = new Float32Array(total);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const p = y * w + x;
+                    if (alpha[p] < 0.5) {
+                        alphaOut[p] = alpha[p];
+                        continue;
+                    }
+                    // Count neighbors with alpha > 0.3
+                    let neighbors = 0;
+                    let totalNeighbors = 0;
+                    for (let dy = -neighborRadius; dy <= neighborRadius; dy++) {
+                        for (let dx = -neighborRadius; dx <= neighborRadius; dx++) {
+                            if (dx === 0 && dy === 0) continue;
+                            const nx = x + dx, ny = y + dy;
+                            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                            totalNeighbors++;
+                            if (alpha[ny * w + nx] > 0.3) neighbors++;
+                        }
+                    }
+                    if (totalNeighbors > 0 && neighbors / totalNeighbors < 0.2) {
+                        // Isolated pixel — kill it
+                        alphaOut[p] = 0;
+                    } else {
+                        alphaOut[p] = alpha[p];
+                    }
+                }
+            }
+            alpha.set(alphaOut);
+        }
+
+        // Edge sharpening — thin out alpha edges
+        if (sharpen > 0) {
+            const factor = sharpen * 0.15;
+            const alphaOut = new Float32Array(total);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const p = y * w + x;
+                    let sumA = alpha[p] * 5;
+                    let weight = 5;
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            if (dx === 0 && dy === 0) continue;
+                            const nx = x + dx, ny = y + dy;
+                            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                            sumA += alpha[ny * w + nx];
+                            weight += 1;
+                        }
+                    }
+                    const avg = sumA / weight;
+                    const sharpened = alpha[p] + (alpha[p] - avg) * factor * 3;
+                    alphaOut[p] = Math.min(1, Math.max(0, sharpened));
+                }
+            }
+            alpha.set(alphaOut);
+        }
+
+        // Apply ink color and alpha
+        const inkRGB = inkColor !== 'original' ? inkColor.split(',').map(Number) : null;
+
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+
+        for (let p = 0; p < total; p++) {
+            const a = alpha[p];
+            if (a <= 0.01) continue;
+
+            const i = p * 4;
+            if (inkRGB) {
+                out[i] = inkRGB[0];
+                out[i + 1] = inkRGB[1];
+                out[i + 2] = inkRGB[2];
+            } else {
+                // Use original color, but if inverted, use the original gray as color
+                out[i] = d[i];
+                out[i + 1] = d[i + 1];
+                out[i + 2] = d[i + 2];
+            }
+            out[i + 3] = Math.round(a * 255);
+
+            if (a > 0.5) {
+                const x = p % w;
+                const y = Math.floor(p / w);
+                if (x < x0) x0 = x;
+                if (x > x1) x1 = x;
+                if (y < y0) y0 = y;
+                if (y > y1) y1 = y;
+            }
+        }
+
+        if (x1 < 0) {
+            State.processedImage = null;
+            State.processing = false;
+            showProgress(null);
+            showMsg('No signature found. Try lowering the cleaning strength, or use a darker pen.', 'warning');
+            $('previewEmpty').style.display = 'block';
+            $('previewCanvas').style.display = 'none';
+            $('downloadBtn').disabled = true;
+            $('copyBtn').disabled = true;
+            $('downloadJpgBtn').disabled = true;
+            return;
+        }
+
+        // Crop bounds
+        if (autoCrop) {
+            x0 = Math.max(0, x0 - padding);
+            y0 = Math.max(0, y0 - padding);
+            x1 = Math.min(w - 1, x1 + padding);
+            y1 = Math.min(h - 1, y1 + padding);
+        } else {
+            x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1;
+        }
+
+        const cropW = x1 - x0 + 1;
+        const cropH = y1 - y0 + 1;
+
+        // Create cropped result
+        const finalCanvas = document.createElement('canvas');
+        finalCanvas.width = cropW;
+        finalCanvas.height = cropH;
+        const finalCtx = finalCanvas.getContext('2d');
+        const finalData = new ImageData(cropW, cropH);
+
+        for (let y = 0; y < cropH; y++) {
+            for (let x = 0; x < cropW; x++) {
+                const srcP = ((y + y0) * w + (x + x0)) * 4;
+                const dstP = (y * cropW + x) * 4;
+                finalData.data[dstP] = out[srcP];
+                finalData.data[dstP + 1] = out[srcP + 1];
+                finalData.data[dstP + 2] = out[srcP + 2];
+                finalData.data[dstP + 3] = out[srcP + 3];
+            }
+        }
+
+        State.processedImage = { imageData: finalData, width: cropW, height: cropH };
+
+        // Draw to preview
+        const previewCanvas = $('previewCanvas');
+        previewCanvas.width = cropW;
+        previewCanvas.height = cropH;
+        const pctx = previewCanvas.getContext('2d');
+        pctx.putImageData(finalData, 0, 0);
+
+        // Update canvas class for background
+        const bg = $('previewBg').value;
+        previewCanvas.classList.remove('checker', 'white', 'dark', 'paper');
+        previewCanvas.classList.add(bg);
+
+        // Show
+        $('previewEmpty').style.display = 'none';
+        previewCanvas.style.display = 'block';
+        $('previewHint').textContent = `${cropW} × ${cropH} px`;
+        $('downloadBtn').disabled = false;
+        $('copyBtn').disabled = false;
+        $('downloadJpgBtn').disabled = false;
+        showMsg('');
+    } catch (e) {
+        console.error('Processing error:', e);
+        showMsg('Error processing image: ' + e.message, 'error');
+    } finally {
+        State.processing = false;
+        showProgress(null);
+    }
+}
+
+// ============================================================
+// CROP MODAL
+// ============================================================
+function openCropModal() {
+    if (!State.originalImage) return;
+    const modal = $('cropModal');
+    const canvas = $('cropCanvas');
+    const overlay = $('cropOverlay');
+    const selection = $('cropSelection');
+
+    canvas.width = State.originalImage.width;
+    canvas.height = State.originalImage.height;
+    canvas.getContext('2d').putImageData(State.originalImage.imageData, 0, 0);
+
+    // Reset selection
+    State.cropSelection = null;
+    selection.classList.remove('show');
+
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    // Wait for layout
+    setTimeout(setupCropInteraction, 50);
+}
+
+function setupCropInteraction() {
+    const overlay = $('cropOverlay');
+    const selection = $('cropSelection');
+    const canvas = $('cropCanvas');
+
+    let dragging = false;
+    let startX = 0, startY = 0;
+
+    const getCoords = (e) => {
+        const rect = overlay.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+        return { x: Math.max(0, Math.min(canvas.width, x)), y: Math.max(0, Math.min(canvas.height, y)) };
+    };
+
+    const updateSelection = () => {
+        if (!State.cropSelection) return;
+        const { x1, y1, x2, y2 } = State.cropSelection;
+        const rect = overlay.getBoundingClientRect();
+        const scaleX = rect.width / canvas.width;
+        const scaleY = rect.height / canvas.height;
+        selection.style.left = (Math.min(x1, x2) * scaleX) + 'px';
+        selection.style.top = (Math.min(y1, y2) * scaleY) + 'px';
+        selection.style.width = (Math.abs(x2 - x1) * scaleX) + 'px';
+        selection.style.height = (Math.abs(y2 - y1) * scaleY) + 'px';
+        selection.classList.add('show');
+    };
+
+    const onDown = (e) => {
+        dragging = true;
+        const { x, y } = getCoords(e);
+        startX = x; startY = y;
+        State.cropSelection = { x1: x, y1: y, x2: x, y2: y };
+        updateSelection();
+        e.preventDefault();
+    };
+    const onMove = (e) => {
+        if (!dragging) return;
+        const { x, y } = getCoords(e);
+        State.cropSelection.x2 = x;
+        State.cropSelection.y2 = y;
+        updateSelection();
+        e.preventDefault();
+    };
+    const onUp = () => {
+        dragging = false;
+        // Normalize selection (ensure x1 < x2, y1 < y2)
+        if (State.cropSelection) {
+            const s = State.cropSelection;
+            if (s.x1 > s.x2) [s.x1, s.x2] = [s.x2, s.x1];
+            if (s.y1 > s.y2) [s.y1, s.y2] = [s.y2, s.y1];
+        }
+    };
+
+    overlay.onmousedown = onDown;
+    overlay.onmousemove = onMove;
+    overlay.onmouseup = onUp;
+    overlay.ontouchstart = (e) => { onDown(e.touches[0]); };
+    overlay.ontouchmove = (e) => { onMove(e.touches[0]); e.preventDefault(); };
+    overlay.ontouchend = onUp;
+}
+
+function applyCrop() {
+    if (!State.originalImage || !State.cropSelection) {
+        showToast('Drag to select a region first', 'error');
+        return;
+    }
+    const s = State.cropSelection;
+    const x1 = Math.round(Math.min(s.x1, s.x2));
+    const y1 = Math.round(Math.min(s.y1, s.y2));
+    const x2 = Math.round(Math.max(s.x1, s.x2));
+    const y2 = Math.round(Math.max(s.y1, s.y2));
+
+    if (x2 - x1 < 10 || y2 - y1 < 10) {
+        showToast('Selection too small', 'error');
+        return;
+    }
+
+    const srcW = State.originalImage.width;
+    const cropW = x2 - x1;
+    const cropH = y2 - y1;
+    const cropped = new ImageData(cropW, cropH);
+
+    for (let y = 0; y < cropH; y++) {
+        for (let x = 0; x < cropW; x++) {
+            const srcP = ((y + y1) * srcW + (x + x1)) * 4;
+            const dstP = (y * cropW + x) * 4;
+            cropped.data[dstP] = State.originalImage.imageData.data[srcP];
+            cropped.data[dstP + 1] = State.originalImage.imageData.data[srcP + 1];
+            cropped.data[dstP + 2] = State.originalImage.imageData.data[srcP + 2];
+            cropped.data[dstP + 3] = State.originalImage.imageData.data[srcP + 3];
+        }
+    }
+
+    State.croppedImage = { imageData: cropped, width: cropW, height: cropH };
+    closeCropModal();
+    showToast('✂️ Cropped to ' + cropW + ' × ' + cropH, 'success');
+    scheduleRender();
+}
+
+function closeCropModal() {
+    $('cropModal').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+// ============================================================
+// DOWNLOAD / COPY
+// ============================================================
+function downloadImage(format) {
+    if (!State.processedImage) return;
+    const canvas = $('previewCanvas');
+    const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
+    const ext = format === 'jpg' ? 'jpg' : 'png';
+    const filename = `signature.${ext}`;
+
+    canvas.toBlob((blob) => {
+        if (!blob) {
+            showToast('Could not generate image', 'error');
+            return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`✅ Downloaded ${filename}`, 'success');
+    }, mimeType, format === 'jpg' ? 0.92 : undefined);
+}
+
+async function copyToClipboard() {
+    if (!State.processedImage) return;
+    const canvas = $('previewCanvas');
+    try {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        showToast('✅ Copied to clipboard', 'success');
+    } catch (e) {
+        showToast('Could not copy — try downloading instead', 'error');
+        console.error(e);
+    }
+}
+
+// ============================================================
+// RESET
+// ============================================================
+function reset() {
+    State.originalImage = null;
+    State.croppedImage = null;
+    State.processedImage = null;
+    State.cropSelection = null;
+
+    $('originalPreviewWrap').style.display = 'none';
+    $('settingsCard').style.display = 'none';
+    $('previewCard').style.display = 'none';
+    $('resetBtn').style.display = 'none';
+    $('uploadMsg').textContent = '';
+    $('previewMsg').textContent = '';
+    $('fileInput').value = '';
+    showProgress(null);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+    // Load saved settings
+    loadSettings();
+
+    // Update range values on load
+    $('strengthVal').textContent = $('strength').value;
+    $('radiusVal').textContent = $('radius').value;
+
+    // Drop zone
+    const dropZone = $('dropZone');
+    const fileInput = $('fileInput');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+        }
+    });
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) handleFile(file);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleFile(file);
+    });
+
+    // Paste from clipboard
+    $('pasteBtn').addEventListener('click', async () => {
+        try {
+            const items = await navigator.clipboard.read();
+            for (const item of items) {
+                const imageType = item.types.find(t => t.startsWith('image/'));
+                if (imageType) {
+                    const blob = await item.getType(imageType);
+                    const file = new File([blob], 'pasted-signature.' + imageType.split('/')[1], { type: imageType });
+                    handleFile(file);
+                    return;
+                }
+            }
+            showToast('No image found in clipboard', 'error');
+        } catch (e) {
+            showToast('Could not read clipboard — paste manually', 'error');
+        }
+    });
+
+    // Camera capture
+    $('cameraBtn').addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.capture = 'environment';
+        input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+        input.click();
+    });
+
+    // Reset
+    $('resetBtn').addEventListener('click', reset);
+
+    // Crop
+    $('cropBtn').addEventListener('click', openCropModal);
+    $('cropApplyBtn').addEventListener('click', applyCrop);
+    $('cropCancelBtn').addEventListener('click', closeCropModal);
+    $('cropClearBtn').addEventListener('click', () => {
+        State.cropSelection = null;
+        $('cropSelection').classList.remove('show');
+    });
+    $('cropModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeCropModal();
+    });
+
+    // Mini tabs
+    document.querySelectorAll('.mini-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.mini-tab').forEach(t => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.mini-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            document.getElementById('mini-' + tab.dataset.miniTab).classList.add('active');
+        });
+    });
+
+    // Range inputs
+    $('strength').addEventListener('input', (e) => {
+        $('strengthVal').textContent = e.target.value;
+        scheduleRender();
+        saveSettings();
+    });
+    $('radius').addEventListener('input', (e) => {
+        $('radiusVal').textContent = e.target.value;
+        scheduleRender();
+        saveSettings();
+    });
+
+    // Other settings
+    ['inkColor', 'invert', 'padding', 'despeckle', 'sharpen', 'autoCrop', 'centerCanvas', 'bgMode'].forEach(id => {
+        const el = $(id);
+        if (el) {
+            el.addEventListener('change', () => {
+                scheduleRender();
+                saveSettings();
+            });
+        }
+    });
+
+    // Preview background (doesn't need reprocessing)
+    $('previewBg').addEventListener('change', (e) => {
+        const canvas = $('previewCanvas');
+        canvas.classList.remove('checker', 'white', 'dark', 'paper');
+        canvas.classList.add(e.target.value);
+        saveSettings();
+    });
+
+    // Download buttons
+    $('downloadBtn').addEventListener('click', () => downloadImage('png'));
+    $('downloadJpgBtn').addEventListener('click', () => downloadImage('jpg'));
+    $('copyBtn').addEventListener('click', copyToClipboard);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'o') {
+            e.preventDefault();
+            fileInput.click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+            e.preventDefault();
+            if (State.processedImage) downloadImage('png');
+        }
+        if (e.key === 'Escape') {
+            if ($('cropModal').classList.contains('open')) closeCropModal();
+        }
+        // Paste image from clipboard
+        if ((e.ctrlKey || e.metaKey) && e.key === 'v' && e.target === document.body) {
+            $('pasteBtn').click();
+        }
+    });
+
+    // Also listen for paste on the document
+    document.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+            if (item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) handleFile(file);
+                return;
+            }
+        }
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+</script>
+</body>
+</html>
