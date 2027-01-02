@@ -80,3 +80,8 @@ my-digital-garden/
 ├── robots.txt         # Search engine crawling rules (blocks AI scrapers)
 ├── sitemap.xml        # Auto-generated sitemap for Google Search Console
 └── index.html         # Homepage
+
+
+🤝 Contributing & Feedback
+This is a personal project, but if you find a bug or have a suggestion for a new tool, feel free to open an issue or reach out!
+© 2027 Sasmit Adhikari. All rights reserved.
