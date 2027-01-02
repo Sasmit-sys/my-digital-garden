@@ -13,7 +13,7 @@ display_url: https://sasmitadhikari.com.np
 logo_url: https://sasmitadhikari.com.np/favicon.svg
 
 # ==========================================
-# MEDIA (unchanged — your manifests depend on this)
+# MEDIA
 # ==========================================
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
@@ -61,7 +61,7 @@ collections:
           - { label: "Profile Photo (Avatar)", name: "profile_photo", widget: "image", required: false, hint: "Shown in the sidebar and mobile header" }
 
   # ==========================================
-  # 3. CATEGORIES
+  # 3. CATEGORIES (FIXED: Added slug field)
   # ==========================================
   - name: "categories"
     label: "🏷️ Categories"
@@ -73,38 +73,38 @@ collections:
     format: "frontmatter"
     sortable_fields: ["title"]
     fields:
-      - { label: "Category Name", name: "title", widget: "string" }
+      # 👇 CRITICAL FIX: This field is required for the Notes dropdown to work 👇
+      - { label: "Slug", name: "slug", widget: "string", hint: "URL-friendly name (e.g., science-tech). Used by Notes to link categories." }
+      - { label: "Category Name", name: "title", widget: "string", required: true }
       - { label: "Description", name: "description", widget: "text", required: false }
 
   # ==========================================
-  # 4. NOTES (Markdown + frontmatter)
-  # ==========================================
-  # NOTE: The "slug" field is preserved — your motto-manifest.json
-  # and gallery-manifest.json read it. Do NOT remove it.
+  # 4. NOTES (FIXED: Auto-filename from Title)
   # ==========================================
   - name: "notes"
     label: "📝 Notes"
     folder: "content/notes"
     create: true
-    slug: "{{slug}}"
+    slug: "{{title}}" # 👇 CRITICAL FIX: Auto-generates filename so it never breaks
     identifier_field: "title"
     extension: "md"
     format: "frontmatter"
     summary: "{{title}} ({{category}})"
     sortable_fields: ["date", "title"]
     fields:
-      - label: "Slug"
+      - label: "URL Slug"
         name: "slug"
         widget: "string"
-        hint: "URL-friendly name (e.g., gopigeet). Becomes the filename AND is read by manifests."
-      - { label: "Title", name: "title", widget: "string" }
-      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+        required: false
+        hint: "Optional. If empty, the system uses the filename."
+      - { label: "Title", name: "title", widget: "string", required: true }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: true }
       - label: "Category"
         name: "category"
         widget: "relation"
         collection: "categories"
-        value_field: "slug"
-        search_fields: ["title", "slug"]
+        value_field: "slug" # 👇 Now correctly links to the slug field we added above
+        search_fields: ["slug", "title"]
         display_fields: ["title"]
         required: false
       - { label: "Excerpt", name: "excerpt", widget: "text", required: false }
@@ -112,13 +112,13 @@ collections:
       - { label: "Content", name: "body", widget: "markdown" }
 
   # ==========================================
-  # 5. GALLERY (Photos + Videos)
+  # 5. GALLERY (FIXED: Auto-filename)
   # ==========================================
   - name: "gallery"
     label: "🖼️ Gallery"
     folder: "content/gallery"
     create: true
-    slug: "{{slug}}"
+    slug: "{{title}}"
     identifier_field: "title"
     extension: "md"
     format: "frontmatter"
@@ -128,33 +128,30 @@ collections:
       - { label: "Photos", field: "type", pattern: "photo" }
       - { label: "Videos", field: "type", pattern: "video" }
     fields:
-      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Title", name: "title", widget: "string", required: true }
       - { label: "Type", name: "type", widget: "select", options: ["photo", "video"], default: "photo" }
       - { label: "Description", name: "description", widget: "text", required: false }
       - { label: "Image", name: "image", widget: "image", required: false, hint: "Required for photo type" }
       - { label: "YouTube URL", name: "video_url", widget: "string", required: false, hint: "e.g., https://youtube.com/watch?v=..." }
-      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: true }
 
   # ==========================================
-  # 6. TOOLS
-  # ==========================================
-  # FIXED: "body" was markdown (rendered, not editable as HTML).
-  # Now "html_content" is a code widget — you can paste raw HTML.
+  # 6. TOOLS (FIXED: Auto-filename + Code widgets)
   # ==========================================
   - name: "tools"
     label: "🛠️ Tools"
     folder: "content/tools"
     create: true
-    slug: "{{slug}}"
+    slug: "{{title}}"
     identifier_field: "title"
     extension: "md"
     format: "frontmatter"
     summary: "{{title}}"
     sortable_fields: ["title"]
     fields:
-      - { label: "Tool Name", name: "title", widget: "string" }
+      - { label: "Tool Name", name: "title", widget: "string", required: true }
       - { label: "Icon (Emoji)", name: "icon", widget: "string", hint: "e.g., 🎨, 📐, 🔬" }
-      - { label: "Description", name: "description", widget: "text" }
+      - { label: "Description", name: "description", widget: "text", required: true }
       - label: "HTML Content"
         name: "html_content"
         widget: "code"
