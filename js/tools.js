@@ -132,7 +132,7 @@ const HTML_TOOLS_META = {
         keywords: ['color', 'color picker', 'oklch', 'palette', 'palette generator', 'color harmonies', 'gradient', 'gradient generator', 'box shadow', 'glassmorphism', 'noise', 'grain', 'svg generator', 'contrast checker', 'wcag', 'apca', 'accessibility', 'a11y', 'color blindness', 'color blender', 'css', 'design']
     },
     'pdf-toolkit.html': {
-        title: 'Privacy-First PDF Toolkit',
+        title: 'Privacy-First PDF Toolkit — Merge, Split, Redact, OCR, Compress & More',
         icon: '🛡️',
             description: '100% client-side PDF toolkit: merge, split, redact, OCR, compress, rotate, extract text, extract images, convert to images, watermark, page numbers. Your documents never leave your browser.',
     keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'compress', 'rotate', 'watermark', 'extract', 'images', 'page numbers', 'privacy', 'toolkit', 'document', 'client-side']
