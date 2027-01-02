@@ -39,7 +39,7 @@ const TOOLS_LIST = [
     'nepali-number-to-words.html',
     'image-compressor.html',
     'image-resizer-converter.html',
-    'youtube-thumbnail-downloader.html',
+    'media-thumbnail-downloader.html',
     'color-studio.html'
 ];
 
