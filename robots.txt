@@ -79,7 +79,7 @@ Disallow: /
 # Blocking it stops AI training BUT also breaks link previews.
 # If you want link previews, use meta-externalagent instead (AI-only).
 
-User-agent: FacebookBot
+User-agent: 
 Disallow: /
 
 User-agent: meta-externalagent
