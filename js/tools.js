@@ -60,10 +60,10 @@ const HTML_TOOLS_META = {
         keywords: ['age', 'calculator', 'nepali', 'bs', 'ad', 'birthday', 'zodiac']
     },
     'qr-generator.html': {
-        title: 'Free QR Code Generator',
+        title: 'QR Code Generator — Custom QR Codes with Logo, Gradients & More',
         icon: '🔳',
-        description: 'Generate beautiful, customizable QR codes for URLs, text, emails, and WiFi.',
-        keywords: ['qr', 'code', 'generator', 'url', 'text', 'wifi']
+        description: 'Generate beautiful QR codes for URLs, WiFi, vCards, events, geo locations, and more. Logo overlay, gradients, SVG/PNG export — 100% client-side, works offline.',
+        keywords: ['qr', 'code', 'generator', 'url', 'wifi', 'vcard', 'logo', 'svg', 'png', 'gradient', 'custom', 'free', 'offline']
     },
     'ad-bs-converter.html': {
         title: 'BS to AD Date Converter',
