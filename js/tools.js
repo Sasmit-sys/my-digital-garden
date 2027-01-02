@@ -134,8 +134,8 @@ const HTML_TOOLS_META = {
     'pdf-toolkit.html': {
         title: 'Privacy-First PDF Toolkit',
         icon: '🛡️',
-        description: 'Merge, split, redact, and OCR PDFs. 100% client-side, zero uploads.',
-        keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'privacy', 'toolkit', 'document']
+            description: '100% client-side PDF toolkit: merge, split, redact, OCR, compress, rotate, extract text, extract images, convert to images, watermark, page numbers. Your documents never leave your browser.',
+    keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'compress', 'rotate', 'watermark', 'extract', 'images', 'page numbers', 'privacy', 'toolkit', 'document', 'client-side']
     },
     'citizenship-pdf-maker.html': {
         title: 'Citizenship PDF Maker (नागरिकता)',
