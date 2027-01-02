@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Media Thumbnail Downloader | Sasmit Adhikari</title>
+    <meta name="description" content="Download thumbnails from YouTube, Vimeo, and Dailymotion in all available resolutions. Batch mode, preview, favorites, history — 100% client-side.">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-primary: var(--bg-canvas);
+            --bg-secondary: var(--bg-card);
+            --border: var(--border-subtle);
+            --text-secondary: var(--text-muted);
+            --accent-light: rgba(212, 163, 115, 0.1);
+            --accent-glow: rgba(212, 163, 115, 0.3);
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: var(--shadow-sm);
+        }
+        *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+        html, body { overflow-x: clip; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tool-page { max-width: 1100px; margin: 0 auto; overflow-x: clip; }
+        .page-head { margin-bottom: 20px; }
+        .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
+        .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-primary); margin-top: 12px;
+        }
+        input, select, button, textarea { max-width: 100%; font-family: inherit; }
+
+        /* Tabs */
+        .tool-tabs {
+            display: flex; gap: 6px; margin-bottom: 20px;
+            background: var(--bg-canvas); padding: 6px;
+            border-radius: 12px; flex-wrap: wrap;
+        }
+        .tool-tab {
+            flex: 1; min-width: 110px; padding: 10px;
+            border: none; background: transparent; color: var(--text-muted);
+            font-weight: 600; border-radius: 8px; cursor: pointer;
+            transition: var(--t); font-size: 0.85rem; font-family: inherit;
+            white-space: nowrap; display: inline-flex;
+            align-items: center; justify-content: center; gap: 6px;
+        }
+        .tool-tab:hover { color: var(--text-primary); }
+        .tool-tab.active {
+            background: var(--accent); color: var(--accent-text);
+            box-shadow: var(--shadow-sm);
+        }
+        .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards */
+        .tool-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 16px; padding: 24px; margin-bottom: 20px;
+        }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 18px; padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 10px; flex-wrap: wrap;
+        }
+        .card-header h3 {
+            font-family: 'Newsreader', serif; font-size: 1.2rem;
+            font-weight: 600; color: var(--text-primary); margin: 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem; font-weight: 500;
+            letter-spacing: 0.05em; text-transform: uppercase;
+            color: var(--text-muted); background: var(--bg-canvas);
+            padding: 4px 10px; border-radius: 999px;
+        }
+
+        /* URL input */
+        .url-input-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .url-input-wrap { flex: 1; min-width: 260px; position: relative; }
+        .url-input {
+            width: 100%; padding: 12px 44px 12px 16px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary); font-size: 0.92rem;
+            font-family: inherit; transition: var(--t);
+        }
+        .url-input:focus { outline: none; border-color: var(--accent); }
+        .url-input::placeholder { color: var(--text-muted); }
+        .url-paste-btn {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            background: transparent; border: 1px solid var(--border-subtle);
+            color: var(--text-muted); padding: 5px 9px; border-radius: 7px;
+            font-size: 0.72rem; font-weight: 600; cursor: pointer;
+            transition: var(--t); font-family: inherit;
+        }
+        .url-paste-btn:hover {
+            background: var(--accent); color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .url-clear-btn {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            background: transparent; border: none; color: var(--text-muted);
+            width: 28px; height: 28px; border-radius: 6px;
+            cursor: pointer; font-size: 0.9rem;
+            display: none; align-items: center; justify-content: center;
+            transition: var(--t);
+        }
+        .url-clear-btn.show { display: flex; }
+        .url-clear-btn:hover { background: var(--danger); color: #fff; }
+        .url-input.has-value { padding-right: 82px; }
+        .url-input.has-value + .url-paste-btn { display: none; }
+
+        .btn {
+            padding: 10px 18px; border-radius: 10px; cursor: pointer;
+            font-weight: 600; font-size: 0.88rem; border: none;
+            font-family: inherit; transition: var(--t);
+            display: inline-flex; align-items: center; gap: 6px;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover { box-shadow: 0 4px 14px var(--accent-glow); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-small { padding: 7px 12px; font-size: 0.78rem; border-radius: 8px; }
+        .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .btn-danger:hover { background: #dc2626; }
+
+        /* Status */
+        .status-msg {
+            margin-top: 12px; padding: 10px 14px;
+            border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+            display: none;
+        }
+        .status-msg.show { display: block; animation: fadeIn 0.3s ease; }
+        .status-msg.error { background: rgba(239, 68, 68, 0.08); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .status-msg.success { background: rgba(22, 163, 74, 0.08); color: var(--success); border: 1px solid rgba(22, 163, 74, 0.3); }
+        .status-msg.info { background: var(--bg-canvas); color: var(--accent); border: 1px solid var(--border-subtle); }
+
+        /* Video info */
+        .video-info {
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
+            display: none; gap: 14px; flex-wrap: wrap; align-items: center;
+        }
+        .video-info.show { display: flex; animation: fadeIn 0.3s ease; }
+        .video-info-thumb {
+            width: 80px; height: 45px; border-radius: 6px;
+            background: var(--bg-card); overflow: hidden; flex-shrink: 0;
+        }
+        .video-info-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .video-info-text { flex: 1; min-width: 180px; }
+        .video-info-title {
+            font-weight: 600; color: var(--text-primary);
+            font-size: 0.92rem; margin-bottom: 2px;
+            overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .video-info-meta {
+            font-size: 0.75rem; color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .video-info-meta strong { color: var(--accent); }
+        .video-info-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .video-info-actions .btn { padding: 6px 10px; font-size: 0.75rem; }
+
+        /* Thumbnails grid */
+        .thumbnails-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .thumbnail-card {
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 12px; overflow: hidden; transition: var(--t);
+            position: relative;
+        }
+        .thumbnail-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+        .thumbnail-card.unavailable { opacity: 0.55; }
+        .thumbnail-image-wrap {
+            position: relative; background: var(--bg-card);
+            aspect-ratio: 16/9; overflow: hidden; cursor: pointer;
+        }
+        .thumbnail-image-wrap img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transition: transform 0.3s ease;
+        }
+        .thumbnail-image-wrap:hover img { transform: scale(1.05); }
+        .thumbnail-placeholder {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted); font-size: 0.8rem;
+            background: var(--bg-card);
+        }
+        .thumbnail-placeholder.hidden { display: none; }
+        .quality-badge {
+            position: absolute; top: 8px; left: 8px;
+            background: rgba(0, 0, 0, 0.85); color: #fff;
+            padding: 3px 9px; border-radius: 999px;
+            font-size: 0.65rem; font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            backdrop-filter: blur(8px); z-index: 2;
+        }
+        .quality-badge.max { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .quality-badge.hd { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .quality-badge.sd { background: linear-gradient(135deg, #10b981, #059669); }
+        .availability-dot {
+            position: absolute; top: 8px; right: 8px;
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--text-muted); z-index: 2;
+            transition: background 0.2s ease;
+        }
+        .availability-dot.available { background: var(--success); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+        .availability-dot.unavailable { background: var(--danger); }
+        .thumbnail-info { padding: 12px; }
+        .thumbnail-title {
+            font-size: 0.88rem; font-weight: 600;
+            color: var(--text-primary); margin-bottom: 3px;
+        }
+        .thumbnail-resolution {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem; color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .thumbnail-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .thumbnail-actions .btn { flex: 1; justify-content: center; min-width: 80px; }
+
+        /* Quality filter */
+        .quality-filter {
+            display: flex; gap: 6px; flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .quality-filter-btn {
+            padding: 6px 12px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle); border-radius: 999px;
+            font-size: 0.78rem; font-weight: 600;
+            color: var(--text-muted); cursor: pointer;
+            transition: var(--t); font-family: inherit;
+        }
+        .quality-filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .quality-filter-btn.active {
+            background: var(--accent); color: var(--accent-text);
+            border-color: var(--accent);
+        }
+
+        /* Batch mode */
+        .batch-textarea {
+            width: 100%; min-height: 140px; padding: 12px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem; resize: vertical;
+            transition: var(--t);
+        }
+        .batch-textarea:focus { outline: none; border-color: var(--accent); }
+        .batch-controls {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            margin-bottom: 14px; align-items: center;
+        }
+        .batch-results { display: grid; gap: 12px; }
+        .batch-result-card {
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 12px; padding: 14px;
+        }
+        .batch-result-head {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .batch-result-thumb {
+            width: 60px; height: 34px; border-radius: 5px;
+            background: var(--bg-card); overflow: hidden; flex-shrink: 0;
+        }
+        .batch-result-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .batch-result-title {
+            font-weight: 600; color: var(--text-primary);
+            font-size: 0.85rem; flex: 1; min-width: 0;
+            overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .batch-result-platform {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem; padding: 2px 7px;
+            border-radius: 999px; background: var(--accent-light);
+            color: var(--accent); font-weight: 600;
+            text-transform: uppercase;
+        }
+        .batch-result-qualities {
+            display: flex; gap: 5px; flex-wrap: wrap;
+        }
+        .batch-quality-pill {
+            padding: 3px 9px; border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem; font-weight: 600;
+            text-decoration: none; cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card); color: var(--text-primary);
+            transition: var(--t);
+            display: inline-flex; align-items: center; gap: 3px;
+        }
+        .batch-quality-pill:hover {
+            background: var(--accent); color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .batch-quality-pill.unavailable {
+            opacity: 0.4; text-decoration: line-through;
+            pointer-events: none;
+        }
+
+        /* History / favorites */
+        .list-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+        .list-item {
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; padding: 10px;
+            display: flex; gap: 10px; align-items: center;
+            transition: var(--t); cursor: pointer;
+        }
+        .list-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+        .list-item-thumb {
+            width: 80px; height: 45px; border-radius: 6px;
+            background: var(--bg-card); overflow: hidden; flex-shrink: 0;
+        }
+        .list-item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .list-item-info { flex: 1; min-width: 0; }
+        .list-item-title {
+            font-weight: 600; color: var(--text-primary);
+            font-size: 0.82rem; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+        }
+        .list-item-meta {
+            font-size: 0.7rem; color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+        .list-item-remove {
+            width: 26px; height: 26px; border-radius: 6px;
+            background: transparent; border: none;
+            color: var(--text-muted); cursor: pointer;
+            font-size: 0.85rem; flex-shrink: 0;
+            transition: var(--t);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .list-item-remove:hover {
+            background: var(--danger); color: #fff;
+        }
+        .empty-list {
+            text-align: center; padding: 40px 20px;
+            color: var(--text-muted); font-style: italic;
+            grid-column: 1 / -1;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 10000; display: none;
+            align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            max-width: 1100px; width: 100%; max-height: 90vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            position: relative;
+        }
+        .modal-box img {
+            max-width: 100%; max-height: 75vh;
+            border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        .modal-caption {
+            color: #fff; font-size: 0.88rem; margin-top: 14px;
+            text-align: center; font-family: 'JetBrains Mono', monospace;
+        }
+        .modal-close {
+            position: absolute; top: -10px; right: 0;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: none; color: #fff; cursor: pointer;
+            font-size: 1.2rem; backdrop-filter: blur(10px);
+            transition: var(--t);
+        }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.3); transform: rotate(90deg); }
+
+        /* Info note */
+        .info-note {
+            margin-top: 16px; padding: 14px 16px;
+            background: var(--bg-canvas);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            font-size: 0.82rem; color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .info-note strong { color: var(--text-primary); }
+        .info-note code {
+            background: var(--bg-card); padding: 2px 6px;
+            border-radius: 4px; font-size: 0.78rem;
+            color: var(--accent); font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent); color: var(--accent-text);
+            padding: 10px 20px; border-radius: 999px;
+            font-weight: 600; z-index: 10001;
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.3s ease;
+            pointer-events: none; font-size: 0.85rem;
+            max-width: 90vw; text-align: center;
+        }
+        .toast.error { background: var(--danger); }
+        .toast.success { background: var(--success); }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+        .spinner.dark {
+            border-color: var(--border-subtle);
+            border-top-color: var(--accent);
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-canvas) 0%, var(--border-subtle) 50%, var(--bg-canvas) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s ease-in-out infinite;
+            border-radius: 6px;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-head h1 { font-size: 1.6rem; }
+            .tool-tab { font-size: 0.72rem; padding: 9px 6px; min-width: 80px; }
+            .url-input-row { flex-direction: column; }
+            .url-input-wrap { min-width: 0; }
+            .video-info { padding: 12px; }
+            .video-info-actions { width: 100%; }
+            .thumbnails-grid { grid-template-columns: 1fr; }
+            .btn { justify-content: center; }
+            .url-input-row .btn { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .001ms !important;
+                transition-duration: .001ms !important;
+            }
+            .skeleton { animation: none; }
+            .thumbnail-image-wrap:hover img { transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-id">
+      <img src="../avatar.jpg" alt="Sasmit Adhikari" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/56'">
+      <h1 class="sidebar-name">Sasmit Adhikari</h1>
+      <p class="sidebar-motto">All that is, or ever was or ever will be.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-link"><i data-lucide="home"></i> Home</a>
+      <a href="../notes.html" class="nav-link"><i data-lucide="file-text"></i> Notes</a>
+      <a href="../gallery.html" class="nav-link"><i data-lucide="image"></i> Gallery</a>
+      <a href="../tools.html" class="nav-link active"><i data-lucide="wrench"></i> Tools</a>
+    </nav>
+    <footer class="sidebar-foot">
+      <div class="social-row" id="social-row"></div>
+      <div class="foot-line" id="foot-line"></div>
+    </footer>
+  </aside>
+
+  <div class="workspace">
+    <header class="top-bar">
+      <a href="../tools.html" class="back-link" style="margin:0;"><i data-lucide="arrow-left"></i> All Tools</a>
+      <button class="theme-toggle" id="themeToggle"><i data-lucide="moon" class="ti"></i></button>
+    </header>
+
+    <main>
+      <div class="tool-page">
+        <div class="page-head">
+          <h1>🖼️ Media Thumbnail Downloader</h1>
+          <p>Download thumbnails from YouTube, Vimeo, and Dailymotion in all available resolutions. Batch mode, preview, favorites, and history — all client-side.</p>
+          <div class="privacy-badge">🔒 100% Free. No signup, no watermarks, instant download.</div>
+        </div>
+
+        <div class="tool-tabs" role="tablist">
+          <button class="tool-tab active" role="tab" aria-selected="true" aria-controls="panel-single" data-tab="single">🔗 Single URL</button>
+          <button class="tool-tab" role="tab" aria-selected="false" aria-controls="panel-batch" data-tab="batch">📋 Batch</button>
+          <button class="tool-tab" role="tab" aria-selected="false" aria-controls="panel-history" data-tab="history">🕐 History</button>
+          <button class="tool-tab" role="tab" aria-selected="false" aria-controls="panel-favorites" data-tab="favorites">⭐ Favorites</button>
+        </div>
+
+        <!-- ========== SINGLE URL ========== -->
+        <div class="tab-panel active" id="panel-single" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🔗 Paste Video URL</h3>
+              <span class="badge">Step 1</span>
+            </div>
+            <div class="url-input-row">
+              <div class="url-input-wrap">
+                <input
+                  type="text"
+                  id="urlInput"
+                  class="url-input"
+                  placeholder="Paste YouTube, Vimeo, or Dailymotion URL..."
+                  autocomplete="off"
+                  inputmode="url"
+                  spellcheck="false"
+                >
+                <button class="url-paste-btn" id="pasteBtn" type="button" title="Paste from clipboard">📋 Paste</button>
+                <button class="url-clear-btn" id="clearBtn" type="button" title="Clear" aria-label="Clear input">×</button>
+              </div>
+              <button id="fetchBtn" class="btn btn-primary" type="button">🔍 Get Thumbnails</button>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;font-family:'JetBrains Mono',monospace;">
+              Supports: YouTube · Vimeo · Dailymotion — or paste a video ID directly
+            </div>
+            <div id="statusMsg" class="status-msg" role="alert"></div>
+          </div>
+
+          <!-- Video info -->
+          <div class="video-info" id="videoInfo">
+            <div class="video-info-thumb" id="videoInfoThumb"></div>
+            <div class="video-info-text">
+              <div class="video-info-title" id="videoInfoTitle">—</div>
+              <div class="video-info-meta" id="videoInfoMeta">—</div>
+            </div>
+            <div class="video-info-actions">
+              <button class="btn btn-ghost btn-small" id="favoriteBtn" type="button">⭐ Favorite</button>
+              <button class="btn btn-ghost btn-small" id="shareBtn" type="button">🔗 Share</button>
+            </div>
+          </div>
+
+          <!-- Quality filter + results -->
+          <div class="tool-card" id="resultsCard" style="display:none;">
+            <div class="card-header">
+              <h3>🖼️ Available Thumbnails</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-small" id="copyAllBtn" type="button">📋 Copy all URLs</button>
+                <button class="btn btn-ghost btn-small" id="downloadAllBtn" type="button">📥 Download all</button>
+              </div>
+            </div>
+            <div class="quality-filter" id="qualityFilter"></div>
+            <div class="thumbnails-grid" id="thumbnailsGrid"></div>
+          </div>
+        </div>
+
+        <!-- ========== BATCH ========== -->
+        <div class="tab-panel" id="panel-batch" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>📋 Batch Mode</h3>
+              <span class="badge">Multi-URL</span>
+            </div>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin:0 0 12px 0;line-height:1.5;">
+              Paste multiple video URLs — one per line. Supports YouTube, Vimeo, and Dailymotion.
+            </p>
+            <textarea
+              id="batchInput"
+              class="batch-textarea"
+              placeholder="https://youtube.com/watch?v=VIDEO_ID&#10;https://vimeo.com/VIDEO_ID&#10;https://dailymotion.com/video/VIDEO_ID"
+              spellcheck="false"
+            ></textarea>
+            <div class="batch-controls">
+              <button id="batchFetchBtn" class="btn btn-primary" type="button">🔍 Fetch All</button>
+              <button id="batchClearBtn" class="btn btn-ghost" type="button">🗑️ Clear</button>
+              <span style="font-size:0.75rem;color:var(--text-muted);margin-left:auto;">Max 20 URLs</span>
+            </div>
+          </div>
+          <div id="batchResults" class="batch-results"></div>
+        </div>
+
+        <!-- ========== HISTORY ========== -->
+        <div class="tab-panel" id="panel-history" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>🕐 Recent Videos</h3>
+              <button class="btn btn-danger btn-small" id="clearHistoryBtn" type="button">🗑️ Clear History</button>
+            </div>
+            <div id="historyList" class="list-section"></div>
+          </div>
+        </div>
+
+        <!-- ========== FAVORITES ========== -->
+        <div class="tab-panel" id="panel-favorites" role="tabpanel">
+          <div class="tool-card">
+            <div class="card-header">
+              <h3>⭐ Favorite Videos</h3>
+            </div>
+            <div id="favoritesList" class="list-section"></div>
+          </div>
+        </div>
+
+        <!-- Info card -->
+        <div class="tool-card">
+          <div class="card-header">
+            <h3>💡 Supported Platforms & Formats</h3>
+            <span class="badge">Guide</span>
+          </div>
+          <div class="info-note" style="margin-top:0;border-left:none;background:var(--bg-canvas);border-radius:8px;">
+            <strong>YouTube</strong> — all 5 qualities (Max, SD, HQ, MQ, Default)
+            <ul>
+              <li><code>youtube.com/watch?v=ID</code></li>
+              <li><code>youtu.be/ID</code></li>
+              <li><code>youtube.com/shorts/ID</code></li>
+              <li><code>youtube.com/embed/ID</code></li>
+              <li><code>youtube.com/live/ID</code></li>
+            </ul>
+            <strong style="margin-top:12px;display:block;">Vimeo</strong> — 3 qualities (Large, Medium, Small)
+            <ul>
+              <li><code>vimeo.com/ID</code></li>
+              <li><code>player.vimeo.com/video/ID</code></li>
+            </ul>
+            <strong style="margin-top:12px;display:block;">Dailymotion</strong> — 3 qualities (1080p, 720p, 480p)
+            <ul>
+              <li><code>dailymotion.com/video/ID</code></li>
+              <li><code>dai.ly/ID</code></li>
+            </ul>
+            <strong style="margin-top:12px;display:block;">Direct ID</strong>
+            <ul>
+              <li>Paste just the ID — works for YouTube (11-char), Vimeo (numbers), Dailymotion (7-char)</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Preview modal -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-label="Thumbnail preview">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose" aria-label="Close preview">×</button>
+    <img id="modalImg" src="" alt="Thumbnail preview">
+    <div class="modal-caption" id="modalCaption"></div>
+  </div>
+</div>
+
+<nav class="floating-dock">
+  <a href="../index.html" class="dock-item" title="Home"><i data-lucide="home"></i></a>
+  <a href="../notes.html" class="dock-item" title="Notes"><i data-lucide="file-text"></i></a>
+  <a href="../gallery.html" class="dock-item" title="Gallery"><i data-lucide="image"></i></a>
+  <a href="../tools.html" class="dock-item active" title="Tools"><i data-lucide="wrench"></i></a>
+</nav>
+
+<script src="../js/theme.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/footer.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/protection.js"></script>
+
+<script>
+'use strict';
+
+// ============================================================
+// CONFIGURATION
+// ============================================================
+const CONFIG = {
+    historyKey: 'mtd_history_v1',
+    favoritesKey: 'mtd_favorites_v1',
+    historyMax: 20,
+    batchMax: 20,
+    pasteDebounce: 300
+};
+
+// ============================================================
+// PLATFORM DEFINITIONS
+// ============================================================
+const PLATFORMS = {
+    youtube: {
+        name: 'YouTube',
+        icon: '📺',
+        color: '#ff0000',
+        qualities: [
+            { key: 'maxresdefault', label: 'Max Resolution', resolution: '1280 × 720', badge: 'max', expected: { w: 1280, h: 720 } },
+            { key: 'sddefault',      label: 'Standard Definition', resolution: '640 × 480', badge: 'sd', expected: { w: 640, h: 480 } },
+            { key: 'hqdefault',      label: 'High Quality', resolution: '480 × 360', badge: 'hd', expected: { w: 480, h: 360 } },
+            { key: 'mqdefault',      label: 'Medium Quality', resolution: '320 × 180', badge: '', expected: { w: 320, h: 180 } },
+            { key: 'default',        label: 'Default', resolution: '120 × 90', badge: '', expected: { w: 120, h: 90 } }
+        ],
+        urlPattern: (id, quality) => `https://img.youtube.com/vi/${id}/${quality.key}.jpg`,
+        extractId: (url) => {
+            if (/^[a-zA-Z0-9_-]{11}$/.test(url)) return url;
+            const patterns = [
+                /(?:youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/,
+                /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+                /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+                /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+                /(?:youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+                /(?:m\.youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/
+            ];
+            for (const p of patterns) {
+                const m = url.match(p);
+                if (m) return m[1];
+            }
+            return null;
+        },
+        oembedUrl: (id) => `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`,
+        watchUrl: (id) => `https://www.youtube.com/watch?v=${id}`
+    },
+    vimeo: {
+        name: 'Vimeo',
+        icon: '🎥',
+        color: '#1ab7ea',
+        qualities: [
+            { key: 'large',  label: 'Large',  resolution: '1280 × 720', badge: 'max', expected: { w: 1280, h: 720 } },
+            { key: 'medium', label: 'Medium', resolution: '640 × 360',  badge: 'hd',  expected: { w: 640, h: 360 } },
+            { key: 'small',  label: 'Small',  resolution: '320 × 180',  badge: '',    expected: { w: 320, h: 180 } }
+        ],
+        urlPattern: (id, quality) => {
+            const sizes = { large: '1280x720', medium: '640x360', small: '320x180' };
+            return `https://vumbnail.com/${id}_${sizes[quality.key]}.jpg`;
+        },
+        extractId: (url) => {
+            if (/^\d+$/.test(url)) return url;
+            const patterns = [
+                /(?:vimeo\.com\/)(\d+)/,
+                /(?:player\.vimeo\.com\/video\/)(\d+)/,
+                /(?:vimeo\.com\/channels\/[^/]+\/)(\d+)/,
+                /(?:vimeo\.com\/groups\/[^/]+\/videos\/)(\d+)/
+            ];
+            for (const p of patterns) {
+                const m = url.match(p);
+                if (m) return m[1];
+            }
+            return null;
+        },
+        oembedUrl: (id) => `https://vimeo.com/api/oembed.json?url=https://vimeo.com/${id}`,
+        watchUrl: (id) => `https://vimeo.com/${id}`
+    },
+    dailymotion: {
+        name: 'Dailymotion',
+        icon: '📹',
+        color: '#0066dc',
+        qualities: [
+            { key: '1080', label: 'Full HD', resolution: '1920 × 1080', badge: 'max', expected: { w: 1920, h: 1080 } },
+            { key: '720',  label: 'HD',      resolution: '1280 × 720',  badge: 'hd',  expected: { w: 1280, h: 720 } },
+            { key: '480',  label: 'SD',      resolution: '854 × 480',   badge: 'sd',  expected: { w: 854, h: 480 } }
+        ],
+        urlPattern: (id, quality) => `https://www.dailymotion.com/thumbnail/video/${id}?size=${quality.key}`,
+        extractId: (url) => {
+            if (/^[a-zA-Z0-9]{7}$/.test(url)) return url;
+            const patterns = [
+                /(?:dailymotion\.com\/video\/)([a-zA-Z0-9]+)/,
+                /(?:dai\.ly\/)([a-zA-Z0-9]+)/
+            ];
+            for (const p of patterns) {
+                const m = url.match(p);
+                if (m) return m[1];
+            }
+            return null;
+        },
+        oembedUrl: (id) => `https://www.dailymotion.com/services/oembed?url=https://www.dailymotion.com/video/${id}&format=json`,
+        watchUrl: (id) => `https://www.dailymotion.com/video/${id}`
+    }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const State = {
+    activeTab: 'single',
+    currentPlatform: null,
+    currentVideoId: null,
+    currentVideoMeta: null,
+    currentThumbnails: [],
+    qualityFilter: 'all',
+    history: [],
+    favorites: [],
+    batchResults: []
+};
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function escapeHtml(t) {
+    if (typeof t !== 'string') return '';
+    return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+let toastTimer = null;
+function showToast(msg, type = 'info') {
+    if (toastTimer) clearTimeout(toastTimer);
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(20px)';
+        setTimeout(() => toast.remove(), 300);
+    }, 2500);
+}
+
+function showStatus(msg, type = 'info') {
+    const el = document.getElementById('statusMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'status-msg show ' + type;
+}
+
+function hideStatus() {
+    const el = document.getElementById('statusMsg');
+    if (el) el.className = 'status-msg';
+}
+
+function loadFromStorage(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch (e) { return fallback; }
+}
+
+function saveToStorage(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+
+function formatDate(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const diff = now - d;
+    if (diff < 60000) return 'just now';
+    if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+    if (diff < 604800000) return Math.floor(diff / 86400000) + 'd ago';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+// ============================================================
+// DETECT PLATFORM
+// ============================================================
+function detectPlatform(url) {
+    if (!url) return null;
+    const trimmed = url.trim();
+    // Try YouTube first (most common)
+    const ytId = PLATFORMS.youtube.extractId(trimmed);
+    if (ytId) return { platform: 'youtube', id: ytId };
+    const vimeoId = PLATFORMS.vimeo.extractId(trimmed);
+    if (vimeoId) return { platform: 'vimeo', id: vimeoId };
+    const dmId = PLATFORMS.dailymotion.extractId(trimmed);
+    if (dmId) return { platform: 'dailymotion', id: dmId };
+    return null;
+}
+
+// ============================================================
+// FETCH VIDEO METADATA (oEmbed)
+// ============================================================
+async function fetchVideoMeta(platform, id) {
+    try {
+        const url = PLATFORMS[platform].oembedUrl(id);
+        const response = await fetch(url);
+        if (!response.ok) return null;
+        return await response.json();
+    } catch (e) {
+        return null;
+    }
+}
+
+// ============================================================
+// DOWNLOAD THUMBNAIL (canvas method — works in all browsers)
+// ============================================================
+async function downloadThumbnail(url, filename) {
+    try {
+        showToast('⏳ Downloading...');
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = url;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+        if (!blob) throw new Error('Canvas toBlob failed');
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+        showToast('✅ Downloaded!', 'success');
+    } catch (err) {
+        console.warn('Canvas download failed, opening in new tab:', err);
+        window.open(url, '_blank', 'noopener');
+        showToast('⚠️ Opened in new tab — right-click → Save image', 'info');
+    }
+}
+
+// ============================================================
+// SINGLE URL FETCH
+// ============================================================
+async function fetchSingle() {
+    const input = document.getElementById('urlInput');
+    const url = input.value.trim();
+    if (!url) {
+        showStatus('⚠️ Please paste a video URL first.', 'error');
+        return;
+    }
+
+    const detected = detectPlatform(url);
+    if (!detected) {
+        showStatus('❌ Could not detect a valid video. Supported: YouTube, Vimeo, Dailymotion — or paste a video ID directly.', 'error');
+        document.getElementById('videoInfo').classList.remove('show');
+        document.getElementById('resultsCard').style.display = 'none';
+        return;
+    }
+
+    const { platform, id } = detected;
+    State.currentPlatform = platform;
+    State.currentVideoId = id;
+
+    showStatus('⏳ Fetching thumbnails...', 'info');
+
+    // Build thumbnail URLs
+    const platformDef = PLATFORMS[platform];
+    const thumbnails = platformDef.qualities.map(q => ({
+        ...q,
+        url: platformDef.urlPattern(id, q),
+        available: null,
+        loaded: false
+    }));
+
+    State.currentThumbnails = thumbnails;
+
+    // Render UI
+    renderVideoInfo(platform, id, null);
+    renderThumbnails();
+    document.getElementById('resultsCard').style.display = 'block';
+    document.getElementById('videoInfo').classList.add('show');
+
+    // Fetch metadata in parallel
+    const meta = await fetchVideoMeta(platform, id);
+    State.currentVideoMeta = meta;
+    renderVideoInfo(platform, id, meta);
+
+    // Add to history
+    addToHistory(platform, id, meta);
+
+    // Update favorite button
+    updateFavoriteButton();
+
+    // Hide status after success
+    showStatus('✅ Found ' + thumbnails.length + ' thumbnail qualities', 'success');
+    setTimeout(hideStatus, 2500);
+}
+
+// ============================================================
+// RENDER VIDEO INFO
+// ============================================================
+function renderVideoInfo(platform, id, meta) {
+    const def = PLATFORMS[platform];
+    const thumb = document.getElementById('videoInfoThumb');
+    const title = document.getElementById('videoInfoTitle');
+    const metaEl = document.getElementById('videoInfoMeta');
+
+    const defaultThumb = def.urlPattern(id, def.qualities.find(q => q.key === 'hqdefault' || q.key === 'medium' || q.key === '720') || def.qualities[0]);
+    thumb.innerHTML = '<img src="' + defaultThumb + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+
+    if (meta) {
+        title.textContent = meta.title || id;
+        metaEl.innerHTML = '<strong>' + escapeHtml(def.name) + '</strong> · ' +
+            (meta.author_name ? escapeHtml(meta.author_name) + ' · ' : '') +
+            '<span style="color:var(--text-muted);">ID: ' + escapeHtml(id) + '</span>';
+    } else {
+        title.textContent = id;
+        metaEl.innerHTML = '<strong>' + escapeHtml(def.name) + '</strong> · <span style="color:var(--text-muted);">ID: ' + escapeHtml(id) + '</span>';
+    }
+}
+
+// ============================================================
+// RENDER THUMBNAILS
+// ============================================================
+function renderThumbnails() {
+    const grid = document.getElementById('thumbnailsGrid');
+    const filterEl = document.getElementById('qualityFilter');
+    const def = PLATFORMS[State.currentPlatform];
+    if (!def) return;
+
+    // Quality filter buttons
+    filterEl.innerHTML = `
+        <button class="quality-filter-btn${State.qualityFilter === 'all' ? ' active' : ''}" data-filter="all" type="button">All (${State.currentThumbnails.length})</button>
+        ${State.currentThumbnails.map(q => `
+            <button class="quality-filter-btn${State.qualityFilter === q.key ? ' active' : ''}" data-filter="${q.key}" type="button">${escapeHtml(q.label)}</button>
+        `).join('')}
+    `;
+    filterEl.querySelectorAll('.quality-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            State.qualityFilter = btn.dataset.filter;
+            renderThumbnails();
+        });
+    });
+
+    // Filter thumbnails
+    const filtered = State.qualityFilter === 'all'
+        ? State.currentThumbnails
+        : State.currentThumbnails.filter(q => q.key === State.qualityFilter);
+
+    // Render cards
+    grid.innerHTML = filtered.map((q, idx) => {
+        const badgeHtml = q.badge ? `<span class="quality-badge ${q.badge}">${q.badge.toUpperCase()}</span>` : '';
+        const filename = `${State.currentPlatform}-${State.currentVideoId}-${q.key}.jpg`;
+        return `
+            <div class="thumbnail-card" data-quality="${q.key}">
+                <div class="thumbnail-image-wrap" data-preview="${escapeHtml(q.url)}" data-caption="${escapeHtml(q.label)} · ${escapeHtml(q.resolution)}">
+                    ${badgeHtml}
+                    <div class="availability-dot" data-dot="${q.key}"></div>
+                    <div class="thumbnail-placeholder skeleton" data-placeholder="${q.key}">⏳ Loading...</div>
+                    <img src="${escapeHtml(q.url)}" alt="${escapeHtml(q.label)} — ${escapeHtml(q.resolution)}" loading="lazy" data-img="${q.key}" style="display:none;">
+                </div>
+                <div class="thumbnail-info">
+                    <div class="thumbnail-title">${escapeHtml(q.label)}</div>
+                    <div class="thumbnail-resolution">${escapeHtml(q.resolution)}</div>
+                    <div class="thumbnail-actions">
+                        <button class="btn btn-primary btn-small" data-download="${escapeHtml(q.url)}" data-filename="${escapeHtml(filename)}" type="button">📥 Download</button>
+                        <button class="btn btn-ghost btn-small" data-copy="${escapeHtml(q.url)}" type="button">🔗 URL</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Bind image load/error
+    grid.querySelectorAll('img[data-img]').forEach(img => {
+        const key = img.dataset.img;
+        const placeholder = grid.querySelector(`[data-placeholder="${key}"]`);
+        const dot = grid.querySelector(`[data-dot="${key}"]`);
+        const card = img.closest('.thumbnail-card');
+        const quality = State.currentThumbnails.find(q => q.key === key);
+
+        img.addEventListener('load', () => {
+            // Check if placeholder 120x90 (not available) but expected larger
+            if (quality && quality.expected && img.naturalWidth === 120 && img.naturalHeight === 90 && quality.expected.w > 120) {
+                card.classList.add('unavailable');
+                if (dot) { dot.classList.add('unavailable'); dot.title = 'Not available for this video'; }
+                quality.available = false;
+                quality.loaded = true;
+            } else {
+                img.style.display = '';
+                if (placeholder) placeholder.style.display = 'none';
+                if (dot) { dot.classList.add('available'); dot.title = 'Available'; }
+                quality.available = true;
+                quality.loaded = true;
+            }
+        });
+
+        img.addEventListener('error', () => {
+            card.classList.add('unavailable');
+            if (placeholder) {
+                placeholder.classList.remove('skeleton');
+                placeholder.textContent = '❌ Not available';
+            }
+            if (dot) { dot.classList.add('unavailable'); dot.title = 'Not available'; }
+            quality.available = false;
+            quality.loaded = true;
+        });
+    });
+
+    // Bind preview clicks
+    grid.querySelectorAll('[data-preview]').forEach(wrap => {
+        wrap.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            const card = wrap.closest('.thumbnail-card');
+            if (card.classList.contains('unavailable')) return;
+            openPreview(wrap.dataset.preview, wrap.dataset.caption);
+        });
+    });
+
+    // Bind download buttons
+    grid.querySelectorAll('[data-download]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            downloadThumbnail(btn.dataset.download, btn.dataset.filename);
+        });
+    });
+
+    // Bind copy buttons
+    grid.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(btn.dataset.copy);
+                showToast('✅ URL copied', 'success');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = btn.dataset.copy;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (err) {}
+                document.body.removeChild(ta);
+                showToast('✅ URL copied', 'success');
+            }
+        });
+    });
+}
+
+// ============================================================
+// COPY ALL / DOWNLOAD ALL
+// ============================================================
+function copyAllUrls() {
+    const urls = State.currentThumbnails
+        .filter(q => q.available !== false)
+        .map(q => q.url)
+        .join('\n');
+    if (!urls) { showToast('No URLs to copy', 'error'); return; }
+    navigator.clipboard.writeText(urls).then(() => {
+        showToast('✅ All URLs copied', 'success');
+    }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = urls;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast('✅ All URLs copied', 'success');
+    });
+}
+
+async function downloadAll() {
+    const available = State.currentThumbnails.filter(q => q.available !== false);
+    if (available.length === 0) {
+        showToast('No thumbnails available', 'error');
+        return;
+    }
+    showToast(`⏳ Downloading ${available.length} files...`);
+    for (let i = 0; i < available.length; i++) {
+        const q = available[i];
+        const filename = `${State.currentPlatform}-${State.currentVideoId}-${q.key}.jpg`;
+        await downloadThumbnail(q.url, filename);
+        // Small delay to avoid browser blocking multiple downloads
+        await new Promise(r => setTimeout(r, 300));
+    }
+    showToast(`✅ Downloaded ${available.length} files`, 'success');
+}
+
+// ============================================================
+// PREVIEW MODAL
+// ============================================================
+function openPreview(url, caption) {
+    const modal = document.getElementById('modalOverlay');
+    const img = document.getElementById('modalImg');
+    const cap = document.getElementById('modalCaption');
+    img.src = url;
+    cap.textContent = caption || '';
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closePreview() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    document.getElementById('modalImg').src = '';
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function addToHistory(platform, id, meta) {
+    const existing = State.history.findIndex(h => h.platform === platform && h.id === id);
+    const entry = {
+        platform,
+        id,
+        title: meta?.title || id,
+        author: meta?.author_name || '',
+        timestamp: Date.now()
+    };
+    if (existing >= 0) {
+        State.history.splice(existing, 1);
+    }
+    State.history.unshift(entry);
+    if (State.history.length > CONFIG.historyMax) {
+        State.history = State.history.slice(0, CONFIG.historyMax);
+    }
+    saveToStorage(CONFIG.historyKey, State.history);
+    renderHistory();
+}
+
+function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (!list) return;
+    if (State.history.length === 0) {
+        list.innerHTML = '<div class="empty-list">No history yet. Fetch a thumbnail to get started.</div>';
+        return;
+    }
+    list.innerHTML = State.history.map(h => {
+        const def = PLATFORMS[h.platform];
+        const thumb = def.urlPattern(h.id, def.qualities.find(q => q.key === 'hqdefault' || q.key === 'medium' || q.key === '720') || def.qualities[0]);
+        return `
+            <div class="list-item" data-history-platform="${h.platform}" data-history-id="${h.id}">
+                <div class="list-item-thumb"><img src="${escapeHtml(thumb)}" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+                <div class="list-item-info">
+                    <div class="list-item-title">${escapeHtml(h.title)}</div>
+                    <div class="list-item-meta">${escapeHtml(def.name)}${h.author ? ' · ' + escapeHtml(h.author) : ''} · ${formatDate(h.timestamp)}</div>
+                </div>
+                <button class="list-item-remove" data-remove-history="${h.platform}:${h.id}" aria-label="Remove from history">×</button>
+            </div>
+        `;
+    }).join('');
+
+    list.querySelectorAll('.list-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            if (e.target.closest('.list-item-remove')) return;
+            const platform = item.dataset.historyPlatform;
+            const id = item.dataset.historyId;
+            document.querySelector('.tool-tab[data-tab="single"]').click();
+            document.getElementById('urlInput').value = PLATFORMS[platform].watchUrl(id);
+            fetchSingle();
+        });
+    });
+
+    list.querySelectorAll('[data-remove-history]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const [platform, id] = btn.dataset.removeHistory.split(':');
+            State.history = State.history.filter(h => !(h.platform === platform && h.id === id));
+            saveToStorage(CONFIG.historyKey, State.history);
+            renderHistory();
+        });
+    });
+}
+
+// ============================================================
+// FAVORITES
+// ============================================================
+function updateFavoriteButton() {
+    const btn = document.getElementById('favoriteBtn');
+    if (!btn || !State.currentPlatform || !State.currentVideoId) return;
+    const isFav = State.favorites.some(f => f.platform === State.currentPlatform && f.id === State.currentVideoId);
+    btn.textContent = isFav ? '⭐ Unfavorite' : '⭐ Favorite';
+}
+
+function toggleFavorite() {
+    if (!State.currentPlatform || !State.currentVideoId) return;
+    const idx = State.favorites.findIndex(f => f.platform === State.currentPlatform && f.id === State.currentVideoId);
+    if (idx >= 0) {
+        State.favorites.splice(idx, 1);
+        showToast('Removed from favorites');
+    } else {
+        const meta = State.currentVideoMeta;
+        State.favorites.unshift({
+            platform: State.currentPlatform,
+            id: State.currentVideoId,
+            title: meta?.title || State.currentVideoId,
+            author: meta?.author_name || '',
+            timestamp: Date.now()
+        });
+        showToast('⭐ Added to favorites', 'success');
+    }
+    saveToStorage(CONFIG.favoritesKey, State.favorites);
+    updateFavoriteButton();
+    renderFavorites();
+}
+
+function renderFavorites() {
+    const list = document.getElementById('favoritesList');
+    if (!list) return;
+    if (State.favorites.length === 0) {
+        list.innerHTML = '<div class="empty-list">No favorites yet. Click ⭐ on any video to save it here.</div>';
+        return;
+    }
+    list.innerHTML = State.favorites.map(h => {
+        const def = PLATFORMS[h.platform];
+        const thumb = def.urlPattern(h.id, def.qualities.find(q => q.key === 'hqdefault' || q.key === 'medium' || q.key === '720') || def.qualities[0]);
+        return `
+            <div class="list-item" data-fav-platform="${h.platform}" data-fav-id="${h.id}">
+                <div class="list-item-thumb"><img src="${escapeHtml(thumb)}" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+                <div class="list-item-info">
+                    <div class="list-item-title">${escapeHtml(h.title)}</div>
+                    <div class="list-item-meta">${escapeHtml(def.name)}${h.author ? ' · ' + escapeHtml(h.author) : ''}</div>
+                </div>
+                <button class="list-item-remove" data-remove-fav="${h.platform}:${h.id}" aria-label="Remove from favorites">×</button>
+            </div>
+        `;
+    }).join('');
+
+    list.querySelectorAll('.list-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            if (e.target.closest('.list-item-remove')) return;
+            const platform = item.dataset.favPlatform;
+            const id = item.dataset.favId;
+            document.querySelector('.tool-tab[data-tab="single"]').click();
+            document.getElementById('urlInput').value = PLATFORMS[platform].watchUrl(id);
+            fetchSingle();
+        });
+    });
+
+    list.querySelectorAll('[data-remove-fav]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const [platform, id] = btn.dataset.removeFav.split(':');
+            State.favorites = State.favorites.filter(h => !(h.platform === platform && h.id === id));
+            saveToStorage(CONFIG.favoritesKey, State.favorites);
+            renderFavorites();
+            updateFavoriteButton();
+        });
+    });
+}
+
+// ============================================================
+// BATCH MODE
+// ============================================================
+async function processBatch() {
+    const input = document.getElementById('batchInput');
+    const raw = input.value.trim();
+    if (!raw) {
+        showToast('Paste at least one URL', 'error');
+        return;
+    }
+
+    const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (lines.length === 0) {
+        showToast('No valid URLs found', 'error');
+        return;
+    }
+    if (lines.length > CONFIG.batchMax) {
+        showToast(`Max ${CONFIG.batchMax} URLs — using first ${CONFIG.batchMax}`, 'error');
+    }
+
+    const urls = lines.slice(0, CONFIG.batchMax);
+    const results = [];
+    const batchResultsEl = document.getElementById('batchResults');
+    batchResultsEl.innerHTML = '';
+
+    for (let i = 0; i < urls.length; i++) {
+        const url = urls[i];
+        const detected = detectPlatform(url);
+        if (!detected) {
+            results.push({ url, error: 'Unsupported URL' });
+            continue;
+        }
+        const { platform, id } = detected;
+        const def = PLATFORMS[platform];
+        const thumbnails = def.qualities.map(q => ({
+            ...q,
+            url: def.urlPattern(id, q)
+        }));
+        results.push({ url, platform, id, thumbnails, meta: null });
+        showToast(`⏳ Processing ${i + 1}/${urls.length}...`);
+        await new Promise(r => setTimeout(r, 100));
+    }
+
+    State.batchResults = results;
+    renderBatchResults();
+    showToast(`✅ Processed ${results.length} URLs`, 'success');
+}
+
+function renderBatchResults() {
+    const container = document.getElementById('batchResults');
+    if (State.batchResults.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+    container.innerHTML = State.batchResults.map((r, i) => {
+        if (r.error) {
+            return `<div class="batch-result-card"><div class="batch-result-head"><div class="batch-result-title" style="color:var(--danger);">❌ ${escapeHtml(r.url)} — ${escapeHtml(r.error)}</div></div></div>`;
+        }
+        const def = PLATFORMS[r.platform];
+        return `
+            <div class="batch-result-card">
+                <div class="batch-result-head">
+                    <div class="batch-result-thumb"><img src="${escapeHtml(r.thumbnails[0].url)}" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+                    <div class="batch-result-title">${escapeHtml(def.name)} · ${escapeHtml(r.id)}</div>
+                    <span class="batch-result-platform">${escapeHtml(def.name)}</span>
+                </div>
+                <div class="batch-result-qualities">
+                    ${r.thumbnails.map(q => `
+                        <a class="batch-quality-pill" href="${escapeHtml(q.url)}" target="_blank" rel="noopener" title="${escapeHtml(q.label)} — ${escapeHtml(q.resolution)}">
+                            ${escapeHtml(q.label)} · ${escapeHtml(q.resolution)}
+                        </a>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// ============================================================
+// SHARE
+// ============================================================
+function shareVideo() {
+    if (!State.currentPlatform || !State.currentVideoId) return;
+    const url = location.origin + location.pathname + '#video=' + State.currentPlatform + ':' + State.currentVideoId;
+    navigator.clipboard.writeText(url).then(() => {
+        showToast('🔗 Share link copied', 'success');
+    }).catch(() => {
+        showToast('Could not copy link', 'error');
+    });
+}
+
+// ============================================================
+// DEEP LINK
+// ============================================================
+function checkDeepLink() {
+    if (location.hash.startsWith('#video=')) {
+        const rest = location.hash.slice(7);
+        const parts = rest.split(':');
+        if (parts.length === 2 && PLATFORMS[parts[0]] && parts[1]) {
+            const url = PLATFORMS[parts[0]].watchUrl(parts[1]);
+            document.getElementById('urlInput').value = url;
+            fetchSingle();
+        }
+    }
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function initTabs() {
+    document.querySelectorAll('.tool-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tool-tab').forEach(t => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+            State.activeTab = tab.dataset.tab;
+            if (tab.dataset.tab === 'history') renderHistory();
+            if (tab.dataset.tab === 'favorites') renderFavorites();
+        });
+    });
+}
+
+// ============================================================
+// URL INPUT BEHAVIOR
+// ============================================================
+function initUrlInput() {
+    const input = document.getElementById('urlInput');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const fetchBtn = document.getElementById('fetchBtn');
+
+    let debounceTimer = null;
+
+    function updateInputState() {
+        const hasValue = input.value.trim().length > 0;
+        input.classList.toggle('has-value', hasValue);
+        clearBtn.classList.toggle('show', hasValue);
+    }
+
+    input.addEventListener('input', () => {
+        updateInputState();
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            if (input.value.trim().length > 10) {
+                const detected = detectPlatform(input.value);
+                if (detected) fetchSingle();
+            }
+        }, CONFIG.pasteDebounce);
+    });
+
+    input.addEventListener('paste', () => {
+        setTimeout(updateInputState, 10);
+    });
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            fetchSingle();
+        }
+    });
+
+    pasteBtn.addEventListener('click', async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            input.value = text.trim();
+            updateInputState();
+            if (detectPlatform(input.value)) {
+                fetchSingle();
+            }
+        } catch (e) {
+            showToast('Could not read clipboard — paste manually', 'error');
+            input.focus();
+        }
+    });
+
+    clearBtn.addEventListener('click', () => {
+        input.value = '';
+        updateInputState();
+        document.getElementById('videoInfo').classList.remove('show');
+        document.getElementById('resultsCard').style.display = 'none';
+        hideStatus();
+        input.focus();
+    });
+
+    fetchBtn.addEventListener('click', () => {
+        clearTimeout(debounceTimer);
+        fetchSingle();
+    });
+
+    updateInputState();
+}
+
+// ============================================================
+// KEYBOARD SHORTCUTS
+// ============================================================
+function initKeyboard() {
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (document.getElementById('modalOverlay').classList.contains('open')) {
+                closePreview();
+                return;
+            }
+        }
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const tabs = ['single', 'batch', 'history', 'favorites'];
+        const n = parseInt(e.key);
+        if (n >= 1 && n <= tabs.length) {
+            e.preventDefault();
+            document.querySelector(`.tool-tab[data-tab="${tabs[n - 1]}"]`)?.click();
+        }
+        if (e.key === '/') {
+            e.preventDefault();
+            document.getElementById('urlInput').focus();
+        }
+    });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+    State.history = loadFromStorage(CONFIG.historyKey, []);
+    State.favorites = loadFromStorage(CONFIG.favoritesKey, []);
+
+    initTabs();
+    initUrlInput();
+    initKeyboard();
+
+    // Copy all / download all
+    document.getElementById('copyAllBtn').addEventListener('click', copyAllUrls);
+    document.getElementById('downloadAllBtn').addEventListener('click', downloadAll);
+
+    // Favorite / share
+    document.getElementById('favoriteBtn').addEventListener('click', toggleFavorite);
+    document.getElementById('shareBtn').addEventListener('click', shareVideo);
+
+    // Clear history
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        if (!confirm('Clear all history?')) return;
+        State.history = [];
+        saveToStorage(CONFIG.historyKey, []);
+        renderHistory();
+    });
+
+    // Batch
+    document.getElementById('batchFetchBtn').addEventListener('click', processBatch);
+    document.getElementById('batchClearBtn').addEventListener('click', () => {
+        document.getElementById('batchInput').value = '';
+        document.getElementById('batchResults').innerHTML = '';
+        State.batchResults = [];
+    });
+
+    // Modal close
+    document.getElementById('modalClose').addEventListener('click', closePreview);
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closePreview();
+    });
+
+    // Render history/favorites
+    renderHistory();
+    renderFavorites();
+
+    // Deep link
+    checkDeepLink();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+</script>
+</body>
+</html>
