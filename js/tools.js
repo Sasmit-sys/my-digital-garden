@@ -134,8 +134,8 @@ const HTML_TOOLS_META = {
     'pdf-toolkit.html': {
         title: 'Privacy-First PDF Toolkit — Merge, Split, Redact, OCR, Compress & More',
         icon: '🛡️',
-            description: '100% client-side PDF toolkit: merge, split, redact, OCR, compress, rotate, extract text, extract images, convert to images, watermark, page numbers. Your documents never leave your browser.',
-    keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'compress', 'rotate', 'watermark', 'extract', 'images', 'page numbers', 'privacy', 'toolkit', 'document', 'client-side']
+        description: '100% client-side PDF toolkit: merge, split, redact, OCR, compress, rotate, extract text, extract images, convert to images, watermark, page numbers. Your documents never leave your browser.',
+        keywords: ['pdf', 'merge', 'split', 'redact', 'ocr', 'compress', 'rotate', 'watermark', 'extract', 'images', 'page numbers', 'privacy', 'toolkit', 'document', 'client-side']
     },
     'citizenship-pdf-maker.html': {
         title: 'Citizenship PDF Maker (नागरिकता)',
@@ -150,10 +150,10 @@ const HTML_TOOLS_META = {
         keywords: ['signature', 'background', 'remover', 'transparent', 'png', 'handwriting', 'scan', 'document', 'nepal', 'हस्ताक्षर']
     },
     'passport-photo-sheet.html': {
-        title: 'Passport Photo Print Sheet',
+        title: 'Passport Photo Print Sheet — 100% Private, No Upload',
         icon: '📸',
-        description: 'Make multiple copies of a passport photo on 4x6 or A4 paper. Includes drag-to-crop and zoom. 100% private.',
-        keywords: ['passport', 'photo', 'print', 'sheet', 'crop', 'a4', '4x6', 'nepal', 'नागरिकता']
+        description: 'Make multiple copies of one passport size photo on 4×6, A4, 5×7, or Letter paper. Rotation, flip, background color, brightness, contrast, corner marks — all in your browser.',
+        keywords: ['passport', 'photo', 'print', 'sheet', 'crop', 'a4', '4x6', 'nepal', 'नागरिकता', 'id photo', 'visa', 'document', 'private', 'client-side']
     },
     'nepali-application-maker.html': {
         title: 'Nepali Application Letter Maker',
