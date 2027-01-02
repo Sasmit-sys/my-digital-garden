@@ -2,96 +2,326 @@
 <html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Passport Photo Print Sheet | Sasmit Adhikari</title>
-    <meta name="description" content="Make several copies of one passport size photo on 4×6 inch or A4 paper. Free. Your photo stays on your device.">
+    <meta name="description" content="Make multiple copies of one passport size photo on 4×6 inch, A4, 5×7, or Letter paper. Rotation, flip, background color, brightness, contrast, corner marks — 100% private, all in your browser.">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        @media print {
-            body { background: #fff !important; color: #000 !important; }
-            .sidebar, .top-bar, .floating-dock, .privacy-badge, .card-header, .form-group, .action-row, .info-note, .page-head, .canvas-wrap {
-                display: none !important;
-            }
-            .workspace { max-width: 100%; padding: 0; margin: 0; }
-            .tool-card { border: none; box-shadow: none; padding: 0; margin: 0; }
-            #sheet { display: block !important; max-width: 100% !important; }
+        :root {
+            --bg-primary: var(--bg-canvas);
+            --bg-secondary: var(--bg-card);
+            --border: var(--border-subtle);
+            --text-secondary: var(--text-muted);
+            --accent-light: rgba(212, 163, 115, 0.1);
+            --accent-glow: rgba(212, 163, 115, 0.3);
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: var(--shadow-sm);
         }
-
+        *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+        html, body { overflow-x: clip; }
         body { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; }
-        .tool-page { max-width: 820px; margin: 0 auto; }
-        .page-head { margin-bottom: 28px; }
+        .tool-page { max-width: 1000px; margin: 0 auto; overflow-x: clip; }
+        .page-head { margin-bottom: 20px; }
         .page-head h1 { font-family: 'Newsreader', serif; font-size: 2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 6px; }
         .page-head p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
-
-        .tool-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
-        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
-        .card-header h3 { font-family: 'Newsreader', serif; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0; }
-        .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-canvas); padding: 4px 10px; border-radius: 999px; }
-
         .privacy-badge {
             display: inline-flex; align-items: center; gap: 6px;
             background: var(--bg-canvas); border: 1px solid var(--border-subtle);
             padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
             color: var(--text-primary); margin-top: 12px;
         }
+        input, select, button, textarea { max-width: 100%; font-family: inherit; }
 
-        .form-group { margin-bottom: 16px; }
-        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
-        .form-group select, .form-group input[type="file"] {
-            width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
-            border-radius: 10px; color: var(--text-primary); font-size: 0.95rem; font-family: inherit; transition: var(--t);
+        /* Cards */
+        .tool-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 16px; padding: 20px; margin-bottom: 18px;
         }
-        .form-group select:focus { outline: none; border-color: var(--accent); }
-
-        .range-row { display: flex; align-items: center; gap: 12px; }
-        .range-row input[type="range"] { flex: 1; }
-        .range-value { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--accent); font-weight: 600; min-width: 50px; text-align: right; }
-
-        input[type="range"] {
-            width: 100%; height: 6px; background: var(--border-subtle); border-radius: 3px;
-            outline: none; -webkit-appearance: none; appearance: none;
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 16px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 10px; flex-wrap: wrap;
         }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none; appearance: none;
-            width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
-            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.1); transition: transform 0.2s;
+        .card-header h3 {
+            font-family: 'Newsreader', serif; font-size: 1.15rem;
+            font-weight: 600; color: var(--text-primary); margin: 0;
+            display: flex; align-items: center; gap: 8px;
         }
-        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
-        input[type="range"]::-moz-range-thumb {
-            width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
-            cursor: pointer; border: none;
+        .badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem; font-weight: 500;
+            letter-spacing: 0.05em; text-transform: uppercase;
+            color: var(--text-muted); background: var(--bg-canvas);
+            padding: 4px 9px; border-radius: 999px;
         }
 
+        /* Main layout */
+        .ps-grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+        @media (max-width: 960px) { .ps-grid { grid-template-columns: 1fr; } }
+
+        /* Form */
+        .form-group { margin-bottom: 12px; }
+        .form-group label {
+            display: block; font-size: 0.8rem; font-weight: 500;
+            color: var(--text-muted); margin-bottom: 5px;
+        }
+        .form-group select,
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group input[type="file"] {
+            width: 100%; padding: 9px 11px;
+            background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+            border-radius: 10px; color: var(--text-primary);
+            font-size: 0.88rem; font-family: inherit;
+            transition: var(--t);
+        }
+        .form-group select:focus,
+        .form-group input:focus { outline: none; border-color: var(--accent); }
+        .form-group input[type="file"] { padding: 7px; }
+
+        /* Drop zone */
+        .drop-zone {
+            border: 2px dashed var(--border-subtle);
+            border-radius: 12px; padding: 24px 16px;
+            text-align: center; cursor: pointer;
+            transition: var(--t); background: var(--bg-canvas);
+        }
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: var(--accent); background: var(--accent-light);
+        }
+        .drop-zone.has-photo {
+            border-style: solid; border-color: var(--accent);
+        }
+        .drop-zone-icon { font-size: 1.8rem; margin-bottom: 6px; }
+        .drop-zone-text {
+            font-size: 0.88rem; font-weight: 600;
+            color: var(--text-primary); margin-bottom: 3px;
+        }
+        .drop-zone-hint {
+            font-size: 0.72rem; color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .drop-zone input[type="file"] { display: none; }
+
+        /* Original preview */
+        .original-preview {
+            max-width: 100%; max-height: 160px;
+            border-radius: 8px; border: 1px solid var(--border-subtle);
+            margin: 8px auto 0;
+            display: block;
+        }
+
+        /* Photo info */
+        .photo-info {
+            font-size: 0.72rem; color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            text-align: center; margin-top: 6px;
+        }
+        .photo-info strong { color: var(--accent); }
+
+        /* Crop preview */
         .canvas-wrap {
-            text-align: center; margin: 16px 0;
-            background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px;
-        }
-        .canvas-wrap canvas {
-            max-width: 100%; height: auto; border-radius: 8px; cursor: move; touch-action: none;
-            background: repeating-conic-gradient(var(--border-subtle) 0 25%, transparent 0 50%) 50% / 16px 16px;
+            text-align: center; margin: 12px 0;
+            background: var(--bg-canvas);
             border: 1px solid var(--border-subtle);
+            border-radius: 12px; padding: 14px;
+        }
+        #crop {
+            max-width: 100%; height: auto; border-radius: 8px;
+            cursor: move; touch-action: none;
+            display: block; margin: 0 auto;
+            border: 1px solid var(--border-subtle);
+            background: repeating-conic-gradient(var(--border-subtle) 0 25%, transparent 0 50%) 50% / 16px 16px;
+        }
+        #sheet {
+            max-width: 100%; height: auto; border-radius: 8px;
+            display: block; margin: 0 auto;
+            border: 1px solid var(--border-subtle);
+            background: #fff;
+        }
+        .canvas-hint {
+            font-size: 0.72rem; color: var(--text-muted);
+            margin-top: 8px; font-style: italic;
         }
 
-        .action-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-        .btn { padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; border: none; font-family: inherit; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; flex: 1; justify-content: center; }
+        /* Controls */
+        .controls-row {
+            display: flex; gap: 6px; flex-wrap: wrap;
+            margin-top: 10px; justify-content: center;
+        }
+        .btn {
+            padding: 8px 14px; border-radius: 10px;
+            cursor: pointer; font-weight: 600;
+            font-size: 0.82rem; border: none;
+            font-family: inherit; transition: var(--t);
+            display: inline-flex; align-items: center; gap: 5px;
+            text-decoration: none; justify-content: center;
+        }
+        .btn:active { transform: scale(0.97); }
         .btn-primary { background: var(--accent); color: var(--accent-text); }
-        .btn-primary:hover { opacity: 0.9; }
-        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary:hover { box-shadow: 0 4px 14px var(--accent-glow); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
         .btn-ghost { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); }
         .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
         .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-small { padding: 6px 10px; font-size: 0.75rem; border-radius: 8px; }
 
-        .info-note { margin-top: 20px; padding: 16px; background: var(--bg-canvas); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        /* Range */
+        input[type="range"] {
+            width: 100%; height: 6px;
+            background: var(--border-subtle);
+            border-radius: 3px; outline: none;
+            -webkit-appearance: none; appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 18px; height: 18px;
+            background: var(--accent); border-radius: 50%;
+            cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px; height: 18px;
+            background: var(--accent); border-radius: 50%;
+            cursor: pointer; border: none;
+        }
+        .range-row { display: flex; align-items: center; gap: 10px; }
+        .range-row input[type="range"] { flex: 1; }
+        .range-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem; color: var(--accent);
+            font-weight: 600; min-width: 46px; text-align: right;
+        }
+
+        /* Color inputs */
+        .color-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .color-input-wrap {
+            display: flex; align-items: center; gap: 8px;
+            padding: 6px 9px; background: var(--bg-canvas);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+        }
+        .color-input-wrap input[type="color"] {
+            width: 30px; height: 30px; border: none;
+            cursor: pointer; background: transparent; padding: 0;
+            border-radius: 5px; overflow: hidden; flex-shrink: 0;
+        }
+        .color-input-wrap input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        .color-input-wrap input[type="color"]::-webkit-color-swatch {
+            border: 1px solid var(--border-subtle); border-radius: 4px;
+        }
+        .color-label { font-size: 0.68rem; font-weight: 600; color: var(--text-primary); }
+        .color-hex {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem; color: var(--text-muted);
+        }
+
+        /* Background presets */
+        .bg-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+        .bg-preset {
+            width: 30px; height: 30px; border-radius: 50%;
+            border: 2px solid var(--border-subtle);
+            cursor: pointer; transition: var(--t);
+            padding: 0;
+        }
+        .bg-preset:hover { transform: scale(1.15); border-color: var(--accent); }
+        .bg-preset.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
+
+        /* Photo count info */
+        .count-info {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 12px; background: var(--accent-light);
+            border-radius: 10px; margin-top: 10px;
+            font-size: 0.82rem; color: var(--text-primary);
+            font-weight: 600;
+        }
+        .count-info strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+        /* Action row */
+        .action-row {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            margin-top: 14px; align-items: center;
+        }
+        .action-row .btn { flex: 1 1 auto; min-width: 120px; }
+
+        /* Status message */
+        .status-msg {
+            margin-top: 12px; padding: 10px 12px;
+            border-radius: 10px; font-size: 0.82rem;
+            font-weight: 600; display: none;
+        }
+        .status-msg.show { display: block; }
+        .status-msg.error { background: rgba(239, 68, 68, 0.08); color: var(--danger); }
+        .status-msg.success { background: rgba(22, 163, 74, 0.08); color: var(--success); }
+        .status-msg.warning { background: rgba(245, 158, 11, 0.08); color: var(--warning); }
+
+        /* Info note */
+        .info-note {
+            margin-top: 16px; padding: 14px 16px;
+            background: var(--bg-canvas);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            font-size: 0.82rem; color: var(--text-muted);
+            line-height: 1.6;
+        }
         .info-note strong { color: var(--text-primary); }
 
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent); color: var(--accent-text);
+            padding: 9px 18px; border-radius: 999px;
+            font-weight: 600; z-index: 10001;
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.3s ease;
+            pointer-events: none; font-size: 0.85rem;
+            max-width: 90vw; text-align: center;
+        }
+        .toast.error { background: var(--danger); }
+        .toast.success { background: var(--success); }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* Hidden */
+        .hidden { display: none !important; }
+
+        /* Print — show only sheet */
+        @media print {
+            body * { visibility: hidden; }
+            #sheet, #sheet * { visibility: visible; }
+            #sheet {
+                position: absolute;
+                left: 0; top: 0;
+                width: 100%;
+                height: auto;
+            }
+            .no-print { display: none !important; }
+            @page { margin: 0; }
+        }
+
         @media (max-width: 768px) {
-            .page-head h1 { font-size: 1.6rem; }
-            .action-row { flex-direction: column; }
+            .page-head h1 { font-size: 1.5rem; }
+            .tool-card { padding: 14px; }
+            .action-row .btn { flex: 1 1 100%; }
+            .color-row { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .001ms !important;
+                transition-duration: .001ms !important;
+            }
         }
     </style>
 </head>
@@ -126,83 +356,212 @@
       <div class="tool-page">
         <div class="page-head">
           <h1>📸 Passport Photo Print Sheet</h1>
-          <p>पासपोर्ट साइज फोटो प्रिन्ट — Make several copies of one passport size photo on 4×6 inch or A4 paper.</p>
+          <p>पासपोर्ट साइज फोटो प्रिन्ट — Make multiple copies of one passport size photo on 4×6, A4, 5×7, or Letter paper.</p>
           <div class="privacy-badge">🔒 100% Private. Your photo is never uploaded. All processing happens in your browser.</div>
         </div>
 
-        <!-- Upload Card -->
-        <div class="tool-card">
-          <div class="card-header">
-            <h3>📤 Upload Photo</h3>
-            <span class="badge">Step 1</span>
-          </div>
-          <div class="form-group">
-            <label for="file">Photo / फोटो</label>
-            <input type="file" id="file" accept="image/*">
-          </div>
-        </div>
+        <div class="ps-grid">
+          <!-- ===== INPUT SIDE ===== -->
+          <div>
+            <!-- Upload -->
+            <div class="tool-card">
+              <div class="card-header">
+                <h3>📤 Upload Photo</h3>
+                <span class="badge">Step 1</span>
+              </div>
+              <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload or drop photo">
+                <div id="dropText">
+                  <div class="drop-zone-icon">📸</div>
+                  <div class="drop-zone-text">Drop photo here, or click to browse</div>
+                  <div class="drop-zone-hint">JPG · PNG · WebP · Max 20 MB</div>
+                </div>
+                <img id="originalPreview" class="original-preview hidden" alt="Original photo">
+                <input type="file" id="file" accept="image/*">
+              </div>
+              <div class="photo-info hidden" id="photoInfo"></div>
+              <div class="controls-row">
+                <button id="resetBtn" class="btn btn-ghost btn-small hidden" type="button">🗑️ Reset</button>
+              </div>
+            </div>
 
-        <!-- Settings Card -->
-        <div class="tool-card">
-          <div class="card-header">
-            <h3>⚙️ Photo Settings</h3>
-            <span class="badge">Step 2</span>
-          </div>
+            <!-- Crop & Adjust -->
+            <div class="tool-card" id="cropCard" style="display:none;">
+              <div class="card-header">
+                <h3>✂️ Crop & Adjust</h3>
+                <span class="badge">Step 2</span>
+              </div>
 
-          <div class="form-group">
-            <label for="size">Photo size (check what your form asks for)</label>
-            <select id="size">
-              <option value="35,45">35 × 45 mm (Standard)</option>
-              <option value="25,30">25 × 30 mm (Auto size)</option>
-              <option value="51,51">51 × 51 mm (2 × 2 inch)</option>
-            </select>
-          </div>
+              <!-- Size -->
+              <div class="form-group">
+                <label for="size">📏 Photo size</label>
+                <select id="size">
+                  <option value="35,45" selected>35 × 45 mm — Standard (Nepal, India, EU)</option>
+                  <option value="33,48">33 × 48 mm — China</option>
+                  <option value="45,35">45 × 35 mm — Landscape</option>
+                  <option value="51,51">51 × 51 mm — 2 × 2 inch (US)</option>
+                  <option value="25,30">25 × 30 mm — Auto</option>
+                  <option value="custom">Custom size…</option>
+                </select>
+              </div>
+              <div id="customSizeRow" class="hidden" style="margin-bottom:12px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div>
+                    <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:4px;">Width (mm)</label>
+                    <input type="number" id="customW" value="35" min="10" max="200" step="1" style="width:100%;padding:8px 10px;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:9px;color:var(--text-primary);font-size:0.85rem;font-family:inherit;">
+                  </div>
+                  <div>
+                    <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:4px;">Height (mm)</label>
+                    <input type="number" id="customH" value="45" min="10" max="200" step="1" style="width:100%;padding:8px 10px;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:9px;color:var(--text-primary);font-size:0.85rem;font-family:inherit;">
+                  </div>
+                </div>
+              </div>
 
-          <div class="form-group">
-            <label>Crop Preview (Drag to move the photo)</label>
-            <div class="canvas-wrap">
-              <canvas id="crop" width="350" height="450" aria-label="Crop preview. Drag to move the photo"></canvas>
+              <!-- Crop preview -->
+              <div class="canvas-wrap">
+                <canvas id="crop" width="350" height="450" aria-label="Crop preview. Drag to move the photo"></canvas>
+                <div class="canvas-hint">💡 Drag to move · Arrow keys to nudge</div>
+              </div>
+
+              <!-- Zoom -->
+              <div class="form-group">
+                <label for="zoom">🔍 Zoom: <span class="range-value" id="zoomVal" style="display:inline;">1.00x</span></label>
+                <div class="range-row">
+                  <input type="range" id="zoom" min="0.3" max="4" step="0.01" value="1">
+                  <span class="range-value" id="zoomDisplay">1.00x</span>
+                </div>
+              </div>
+
+              <!-- Rotate + Flip -->
+              <div class="form-group">
+                <label>🔄 Rotate & Flip</label>
+                <div class="controls-row" style="justify-content:flex-start;">
+                  <button class="btn btn-ghost btn-small" id="rotateLeft" type="button">↺ 90° Left</button>
+                  <button class="btn btn-ghost btn-small" id="rotateRight" type="button">↻ 90° Right</button>
+                  <button class="btn btn-ghost btn-small" id="rotate180" type="button">180°</button>
+                  <button class="btn btn-ghost btn-small" id="flipH" type="button">⇆ Flip H</button>
+                  <button class="btn btn-ghost btn-small" id="flipV" type="button">⇅ Flip V</button>
+                </div>
+              </div>
+
+              <!-- Brightness / Contrast -->
+              <div class="form-group">
+                <label for="brightness">☀️ Brightness: <span class="range-value" id="brightnessVal" style="display:inline;">0</span></label>
+                <div class="range-row">
+                  <input type="range" id="brightness" min="-50" max="50" step="1" value="0">
+                  <span class="range-value" id="brightnessDisplay">0</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="contrast">⚡ Contrast: <span class="range-value" id="contrastVal" style="display:inline;">0</span></label>
+                <div class="range-row">
+                  <input type="range" id="contrast" min="-50" max="50" step="1" value="0">
+                  <span class="range-value" id="contrastDisplay">0</span>
+                </div>
+              </div>
+
+              <!-- Background color -->
+              <div class="form-group">
+                <label>🎨 Background color</label>
+                <div class="bg-presets">
+                  <button class="bg-preset active" data-bg="#ffffff" style="background:#ffffff;" title="White" aria-label="White background"></button>
+                  <button class="bg-preset" data-bg="#1e40af" style="background:#1e40af;" title="Blue" aria-label="Blue background"></button>
+                  <button class="bg-preset" data-bg="#b91c1c" style="background:#b91c1c;" title="Red" aria-label="Red background"></button>
+                  <button class="bg-preset" data-bg="#6b7280" style="background:#6b7280;" title="Gray" aria-label="Gray background"></button>
+                  <button class="bg-preset" data-bg="#f3f4f6" style="background:#f3f4f6;" title="Light gray" aria-label="Light gray background"></button>
+                </div>
+                <div class="color-row" style="margin-top:8px;">
+                  <div class="color-input-wrap">
+                    <input type="color" id="bgColor" value="#ffffff">
+                    <div>
+                      <div class="color-label">Custom</div>
+                      <div class="color-hex" id="bgHex">#ffffff</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--text-muted);">
+                    <input type="checkbox" id="bgTransparent" style="width:16px;height:16px;accent-color:var(--accent);">
+                    <label for="bgTransparent" style="margin:0;cursor:pointer;">Transparent</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Paper -->
+              <div class="form-group">
+                <label for="paper">📄 Paper size</label>
+                <select id="paper">
+                  <option value="101.6,152.4" selected>4 × 6 inch photo paper (101.6 × 152.4 mm)</option>
+                  <option value="210,297">A4 (210 × 297 mm)</option>
+                  <option value="127,178">5 × 7 inch (127 × 178 mm)</option>
+                  <option value="215.9,279.4">Letter US (215.9 × 279.4 mm)</option>
+                  <option value="148,210">A5 (148 × 210 mm)</option>
+                </select>
+              </div>
+
+              <!-- Margins -->
+              <div class="form-group">
+                <label for="edge">⬜ Edge margin: <span class="range-value" id="edgeVal" style="display:inline;">3</span> mm</label>
+                <div class="range-row">
+                  <input type="range" id="edge" min="0" max="15" step="0.5" value="3">
+                  <span class="range-value" id="edgeDisplay">3</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="gap">↔️ Gap between photos: <span class="range-value" id="gapVal" style="display:inline;">2</span> mm</label>
+                <div class="range-row">
+                  <input type="range" id="gap" min="0" max="10" step="0.5" value="2">
+                  <span class="range-value" id="gapDisplay">2</span>
+                </div>
+              </div>
+
+              <!-- Photo count -->
+              <div class="count-info">
+                <span>📊</span>
+                <span>Will fit <strong id="maxCount">0</strong> photos on this paper</span>
+              </div>
+            </div>
+
+            <!-- Number of copies -->
+            <div class="tool-card" id="numCard" style="display:none;">
+              <div class="card-header">
+                <h3>🔢 Number of Copies</h3>
+                <span class="badge">Step 3</span>
+              </div>
+              <div class="form-group">
+                <label for="num">Copies to print</label>
+                <select id="num"></select>
+              </div>
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="zoom">Zoom</label>
-            <div class="range-row">
-              <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
-              <span class="range-value" id="zoomVal">1.00x</span>
+          <!-- ===== PREVIEW SIDE ===== -->
+          <div>
+            <div class="tool-card" id="previewCard" style="display:none;">
+              <div class="card-header">
+                <h3>🖨️ Print Sheet Preview</h3>
+                <span class="badge">Step 4</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="sheet" aria-label="Print sheet preview"></canvas>
+                <div class="canvas-hint" id="sheetInfo"></div>
+              </div>
+              <div class="action-row no-print">
+                <button id="pdfBtn" class="btn btn-primary" type="button" disabled>📥 Download PDF</button>
+                <button id="jpgBtn" class="btn btn-ghost" type="button" disabled>📥 JPG</button>
+                <button id="pngBtn" class="btn btn-ghost" type="button" disabled>📥 PNG</button>
+                <button id="printBtn" class="btn btn-ghost" type="button" disabled>🖨️ Print</button>
+              </div>
+              <div id="statusMsg" class="status-msg" role="status"></div>
             </div>
-          </div>
-
-          <div class="form-group">
-            <label for="paper">Paper Size</label>
-            <select id="paper">
-              <option value="101.6,152.4">4 × 6 inch photo paper</option>
-              <option value="210,297">A4</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="num">Number of copies</label>
-            <select id="num"></select>
           </div>
         </div>
 
-        <!-- Preview Card -->
-        <div class="tool-card">
-          <div class="card-header">
-            <h3>🖨️ Print Sheet Preview</h3>
-            <span class="badge">Step 3</span>
-          </div>
-          <div class="canvas-wrap">
-            <canvas id="sheet" aria-label="Print sheet preview"></canvas>
-          </div>
-          <div class="action-row">
-            <button id="pdf" class="btn btn-primary" disabled>📥 Download PDF</button>
-            <button id="jpg" class="btn btn-ghost" disabled>📥 Download JPG</button>
-          </div>
-          <div class="info-note">
-            <strong>💡 Printing Tip:</strong> When printing, choose "Actual size" or 100%, <strong>not</strong> "Fit to page". Measure one photo with a ruler to verify the size before cutting.
-          </div>
+        <!-- Info note -->
+        <div class="info-note">
+          <strong>💡 Printing tips:</strong><br>
+          • Choose "Actual size" or 100% — <strong>not</strong> "Fit to page"<br>
+          • Measure one photo with a ruler to verify the size before cutting<br>
+          • Cut along the corner marks for precise photos<br>
+          • For US passports: use 51 × 51 mm (2×2 inch)<br>
+          • For Nepal/India: 35 × 45 mm is standard
         </div>
 
       </div>
@@ -224,188 +583,723 @@
 <script src="../js/protection.js"></script>
 
 <script>
-    const $ = id => document.getElementById(id);
+'use strict';
+
+// ============================================================
+// CONFIGURATION
+// ============================================================
+const CONFIG = {
+    DPI: 300,
+    MAX_FILE_SIZE: 20 * 1024 * 1024,  // 20 MB
+    SETTINGS_KEY: 'passport_photo_settings_v2',
+    DEFAULT_SIZE: '35,45',
+    DEFAULT_PAPER: '101.6,152.4',
+    DEFAULT_EDGE: 3,
+    DEFAULT_GAP: 2
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const State = {
+    img: null,           // Original image (loaded)
+    displayImg: null,    // Image after rotate/flip (cached canvas)
+    cx: 0,               // Crop center X (image pixels)
+    cy: 0,               // Crop center Y (image pixels)
+    zoom: 1,
+    rotation: 0,         // 0, 90, 180, 270
+    flipH: false,
+    flipV: false,
+    brightness: 0,
+    contrast: 0,
+    bgColor: '#ffffff',
+    bgTransparent: false,
+    drag: null,
+    layout: null,
+    sheetBlob: null
+};
+
+// ============================================================
+// UTILITIES
+// ============================================================
+const $ = id => document.getElementById(id);
+
+let toastTimer = null;
+function showToast(msg, type = 'info') {
+    if (toastTimer) clearTimeout(toastTimer);
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(20px)';
+        setTimeout(() => toast.remove(), 300);
+    }, 2200);
+}
+
+function showStatus(msg, type = 'info') {
+    const el = $('statusMsg');
+    if (!el) return;
+    if (!msg) { el.classList.remove('show'); return; }
+    el.textContent = msg;
+    el.className = 'status-msg show ' + type;
+}
+
+function showPhotoInfo(msg) {
+    const el = $('photoInfo');
+    if (!el) return;
+    if (!msg) { el.classList.add('hidden'); return; }
+    el.innerHTML = msg;
+    el.classList.remove('hidden');
+}
+
+const px = mm => Math.round(mm / 25.4 * CONFIG.DPI);
+
+function pair(id) {
+    const v = $(id).value;
+    if (v === 'custom') {
+        return [parseFloat($('customW').value) || 35, parseFloat($('customH').value) || 45];
+    }
+    return v.split(',').map(Number);
+}
+
+// ============================================================
+// IMAGE TRANSFORMATION (rotate + flip + brightness + contrast)
+// ============================================================
+function applyImageTransforms() {
+    if (!State.img) return null;
+
+    const rot = State.rotation % 360;
+    const swap = rot === 90 || rot === 270;
+    const w = swap ? State.img.height : State.img.width;
+    const h = swap ? State.img.width : State.img.height;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+
+    // Fill background
+    if (State.bgTransparent) {
+        ctx.clearRect(0, 0, w, h);
+    } else {
+        ctx.fillStyle = State.bgColor;
+        ctx.fillRect(0, 0, w, h);
+    }
+
+    // Apply brightness/contrast via filter
+    const brightness = 100 + State.brightness;
+    const contrast = 100 + State.contrast;
+    ctx.filter = `brightness(${brightness}%) contrast(${contrast}%)`;
+
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(rot * Math.PI / 180);
+    ctx.scale(State.flipH ? -1 : 1, State.flipV ? -1 : 1);
+    ctx.drawImage(State.img, -State.img.width / 2, -State.img.height / 2);
+    ctx.restore();
+
+    ctx.filter = 'none';
+
+    return canvas;
+}
+
+// ============================================================
+// VIEW (crop calculation)
+// ============================================================
+function getView() {
+    const disp = State.displayImg;
+    if (!disp) return null;
+    const [w, h] = pair('size');
+    const s = Math.max(w / disp.width, h / disp.height) * State.zoom;
+    const vw = w / s;
+    const vh = h / s;
+    // Clamp center
+    const halfW = vw / 2;
+    const halfH = vh / 2;
+    State.cx = Math.min(disp.width - halfW, Math.max(halfW, State.cx));
+    State.cy = Math.min(disp.height - halfH, Math.max(halfH, State.cy));
+    return [State.cx - halfW, State.cy - halfH, vw, vh];
+}
+
+// ============================================================
+// LAYOUT
+// ============================================================
+function fitLayout() {
+    const [pw, ph] = pair('paper');
+    const [w, h] = pair('size');
+    const edge = parseFloat($('edge').value) || 0;
+    const gap = parseFloat($('gap').value) || 0;
+
+    // Try both orientations
+    const orientations = [[pw, ph], [ph, pw]];
+    let best = null;
+
+    for (const [W, H] of orientations) {
+        const cols = Math.floor((W - 2 * edge + gap) / (w + gap));
+        const rows = Math.floor((H - 2 * edge + gap) / (h + gap));
+        const max = cols * rows;
+        if (!best || max > best.max) {
+            best = { W, H, w, h, cols, rows, max, edge, gap };
+        }
+    }
+    return best;
+}
+
+// ============================================================
+// OPTIONS (update num dropdown)
+// ============================================================
+function updateOptions() {
+    State.layout = fitLayout();
+    const { max } = State.layout;
+    $('maxCount').textContent = max;
+
+    const numSel = $('num');
+    const prev = numSel.value;
+    numSel.innerHTML = '';
+    for (let i = 1; i <= max; i++) {
+        numSel.add(new Option(i + (i === max ? ' (fill page)' : ''), i));
+    }
+    // Restore previous if possible
+    if (prev && parseInt(prev) <= max) {
+        numSel.value = prev;
+    } else {
+        numSel.value = max;
+    }
+}
+
+// ============================================================
+// RENDER (crop + sheet)
+// ============================================================
+function render() {
     const crop = $('crop');
     const sheet = $('sheet');
-    const DPI = 300;
-    const px = mm => Math.round(mm / 25.4 * DPI);
-    const GAP = 2;
-    const EDGE = 3;
-    
-    let img = null, cx = 0, cy = 0, drag = null, layout;
-    const pair = id => $(id).value.split(',').map(Number);
 
-    function view() {
-        const [w, h] = pair('size');
-        const s = Math.max(w / img.width, h / img.height) * $('zoom').value;
-        const vw = w / s, vh = h / s;
-        cx = Math.min(img.width - vw / 2, Math.max(vw / 2, cx));
-        cy = Math.min(img.height - vh / 2, Math.max(vh / 2, cy));
-        return [cx - vw / 2, cy - vh / 2, vw, vh];
+    if (!State.img) {
+        crop.width = 350;
+        crop.height = 450;
+        crop.getContext('2d').fillStyle = '#f5f5f5';
+        crop.getContext('2d').fillRect(0, 0, 350, 450);
+        sheet.width = 350;
+        sheet.height = 450;
+        return;
     }
 
-    function fit() {
-        const [pw, ph] = pair('paper');
-        const [w, h] = pair('size');
-        return [[pw, ph], [ph, pw]].map(([W, H]) => {
-            const cols = Math.floor((W - 2 * EDGE + GAP) / (w + GAP));
-            const rows = Math.floor((H - 2 * EDGE + GAP) / (h + GAP));
-            return { W, H, w, h, cols, rows, max: cols * rows };
-        }).reduce((a, b) => b.max > a.max ? b : a);
+    // Update display image
+    State.displayImg = applyImageTransforms();
+
+    // Draw crop preview
+    const { W, H, w, h, cols, rows, edge, gap } = State.layout;
+    const cropW = px(w);
+    const cropH = px(h);
+    crop.width = cropW;
+    crop.height = cropH;
+    const cctx = crop.getContext('2d');
+    cctx.fillStyle = State.bgTransparent ? 'transparent' : State.bgColor;
+    cctx.fillRect(0, 0, cropW, cropH);
+
+    const view = getView();
+    if (view) {
+        cctx.drawImage(State.displayImg, ...view, 0, 0, cropW, cropH);
     }
 
-    function options() {
-        layout = fit();
-        $('num').innerHTML = '';
-        for (let i = 1; i <= layout.max; i++) {
-            $('num').add(new Option(i, i));
-        }
-        $('num').value = layout.max;
+    // Draw sheet
+    sheet.width = px(W);
+    sheet.height = px(H);
+    const sctx = sheet.getContext('2d');
+    sctx.fillStyle = '#ffffff';
+    sctx.fillRect(0, 0, sheet.width, sheet.height);
+
+    // Calculate layout position
+    const left = (W - cols * w - (cols - 1) * gap) / 2;
+    const top = (H - rows * h - (rows - 1) * gap) / 2;
+    const num = parseInt($('num').value) || 1;
+    const showGuides = $('gap').dataset.guides === 'true';
+
+    for (let i = 0; i < num; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = px(left + col * (w + gap));
+        const y = px(top + row * (h + gap));
+        sctx.drawImage(crop, x, y);
+
+        // Corner marks (cutting guides)
+        const markLen = Math.round(CONFIG.DPI * 0.04); // ~1.2mm
+        sctx.strokeStyle = '#999';
+        sctx.lineWidth = 1;
+        // Top-left
+        sctx.beginPath();
+        sctx.moveTo(x, y + markLen);
+        sctx.lineTo(x, y);
+        sctx.lineTo(x + markLen, y);
+        sctx.stroke();
+        // Top-right
+        sctx.beginPath();
+        sctx.moveTo(x + cropW - markLen, y);
+        sctx.lineTo(x + cropW, y);
+        sctx.lineTo(x + cropW, y + markLen);
+        sctx.stroke();
+        // Bottom-left
+        sctx.beginPath();
+        sctx.moveTo(x, y + cropH - markLen);
+        sctx.lineTo(x, y + cropH);
+        sctx.lineTo(x + markLen, y + cropH);
+        sctx.stroke();
+        // Bottom-right
+        sctx.beginPath();
+        sctx.moveTo(x + cropW - markLen, y + cropH);
+        sctx.lineTo(x + cropW, y + cropH);
+        sctx.lineTo(x + cropW, y + cropH - markLen);
+        sctx.stroke();
     }
 
-    function draw() {
-        const { W, H, w, h, cols, rows } = layout;
-        crop.width = px(w);
-        crop.height = px(h);
-        sheet.width = px(W);
-        sheet.height = px(H);
-        
-        const c = crop.getContext('2d');
-        const s = sheet.getContext('2d');
-        
-        for (const x of [c, s]) {
-            x.fillStyle = '#fff';
-            x.fillRect(0, 0, x.canvas.width, x.canvas.height);
-        }
-        
-        $('pdf').disabled = $('jpg').disabled = !img;
-        
-        if (img) {
-            c.drawImage(img, ...view(), 0, 0, crop.width, crop.height);
-        }
-        
-        const left = (W - cols * w - (cols - 1) * GAP) / 2;
-        const top = (H - rows * h - (rows - 1) * GAP) / 2;
-        
-        s.strokeStyle = '#999';
-        s.lineWidth = 2;
-        
-        for (let i = 0; i < +$('num').value; i++) {
-            const x = px(left + (i % cols) * (w + GAP));
-            const y = px(top + Math.floor(i / cols) * (h + GAP));
-            s.drawImage(crop, x, y);
-            s.strokeRect(x - 1, y - 1, crop.width + 2, crop.height + 2);
-        }
+    // Update sheet info
+    const totalMm = `${W.toFixed(0)} × ${H.toFixed(0)} mm`;
+    $('sheetInfo').textContent = `${num} photos · ${w.toFixed(0)} × ${h.toFixed(0)} mm each · ${totalMm} paper · 300 DPI`;
+
+    // Update export buttons
+    ['pdfBtn', 'jpgBtn', 'pngBtn', 'printBtn'].forEach(id => {
+        const btn = $(id);
+        if (btn) btn.disabled = !State.img;
+    });
+
+    showStatus('');
+}
+
+// ============================================================
+// FILE HANDLING
+// ============================================================
+async function handleFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        showToast('Please select an image file', 'error');
+        return;
+    }
+    if (file.size > CONFIG.MAX_FILE_SIZE) {
+        showToast(`File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Max ${CONFIG.MAX_FILE_SIZE / 1024 / 1024} MB.`, 'error');
+        return;
     }
 
-    $('file').onchange = async e => {
-        img = null;
-        draw();
-        const f = e.target.files[0];
-        if (!f) return;
-        const url = URL.createObjectURL(f);
-        const im = new Image();
-        try {
-            im.src = url;
-            await im.decode();
-            img = im;
-            cx = im.width / 2;
-            cy = im.height / 2;
-            $('zoom').value = 1;
-            $('zoomVal').textContent = '1.00x';
-            draw();
-        } catch (err) {
-            alert('Could not open this image. Please use a JPG or PNG.');
-        }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    try {
+        img.src = url;
+        await img.decode();
+
+        State.img = img;
+        State.rotation = 0;
+        State.flipH = false;
+        State.flipV = false;
+        State.brightness = 0;
+        State.contrast = 0;
+        State.zoom = 1;
+        State.cx = img.width / 2;
+        State.cy = img.height / 2;
+
+        // Reset controls
+        $('zoom').value = 1;
+        $('zoomVal').textContent = '1.00x';
+        $('zoomDisplay').textContent = '1.00x';
+        $('brightness').value = 0;
+        $('brightnessVal').textContent = '0';
+        $('brightnessDisplay').textContent = '0';
+        $('contrast').value = 0;
+        $('contrastVal').textContent = '0';
+        $('contrastDisplay').textContent = '0';
+
+        // Show UI
+        $('cropCard').style.display = 'block';
+        $('numCard').style.display = 'block';
+        $('previewCard').style.display = 'block';
+        $('resetBtn').classList.remove('hidden');
+        $('dropZone').classList.add('has-photo');
+        $('dropText').classList.add('hidden');
+
+        // Preview
+        $('originalPreview').src = url;
+        $('originalPreview').classList.remove('hidden');
+
+        // Photo info
+        showPhotoInfo(`${img.width} × ${img.height} px · ${(file.size / 1024).toFixed(0)} KB`);
+
+        updateOptions();
+        render();
+        showToast('✅ Photo loaded', 'success');
+    } catch (err) {
+        showToast('Could not open this image. Please try a JPG or PNG.', 'error');
+        console.error(err);
+    } finally {
         URL.revokeObjectURL(url);
-    };
-
-    $('size').onchange = $('paper').onchange = () => {
-        options();
-        draw();
-    };
-
-    $('zoom').oninput = () => {
-        $('zoomVal').textContent = parseFloat($('zoom').value).toFixed(2) + 'x';
-        draw();
-    };
-    
-    $('num').onchange = draw;
-
-    crop.onpointerdown = e => {
-        drag = [e.clientX, e.clientY];
-        crop.setPointerCapture(e.pointerId);
-    };
-    
-    crop.onpointerup = crop.onpointercancel = () => {
-        drag = null;
-    };
-    
-    crop.onpointermove = e => {
-        if (!drag || !img) return;
-        const k = view()[2] / crop.clientWidth;
-        cx -= (e.clientX - drag[0]) * k;
-        cy -= (e.clientY - drag[1]) * k;
-        drag = [e.clientX, e.clientY];
-        draw();
-    };
-
-    const blob = () => new Promise(r => sheet.toBlob(r, 'image/jpeg', 0.95));
-    
-    function save(b, name) {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(b);
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     }
+}
 
-    $('jpg').onclick = async () => save(await blob(), 'passport-sheet.jpg');
-    
-    $('pdf').onclick = async () => {
-        const data = new Uint8Array(await (await blob()).arrayBuffer());
-        const W = (layout.W / 25.4 * 72).toFixed(2);
-        const H = (layout.H / 25.4 * 72).toFixed(2);
+function resetAll() {
+    State.img = null;
+    State.displayImg = null;
+    State.rotation = 0;
+    State.flipH = false;
+    State.flipV = false;
+    State.brightness = 0;
+    State.contrast = 0;
+    State.zoom = 1;
+
+    $('file').value = '';
+    $('originalPreview').classList.add('hidden');
+    $('originalPreview').src = '';
+    $('dropZone').classList.remove('has-photo');
+    $('dropText').classList.remove('hidden');
+    $('cropCard').style.display = 'none';
+    $('numCard').style.display = 'none';
+    $('previewCard').style.display = 'none';
+    $('resetBtn').classList.add('hidden');
+    showPhotoInfo('');
+    showStatus('');
+    render();
+}
+
+// ============================================================
+// EXPORT
+// ============================================================
+function getSheetBlob(format) {
+    return new Promise(resolve => {
+        $('sheet').toBlob(resolve, format, 0.95);
+    });
+}
+
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function exportJpg() {
+    const blob = await getSheetBlob('image/jpeg');
+    if (blob) downloadBlob(blob, `passport-sheet-${Date.now()}.jpg`);
+    showToast('✅ JPG downloaded', 'success');
+}
+
+async function exportPng() {
+    const blob = await getSheetBlob('image/png');
+    if (blob) downloadBlob(blob, `passport-sheet-${Date.now()}.png`);
+    showToast('✅ PNG downloaded', 'success');
+}
+
+async function exportPdf() {
+    showStatus('Generating PDF...', 'info');
+    try {
+        const blob = await getSheetBlob('image/jpeg');
+        const data = new Uint8Array(await blob.arrayBuffer());
+        const W = (State.layout.W / 25.4 * 72).toFixed(2);
+        const H = (State.layout.H / 25.4 * 72).toFixed(2);
         const enc = new TextEncoder();
         const parts = [];
         const off = [];
         let len = 0;
-        
+
         const add = d => {
             const b = typeof d === 'string' ? enc.encode(d) : d;
             parts.push(b);
             len += b.length;
         };
-        
         const obj = (n, body) => {
             off[n] = len;
             add(n + ' 0 obj\n' + body + '\nendobj\n');
         };
-        
+
         add('%PDF-1.4\n');
         obj(1, '<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>');
         obj(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>');
         obj(3, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+
         off[4] = len;
-        add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${sheet.width}/Height ${sheet.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${data.length}>>\nstream\n`);
+        add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${$('sheet').width}/Height ${$('sheet').height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${data.length}>>\nstream\n`);
         add(data);
         add('\nendstream\nendobj\n');
-        
+
         const cmd = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
         obj(5, `<</Length ${cmd.length}>>\nstream\n${cmd}\nendstream`);
-        
+
         const x = len;
         add('xref\n0 6\n0000000000 65535 f \n');
         for (let n = 1; n < 6; n++) add(String(off[n]).padStart(10, '0') + ' 00000 n \n');
         add(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
-        
-        save(new Blob(parts, { type: 'application/pdf' }), 'passport-sheet.pdf');
-    };
 
-    options();
-    draw();
+        downloadBlob(new Blob(parts, { type: 'application/pdf' }), `passport-sheet-${Date.now()}.pdf`);
+        showStatus('✅ PDF downloaded', 'success');
+        showToast('✅ PDF downloaded', 'success');
+    } catch (err) {
+        showStatus('❌ Error: ' + err.message, 'error');
+        showToast('PDF export failed', 'error');
+    }
+    setTimeout(() => showStatus(''), 2500);
+}
+
+function printSheet() {
+    // Use window.print() with print CSS — sheet is visible, everything else hidden
+    window.print();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+    // Load saved settings
+    try {
+        const saved = JSON.parse(localStorage.getItem(CONFIG.SETTINGS_KEY) || '{}');
+        if (saved.size) $('size').value = saved.size;
+        if (saved.paper) $('paper').value = saved.paper;
+        if (saved.edge !== undefined) $('edge').value = saved.edge;
+        if (saved.gap !== undefined) $('gap').value = saved.gap;
+        if (saved.bgColor) $('bgColor').value = saved.bgColor;
+    } catch (e) {}
+
+    // Update displays
+    $('edgeDisplay').textContent = $('edge').value;
+    $('gapDisplay').textContent = $('gap').value;
+    $('bgHex').textContent = $('bgColor').value;
+    State.bgColor = $('bgColor').value;
+
+    // Drop zone
+    const drop = $('dropZone');
+    const fileInput = $('file');
+    drop.addEventListener('click', (e) => {
+        if (e.target.closest('#resetBtn')) return;
+        fileInput.click();
+    });
+    drop.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+        }
+    });
+    drop.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        drop.classList.add('drag-over');
+    });
+    drop.addEventListener('dragleave', () => drop.classList.remove('drag-over'));
+    drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) handleFile(file);
+    });
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleFile(file);
+    });
+
+    $('resetBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetAll();
+    });
+
+    // Size selector
+    $('size').addEventListener('change', () => {
+        const isCustom = $('size').value === 'custom';
+        $('customSizeRow').classList.toggle('hidden', !isCustom);
+        saveSettings();
+        updateOptions();
+        render();
+    });
+    $('customW').addEventListener('input', () => { updateOptions(); render(); });
+    $('customH').addEventListener('input', () => { updateOptions(); render(); });
+
+    // Paper
+    $('paper').addEventListener('change', () => {
+        saveSettings();
+        updateOptions();
+        render();
+    });
+
+    // Edge / gap
+    $('edge').addEventListener('input', (e) => {
+        $('edgeDisplay').textContent = e.target.value;
+        saveSettings();
+        updateOptions();
+        render();
+    });
+    $('gap').addEventListener('input', (e) => {
+        $('gapDisplay').textContent = e.target.value;
+        saveSettings();
+        updateOptions();
+        render();
+    });
+
+    // Zoom
+    $('zoom').addEventListener('input', (e) => {
+        State.zoom = parseFloat(e.target.value);
+        $('zoomVal').textContent = State.zoom.toFixed(2) + 'x';
+        $('zoomDisplay').textContent = State.zoom.toFixed(2) + 'x';
+        render();
+    });
+
+    // Rotation
+    $('rotateLeft').addEventListener('click', () => {
+        State.rotation = (State.rotation + 270) % 360;
+        render();
+    });
+    $('rotateRight').addEventListener('click', () => {
+        State.rotation = (State.rotation + 90) % 360;
+        render();
+    });
+    $('rotate180').addEventListener('click', () => {
+        State.rotation = (State.rotation + 180) % 360;
+        render();
+    });
+
+    // Flip
+    $('flipH').addEventListener('click', () => {
+        State.flipH = !State.flipH;
+        render();
+    });
+    $('flipV').addEventListener('click', () => {
+        State.flipV = !State.flipV;
+        render();
+    });
+
+    // Brightness / Contrast
+    $('brightness').addEventListener('input', (e) => {
+        State.brightness = parseInt(e.target.value);
+        $('brightnessVal').textContent = State.brightness;
+        $('brightnessDisplay').textContent = State.brightness;
+        render();
+    });
+    $('contrast').addEventListener('input', (e) => {
+        State.contrast = parseInt(e.target.value);
+        $('contrastVal').textContent = State.contrast;
+        $('contrastDisplay').textContent = State.contrast;
+        render();
+    });
+
+    // Background color
+    document.querySelectorAll('.bg-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const color = btn.dataset.bg;
+            State.bgColor = color;
+            State.bgTransparent = false;
+            $('bgColor').value = color;
+            $('bgHex').textContent = color;
+            $('bgTransparent').checked = false;
+            document.querySelectorAll('.bg-preset').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            saveSettings();
+            render();
+        });
+    });
+    $('bgColor').addEventListener('input', (e) => {
+        State.bgColor = e.target.value;
+        State.bgTransparent = false;
+        $('bgHex').textContent = e.target.value;
+        $('bgTransparent').checked = false;
+        document.querySelectorAll('.bg-preset').forEach(b => b.classList.remove('active'));
+        saveSettings();
+        render();
+    });
+    $('bgTransparent').addEventListener('change', (e) => {
+        State.bgTransparent = e.target.checked;
+        render();
+    });
+
+    // Num copies
+    $('num').addEventListener('change', render);
+
+    // Crop drag (mouse + touch via pointer events)
+    const crop = $('crop');
+    crop.addEventListener('pointerdown', (e) => {
+        if (!State.img) return;
+        State.drag = { x: e.clientX, y: e.clientY };
+        crop.setPointerCapture(e.pointerId);
+        e.preventDefault();
+    });
+    crop.addEventListener('pointermove', (e) => {
+        if (!State.drag || !State.img) return;
+        const view = getView();
+        if (!view) return;
+        const rect = crop.getBoundingClientRect();
+        const k = view[2] / rect.width;
+        const dx = (e.clientX - State.drag.x) * k;
+        const dy = (e.clientY - State.drag.y) * k;
+        State.cx -= dx;
+        State.cy -= dy;
+        State.drag = { x: e.clientX, y: e.clientY };
+        render();
+        e.preventDefault();
+    });
+    crop.addEventListener('pointerup', () => { State.drag = null; });
+    crop.addEventListener('pointercancel', () => { State.drag = null; });
+
+    // Keyboard crop
+    crop.tabIndex = 0;
+    crop.addEventListener('keydown', (e) => {
+        if (!State.img) return;
+        const step = e.shiftKey ? 10 : 1;
+        const view = getView();
+        if (!view) return;
+        if (e.key === 'ArrowLeft') { State.cx -= step; e.preventDefault(); render(); }
+        if (e.key === 'ArrowRight') { State.cx += step; e.preventDefault(); render(); }
+        if (e.key === 'ArrowUp') { State.cy -= step; e.preventDefault(); render(); }
+        if (e.key === 'ArrowDown') { State.cy += step; e.preventDefault(); render(); }
+    });
+
+    // Export buttons
+    $('pdfBtn').addEventListener('click', exportPdf);
+    $('jpgBtn').addEventListener('click', exportJpg);
+    $('pngBtn').addEventListener('click', exportPng);
+    $('printBtn').addEventListener('click', printSheet);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (e.ctrlKey || e.metaKey) {
+            if (e.key === 's') {
+                e.preventDefault();
+                if (State.img) exportPdf();
+            }
+        }
+        if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) {
+            // Reset crop to center
+            if (State.img) {
+                State.cx = State.displayImg ? State.displayImg.width / 2 : 0;
+                State.cy = State.displayImg ? State.displayImg.height / 2 : 0;
+                State.zoom = 1;
+                $('zoom').value = 1;
+                $('zoomVal').textContent = '1.00x';
+                $('zoomDisplay').textContent = '1.00x';
+                render();
+            }
+        }
+    });
+
+    // Initial state
+    updateOptions();
+    render();
+}
+
+function saveSettings() {
+    try {
+        localStorage.setItem(CONFIG.SETTINGS_KEY, JSON.stringify({
+            size: $('size').value,
+            paper: $('paper').value,
+            edge: $('edge').value,
+            gap: $('gap').value,
+            bgColor: State.bgColor
+        }));
+    } catch (e) {}
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
 </script>
 </body>
 </html>
