@@ -27,7 +27,7 @@ const TOOLS_LIST = [
     'geological-time-explorer.html',
     'himalayan-geology-tools.html',
     'citizenship-pdf-maker.html',
-    'signature-remover.html',
+    'signature-background-remover.html',
     'passport-photo-sheet.html',
     'nepali-application-maker.html',
     'pdf-toolkit.html',
@@ -143,11 +143,11 @@ const HTML_TOOLS_META = {
         description: 'Join front and back of Nepali citizenship on one A4 PDF, or compress images for online forms. 100% private.',
         keywords: ['citizenship', 'नागरिकता', 'pdf', 'nepal', 'front', 'back', 'compress', 'image']
     },
-    'signature-remover.html': {
+    'signature-background-remover.html': {
         title: 'Signature Background Remover',
         icon: '✍️',
-        description: 'Remove paper background from signature photos and download a transparent PNG. 100% private.',
-        keywords: ['signature', 'हस्ताक्षर', 'background', 'remover', 'transparent', 'png', 'document']
+        description: 'Remove the background from a signature photo and download a transparent PNG. Crop, despeckle, format options — 100% client-side, private.',
+        keywords: ['signature', 'background', 'remover', 'transparent', 'png', 'handwriting', 'scan', 'document', 'nepal', 'हस्ताक्षर']
     },
     'passport-photo-sheet.html': {
         title: 'Passport Photo Print Sheet',
