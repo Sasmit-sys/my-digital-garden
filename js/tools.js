@@ -95,11 +95,11 @@ const HTML_TOOLS_META = {
         description: 'Resize images and convert between JPG, PNG, WebP formats in one step.',
         keywords: ['image', 'resizer', 'convert', 'resize', 'dimensions']
     },
-    'youtube-thumbnail-downloader.html': {
-        title: 'YouTube Thumbnail Downloader',
-        icon: '📺',
-        description: 'Download high-quality thumbnails from any YouTube video instantly.',
-        keywords: ['youtube', 'thumbnail', 'downloader', 'video', 'image']
+    'media-thumbnail-downloader.html': {
+        title: 'Media Thumbnail Downloader',
+        icon: '🖼️',
+        description: 'Download thumbnails from YouTube, Vimeo, and Dailymotion in all available resolutions. Batch mode, preview, favorites, history, and copy-all — 100% client-side.',
+        keywords: ['thumbnail', 'downloader', 'youtube', 'vimeo', 'dailymotion', 'video', 'image', 'cover', 'poster', 'batch', 'free']
     },
     'structural-geology-calculator.html': {
         title: 'Structural Geology Calculator',
