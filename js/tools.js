@@ -78,10 +78,10 @@ const HTML_TOOLS_META = {
         keywords: ['exif', 'metadata', 'remover', 'gps', 'privacy', 'photo']
     },
     'nepali-number-to-words.html': {
-        title: 'Nepali Number to Words',
+        title: 'Nepali Number to Words — English & Nepali, Lakh/Crore/Arba',
         icon: '🔢',
-        description: 'Convert numbers to words in English and Nepali. Supports Lakh, Crore, Arba.',
-        keywords: ['number', 'words', 'nepali', 'cheque', 'lakh', 'crore']
+        description: 'Convert numbers to words in English and Nepali. Supports Lakh, Crore, Arba, Kharba, Nepali digits, negative numbers, word-to-number, batch mode, and history. 100% client-side.',
+        keywords: ['nepali', 'number', 'words', 'converter', 'lakh', 'crore', 'arba', 'kharba', 'cheque', 'invoice', 'devanagari', 'rupees', 'paisa', 'batch', 'history']
     },
     'image-compressor.html': {
         title: 'Free Image Compressor',
